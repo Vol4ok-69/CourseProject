@@ -1,6 +1,7 @@
 using Api.BackgroundServices;
 using Api.Common;
 using Api.Health;
+using Api.OpenApi;
 using Application.Analyzers;
 using Application.Interfaces;
 using Application.Interfaces.Repositories;
@@ -17,6 +18,7 @@ using Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -242,6 +244,19 @@ builder.Services.AddSwaggerGen(options =>
         Description = "REST API сервиса автоматизированного аудита исходного кода и схем реляционных баз данных CourseProject."
     });
 
+    options.SupportNonNullableReferenceTypes();
+    options.UseAllOfToExtendReferenceSchemas();
+
+    options.CustomOperationIds(apiDesc =>
+    {
+        if (apiDesc.ActionDescriptor is ControllerActionDescriptor cad)
+        {
+            return $"{cad.ControllerName}_{cad.ActionName}";
+        }
+
+        return apiDesc.RelativePath;
+    });
+
     var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
     if (File.Exists(xmlPath))
@@ -269,6 +284,13 @@ builder.Services.AddSwaggerGen(options =>
     {
         [new OpenApiSecuritySchemeReference("Bearer", document)] = []
     });
+
+    options.OperationFilter<OpenApiSecurityRequirementsOperationFilter>();
+    options.OperationFilter<ProblemDetailsOperationFilter>();
+    options.OperationFilter<PaginationParametersOperationFilter>();
+    options.SchemaFilter<ProblemDetailsSchemaFilter>();
+    options.SchemaFilter<UpdateUserRoleDtoSchemaFilter>();
+    options.DocumentFilter<ValidationProblemDetailsDocumentFilter>();
 });
 
 var app = builder.Build();

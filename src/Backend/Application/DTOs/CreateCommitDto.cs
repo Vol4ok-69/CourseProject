@@ -16,7 +16,7 @@ public class CreateCommitDto : IValidatableObject
     public string CommitHash { get; set; } = null!;
 
     /// <summary>
-    /// Дата и время создания коммита.
+    /// Дата и время создания коммита в формате ISO 8601 с обязательным указанием часового пояса (например, 'Z' или '+00:00'). Значения без часового пояса (Unspecified) отклоняются.
     /// </summary>
     [Required(ErrorMessage = "Дата коммита обязательна для заполнения.")]
     public DateTime? CommitDate { get; set; }
