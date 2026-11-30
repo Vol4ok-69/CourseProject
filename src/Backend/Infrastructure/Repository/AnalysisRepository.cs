@@ -115,6 +115,62 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
         return (items, totalCount);
     }
 
+    public async Task<(IReadOnlyList<Analysis> Items, int TotalCount)> GetByProjectIdAsync(
+        int projectId,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
+
+        var query = context.Analyses
+            .AsNoTracking()
+            .Where(analysis => analysis.Commit.ProjectId == projectId);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var offset = ((long)page - 1) * pageSize;
+        if (offset >= totalCount || offset > int.MaxValue)
+        {
+            return ([], totalCount);
+        }
+
+        var items = await query
+            .Include(analysis => analysis.Commit)
+            .OrderByDescending(analysis => analysis.CreatedAt)
+            .ThenByDescending(analysis => analysis.Id)
+            .Skip((int)offset)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
+    }
+
+    public async Task<Analysis?> GetLatestByProjectIdAsync(int projectId, CancellationToken cancellationToken = default)
+    {
+        return await context.Analyses
+            .AsNoTracking()
+            .Where(analysis => analysis.Commit.ProjectId == projectId)
+            .Include(analysis => analysis.Results)
+            .Include(analysis => analysis.Commit)
+                .ThenInclude(commit => commit.Project)
+            .OrderByDescending(analysis => analysis.CreatedAt)
+            .ThenByDescending(analysis => analysis.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<Analysis?> GetByIdForProjectAsync(int analysisId, int projectId, CancellationToken cancellationToken = default)
+    {
+        return await context.Analyses
+            .AsNoTracking()
+            .Where(analysis => analysis.Id == analysisId && analysis.Commit.ProjectId == projectId)
+            .Include(analysis => analysis.Results)
+            .Include(analysis => analysis.Commit)
+                .ThenInclude(commit => commit.Project)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task AddAsync(Analysis analysis, CancellationToken cancellationToken = default)
     {
         await context.Analyses.AddAsync(analysis, cancellationToken);

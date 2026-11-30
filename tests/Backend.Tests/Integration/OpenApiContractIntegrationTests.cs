@@ -28,6 +28,10 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         ("Analyses_Create", "post", "/api/projects/{projectId}/commits/{commitId}/analyses"),
         ("Analyses_GetByCommitId", "get", "/api/projects/{projectId}/commits/{commitId}/analyses"),
         ("Analyses_GetById", "get", "/api/projects/{projectId}/commits/{commitId}/analyses/{analysisId}"),
+        ("ProjectAnalyses_GetByProjectId", "get", "/api/projects/{projectId}/analyses"),
+        ("ProjectAnalyses_GetLatest", "get", "/api/projects/{projectId}/analyses/latest"),
+        ("ProjectAnalyses_GetById", "get", "/api/projects/{projectId}/analyses/{analysisId}"),
+        ("ProjectAnalyses_Create", "post", "/api/projects/{projectId}/analyses"),
         ("Commits_GetByProjectId", "get", "/api/projects/{projectId}/commits"),
         ("Commits_GetById", "get", "/api/projects/{projectId}/commits/{id}"),
         ("Commits_Create", "post", "/api/projects/{projectId}/commits"),
@@ -106,11 +110,11 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         }
 
         // Проверка общего количества операций
-        Assert.Equal(26, actualOperations.Count);
+        Assert.Equal(30, actualOperations.Count);
 
         // Проверка 100% уникальности operationId
         var operationIds = actualOperations.Select(o => o.OperationId).ToList();
-        Assert.Equal(26, operationIds.Distinct().Count());
+        Assert.Equal(30, operationIds.Distinct().Count());
 
         // Проверка соответствия каждого ожидаемого operationId своему методу и маршруту
         foreach (var expected in ExpectedOperations)
@@ -173,7 +177,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
             .Where(o => o.OperationId is not ("Auth_Register" or "Auth_Login"))
             .ToList();
 
-        Assert.Equal(24, protectedOperations.Count);
+        Assert.Equal(28, protectedOperations.Count);
 
         foreach (var (_, method, path) in protectedOperations)
         {
@@ -479,6 +483,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         {
             ("/api/admin/users", "get"),
             ("/api/projects/{projectId}/commits/{commitId}/analyses", "get"),
+            ("/api/projects/{projectId}/analyses", "get"),
             ("/api/projects/{projectId}/commits", "get")
         };
 

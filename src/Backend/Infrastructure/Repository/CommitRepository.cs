@@ -23,6 +23,31 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
             .FirstOrDefaultAsync(commit => commit.ProjectId == projectId && commit.CommitHash == commitHash, cancellationToken);
     }
 
+    public async Task<Commit?> GetLatestByProjectIdAsync(int projectId, CancellationToken cancellationToken = default)
+    {
+        return await context.Commits
+            .AsNoTracking()
+            .Where(commit => commit.ProjectId == projectId)
+            .OrderByDescending(commit => commit.CommitDate)
+            .ThenByDescending(commit => commit.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Commit>> FindByHashPrefixAsync(int projectId, string hashPrefix, int maxResults = 2, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(hashPrefix);
+
+        var normalizedPrefix = hashPrefix.Trim().ToLowerInvariant();
+
+        return await context.Commits
+            .AsNoTracking()
+            .Where(commit => commit.ProjectId == projectId && commit.CommitHash.StartsWith(normalizedPrefix))
+            .OrderByDescending(commit => commit.CommitDate)
+            .ThenByDescending(commit => commit.Id)
+            .Take(maxResults)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<(IReadOnlyList<Commit> Items, int TotalCount)> GetByProjectIdAsync(
         int projectId,
         int page,

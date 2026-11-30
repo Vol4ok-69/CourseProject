@@ -8,6 +8,21 @@ public interface IAnalysisRepository
 
     Task<(IReadOnlyList<Analysis> Items, int TotalCount)> GetByCommitIdAsync(int commitId, int page, int pageSize, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Возвращает постраничный список анализов всех коммитов указанного проекта (без загрузки Results).
+    /// </summary>
+    Task<(IReadOnlyList<Analysis> Items, int TotalCount)> GetByProjectIdAsync(int projectId, int page, int pageSize, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Возвращает последний созданный анализ проекта (с загрузкой Results, Commit и Project).
+    /// </summary>
+    Task<Analysis?> GetLatestByProjectIdAsync(int projectId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Возвращает анализ по идентификатору с проверкой принадлежности к проекту (с загрузкой Results, Commit и Project).
+    /// </summary>
+    Task<Analysis?> GetByIdForProjectAsync(int analysisId, int projectId, CancellationToken cancellationToken = default);
+
     Task AddAsync(Analysis analysis, CancellationToken cancellationToken = default);
 
     Task UpdateAsync(Analysis analysis, CancellationToken cancellationToken = default);

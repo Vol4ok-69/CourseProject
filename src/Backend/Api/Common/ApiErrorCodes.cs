@@ -89,6 +89,12 @@ public static class ApiErrorCodes
     /// <summary>Сервис GitHub недоступен.</summary>
     public const string GitHubServiceUnavailable = "GITHUB_SERVICE_UNAVAILABLE";
 
+    /// <summary>Указанный префикс хэша коммита соответствует нескольким коммитам проекта.</summary>
+    public const string CommitHashAmbiguous = "COMMIT_HASH_AMBIGUOUS";
+
+    /// <summary>В проекте отсутствуют коммиты.</summary>
+    public const string NoCommitsInProject = "NO_COMMITS_IN_PROJECT";
+
     /// <summary>Внутренняя непредвиденная ошибка сервера.</summary>
     public const string InternalServerError = "INTERNAL_SERVER_ERROR";
 }

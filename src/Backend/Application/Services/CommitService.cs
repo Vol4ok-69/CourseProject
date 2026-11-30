@@ -11,6 +11,21 @@ public class CommitService(ICommitRepository commitRepository, IProjectRepositor
         return await commitRepository.GetByIdAsync(id, cancellationToken);
     }
 
+    public async Task<Commit?> GetByHashAsync(int projectId, string commitHash, CancellationToken cancellationToken = default)
+    {
+        return await commitRepository.GetByHashAsync(projectId, commitHash.ToLowerInvariant(), cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Commit>> FindByHashPrefixAsync(int projectId, string hashPrefix, int maxResults = 2, CancellationToken cancellationToken = default)
+    {
+        return await commitRepository.FindByHashPrefixAsync(projectId, hashPrefix, maxResults, cancellationToken);
+    }
+
+    public async Task<Commit?> GetLatestByProjectIdAsync(int projectId, CancellationToken cancellationToken = default)
+    {
+        return await commitRepository.GetLatestByProjectIdAsync(projectId, cancellationToken);
+    }
+
     public async Task<(IReadOnlyList<Commit> Items, int TotalCount)> GetByProjectIdAsync(
         int projectId,
         int page,

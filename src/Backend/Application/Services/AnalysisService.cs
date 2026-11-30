@@ -1468,6 +1468,28 @@ public class AnalysisService(
         return await analysisRepository.GetByCommitIdAsync(commitId, page, pageSize, cancellationToken);
     }
 
+    public async Task<(IReadOnlyList<Analysis> Items, int TotalCount)> GetByProjectIdAsync(
+        int projectId,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
+
+        return await analysisRepository.GetByProjectIdAsync(projectId, page, pageSize, cancellationToken);
+    }
+
+    public async Task<Analysis?> GetLatestByProjectIdAsync(int projectId, CancellationToken cancellationToken = default)
+    {
+        return await analysisRepository.GetLatestByProjectIdAsync(projectId, cancellationToken);
+    }
+
+    public async Task<Analysis?> GetByIdForProjectAsync(int analysisId, int projectId, CancellationToken cancellationToken = default)
+    {
+        return await analysisRepository.GetByIdForProjectAsync(analysisId, projectId, cancellationToken);
+    }
+
     public static string SanitizeErrorMessage(Exception exception)
     {
         if (exception is null)

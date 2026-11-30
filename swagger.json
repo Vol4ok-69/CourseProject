@@ -1625,6 +1625,353 @@
         }
       }
     },
+    "/api/projects/{projectId}/analyses": {
+      "get": {
+        "tags": [
+          "ProjectAnalyses"
+        ],
+        "summary": "Возвращает историю анализов проекта с постраничной пагинацией.",
+        "operationId": "ProjectAnalyses_GetByProjectId",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "description": "Идентификатор проекта.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Номер страницы (1-based index). По умолчанию: 1.",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Размер страницы. По умолчанию: 20. Значения больше 100 автоматически ограничиваются сервером до 100 (clamp).",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisSummaryDtoPagedResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ProjectAnalyses"
+        ],
+        "summary": "Создаёт задачу анализа на уровне проекта.",
+        "operationId": "ProjectAnalyses_Create",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "description": "Идентификатор проекта.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Параметры выбора коммита.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateProjectAnalysisDto"
+                  }
+                ],
+                "description": "Данные для запуска задачи анализа на уровне проекта."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateProjectAnalysisDto"
+                  }
+                ],
+                "description": "Данные для запуска задачи анализа на уровне проекта."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateProjectAnalysisDto"
+                  }
+                ],
+                "description": "Данные для запуска задачи анализа на уровне проекта."
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/analyses/latest": {
+      "get": {
+        "tags": [
+          "ProjectAnalyses"
+        ],
+        "summary": "Возвращает последний анализ проекта, включая результаты.",
+        "operationId": "ProjectAnalyses_GetLatest",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "description": "Идентификатор проекта.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/analyses/{analysisId}": {
+      "get": {
+        "tags": [
+          "ProjectAnalyses"
+        ],
+        "summary": "Возвращает анализ проекта по идентификатору, включая результаты.",
+        "operationId": "ProjectAnalyses_GetById",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "description": "Идентификатор проекта.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "analysisId",
+            "in": "path",
+            "description": "Идентификатор анализа.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects": {
       "get": {
         "tags": [
@@ -2281,6 +2628,91 @@
         ],
         "type": "string"
       },
+      "AnalysisSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Идентификатор анализа.",
+            "format": "int32"
+          },
+          "commitId": {
+            "type": "integer",
+            "description": "Идентификатор коммита, для которого выполнен анализ.",
+            "format": "int32"
+          },
+          "commitHash": {
+            "type": "string",
+            "description": "Хэш коммита в Git."
+          },
+          "commitDate": {
+            "type": "string",
+            "description": "Дата и время создания коммита.",
+            "format": "date-time"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisStatus"
+              }
+            ],
+            "description": "Текущий статус выполнения анализа."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Дата и время создания задачи анализа в очереди.",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "Дата и время фактического начала выполнения анализа.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "description": "Дата и время завершения анализа.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "errorMessage": {
+            "type": "string",
+            "description": "Сообщение об ошибке при сбое выполнения анализа. Равно null при успешном завершении.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Краткие сведения об анализе проекта в истории анализов (без детальных замечаний проверок)."
+      },
+      "AnalysisSummaryDtoPagedResultDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalysisSummaryDto"
+            },
+            "description": "Элементы запрошенной страницы."
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Общее количество записей, удовлетворяющих условиям выборки (до применения пагинации).",
+            "format": "int32"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Фактически примененный номер страницы.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Фактически примененный размер страницы.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Обобщенный результат постраничной выборки данных."
+      },
       "AnalyzerType": {
         "enum": [
           "CSharp",
@@ -2415,6 +2847,29 @@
         },
         "additionalProperties": false,
         "description": "Данные для регистрации коммита."
+      },
+      "CreateProjectAnalysisDto": {
+        "type": "object",
+        "properties": {
+          "commitId": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Идентификатор коммита. Если не указан совместно с CommitHash, анализируется последний коммит проекта.",
+            "format": "int32",
+            "nullable": true
+          },
+          "commitHash": {
+            "maxLength": 64,
+            "minLength": 7,
+            "pattern": "\\A[0-9a-fA-F]{7,64}\\z",
+            "type": "string",
+            "description": "Полный или короткий Git-хэш коммита (от 7 до 64 шестнадцатеричных символов).",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Данные для запуска задачи анализа на уровне проекта."
       },
       "CreateProjectDto": {
         "required": [
@@ -2812,6 +3267,9 @@
     },
     {
       "name": "Commits"
+    },
+    {
+      "name": "ProjectAnalyses"
     },
     {
       "name": "Projects"

@@ -9,6 +9,10 @@ public interface ICommitRepository
 
     Task<Commit?> GetByHashAsync(int projectId, string commitHash, CancellationToken cancellationToken = default);
 
+    Task<Commit?> GetLatestByProjectIdAsync(int projectId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Commit>> FindByHashPrefixAsync(int projectId, string hashPrefix, int maxResults = 2, CancellationToken cancellationToken = default);
+
     Task<(IReadOnlyList<Commit> Items, int TotalCount)> GetByProjectIdAsync(int projectId, int page, int pageSize, CancellationToken cancellationToken = default);
 
     Task AddAsync(Commit commit, CancellationToken cancellationToken = default);
