@@ -12,14 +12,12 @@
           "AdminUsers"
         ],
         "summary": "Получает список всех пользователей с постраничной пагинацией.",
-        "operationId": "AdminUsers_GetAll",
         "parameters": [
           {
             "name": "page",
             "in": "query",
-            "description": "Номер страницы (1-based index). По умолчанию: 1.",
+            "description": "Номер страницы (по умолчанию 1).",
             "schema": {
-              "minimum": 1,
               "type": "integer",
               "format": "int32",
               "default": 1
@@ -28,9 +26,8 @@
           {
             "name": "pageSize",
             "in": "query",
-            "description": "Размер страницы. По умолчанию: 20. Значения больше 100 автоматически ограничиваются сервером до 100 (clamp).",
+            "description": "Размер страницы (по умолчанию 20, максимум 100).",
             "schema": {
-              "minimum": 1,
               "type": "integer",
               "format": "int32",
               "default": 20
@@ -51,7 +48,7 @@
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -61,7 +58,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -71,7 +68,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -87,7 +84,6 @@
           "AdminUsers"
         ],
         "summary": "Получает пользователя по его идентификатору.",
-        "operationId": "AdminUsers_GetById",
         "parameters": [
           {
             "name": "id",
@@ -114,7 +110,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -124,7 +120,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -134,7 +130,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -148,7 +144,6 @@
           "AdminUsers"
         ],
         "summary": "Обновляет информацию о пользователе по его идентификатору.",
-        "operationId": "AdminUsers_Update",
         "parameters": [
           {
             "name": "id",
@@ -166,32 +161,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/UpdateUserDto"
-                  }
-                ],
-                "description": "Данные для обновления профиля пользователя администратором."
+                "$ref": "#/components/schemas/UpdateUserDto"
               }
             },
             "text/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/UpdateUserDto"
-                  }
-                ],
-                "description": "Данные для обновления профиля пользователя администратором."
+                "$ref": "#/components/schemas/UpdateUserDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/UpdateUserDto"
-                  }
-                ],
-                "description": "Данные для обновления профиля пользователя администратором."
+                "$ref": "#/components/schemas/UpdateUserDto"
               }
             }
           }
@@ -210,7 +190,7 @@
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -220,7 +200,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -230,7 +210,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -240,7 +220,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -250,7 +230,7 @@
           "409": {
             "description": "Conflict",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -264,7 +244,6 @@
           "AdminUsers"
         ],
         "summary": "Удаляет пользователя по его идентификатору.",
-        "operationId": "AdminUsers_Delete",
         "parameters": [
           {
             "name": "id",
@@ -284,7 +263,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -294,7 +273,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -304,7 +283,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -314,7 +293,7 @@
           "409": {
             "description": "Conflict",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -330,7 +309,6 @@
           "AdminUsers"
         ],
         "summary": "Обновляет роль пользователя по его идентификатору.",
-        "operationId": "AdminUsers_UpdateRole",
         "parameters": [
           {
             "name": "id",
@@ -348,41 +326,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "required": [
-                  "roleId"
-                ],
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/UpdateUserRoleDto"
-                  }
-                ],
-                "description": "Данные для обновления роли пользователя администратором."
+                "$ref": "#/components/schemas/UpdateUserRoleDto"
               }
             },
             "text/json": {
               "schema": {
-                "required": [
-                  "roleId"
-                ],
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/UpdateUserRoleDto"
-                  }
-                ],
-                "description": "Данные для обновления роли пользователя администратором."
+                "$ref": "#/components/schemas/UpdateUserRoleDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "required": [
-                  "roleId"
-                ],
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/UpdateUserRoleDto"
-                  }
-                ],
-                "description": "Данные для обновления роли пользователя администратором."
+                "$ref": "#/components/schemas/UpdateUserRoleDto"
               }
             }
           }
@@ -401,7 +355,7 @@
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -411,7 +365,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -421,7 +375,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -431,7 +385,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -441,7 +395,7 @@
           "409": {
             "description": "Conflict",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -457,7 +411,6 @@
           "Analyses"
         ],
         "summary": "Создаёт задачу на анализ коммита проекта и ставит её в очередь.",
-        "operationId": "Analyses_Create",
         "parameters": [
           {
             "name": "projectId",
@@ -494,7 +447,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -504,7 +457,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -514,7 +467,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -524,7 +477,7 @@
           "409": {
             "description": "Conflict",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -538,7 +491,6 @@
           "Analyses"
         ],
         "summary": "Возвращает список анализов коммита с постраничной пагинацией.",
-        "operationId": "Analyses_GetByCommitId",
         "parameters": [
           {
             "name": "projectId",
@@ -563,9 +515,8 @@
           {
             "name": "page",
             "in": "query",
-            "description": "Номер страницы (1-based index). По умолчанию: 1.",
+            "description": "Номер страницы (по умолчанию 1).",
             "schema": {
-              "minimum": 1,
               "type": "integer",
               "format": "int32",
               "default": 1
@@ -574,9 +525,8 @@
           {
             "name": "pageSize",
             "in": "query",
-            "description": "Размер страницы. По умолчанию: 20. Значения больше 100 автоматически ограничиваются сервером до 100 (clamp).",
+            "description": "Размер страницы (по умолчанию 20, максимум 100).",
             "schema": {
-              "minimum": 1,
               "type": "integer",
               "format": "int32",
               "default": 20
@@ -597,7 +547,7 @@
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -607,7 +557,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -617,7 +567,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -627,7 +577,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -643,7 +593,6 @@
           "Analyses"
         ],
         "summary": "Возвращает конкретный анализ коммита.",
-        "operationId": "Analyses_GetById",
         "parameters": [
           {
             "name": "projectId",
@@ -690,7 +639,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -700,7 +649,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -710,7 +659,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -726,38 +675,22 @@
           "Auth"
         ],
         "summary": "Регистрирует нового пользователя.",
-        "operationId": "Auth_Register",
         "requestBody": {
           "description": "Данные нового пользователя.",
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/RegisterDto"
-                  }
-                ],
-                "description": "Данные для регистрации нового пользователя."
+                "$ref": "#/components/schemas/RegisterDto"
               }
             },
             "text/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/RegisterDto"
-                  }
-                ],
-                "description": "Данные для регистрации нового пользователя."
+                "$ref": "#/components/schemas/RegisterDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/RegisterDto"
-                  }
-                ],
-                "description": "Данные для регистрации нового пользователя."
+                "$ref": "#/components/schemas/RegisterDto"
               }
             }
           }
@@ -776,7 +709,7 @@
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -786,7 +719,7 @@
           "409": {
             "description": "Conflict",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -795,26 +728,15 @@
           },
           "429": {
             "description": "Too Many Requests",
-            "headers": {
-              "Retry-After": {
-                "description": "Время ожидания в секундах до возможности повторного запроса.",
-                "schema": {
-                  "minimum": 1,
-                  "type": "integer",
-                  "format": "int32"
-                }
-              }
-            },
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
           }
-        },
-        "security": [ ]
+        }
       }
     },
     "/api/auth/login": {
@@ -823,38 +745,22 @@
           "Auth"
         ],
         "summary": "Выполняет аутентификацию пользователя.",
-        "operationId": "Auth_Login",
         "requestBody": {
           "description": "Учетные данные пользователя.",
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/LoginDto"
-                  }
-                ],
-                "description": "Данные для входа пользователя в систему."
+                "$ref": "#/components/schemas/LoginDto"
               }
             },
             "text/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/LoginDto"
-                  }
-                ],
-                "description": "Данные для входа пользователя в систему."
+                "$ref": "#/components/schemas/LoginDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/LoginDto"
-                  }
-                ],
-                "description": "Данные для входа пользователя в систему."
+                "$ref": "#/components/schemas/LoginDto"
               }
             }
           }
@@ -873,7 +779,7 @@
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -883,7 +789,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -892,26 +798,15 @@
           },
           "429": {
             "description": "Too Many Requests",
-            "headers": {
-              "Retry-After": {
-                "description": "Время ожидания в секундах до возможности повторного запроса.",
-                "schema": {
-                  "minimum": 1,
-                  "type": "integer",
-                  "format": "int32"
-                }
-              }
-            },
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
           }
-        },
-        "security": [ ]
+        }
       }
     },
     "/api/auth/me": {
@@ -920,7 +815,6 @@
           "Auth"
         ],
         "summary": "Получает профиль текущего аутентифицированного пользователя.",
-        "operationId": "Auth_GetCurrentUser",
         "responses": {
           "200": {
             "description": "OK",
@@ -935,7 +829,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -945,7 +839,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -961,38 +855,22 @@
           "Auth"
         ],
         "summary": "Позволяет авторизованному пользователю изменить свое имя пользователя.",
-        "operationId": "Auth_ChangeUsername",
         "requestBody": {
           "description": "DTO для изменения имени пользователя",
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/ChangeUsernameDto"
-                  }
-                ],
-                "description": "Данные для смены имени пользователя."
+                "$ref": "#/components/schemas/ChangeUsernameDto"
               }
             },
             "text/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/ChangeUsernameDto"
-                  }
-                ],
-                "description": "Данные для смены имени пользователя."
+                "$ref": "#/components/schemas/ChangeUsernameDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/ChangeUsernameDto"
-                  }
-                ],
-                "description": "Данные для смены имени пользователя."
+                "$ref": "#/components/schemas/ChangeUsernameDto"
               }
             }
           }
@@ -1011,7 +889,7 @@
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1021,7 +899,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1031,7 +909,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1041,7 +919,7 @@
           "409": {
             "description": "Conflict",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1057,38 +935,22 @@
           "Auth"
         ],
         "summary": "Позволяет авторизованному пользователю изменить свой пароль.",
-        "operationId": "Auth_ChangePassword",
         "requestBody": {
           "description": "DTO для изменения пароля",
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/ChangePasswordDto"
-                  }
-                ],
-                "description": "Данные для смены пароля пользователя."
+                "$ref": "#/components/schemas/ChangePasswordDto"
               }
             },
             "text/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/ChangePasswordDto"
-                  }
-                ],
-                "description": "Данные для смены пароля пользователя."
+                "$ref": "#/components/schemas/ChangePasswordDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/ChangePasswordDto"
-                  }
-                ],
-                "description": "Данные для смены пароля пользователя."
+                "$ref": "#/components/schemas/ChangePasswordDto"
               }
             }
           }
@@ -1107,7 +969,7 @@
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1117,7 +979,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1127,7 +989,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1136,18 +998,8 @@
           },
           "429": {
             "description": "Too Many Requests",
-            "headers": {
-              "Retry-After": {
-                "description": "Время ожидания в секундах до возможности повторного запроса.",
-                "schema": {
-                  "minimum": 1,
-                  "type": "integer",
-                  "format": "int32"
-                }
-              }
-            },
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1163,7 +1015,6 @@
           "Auth"
         ],
         "summary": "Получает статус интеграции с GitHub текущего пользователя.",
-        "operationId": "Auth_GetGitHubStatus",
         "responses": {
           "200": {
             "description": "OK",
@@ -1178,7 +1029,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1188,7 +1039,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1202,38 +1053,22 @@
           "Auth"
         ],
         "summary": "Подключает или обновляет проверенный персональный токен доступа GitHub (PAT) текущего пользователя.",
-        "operationId": "Auth_SetGitHubToken",
         "requestBody": {
           "description": "Запрос с токеном GitHub.",
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/GitHubTokenRequestDto"
-                  }
-                ],
-                "description": "Запрос на сохранение или обновление персонального токена GitHub (PAT)."
+                "$ref": "#/components/schemas/GitHubTokenRequestDto"
               }
             },
             "text/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/GitHubTokenRequestDto"
-                  }
-                ],
-                "description": "Запрос на сохранение или обновление персонального токена GitHub (PAT)."
+                "$ref": "#/components/schemas/GitHubTokenRequestDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/GitHubTokenRequestDto"
-                  }
-                ],
-                "description": "Запрос на сохранение или обновление персонального токена GitHub (PAT)."
+                "$ref": "#/components/schemas/GitHubTokenRequestDto"
               }
             }
           }
@@ -1252,7 +1087,7 @@
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1262,7 +1097,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1272,7 +1107,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1282,7 +1117,7 @@
           "502": {
             "description": "Bad Gateway",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1292,7 +1127,7 @@
           "500": {
             "description": "Internal Server Error",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1306,7 +1141,6 @@
           "Auth"
         ],
         "summary": "Удаляет персональный токен доступа GitHub текущего пользователя.",
-        "operationId": "Auth_RemoveGitHubToken",
         "responses": {
           "200": {
             "description": "OK",
@@ -1321,7 +1155,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1331,7 +1165,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1347,7 +1181,6 @@
           "Commits"
         ],
         "summary": "Возвращает список коммитов проекта с постраничной пагинацией.",
-        "operationId": "Commits_GetByProjectId",
         "parameters": [
           {
             "name": "projectId",
@@ -1362,9 +1195,8 @@
           {
             "name": "page",
             "in": "query",
-            "description": "Номер страницы (1-based index). По умолчанию: 1.",
+            "description": "Номер страницы (по умолчанию 1).",
             "schema": {
-              "minimum": 1,
               "type": "integer",
               "format": "int32",
               "default": 1
@@ -1373,9 +1205,8 @@
           {
             "name": "pageSize",
             "in": "query",
-            "description": "Размер страницы. По умолчанию: 20. Значения больше 100 автоматически ограничиваются сервером до 100 (clamp).",
+            "description": "Размер страницы (по умолчанию 20, максимум 100).",
             "schema": {
-              "minimum": 1,
               "type": "integer",
               "format": "int32",
               "default": 20
@@ -1396,7 +1227,7 @@
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1406,7 +1237,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1416,7 +1247,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1426,7 +1257,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1440,7 +1271,6 @@
           "Commits"
         ],
         "summary": "Создаёт коммит в проекте.",
-        "operationId": "Commits_Create",
         "parameters": [
           {
             "name": "projectId",
@@ -1458,32 +1288,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/CreateCommitDto"
-                  }
-                ],
-                "description": "Данные для регистрации коммита."
+                "$ref": "#/components/schemas/CreateCommitDto"
               }
             },
             "text/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/CreateCommitDto"
-                  }
-                ],
-                "description": "Данные для регистрации коммита."
+                "$ref": "#/components/schemas/CreateCommitDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/CreateCommitDto"
-                  }
-                ],
-                "description": "Данные для регистрации коммита."
+                "$ref": "#/components/schemas/CreateCommitDto"
               }
             }
           }
@@ -1502,7 +1317,7 @@
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1512,7 +1327,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1522,7 +1337,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1532,7 +1347,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1542,7 +1357,7 @@
           "409": {
             "description": "Conflict",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1558,7 +1373,6 @@
           "Commits"
         ],
         "summary": "Возвращает конкретный коммит проекта.",
-        "operationId": "Commits_GetById",
         "parameters": [
           {
             "name": "projectId",
@@ -1595,7 +1409,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1604,104 +1418,9 @@
           },
           "403": {
             "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/projects/{projectId}/analyses": {
-      "get": {
-        "tags": [
-          "ProjectAnalyses"
-        ],
-        "summary": "Возвращает историю анализов проекта с постраничной пагинацией.",
-        "operationId": "ProjectAnalyses_GetByProjectId",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "description": "Идентификатор проекта.",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "description": "Номер страницы (1-based index). По умолчанию: 1.",
-            "schema": {
-              "minimum": 1,
-              "type": "integer",
-              "format": "int32",
-              "default": 1
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "description": "Размер страницы. По умолчанию: 20. Значения больше 100 автоматически ограничиваются сервером до 100 (clamp).",
-            "schema": {
-              "minimum": 1,
-              "type": "integer",
-              "format": "int32",
-              "default": 20
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AnalysisSummaryDtoPagedResultDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
@@ -1709,260 +1428,8 @@
           },
           "404": {
             "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "ProjectAnalyses"
-        ],
-        "summary": "Создаёт задачу анализа на уровне проекта.",
-        "operationId": "ProjectAnalyses_Create",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "description": "Идентификатор проекта.",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "Параметры выбора коммита.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/CreateProjectAnalysisDto"
-                  }
-                ],
-                "description": "Данные для запуска задачи анализа на уровне проекта."
-              }
-            },
-            "text/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/CreateProjectAnalysisDto"
-                  }
-                ],
-                "description": "Данные для запуска задачи анализа на уровне проекта."
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/CreateProjectAnalysisDto"
-                  }
-                ],
-                "description": "Данные для запуска задачи анализа на уровне проекта."
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AnalysisDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/projects/{projectId}/analyses/latest": {
-      "get": {
-        "tags": [
-          "ProjectAnalyses"
-        ],
-        "summary": "Возвращает последний анализ проекта, включая результаты.",
-        "operationId": "ProjectAnalyses_GetLatest",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "description": "Идентификатор проекта.",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AnalysisDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/projects/{projectId}/analyses/{analysisId}": {
-      "get": {
-        "tags": [
-          "ProjectAnalyses"
-        ],
-        "summary": "Возвращает анализ проекта по идентификатору, включая результаты.",
-        "operationId": "ProjectAnalyses_GetById",
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "description": "Идентификатор проекта.",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "analysisId",
-            "in": "path",
-            "description": "Идентификатор анализа.",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AnalysisDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -1978,7 +1445,6 @@
           "Projects"
         ],
         "summary": "Получает список проектов текущего пользователя или всех проектов (для администратора).",
-        "operationId": "Projects_GetAll",
         "parameters": [
           {
             "name": "all",
@@ -2007,7 +1473,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2021,38 +1487,22 @@
           "Projects"
         ],
         "summary": "Создает новый проект.",
-        "operationId": "Projects_Create",
         "requestBody": {
           "description": "Данные создаваемого проекта.",
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/CreateProjectDto"
-                  }
-                ],
-                "description": "Данные для создания проекта."
+                "$ref": "#/components/schemas/CreateProjectDto"
               }
             },
             "text/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/CreateProjectDto"
-                  }
-                ],
-                "description": "Данные для создания проекта."
+                "$ref": "#/components/schemas/CreateProjectDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/CreateProjectDto"
-                  }
-                ],
-                "description": "Данные для создания проекта."
+                "$ref": "#/components/schemas/CreateProjectDto"
               }
             }
           }
@@ -2071,7 +1521,7 @@
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2081,7 +1531,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2091,7 +1541,7 @@
           "409": {
             "description": "Conflict",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2107,7 +1557,6 @@
           "Projects"
         ],
         "summary": "Получает проект по его идентификатору.",
-        "operationId": "Projects_GetById",
         "parameters": [
           {
             "name": "id",
@@ -2134,7 +1583,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2144,7 +1593,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2154,7 +1603,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2168,7 +1617,6 @@
           "Projects"
         ],
         "summary": "Обновляет данные проекта.",
-        "operationId": "Projects_Update",
         "parameters": [
           {
             "name": "id",
@@ -2186,32 +1634,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/UpdateProjectDto"
-                  }
-                ],
-                "description": "Данные для обновления проекта."
+                "$ref": "#/components/schemas/UpdateProjectDto"
               }
             },
             "text/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/UpdateProjectDto"
-                  }
-                ],
-                "description": "Данные для обновления проекта."
+                "$ref": "#/components/schemas/UpdateProjectDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/UpdateProjectDto"
-                  }
-                ],
-                "description": "Данные для обновления проекта."
+                "$ref": "#/components/schemas/UpdateProjectDto"
               }
             }
           }
@@ -2230,7 +1663,7 @@
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2240,7 +1673,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2250,7 +1683,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2260,7 +1693,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2270,7 +1703,7 @@
           "409": {
             "description": "Conflict",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2284,7 +1717,6 @@
           "Projects"
         ],
         "summary": "Удаляет проект.",
-        "operationId": "Projects_Delete",
         "parameters": [
           {
             "name": "id",
@@ -2304,7 +1736,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2314,7 +1746,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2324,7 +1756,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2340,7 +1772,6 @@
           "Projects"
         ],
         "summary": "Получает список проектов указанного владельца.",
-        "operationId": "Projects_GetByOwnerId",
         "parameters": [
           {
             "name": "ownerId",
@@ -2370,7 +1801,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2380,7 +1811,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2396,7 +1827,6 @@
           "Projects"
         ],
         "summary": "Синхронизирует проект с GitHub.",
-        "operationId": "Projects_SyncGitHub",
         "parameters": [
           {
             "name": "projectId",
@@ -2423,7 +1853,7 @@
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2433,7 +1863,7 @@
           "401": {
             "description": "Unauthorized",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2443,7 +1873,7 @@
           "403": {
             "description": "Forbidden",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2453,17 +1883,7 @@
           "404": {
             "description": "Not Found",
             "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2473,7 +1893,7 @@
           "502": {
             "description": "Bad Gateway",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -2500,12 +1920,7 @@
             "format": "int32"
           },
           "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AnalysisStatus"
-              }
-            ],
-            "description": "Текущий статус выполнения анализа."
+            "$ref": "#/components/schemas/AnalysisStatus"
           },
           "createdAt": {
             "type": "string",
@@ -2534,7 +1949,8 @@
             "items": {
               "$ref": "#/components/schemas/AnalysisResultDto"
             },
-            "description": "Результаты проверок анализаторов."
+            "description": "Результаты проверок анализаторов.",
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -2548,7 +1964,8 @@
             "items": {
               "$ref": "#/components/schemas/AnalysisDto"
             },
-            "description": "Элементы запрошенной страницы."
+            "description": "Элементы запрошенной страницы.",
+            "nullable": true
           },
           "totalCount": {
             "type": "integer",
@@ -2579,7 +1996,8 @@
           },
           "filePath": {
             "type": "string",
-            "description": "Путь к файлу с обнаруженным замечанием."
+            "description": "Путь к файлу с обнаруженным замечанием.",
+            "nullable": true
           },
           "lineNumber": {
             "type": "integer",
@@ -2588,19 +2006,16 @@
           },
           "rule": {
             "type": "string",
-            "description": "Идентификатор сработавшего правила анализатора."
+            "description": "Идентификатор сработавшего правила анализатора.",
+            "nullable": true
           },
           "message": {
             "type": "string",
-            "description": "Описание обнаруженного замечания на русском языке."
+            "description": "Описание обнаруженного замечания на русском языке.",
+            "nullable": true
           },
           "severity": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Severity"
-              }
-            ],
-            "description": "Уровень важности замечания."
+            "$ref": "#/components/schemas/Severity"
           },
           "recommendation": {
             "type": "string",
@@ -2608,12 +2023,7 @@
             "nullable": true
           },
           "analyzerType": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AnalyzerType"
-              }
-            ],
-            "description": "Тип анализатора, сформировавшего результат."
+            "$ref": "#/components/schemas/AnalyzerType"
           }
         },
         "additionalProperties": false,
@@ -2627,91 +2037,6 @@
           "Failed"
         ],
         "type": "string"
-      },
-      "AnalysisSummaryDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Идентификатор анализа.",
-            "format": "int32"
-          },
-          "commitId": {
-            "type": "integer",
-            "description": "Идентификатор коммита, для которого выполнен анализ.",
-            "format": "int32"
-          },
-          "commitHash": {
-            "type": "string",
-            "description": "Хэш коммита в Git."
-          },
-          "commitDate": {
-            "type": "string",
-            "description": "Дата и время создания коммита.",
-            "format": "date-time"
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AnalysisStatus"
-              }
-            ],
-            "description": "Текущий статус выполнения анализа."
-          },
-          "createdAt": {
-            "type": "string",
-            "description": "Дата и время создания задачи анализа в очереди.",
-            "format": "date-time"
-          },
-          "startedAt": {
-            "type": "string",
-            "description": "Дата и время фактического начала выполнения анализа.",
-            "format": "date-time",
-            "nullable": true
-          },
-          "completedAt": {
-            "type": "string",
-            "description": "Дата и время завершения анализа.",
-            "format": "date-time",
-            "nullable": true
-          },
-          "errorMessage": {
-            "type": "string",
-            "description": "Сообщение об ошибке при сбое выполнения анализа. Равно null при успешном завершении.",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false,
-        "description": "Краткие сведения об анализе проекта в истории анализов (без детальных замечаний проверок)."
-      },
-      "AnalysisSummaryDtoPagedResultDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AnalysisSummaryDto"
-            },
-            "description": "Элементы запрошенной страницы."
-          },
-          "totalCount": {
-            "type": "integer",
-            "description": "Общее количество записей, удовлетворяющих условиям выборки (до применения пагинации).",
-            "format": "int32"
-          },
-          "page": {
-            "type": "integer",
-            "description": "Фактически примененный номер страницы.",
-            "format": "int32"
-          },
-          "pageSize": {
-            "type": "integer",
-            "description": "Фактически примененный размер страницы.",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false,
-        "description": "Обобщенный результат постраничной выборки данных."
       },
       "AnalyzerType": {
         "enum": [
@@ -2727,7 +2052,8 @@
         "properties": {
           "accessToken": {
             "type": "string",
-            "description": "JWT-токен доступа."
+            "description": "JWT-токен доступа.",
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -2785,7 +2111,8 @@
           },
           "commitHash": {
             "type": "string",
-            "description": "Хэш коммита в системе Git."
+            "description": "Хэш коммита в системе Git.",
+            "nullable": true
           },
           "commitDate": {
             "type": "string",
@@ -2804,7 +2131,8 @@
             "items": {
               "$ref": "#/components/schemas/CommitDto"
             },
-            "description": "Элементы запрошенной страницы."
+            "description": "Элементы запрошенной страницы.",
+            "nullable": true
           },
           "totalCount": {
             "type": "integer",
@@ -2833,43 +2161,19 @@
         "type": "object",
         "properties": {
           "commitHash": {
-            "maxLength": 64,
+            "maxLength": 40,
             "minLength": 7,
-            "pattern": "\\A[0-9a-fA-F]{7,64}\\z",
             "type": "string",
-            "description": "Хэш коммита в Git (SHA-1 или SHA-256)."
+            "description": "Хэш коммита в Git (SHA-1)."
           },
           "commitDate": {
             "type": "string",
-            "description": "Дата и время создания коммита в формате ISO 8601 с обязательным указанием часового пояса (например, 'Z' или '+00:00'). Значения без часового пояса (Unspecified) отклоняются.",
+            "description": "Дата и время создания коммита.",
             "format": "date-time"
           }
         },
         "additionalProperties": false,
         "description": "Данные для регистрации коммита."
-      },
-      "CreateProjectAnalysisDto": {
-        "type": "object",
-        "properties": {
-          "commitId": {
-            "maximum": 2147483647,
-            "minimum": 1,
-            "type": "integer",
-            "description": "Идентификатор коммита. Если не указан совместно с CommitHash, анализируется последний коммит проекта.",
-            "format": "int32",
-            "nullable": true
-          },
-          "commitHash": {
-            "maxLength": 64,
-            "minLength": 7,
-            "pattern": "\\A[0-9a-fA-F]{7,64}\\z",
-            "type": "string",
-            "description": "Полный или короткий Git-хэш коммита (от 7 до 64 шестнадцатеричных символов).",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false,
-        "description": "Данные для запуска задачи анализа на уровне проекта."
       },
       "CreateProjectDto": {
         "required": [
@@ -2928,19 +2232,6 @@
             "type": "integer",
             "description": "Количество пропущенных существующих коммитов.",
             "format": "int32"
-          },
-          "alreadyCurrent": {
-            "type": "boolean",
-            "description": "Флаг, указывающий, что проект уже синхронизирован с текущим HEAD (новых коммитов нет)."
-          },
-          "historyClassification": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/HistoryClassification"
-              }
-            ],
-            "description": "Классификация изменения истории относительно предыдущего чекпоинта (если применимо).",
-            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -2960,19 +2251,6 @@
         },
         "additionalProperties": false,
         "description": "Запрос на сохранение или обновление персонального токена GitHub (PAT)."
-      },
-      "HistoryClassification": {
-        "enum": [
-          "InitialSync",
-          "RepositoryChanged",
-          "BranchSwitch",
-          "FastForward",
-          "NonFastForwardHistory",
-          "IndependentHistory",
-          "InsufficientEvidence"
-        ],
-        "type": "string",
-        "description": "Классификация изменения истории коммитов относительно предыдущей контрольной точки."
       },
       "LoginDto": {
         "required": [
@@ -3018,14 +2296,6 @@
           "instance": {
             "type": "string",
             "nullable": true
-          },
-          "code": {
-            "type": "string",
-            "description": "Код ошибки приложения (из ApiErrorCodes)."
-          },
-          "traceId": {
-            "type": "string",
-            "description": "Уникальный идентификатор запроса для трассировки."
           }
         },
         "additionalProperties": { }
@@ -3040,11 +2310,13 @@
           },
           "name": {
             "type": "string",
-            "description": "Название проекта."
+            "description": "Название проекта.",
+            "nullable": true
           },
           "repoUrl": {
             "type": "string",
-            "description": "URL репозитория проекта на GitHub."
+            "description": "URL репозитория проекта на GitHub.",
+            "nullable": true
           },
           "ownerId": {
             "type": "integer",
@@ -3126,9 +2398,6 @@
         "description": "Данные для обновления профиля пользователя администратором."
       },
       "UpdateUserRoleDto": {
-        "required": [
-          "roleId"
-        ],
         "type": "object",
         "properties": {
           "roleId": {
@@ -3152,7 +2421,8 @@
           },
           "username": {
             "type": "string",
-            "description": "Имя пользователя."
+            "description": "Имя пользователя.",
+            "nullable": true
           },
           "roleId": {
             "type": "integer",
@@ -3161,7 +2431,8 @@
           },
           "roleName": {
             "type": "string",
-            "description": "Название роли пользователя."
+            "description": "Название роли пользователя.",
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -3175,7 +2446,8 @@
             "items": {
               "$ref": "#/components/schemas/UserDto"
             },
-            "description": "Элементы запрошенной страницы."
+            "description": "Элементы запрошенной страницы.",
+            "nullable": true
           },
           "totalCount": {
             "type": "integer",
@@ -3195,50 +2467,6 @@
         },
         "additionalProperties": false,
         "description": "Обобщенный результат постраничной выборки данных."
-      },
-      "ValidationProblemDetails": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "nullable": true
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "detail": {
-            "type": "string",
-            "nullable": true
-          },
-          "instance": {
-            "type": "string",
-            "nullable": true
-          },
-          "errors": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "code": {
-            "type": "string",
-            "description": "Код ошибки приложения (из ApiErrorCodes)."
-          },
-          "traceId": {
-            "type": "string",
-            "description": "Уникальный идентификатор запроса для трассировки."
-          }
-        },
-        "additionalProperties": { }
       }
     },
     "securitySchemes": {
@@ -3267,9 +2495,6 @@
     },
     {
       "name": "Commits"
-    },
-    {
-      "name": "ProjectAnalyses"
     },
     {
       "name": "Projects"
