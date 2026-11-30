@@ -1,6 +1,6 @@
-using NetScope.DatabaseAnalyzer.Runner.Contracts;
+using DatabaseAnalyzer.Runner.Contracts;
 
-namespace NetScope.DatabaseAnalyzer.Runner.Rules;
+namespace DatabaseAnalyzer.Runner.Rules;
 
 /// <summary>
 /// Автономный изолированный движок правил DB01–DB05 для выполнения внутри контейнера.

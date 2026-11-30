@@ -1,4 +1,4 @@
-using NetScope.DatabaseAnalyzer.Runner.Rules;
+﻿using DatabaseAnalyzer.Runner.Rules;
 
 namespace DatabaseAnalyzer.Runner.Tests;
 

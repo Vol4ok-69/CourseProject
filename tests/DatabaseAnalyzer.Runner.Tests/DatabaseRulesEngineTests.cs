@@ -1,5 +1,5 @@
-using NetScope.DatabaseAnalyzer.Runner.Contracts;
-using NetScope.DatabaseAnalyzer.Runner.Rules;
+﻿using DatabaseAnalyzer.Runner.Contracts;
+using DatabaseAnalyzer.Runner.Rules;
 using DatabaseAnalyzer.Contracts;
 using DatabaseAnalyzer.Roslyn;
 using DatabaseAnalyzer.Runner;

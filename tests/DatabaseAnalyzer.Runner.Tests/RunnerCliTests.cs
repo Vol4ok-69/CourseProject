@@ -1,6 +1,6 @@
-using System.Text.Json;
-using NetScope.DatabaseAnalyzer.Runner;
-using NetScope.DatabaseAnalyzer.Runner.Contracts;
+﻿using System.Text.Json;
+using DatabaseAnalyzer.Runner;
+using DatabaseAnalyzer.Runner.Contracts;
 
 namespace DatabaseAnalyzer.Runner.Tests;
 
