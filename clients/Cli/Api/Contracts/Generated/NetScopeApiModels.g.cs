@@ -47,6 +47,9 @@ namespace NetScope.Cli.Api.Contracts
         [System.Text.Json.Serialization.JsonPropertyName("commitId")]
         public int? CommitId { get; set; } = default!;
 
+        /// <summary>
+        /// Текущий статус выполнения анализа.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<AnalysisStatus>))]
         public AnalysisStatus? Status { get; set; } = default!;
@@ -153,6 +156,9 @@ namespace NetScope.Cli.Api.Contracts
         [System.Text.Json.Serialization.JsonPropertyName("message")]
         public string? Message { get; set; } = default!;
 
+        /// <summary>
+        /// Уровень важности замечания.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("severity")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Severity>))]
         public Severity? Severity { get; set; } = default!;
@@ -163,6 +169,9 @@ namespace NetScope.Cli.Api.Contracts
         [System.Text.Json.Serialization.JsonPropertyName("recommendation")]
         public string? Recommendation { get; set; } = default!;
 
+        /// <summary>
+        /// Тип анализатора, сформировавшего результат.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("analyzerType")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<AnalyzerType>))]
         public AnalyzerType? AnalyzerType { get; set; } = default!;
@@ -184,6 +193,103 @@ namespace NetScope.Cli.Api.Contracts
 
         [System.Runtime.Serialization.EnumMember(Value = @"Failed")]
         Failed = 3,
+
+    }
+
+    /// <summary>
+    /// Краткие сведения об анализе проекта в истории анализов (без детальных замечаний проверок).
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AnalysisSummaryDto
+    {
+
+        /// <summary>
+        /// Идентификатор анализа.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int? Id { get; set; } = default!;
+
+        /// <summary>
+        /// Идентификатор коммита, для которого выполнен анализ.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commitId")]
+        public int? CommitId { get; set; } = default!;
+
+        /// <summary>
+        /// Хэш коммита в Git.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commitHash")]
+        public string? CommitHash { get; set; } = default!;
+
+        /// <summary>
+        /// Дата и время создания коммита.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commitDate")]
+        public System.DateTimeOffset? CommitDate { get; set; } = default!;
+
+        /// <summary>
+        /// Текущий статус выполнения анализа.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<AnalysisStatus>))]
+        public AnalysisStatus? Status { get; set; } = default!;
+
+        /// <summary>
+        /// Дата и время создания задачи анализа в очереди.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
+        public System.DateTimeOffset? CreatedAt { get; set; } = default!;
+
+        /// <summary>
+        /// Дата и время фактического начала выполнения анализа.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("startedAt")]
+        public System.DateTimeOffset? StartedAt { get; set; } = default!;
+
+        /// <summary>
+        /// Дата и время завершения анализа.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("completedAt")]
+        public System.DateTimeOffset? CompletedAt { get; set; } = default!;
+
+        /// <summary>
+        /// Сообщение об ошибке при сбое выполнения анализа. Равно null при успешном завершении.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("errorMessage")]
+        public string? ErrorMessage { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Обобщенный результат постраничной выборки данных.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AnalysisSummaryDtoPagedResultDto
+    {
+
+        /// <summary>
+        /// Элементы запрошенной страницы.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        public System.Collections.Generic.ICollection<AnalysisSummaryDto>? Items { get; set; } = default!;
+
+        /// <summary>
+        /// Общее количество записей, удовлетворяющих условиям выборки (до применения пагинации).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("totalCount")]
+        public int? TotalCount { get; set; } = default!;
+
+        /// <summary>
+        /// Фактически примененный номер страницы.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("page")]
+        public int? Page { get; set; } = default!;
+
+        /// <summary>
+        /// Фактически примененный размер страницы.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("pageSize")]
+        public int? PageSize { get; set; } = default!;
 
     }
 
@@ -335,19 +441,44 @@ namespace NetScope.Cli.Api.Contracts
     {
 
         /// <summary>
-        /// Хэш коммита в Git (SHA-1).
+        /// Хэш коммита в Git (SHA-1 или SHA-256).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("commitHash")]
         [System.ComponentModel.DataAnnotations.Required]
-        [System.ComponentModel.DataAnnotations.StringLength(40, MinimumLength = 7)]
+        [System.ComponentModel.DataAnnotations.StringLength(64, MinimumLength = 7)]
+        [System.ComponentModel.DataAnnotations.RegularExpression(@"\A[0-9a-fA-F]{7,64}\z")]
         public string CommitHash { get; set; } = default!;
 
         /// <summary>
-        /// Дата и время создания коммита.
+        /// Дата и время создания коммита в формате ISO 8601 с обязательным указанием часового пояса (например, 'Z' или '+00:00'). Значения без часового пояса (Unspecified) отклоняются.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("commitDate")]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public System.DateTimeOffset CommitDate { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Данные для запуска задачи анализа на уровне проекта.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class CreateProjectAnalysisDto
+    {
+
+        /// <summary>
+        /// Идентификатор коммита. Если не указан совместно с CommitHash, анализируется последний коммит проекта.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commitId")]
+        [System.ComponentModel.DataAnnotations.Range(1, 2147483647)]
+        public int? CommitId { get; set; } = default!;
+
+        /// <summary>
+        /// Полный или короткий Git-хэш коммита (от 7 до 64 шестнадцатеричных символов).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commitHash")]
+        [System.ComponentModel.DataAnnotations.StringLength(64, MinimumLength = 7)]
+        [System.ComponentModel.DataAnnotations.RegularExpression(@"\A[0-9a-fA-F]{7,64}\z")]
+        public string? CommitHash { get; set; } = default!;
 
     }
 
@@ -422,6 +553,19 @@ namespace NetScope.Cli.Api.Contracts
         [System.Text.Json.Serialization.JsonPropertyName("skipped")]
         public int? Skipped { get; set; } = default!;
 
+        /// <summary>
+        /// Флаг, указывающий, что проект уже синхронизирован с текущим HEAD (новых коммитов нет).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("alreadyCurrent")]
+        public bool? AlreadyCurrent { get; set; } = default!;
+
+        /// <summary>
+        /// Классификация изменения истории относительно предыдущего чекпоинта (если применимо).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("historyClassification")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<HistoryClassification>))]
+        public HistoryClassification? HistoryClassification { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -437,6 +581,36 @@ namespace NetScope.Cli.Api.Contracts
         [System.Text.Json.Serialization.JsonPropertyName("token")]
         [System.ComponentModel.DataAnnotations.Required]
         public string Token { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Классификация изменения истории коммитов относительно предыдущей контрольной точки.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum HistoryClassification
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"InitialSync")]
+        InitialSync = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"RepositoryChanged")]
+        RepositoryChanged = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"BranchSwitch")]
+        BranchSwitch = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"FastForward")]
+        FastForward = 3,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"NonFastForwardHistory")]
+        NonFastForwardHistory = 4,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"IndependentHistory")]
+        IndependentHistory = 5,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"InsufficientEvidence")]
+        InsufficientEvidence = 6,
 
     }
 
@@ -481,6 +655,18 @@ namespace NetScope.Cli.Api.Contracts
 
         [System.Text.Json.Serialization.JsonPropertyName("instance")]
         public string? Instance { get; set; } = default!;
+
+        /// <summary>
+        /// Код ошибки приложения (из ApiErrorCodes).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public string? Code { get; set; } = default!;
+
+        /// <summary>
+        /// Уникальный идентификатор запроса для трассировки.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("traceId")]
+        public string? TraceId { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -623,7 +809,7 @@ namespace NetScope.Cli.Api.Contracts
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("roleId")]
         [System.ComponentModel.DataAnnotations.Range(1, 2147483647)]
-        public int? RoleId { get; set; } = default!;
+        public int RoleId { get; set; } = default!;
 
     }
 
@@ -690,6 +876,51 @@ namespace NetScope.Cli.Api.Contracts
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("pageSize")]
         public int? PageSize { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ValidationProblemDetails
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string? Type { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("title")]
+        public string? Title { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public int? Status { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("detail")]
+        public string? Detail { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("instance")]
+        public string? Instance { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("errors")]
+        public System.Collections.Generic.IDictionary<string, System.Collections.Generic.ICollection<string>>? Errors { get; set; } = default!;
+
+        /// <summary>
+        /// Код ошибки приложения (из ApiErrorCodes).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public string? Code { get; set; } = default!;
+
+        /// <summary>
+        /// Уникальный идентификатор запроса для трассировки.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("traceId")]
+        public string? TraceId { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
 
     }
 
