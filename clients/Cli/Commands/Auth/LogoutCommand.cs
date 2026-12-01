@@ -13,7 +13,7 @@ public sealed class LogoutCommand : AsyncCommand<AuthCommandSettings>
     {
     }
 
-    public LogoutCommand(ITokenStore tokenStore)
+    internal LogoutCommand(ITokenStore tokenStore)
     {
         _tokenStore = tokenStore;
     }

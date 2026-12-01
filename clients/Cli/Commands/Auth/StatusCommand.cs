@@ -17,7 +17,7 @@ public sealed class StatusCommand : AsyncCommand<AuthCommandSettings>
     {
     }
 
-    public StatusCommand(CliApiClientFactory clientFactory)
+    internal StatusCommand(CliApiClientFactory clientFactory)
     {
         _clientFactory = clientFactory;
     }

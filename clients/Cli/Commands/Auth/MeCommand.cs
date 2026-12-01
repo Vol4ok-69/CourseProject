@@ -18,7 +18,7 @@ public sealed class MeCommand : AsyncCommand<AuthCommandSettings>
     {
     }
 
-    public MeCommand(CliApiClientFactory clientFactory)
+    internal MeCommand(CliApiClientFactory clientFactory)
     {
         _clientFactory = clientFactory;
     }

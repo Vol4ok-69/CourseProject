@@ -19,7 +19,7 @@ public sealed class GitHubDisconnectCommand : AsyncCommand<GitHubDisconnectComma
     {
     }
 
-    public GitHubDisconnectCommand(CliApiClientFactory clientFactory, IAnsiConsole? console = null)
+    internal GitHubDisconnectCommand(CliApiClientFactory clientFactory, IAnsiConsole? console = null)
     {
         _clientFactory = clientFactory;
         _console = console;

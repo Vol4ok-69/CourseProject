@@ -28,7 +28,7 @@ public sealed class LoginCommand : AsyncCommand<LoginCommandSettings>
     {
     }
 
-    public LoginCommand(
+    internal LoginCommand(
         ITokenStore tokenStore,
         CliApiClientFactory? clientFactory = null,
         IAnsiConsole? console = null,

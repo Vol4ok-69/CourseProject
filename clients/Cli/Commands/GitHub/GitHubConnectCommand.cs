@@ -21,7 +21,7 @@ public sealed class GitHubConnectCommand : AsyncCommand<GitHubCommandSettings>
     {
     }
 
-    public GitHubConnectCommand(CliApiClientFactory clientFactory, IAnsiConsole? console = null)
+    internal GitHubConnectCommand(CliApiClientFactory clientFactory, IAnsiConsole? console = null)
     {
         _clientFactory = clientFactory;
         _console = console;

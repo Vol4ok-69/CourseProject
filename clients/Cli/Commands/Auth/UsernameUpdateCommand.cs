@@ -26,7 +26,7 @@ public sealed class UsernameUpdateCommand : AsyncCommand<UsernameUpdateCommandSe
     {
     }
 
-    public UsernameUpdateCommand(ITokenStore tokenStore, CliApiClientFactory? clientFactory = null)
+    internal UsernameUpdateCommand(ITokenStore tokenStore, CliApiClientFactory? clientFactory = null)
     {
         _tokenStore = tokenStore;
         _clientFactory = clientFactory ?? new CliApiClientFactory(tokenStore);

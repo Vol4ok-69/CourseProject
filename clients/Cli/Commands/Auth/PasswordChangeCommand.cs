@@ -23,7 +23,7 @@ public sealed class PasswordChangeCommand : AsyncCommand<AuthPasswordCommandSett
     {
     }
 
-    public PasswordChangeCommand(
+    internal PasswordChangeCommand(
         ITokenStore tokenStore,
         CliApiClientFactory? clientFactory = null,
         IAnsiConsole? console = null,

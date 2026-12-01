@@ -17,7 +17,7 @@ public sealed class GitHubStatusCommand : AsyncCommand<GitHubCommandSettings>
     {
     }
 
-    public GitHubStatusCommand(CliApiClientFactory clientFactory)
+    internal GitHubStatusCommand(CliApiClientFactory clientFactory)
     {
         _clientFactory = clientFactory;
     }

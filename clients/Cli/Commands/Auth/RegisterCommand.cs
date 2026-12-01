@@ -22,7 +22,7 @@ public sealed class RegisterCommand : AsyncCommand<AuthPasswordCommandSettings>
     {
     }
 
-    public RegisterCommand(
+    internal RegisterCommand(
         ITokenStore tokenStore,
         CliApiClientFactory? clientFactory = null,
         IAnsiConsole? console = null,
