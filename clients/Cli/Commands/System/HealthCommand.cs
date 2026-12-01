@@ -1,8 +1,8 @@
-﻿
-using NetScope.Cli.Api.Http;
+﻿using NetScope.Cli.Api.Http;
 using NetScope.Cli.Common;
 using NetScope.Cli.Configuration;
 using Spectre.Console.Cli;
+using System.Net;
 using System.Text.Json;
 
 namespace NetScope.Cli.Commands.System;
@@ -11,22 +11,18 @@ public sealed class HealthCommand : AsyncCommand<HealthCommandSettings>
 {
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
 
-    public override async Task<int> ExecuteAsync(CommandContext context, HealthCommandSettings settings, CancellationToken cancellationToken)
+    public override async Task<int> ExecuteAsync(
+        CommandContext context,
+        HealthCommandSettings settings,
+        CancellationToken cancellationToken)
     {
-        if (!ConfigurationLoader.TryLoad(
-                settings.ApiUrl,
-                settings.OutputFormat,
-                out var configuration,
-                out var configurationError))
+        if (!ConfigurationLoader.TryLoad(settings.ApiUrl, settings.OutputFormat, out var configuration, out var configurationError))
         {
             Console.Error.WriteLine(configurationError);
             return ExitCodes.InvalidArguments;
         }
 
-        if (!ApiUrlResolver.TryResolve(
-                configuration.Api.BaseUrl,
-                out var baseUri,
-                out var urlError))
+        if (!ApiUrlResolver.TryResolve(configuration.Api.BaseUrl, out var baseUri, out var urlError))
         {
             Console.Error.WriteLine(urlError);
             return ExitCodes.InvalidArguments;
@@ -34,18 +30,18 @@ public sealed class HealthCommand : AsyncCommand<HealthCommandSettings>
 
         var healthUri = ApiUrlResolver.CreateHealthUri(baseUri!);
 
-        using var httpClient = new HttpClient
-        {
-            Timeout = RequestTimeout
-        };
+        using var httpClient = ApiClientFactory.Create(baseUri!, RequestTimeout);
+        var apiClient = new ApiClient(httpClient);
 
         try
         {
-            using var response = await httpClient.GetAsync(healthUri, cancellationToken);
+            var response = await apiClient.SendAsync<string>(HttpMethod.Get, healthUri.AbsoluteUri, cancellationToken: cancellationToken);
 
-            var isHealthy = response.StatusCode == global::System.Net.HttpStatusCode.OK;
+            var isHealthy = response.IsSuccess && response.StatusCode == HttpStatusCode.OK;
 
-            WriteResult(configuration.Output.Format, isHealthy, (int)response.StatusCode, response.ReasonPhrase);
+            var message = response.Error?.GetMessage() ?? response.Data;
+
+            WriteResult(configuration.Output.Format, isHealthy, (int)response.StatusCode, message);
 
             return isHealthy ? ExitCodes.Success : ExitCodes.ApiError;
         }
@@ -55,15 +51,15 @@ public sealed class HealthCommand : AsyncCommand<HealthCommandSettings>
 
             return ExitCodes.ApiError;
         }
-        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return ExitCodes.Interrupted;
+        }
+        catch (OperationCanceledException)
         {
             WriteResult(configuration.Output.Format, false, null, $"API request timed out after {RequestTimeout.TotalSeconds} seconds.");
 
             return ExitCodes.ApiError;
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            return ExitCodes.Interrupted;
         }
     }
 
