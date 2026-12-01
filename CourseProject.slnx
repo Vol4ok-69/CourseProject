@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/clients/" />
+  <Folder Name="/clients/Cli/">
+    <Project Path="clients/Cli/NetScope.Cli.csproj" />
+  </Folder>
   <Folder Name="/src/" />
   <Folder Name="/src/Analyzers/">
     <Project Path="src/Analyzers/CSharp/CSharpAnalyzer.csproj" />
