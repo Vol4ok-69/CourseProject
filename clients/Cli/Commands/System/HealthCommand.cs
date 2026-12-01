@@ -1,7 +1,9 @@
 ﻿
 using NetScope.Cli.Api.Http;
 using NetScope.Cli.Common;
+using NetScope.Cli.Configuration;
 using Spectre.Console.Cli;
+using System.Text.Json;
 
 namespace NetScope.Cli.Commands.System;
 
@@ -11,9 +13,22 @@ public sealed class HealthCommand : AsyncCommand<HealthCommandSettings>
 
     public override async Task<int> ExecuteAsync(CommandContext context, HealthCommandSettings settings, CancellationToken cancellationToken)
     {
-        if (!ApiUrlResolver.TryResolve(settings.ApiUrl, out var baseUri, out var error))
+        if (!ConfigurationLoader.TryLoad(
+                settings.ApiUrl,
+                settings.OutputFormat,
+                out var configuration,
+                out var configurationError))
         {
-            Console.Error.WriteLine(error);
+            Console.Error.WriteLine(configurationError);
+            return ExitCodes.InvalidArguments;
+        }
+
+        if (!ApiUrlResolver.TryResolve(
+                configuration.Api.BaseUrl,
+                out var baseUri,
+                out var urlError))
+        {
+            Console.Error.WriteLine(urlError);
             return ExitCodes.InvalidArguments;
         }
 
@@ -28,25 +43,21 @@ public sealed class HealthCommand : AsyncCommand<HealthCommandSettings>
         {
             using var response = await httpClient.GetAsync(healthUri, cancellationToken);
 
-            if (response.StatusCode == global::System.Net.HttpStatusCode.OK)
-            {
-                Console.WriteLine($"API is healthy (HTTP {(int)response.StatusCode}).");
+            var isHealthy = response.StatusCode == global::System.Net.HttpStatusCode.OK;
 
-                return ExitCodes.Success;
-            }
+            WriteResult(configuration.Output.Format, isHealthy, (int)response.StatusCode, response.ReasonPhrase);
 
-            Console.Error.WriteLine($"API health check failed: HTTP {(int)response.StatusCode} ({response.ReasonPhrase}).");
-
-            return ExitCodes.ApiError;
+            return isHealthy ? ExitCodes.Success : ExitCodes.ApiError;
         }
         catch (HttpRequestException exception)
         {
-            Console.Error.WriteLine($"API request failed: {exception.Message}");
+            WriteResult(configuration.Output.Format, false, null, exception.Message);
+
             return ExitCodes.ApiError;
         }
         catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            Console.Error.WriteLine($"API request timed out after {RequestTimeout.TotalSeconds} seconds.");
+            WriteResult(configuration.Output.Format, false, null, $"API request timed out after {RequestTimeout.TotalSeconds} seconds.");
 
             return ExitCodes.ApiError;
         }
@@ -54,5 +65,31 @@ public sealed class HealthCommand : AsyncCommand<HealthCommandSettings>
         {
             return ExitCodes.Interrupted;
         }
+    }
+
+    private static void WriteResult(string outputFormat, bool isHealthy, int? statusCode, string? message)
+    {
+        if (outputFormat == "json")
+        {
+            var result = new
+            {
+                status = isHealthy ? "healthy" : "unhealthy",
+                statusCode,
+                message
+            };
+
+            Console.WriteLine(JsonSerializer.Serialize(result));
+            return;
+        }
+
+        if (isHealthy)
+        {
+            Console.WriteLine($"API is healthy (HTTP {statusCode}).");
+            return;
+        }
+
+        Console.Error.WriteLine(statusCode is null
+            ? $"API request failed: {message}"
+            : $"API health check failed: HTTP {statusCode} ({message}).");
     }
 }

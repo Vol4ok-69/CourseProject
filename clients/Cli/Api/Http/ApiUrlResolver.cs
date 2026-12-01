@@ -1,23 +1,20 @@
+
 namespace NetScope.Cli.Api.Http;
 
 public static class ApiUrlResolver
 {
-    private const string EnvironmentVariableName = "NETSCOPE_API_BASE_URL";
-
-    public static bool TryResolve(string? commandLineValue, out Uri? baseUri, out string? error)
+    public static bool TryResolve(string? value, out Uri? baseUri, out string? error)
     {
         baseUri = null;
         error = null;
 
-        var value = !string.IsNullOrWhiteSpace(commandLineValue)
-            ? commandLineValue
-            : Environment.GetEnvironmentVariable(EnvironmentVariableName);
-
         if (string.IsNullOrWhiteSpace(value))
         {
-            error = "API URL is not configured. Specify --api-url or set NETSCOPE_API_BASE_URL.";
+            error = "API URL is not configured. Specify --api-url or configure NETSCOPE_API_BASE_URL.";
             return false;
         }
+
+        value = value.Trim();
 
         if (!Uri.TryCreate(value, UriKind.Absolute, out var uri))
         {
@@ -25,9 +22,9 @@ public static class ApiUrlResolver
             return false;
         }
 
-        if (uri.Scheme is not ("http" or "https"))
+        if (uri.Scheme is not ("http" or "https") || string.IsNullOrWhiteSpace(uri.Host))
         {
-            error = "API URL must use HTTP or HTTPS.";
+            error = "API URL must be a valid HTTP or HTTPS URL.";
             return false;
         }
 

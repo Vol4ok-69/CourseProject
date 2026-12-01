@@ -1,9 +1,7 @@
-using Spectre.Console.Cli;
+using NetScope.Cli.Commands;
 
 namespace NetScope.Cli.Commands.System;
 
-public sealed class HealthCommandSettings : CommandSettings
+public sealed class HealthCommandSettings : CliCommandSettings
 {
-    [CommandOption("--api-url <URL>")]
-    public string? ApiUrl { get; set; }
 }
