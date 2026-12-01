@@ -1,4 +1,5 @@
 ﻿using NetScope.Cli.Commands.Auth;
+using NetScope.Cli.Commands.GitHub;
 using NetScope.Cli.Commands.System;
 using Spectre.Console.Cli;
 
@@ -52,6 +53,24 @@ app.Configure(config =>
             passwordBranch.AddCommand<PasswordChangeCommand>("change")
                 .WithDescription("Changes the current user's password.");
         });
+    });
+
+    config.AddBranch("github", branch =>
+    {
+        branch.SetDescription("Manage GitHub integration.");
+
+        branch.AddCommand<GitHubStatusCommand>("status")
+            .WithDescription("Displays current GitHub integration status.");
+
+        branch.AddCommand<GitHubConnectCommand>("connect")
+            .WithDescription(
+                "Connects a GitHub Fine-grained PAT (entered hidden interactively).\n" +
+                "Create at: https://github.com/settings/personal-access-tokens/new\n" +
+                "Select Resource owner and 'Only select repositories'.\n" +
+                "Required permissions: Contents (Read-only), Metadata (Read-only). Other permissions are not needed.");
+
+        branch.AddCommand<GitHubDisconnectCommand>("disconnect")
+            .WithDescription("Disconnects the GitHub integration.");
     });
 });
 
