@@ -301,6 +301,23 @@ public async Task<IReadOnlyList<AnalyzerFinding>> AnalyzeAsync(AnalyzerContext c
 Не сообщай, что сборка или тесты прошли, если они фактически не
 запускались. Приводи реальный результат, а не ожидаемый.
 
+Запуск Cli производи через вызов netscope:
+```powershell
+netscope --help
+
+netscope --version
+```
+
+В `C:/Utils/`, добавленной в Path, есть файл `netscope.cmd`, который обращается к clients\Cli\bin\Debug\net10.0\NetScope.Cli.exe.
+```cmd
+@echo off
+"C:\Users\ivank\Desktop\Uceba\Projects\CourseProject\clients\Cli\bin\Debug\net10.0\NetScope.Cli.exe" %*
+```
+
+так что для проверки Cli выполняй:
+1. Сборку `clients\Cli\NetScope.Cli.csproj`;
+2. Запуск cli через `netscope [ОПЦИИ]`
+
 ## 10. Проблемы, неоднозначности и блокирующие решения
 
 Если задача неоднозначна, требования противоречат друг другу или для
