@@ -55,6 +55,7 @@ dumps/
 !TD-007-Technical-Investigation-Review.md
 *test*.ps1
 !tests/test_all.ps1
+!tests/test_cli.ps1
 
 # Generated diagrams
 *.drawio.bkp
