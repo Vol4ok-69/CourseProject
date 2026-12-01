@@ -8,6 +8,7 @@ $ErrorActionPreference = "Stop"
 
 $script:Passed = 0
 $script:Failed = 0
+$script:Skipped = 0
 $script:NetscopeCommand = $null
 
 function Write-TestResult {
@@ -32,6 +33,22 @@ function Write-TestResult {
         if (-not [string]::IsNullOrWhiteSpace($Details)) {
             Write-Host "       $Details" -ForegroundColor DarkRed
         }
+    }
+}
+
+function Write-TestSkipped {
+    param(
+        [Parameter(Mandatory)]
+        [string]$Name,
+
+        [string]$Reason
+    )
+
+    $script:Skipped++
+    Write-Host "[SKIP] $Name" -ForegroundColor Yellow
+
+    if (-not [string]::IsNullOrWhiteSpace($Reason)) {
+        Write-Host "       $Reason" -ForegroundColor DarkYellow
     }
 }
 
@@ -146,9 +163,57 @@ Write-Host "NetScope CLI checks" -ForegroundColor Cyan
 Write-Host "API URL: $ApiUrl"
 Write-Host ""
 
+function Import-DotEnv {
+    param(
+        [Parameter(Mandatory)]
+        [string]$Path
+    )
+
+    $values = @{}
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        return $values
+    }
+
+    foreach ($rawLine in [System.IO.File]::ReadAllLines($Path)) {
+        $line = $rawLine.Trim()
+
+        if ([string]::IsNullOrWhiteSpace($line) -or $line.StartsWith("#")) {
+            continue
+        }
+
+        $separatorIndex = $line.IndexOf("=")
+        if ($separatorIndex -le 0) {
+            continue
+        }
+
+        $key = $line.Substring(0, $separatorIndex).Trim()
+        $value = $line.Substring($separatorIndex + 1).Trim()
+
+        if (($value.StartsWith('"') -and $value.EndsWith('"')) -or
+            ($value.StartsWith("'") -and $value.EndsWith("'"))) {
+            if ($value.Length -ge 2) {
+                $value = $value.Substring(1, $value.Length - 2)
+            }
+        }
+
+        $existingEnv = [Environment]::GetEnvironmentVariable($key)
+        if (-not [string]::IsNullOrEmpty($existingEnv)) {
+            $values[$key] = $existingEnv
+        }
+        else {
+            $values[$key] = $value
+        }
+    }
+
+    return $values
+}
+
 # Expected location: <repository-root>/tests/test_cli.ps1.
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $cliProject = Join-Path $repositoryRoot "clients/Cli/NetScope.Cli.csproj"
+$dotEnvPath = Join-Path $repositoryRoot ".env"
+$dotEnvConfig = Import-DotEnv -Path $dotEnvPath
 
 if (-not (Test-Path -LiteralPath $cliProject -PathType Leaf)) {
     throw "CLI project was not found: $cliProject"
@@ -222,10 +287,143 @@ Assert-Command `
     -Arguments @("system", "health", "--api-url", "http://127.0.0.1:1", "--output", "table") `
     -ExpectedExitCode 7
 
+# Build freshness: direct DLL vs PATH wrapper.
+$cliDll = Join-Path $repositoryRoot "clients/Cli/bin/Debug/net10.0/NetScope.Cli.dll"
+if (Test-Path -LiteralPath $cliDll -PathType Leaf) {
+    $dllOutput = & dotnet $cliDll auth login --help 2>&1
+    $dllSuccess = ($LASTEXITCODE -eq 0) -and (($dllOutput | Out-String) -match "--password-stdin")
+    Write-TestResult -Name "Fresh DLL resolves auth login ($cliDll)" -Success $dllSuccess -Details "ExitCode: $LASTEXITCODE"
+}
+else {
+    Write-TestResult -Name "Fresh DLL exists ($cliDll)" -Success $false -Details "File not found."
+}
+
+Assert-Command `
+    -Name "PATH wrapper resolves auth login ($($script:NetscopeCommand.Source))" `
+    -Arguments @("auth", "login", "--help") `
+    -ExpectedExitCode 0 `
+    -ExpectedText "--password-stdin"
+
+# Auth help checks.
+Assert-Command -Name "Auth help" -Arguments @("auth", "--help") -ExpectedExitCode 0 -ExpectedText "login"
+Assert-Command -Name "Auth register help" -Arguments @("auth", "register", "--help") -ExpectedExitCode 0 -ExpectedText "--password-stdin"
+Assert-Command -Name "Auth login help" -Arguments @("auth", "login", "--help") -ExpectedExitCode 0 -ExpectedText "--password-stdin"
+Assert-Command -Name "Auth logout help" -Arguments @("auth", "logout", "--help") -ExpectedExitCode 0 -ExpectedText "--api-url"
+Assert-Command -Name "Auth status help" -Arguments @("auth", "status", "--help") -ExpectedExitCode 0 -ExpectedText "--api-url"
+Assert-Command -Name "Auth me help" -Arguments @("auth", "me", "--help") -ExpectedExitCode 0 -ExpectedText "--output"
+Assert-Command -Name "Auth username update help" -Arguments @("auth", "username", "update", "--help") -ExpectedExitCode 0 -ExpectedText "<USERNAME>"
+Assert-Command -Name "Auth password change help" -Arguments @("auth", "password", "change", "--help") -ExpectedExitCode 0 -ExpectedText "--password-stdin"
+
+# GitHub help checks.
+Assert-Command -Name "GitHub help" -Arguments @("github", "--help") -ExpectedExitCode 0 -ExpectedText "status"
+Assert-Command -Name "GitHub help lists connect" -Arguments @("github", "--help") -ExpectedExitCode 0 -ExpectedText "connect"
+Assert-Command -Name "GitHub help lists disconnect" -Arguments @("github", "--help") -ExpectedExitCode 0 -ExpectedText "disconnect"
+Assert-Command -Name "GitHub status help" -Arguments @("github", "status", "--help") -ExpectedExitCode 0 -ExpectedText "--output"
+Assert-Command -Name "GitHub connect help" -Arguments @("github", "connect", "--help") -ExpectedExitCode 0 -ExpectedText "https://github.com/settings/personal-access-tokens/new"
+Assert-Command -Name "GitHub connect help mentions Resource owner" -Arguments @("github", "connect", "--help") -ExpectedExitCode 0 -ExpectedText "Resource owner"
+Assert-Command -Name "GitHub connect help mentions Only select repositories" -Arguments @("github", "connect", "--help") -ExpectedExitCode 0 -ExpectedText "Only select repositories"
+Assert-Command -Name "GitHub connect help mentions Contents (Read-only)" -Arguments @("github", "connect", "--help") -ExpectedExitCode 0 -ExpectedText "Contents (Read-only)"
+Assert-Command -Name "GitHub connect help mentions Metadata (Read-only)" -Arguments @("github", "connect", "--help") -ExpectedExitCode 0 -ExpectedText "Metadata (Read-only)"
+Assert-Command -Name "GitHub disconnect help" -Arguments @("github", "disconnect", "--help") -ExpectedExitCode 0 -ExpectedText "--yes"
+
+# GitHub unavailable API check (if authenticated or unauthenticated, should not succeed).
+$ghUnavail = Invoke-Netscope -Arguments @("github", "status", "--api-url", "http://127.0.0.1:1")
+Write-TestResult -Name "GitHub status unavailable API fails safely" -Success ($ghUnavail.ExitCode -ne 0) -Details "ExitCode: $($ghUnavail.ExitCode)"
+
+# Authentication integration checks (from .env).
+$adminUser = $dotEnvConfig["API_ADMIN_USERNAME"]
+$adminPass = $dotEnvConfig["API_ADMIN_PASSWORD"]
+$gitHubPat = $dotEnvConfig["GITHUB_PAT"]
+
+$healthCheck = Invoke-Netscope -Arguments @("system", "health", "--api-url", $ApiUrl, "--output", "json")
+$apiAvailable = $healthCheck.ExitCode -eq 0
+$authSucceeded = $false
+
+if (-not $apiAvailable) {
+    Write-TestSkipped -Name "Authentication integration checks" -Reason "API is not available at $ApiUrl."
+    Write-TestSkipped -Name "GitHub read-only integration checks" -Reason "API is not available at $ApiUrl."
+}
+elseif ([string]::IsNullOrWhiteSpace($adminUser) -or [string]::IsNullOrWhiteSpace($adminPass)) {
+    Write-TestSkipped -Name "Authentication integration checks" -Reason "API_ADMIN_USERNAME or API_ADMIN_PASSWORD is not set in .env."
+    Write-TestSkipped -Name "GitHub read-only integration checks" -Reason "Authentication credentials are not configured."
+}
+else {
+    $prevPref = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $loginOut = $adminPass | & $script:NetscopeCommand.Source auth login $adminUser --password-stdin --api-url $ApiUrl 2>&1
+        $loginExit = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $prevPref
+    }
+    $loginText = ($loginOut | Out-String)
+    $authSucceeded = ($loginExit -eq 0) -and (-not $loginText.Contains($adminPass))
+    Write-TestResult -Name "Auth login with --password-stdin" -Success $authSucceeded -Details "ExitCode: $loginExit"
+
+    Assert-Command -Name "Auth status succeeds" -Arguments @("auth", "status", "--api-url", $ApiUrl) -ExpectedExitCode 0 -ExpectedText "Authenticated as"
+    Assert-Command -Name "Auth me returns JSON" -Arguments @("auth", "me", "--api-url", $ApiUrl, "--output", "json") -ExpectedExitCode 0 -ExpectedText $adminUser
+
+    $prevPref = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $badLoginOut = "invalid-password-marker" | & $script:NetscopeCommand.Source auth login $adminUser --password-stdin --api-url $ApiUrl 2>&1
+        $badLoginExit = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $prevPref
+    }
+    Write-TestResult -Name "Auth login rejects invalid credentials" -Success ($badLoginExit -eq 3 -and -not ($badLoginOut | Out-String).Contains("invalid-password-marker")) -Details "ExitCode: $badLoginExit"
+
+    if ($authSucceeded) {
+        Assert-Command -Name "GitHub status table succeeds" -Arguments @("github", "status", "--api-url", $ApiUrl, "--output", "table") -ExpectedExitCode 0 -ExpectedText "GitHub integration"
+
+        $ghJsonRes = Invoke-Netscope -Arguments @("github", "status", "--api-url", $ApiUrl, "--output", "json")
+        $ghJsonOk = $false
+        if ($ghJsonRes.ExitCode -eq 0) {
+            try {
+                $ghObj = $ghJsonRes.StdOut | ConvertFrom-Json -ErrorAction Stop
+                $ghJsonOk = ($null -ne $ghObj.PSObject.Properties["isConnected"]) -and
+                            ($null -ne $ghObj.PSObject.Properties["gitHubUsername"]) -and
+                            ($null -ne $ghObj.PSObject.Properties["connectedAt"])
+            }
+            catch { $ghJsonOk = $false }
+        }
+        Write-TestResult -Name "GitHub status JSON structure" -Success $ghJsonOk -Details "ExitCode: $($ghJsonRes.ExitCode)"
+    }
+    else {
+        Write-TestSkipped -Name "GitHub read-only integration checks" -Reason "Authentication failed."
+    }
+}
+
+# GitHub mutation checks.
+if (-not $apiAvailable -or -not $authSucceeded) {
+    Write-TestSkipped -Name "GitHub mutation checks (connect/disconnect)" -Reason "API is unavailable or authentication did not succeed."
+}
+else {
+    $preStatus = Invoke-Netscope -Arguments @("github", "status", "--api-url", $ApiUrl, "--output", "json")
+    if ($preStatus.ExitCode -ne 0) {
+        Write-TestSkipped -Name "GitHub mutation checks (connect/disconnect)" -Reason "Unable to query current GitHub status (ExitCode: $($preStatus.ExitCode))."
+    }
+    else {
+        $preObj = $preStatus.StdOut | ConvertFrom-Json -ErrorAction SilentlyContinue
+        if ($null -ne $preObj -and $preObj.isConnected -eq $true) {
+            Write-TestSkipped -Name "GitHub mutation checks (connect/disconnect)" -Reason "GitHub integration is already connected; refusing to overwrite or disconnect existing user integration."
+        }
+        elseif ([string]::IsNullOrWhiteSpace($gitHubPat)) {
+            Write-TestSkipped -Name "GitHub mutation checks (connect/disconnect)" -Reason "GITHUB_PAT is not set in .env."
+        }
+        else {
+            Write-TestSkipped -Name "GitHub mutation checks (connect/disconnect)" -Reason "github connect requires interactive hidden input (Spectre.Console Secret prompt); cannot automate safely without changing CLI contract."
+        }
+    }
+}
+
 Write-Host ""
 Write-Host "----------------------------------------"
-Write-Host "Passed: $script:Passed" -ForegroundColor Green
-Write-Host "Failed: $script:Failed" -ForegroundColor $(if ($script:Failed -eq 0) { "Green" } else { "Red" })
+Write-Host "Passed:  $script:Passed" -ForegroundColor Green
+Write-Host "Failed:  $script:Failed" -ForegroundColor $(if ($script:Failed -eq 0) { "Green" } else { "Red" })
+Write-Host "Skipped: $script:Skipped" -ForegroundColor Yellow
 Write-Host "----------------------------------------"
 
 if ($script:Failed -gt 0) {
