@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.Globalization;
+using System.Net;
 
 namespace NetScope.Cli.Api.Http;
 
@@ -27,13 +28,45 @@ public sealed class ApiError
     public string GetMessage()
     {
         var statusCode = (int)StatusCode;
+        var baseMessage = IsSafeApiCode(Code)
+            ? $"API request failed (HTTP {statusCode}, code {Code})."
+            : $"API request failed (HTTP {statusCode}).";
 
-        if (IsSafeApiCode(Code))
+        if (StatusCode == HttpStatusCode.TooManyRequests &&
+            TryFormatRetryAfter(RetryAfter, out var retryHint))
         {
-            return $"API request failed (HTTP {statusCode}, code {Code}).";
+            return $"{baseMessage} {retryHint}";
         }
 
-        return $"API request failed (HTTP {statusCode}).";
+        return baseMessage;
+    }
+
+    private static bool TryFormatRetryAfter(string? retryAfter, out string retryHint)
+    {
+        retryHint = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(retryAfter))
+        {
+            return false;
+        }
+
+        var trimmed = retryAfter.Trim();
+
+        if (int.TryParse(trimmed, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds) && seconds >= 0)
+        {
+            retryHint = seconds == 1
+                ? "Retry after 1 second."
+                : $"Retry after {seconds} seconds.";
+            return true;
+        }
+
+        if (DateTimeOffset.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var retryAt))
+        {
+            retryHint = $"Retry after {retryAt:yyyy-MM-dd HH:mm:ss} UTC.";
+            return true;
+        }
+
+        return false;
     }
 
     private static bool IsSafeApiCode(string? code)

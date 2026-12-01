@@ -69,6 +69,12 @@ public static class PasswordInput
                     "Standard input must contain two non-empty lines: current password followed by new password.");
             }
 
+            if (reader.ReadLine() is not null)
+            {
+                return PasswordChangeInputResult.Failure(
+                    "Standard input must contain exactly two lines: current password followed by new password.");
+            }
+
             return PasswordChangeInputResult.Success(currentPassword, newPassword);
         }
 

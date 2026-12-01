@@ -36,6 +36,22 @@ app.Configure(config =>
 
         branch.AddCommand<MeCommand>("me")
             .WithDescription("Displays the current authenticated user.");
+
+        branch.AddBranch("username", usernameBranch =>
+        {
+            usernameBranch.SetDescription("Manage username.");
+
+            usernameBranch.AddCommand<UsernameUpdateCommand>("update")
+                .WithDescription("Updates the current user's username.");
+        });
+
+        branch.AddBranch("password", passwordBranch =>
+        {
+            passwordBranch.SetDescription("Manage password.");
+
+            passwordBranch.AddCommand<PasswordChangeCommand>("change")
+                .WithDescription("Changes the current user's password.");
+        });
     });
 });
 
