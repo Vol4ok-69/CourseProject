@@ -26,16 +26,31 @@ public sealed class ApiError
 
     public string GetMessage()
     {
-        if (!string.IsNullOrWhiteSpace(Detail))
+        var statusCode = (int)StatusCode;
+
+        if (IsSafeApiCode(Code))
         {
-            return Detail;
+            return $"API request failed (HTTP {statusCode}, code {Code}).";
         }
 
-        if (!string.IsNullOrWhiteSpace(Title))
+        return $"API request failed (HTTP {statusCode}).";
+    }
+
+    private static bool IsSafeApiCode(string? code)
+    {
+        if (string.IsNullOrEmpty(code) || code.Length > 64)
         {
-            return Title;
+            return false;
         }
 
-        return $"API request failed with HTTP {(int)StatusCode}.";
+        foreach (var ch in code)
+        {
+            if (ch is not ((>= 'A' and <= 'Z') or (>= '0' and <= '9') or '_'))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

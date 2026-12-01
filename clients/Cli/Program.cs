@@ -1,4 +1,5 @@
-﻿using NetScope.Cli.Commands.System;
+﻿using NetScope.Cli.Commands.Auth;
+using NetScope.Cli.Commands.System;
 using Spectre.Console.Cli;
 
 var app = new CommandApp();
@@ -15,6 +16,26 @@ app.Configure(config =>
 
         branch.AddCommand<HealthCommand>("health")
             .WithDescription("Checks API availability and health.");
+    });
+
+    config.AddBranch("auth", branch =>
+    {
+        branch.SetDescription("Authentication and session management.");
+
+        branch.AddCommand<RegisterCommand>("register")
+            .WithDescription("Registers a new user account and signs in.");
+
+        branch.AddCommand<LoginCommand>("login")
+            .WithDescription("Signs in with username and password.");
+
+        branch.AddCommand<LogoutCommand>("logout")
+            .WithDescription("Signs out and clears the local session.");
+
+        branch.AddCommand<StatusCommand>("status")
+            .WithDescription("Checks current authentication status.");
+
+        branch.AddCommand<MeCommand>("me")
+            .WithDescription("Displays the current authenticated user.");
     });
 });
 

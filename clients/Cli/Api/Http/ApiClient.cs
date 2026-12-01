@@ -74,8 +74,11 @@ public sealed class ApiClient
 
         if (!IsJsonContent(responseContentType))
         {
-            throw new InvalidOperationException($"API returned an unsupported content type: " +
-                $"{responseContentType?.MediaType ?? "unknown"}.");
+            return ApiResponse<TResponse>.Failure(new ApiError
+            {
+                StatusCode = response.StatusCode,
+                Code = "UNSUPPORTED_CONTENT_TYPE"
+            });
         }
 
         var data = JsonSerializer.Deserialize<TResponse>(responseContent, JsonOptions);
