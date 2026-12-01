@@ -361,9 +361,6 @@ else {
     $authSucceeded = ($loginExit -eq 0) -and (-not $loginText.Contains($adminPass))
     Write-TestResult -Name "Auth login with --password-stdin" -Success $authSucceeded -Details "ExitCode: $loginExit"
 
-    Assert-Command -Name "Auth status succeeds" -Arguments @("auth", "status", "--api-url", $ApiUrl) -ExpectedExitCode 0 -ExpectedText "Authenticated as"
-    Assert-Command -Name "Auth me returns JSON" -Arguments @("auth", "me", "--api-url", $ApiUrl, "--output", "json") -ExpectedExitCode 0 -ExpectedText $adminUser
-
     $prevPref = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
@@ -376,6 +373,9 @@ else {
     Write-TestResult -Name "Auth login rejects invalid credentials" -Success ($badLoginExit -eq 3 -and -not ($badLoginOut | Out-String).Contains("invalid-password-marker")) -Details "ExitCode: $badLoginExit"
 
     if ($authSucceeded) {
+        Assert-Command -Name "Auth status succeeds" -Arguments @("auth", "status", "--api-url", $ApiUrl) -ExpectedExitCode 0 -ExpectedText "Authenticated as"
+        Assert-Command -Name "Auth me returns JSON" -Arguments @("auth", "me", "--api-url", $ApiUrl, "--output", "json") -ExpectedExitCode 0 -ExpectedText $adminUser
+
         Assert-Command -Name "GitHub status table succeeds" -Arguments @("github", "status", "--api-url", $ApiUrl, "--output", "table") -ExpectedExitCode 0 -ExpectedText "GitHub integration"
 
         $ghJsonRes = Invoke-Netscope -Arguments @("github", "status", "--api-url", $ApiUrl, "--output", "json")
@@ -392,6 +392,8 @@ else {
         Write-TestResult -Name "GitHub status JSON structure" -Success $ghJsonOk -Details "ExitCode: $($ghJsonRes.ExitCode)"
     }
     else {
+        Write-TestSkipped -Name "Auth status succeeds" -Reason "Authentication failed."
+        Write-TestSkipped -Name "Auth me returns JSON" -Reason "Authentication failed."
         Write-TestSkipped -Name "GitHub read-only integration checks" -Reason "Authentication failed."
     }
 }
@@ -411,7 +413,7 @@ else {
             Write-TestSkipped -Name "GitHub mutation checks (connect/disconnect)" -Reason "GitHub integration is already connected; refusing to overwrite or disconnect existing user integration."
         }
         elseif ([string]::IsNullOrWhiteSpace($gitHubPat)) {
-            Write-TestSkipped -Name "GitHub mutation checks (connect/disconnect)" -Reason "GITHUB_PAT is not set in .env."
+            Write-TestSkipped -Name "GitHub mutation checks (connect/disconnect)" -Reason "GITHUB_TEST_PAT is not set in .env."
         }
         else {
             Write-TestSkipped -Name "GitHub mutation checks (connect/disconnect)" -Reason "github connect requires interactive hidden input (Spectre.Console Secret prompt); cannot automate safely without changing CLI contract."
