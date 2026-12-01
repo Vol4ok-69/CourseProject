@@ -333,7 +333,7 @@ Write-TestResult -Name "GitHub status unavailable API fails safely" -Success ($g
 # Authentication integration checks (from .env).
 $adminUser = $dotEnvConfig["API_ADMIN_USERNAME"]
 $adminPass = $dotEnvConfig["API_ADMIN_PASSWORD"]
-$gitHubPat = $dotEnvConfig["GITHUB_PAT"]
+$gitHubPat = $dotEnvConfig["GITHUB_TEST_PAT"]
 
 $healthCheck = Invoke-Netscope -Arguments @("system", "health", "--api-url", $ApiUrl, "--output", "json")
 $apiAvailable = $healthCheck.ExitCode -eq 0
