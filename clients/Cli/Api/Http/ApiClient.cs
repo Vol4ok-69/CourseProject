@@ -14,11 +14,19 @@ public sealed class ApiClient
 
     private readonly HttpClient _httpClient;
 
-    public ApiClient(HttpClient httpClient)
+    private readonly string? _accessToken;
+
+    public ApiClient(HttpClient httpClient, string? accessToken = null)
     {
         ArgumentNullException.ThrowIfNull(httpClient);
 
+        if (accessToken is not null && string.IsNullOrWhiteSpace(accessToken))
+        {
+            throw new ArgumentException("Access token cannot be empty.", nameof(accessToken));
+        }
+
         _httpClient = httpClient;
+        _accessToken = accessToken;
     }
 
     public async Task<ApiResponse<TResponse>> SendAsync<TResponse>(
@@ -34,6 +42,11 @@ public sealed class ApiClient
         {
             Content = content
         };
+
+        if (_accessToken is not null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _accessToken);
+        }
 
         using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
 
