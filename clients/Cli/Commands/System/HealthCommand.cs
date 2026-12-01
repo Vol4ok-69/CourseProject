@@ -1,4 +1,5 @@
-﻿using NetScope.Cli.Api.Http;
+﻿using NetScope.Cli.Api.Errors;
+using NetScope.Cli.Api.Http;
 using NetScope.Cli.Common;
 using NetScope.Cli.Configuration;
 using Spectre.Console.Cli;
@@ -43,7 +44,14 @@ public sealed class HealthCommand : AsyncCommand<HealthCommandSettings>
 
             WriteResult(configuration.Output.Format, isHealthy, (int)response.StatusCode, message);
 
-            return isHealthy ? ExitCodes.Success : ExitCodes.ApiError;
+            if (isHealthy)
+            {
+                return ExitCodes.Success;
+            }
+
+            return response.Error is not null
+                ? ApiErrorMapper.Map(response.Error)
+                : ExitCodes.ApiError;
         }
         catch (HttpRequestException exception)
         {
