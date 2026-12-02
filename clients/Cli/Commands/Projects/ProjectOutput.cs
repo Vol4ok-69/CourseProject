@@ -1,5 +1,5 @@
-using System.Text.Json;
 using NetScope.Cli.Api.Contracts;
+using NetScope.Cli.Common;
 using Spectre.Console;
 
 namespace NetScope.Cli.Commands.Projects;
@@ -10,7 +10,7 @@ internal static class ProjectOutput
     {
         if (outputFormat == "json")
         {
-            Console.WriteLine(JsonSerializer.Serialize(projects));
+            Console.WriteLine(CliJson.Serialize(projects));
             return;
         }
 
@@ -44,7 +44,7 @@ internal static class ProjectOutput
     {
         if (outputFormat == "json")
         {
-            Console.WriteLine(JsonSerializer.Serialize(project));
+            Console.WriteLine(CliJson.Serialize(project));
             return;
         }
 
@@ -66,7 +66,7 @@ internal static class ProjectOutput
     {
         if (outputFormat == "json")
         {
-            Console.WriteLine(JsonSerializer.Serialize(result));
+            Console.WriteLine(CliJson.Serialize(result));
             return;
         }
 

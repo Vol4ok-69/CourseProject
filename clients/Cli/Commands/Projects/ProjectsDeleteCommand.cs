@@ -94,7 +94,7 @@ public sealed class ProjectsDeleteCommand : AsyncCommand<ProjectsDeleteCommandSe
 
             if (scope.Configuration.Output.Format == "json")
             {
-                Console.WriteLine(JsonSerializer.Serialize(new
+                Console.WriteLine(CliJson.Serialize(new
                 {
                     status = "deleted",
                     id = settings.Id

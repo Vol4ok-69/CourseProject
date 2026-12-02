@@ -1,6 +1,6 @@
 using System.Globalization;
-using System.Text.Json;
 using NetScope.Cli.Api.Contracts;
+using NetScope.Cli.Common;
 using Spectre.Console;
 
 namespace NetScope.Cli.Commands.Commits;
@@ -11,7 +11,7 @@ internal static class CommitOutput
     {
         if (outputFormat == "json")
         {
-            Console.WriteLine(JsonSerializer.Serialize(pageResult));
+            Console.WriteLine(CliJson.Serialize(pageResult));
             return;
         }
 
@@ -51,7 +51,7 @@ internal static class CommitOutput
     {
         if (outputFormat == "json")
         {
-            Console.WriteLine(JsonSerializer.Serialize(commit));
+            Console.WriteLine(CliJson.Serialize(commit));
             return;
         }
 

@@ -82,7 +82,7 @@ public sealed class HealthCommand : AsyncCommand<HealthCommandSettings>
                 message
             };
 
-            Console.WriteLine(JsonSerializer.Serialize(result));
+            Console.WriteLine(CliJson.Serialize(result));
             return;
         }
 

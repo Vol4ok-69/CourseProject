@@ -1,6 +1,6 @@
 using System.Globalization;
-using System.Text.Json;
 using NetScope.Cli.Api.Contracts;
+using NetScope.Cli.Common;
 using Spectre.Console;
 
 namespace NetScope.Cli.Commands.Analyses;
@@ -11,7 +11,7 @@ internal static class AnalysisOutput
     {
         if (outputFormat == "json")
         {
-            Console.WriteLine(JsonSerializer.Serialize(analysis));
+            Console.WriteLine(CliJson.Serialize(analysis));
             return;
         }
 

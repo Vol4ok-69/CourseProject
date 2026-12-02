@@ -95,7 +95,7 @@ public sealed class MeCommand : AsyncCommand<AuthCommandSettings>
     {
         if (outputFormat == "json")
         {
-            Console.WriteLine(JsonSerializer.Serialize(user));
+            Console.WriteLine(CliJson.Serialize(user));
             return;
         }
 

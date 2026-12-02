@@ -152,7 +152,7 @@ public sealed class PasswordChangeCommand : AsyncCommand<AuthPasswordCommandSett
     {
         if (outputFormat == "json")
         {
-            Console.WriteLine(JsonSerializer.Serialize(new
+            Console.WriteLine(CliJson.Serialize(new
             {
                 status = "updated"
             }));

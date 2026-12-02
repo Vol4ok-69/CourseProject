@@ -1,6 +1,6 @@
 using System.Globalization;
-using System.Text.Json;
 using NetScope.Cli.Api.Contracts;
+using NetScope.Cli.Common;
 using Spectre.Console;
 
 namespace NetScope.Cli.Commands.GitHub;
@@ -11,7 +11,7 @@ internal static class GitHubStatusPrinter
     {
         if (outputFormat == "json")
         {
-            Console.WriteLine(JsonSerializer.Serialize(status));
+            Console.WriteLine(CliJson.Serialize(status));
             return;
         }
 

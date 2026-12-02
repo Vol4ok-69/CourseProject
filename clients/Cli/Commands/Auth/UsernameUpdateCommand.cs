@@ -144,7 +144,7 @@ public sealed class UsernameUpdateCommand : AsyncCommand<UsernameUpdateCommandSe
     {
         if (outputFormat == "json")
         {
-            Console.WriteLine(JsonSerializer.Serialize(new
+            Console.WriteLine(CliJson.Serialize(new
             {
                 status = "updated",
                 username
