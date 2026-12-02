@@ -119,6 +119,15 @@ app.Configure(config =>
 
         branch.AddCommand<AnalysesRunCommand>("run")
             .WithDescription("Starts a project analysis and optionally waits for completion.");
+
+        branch.AddCommand<AnalysesListCommand>("list")
+            .WithDescription("Lists analysis history for a project.");
+
+        branch.AddCommand<AnalysesLatestCommand>("latest")
+            .WithDescription("Displays the latest analysis for a project.");
+
+        branch.AddCommand<AnalysesGetCommand>("get")
+            .WithDescription("Displays details of an analysis by project ID and analysis ID.");
     });
 });
 

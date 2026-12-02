@@ -2,14 +2,41 @@ using Spectre.Console.Cli;
 
 namespace NetScope.Cli.Commands.Analyses;
 
-public sealed class AnalysesRunCommandSettings : CliCommandSettings
+public class AnalysesDetailCommandSettings : CliCommandSettings
 {
     [CommandArgument(0, "<PROJECT_ID>")]
     public int ProjectId { get; set; }
 
+    [CommandOption("--short")]
+    public bool Short { get; set; }
+
+    [CommandOption("--full")]
+    public bool Full { get; set; }
+}
+
+public sealed class AnalysesRunCommandSettings : AnalysesDetailCommandSettings
+{
     [CommandOption("--commit <COMMIT>")]
     public string? Commit { get; set; }
 
     [CommandOption("--wait")]
     public bool Wait { get; set; }
+}
+
+public sealed class AnalysesListCommandSettings : CliCommandSettings
+{
+    [CommandArgument(0, "<PROJECT_ID>")]
+    public int ProjectId { get; set; }
+
+    [CommandOption("--page <NUMBER>")]
+    public int Page { get; set; } = 1;
+
+    [CommandOption("--page-size <NUMBER>")]
+    public int PageSize { get; set; } = 20;
+}
+
+public sealed class AnalysesGetCommandSettings : AnalysesDetailCommandSettings
+{
+    [CommandArgument(1, "<ANALYSIS_ID>")]
+    public int AnalysisId { get; set; }
 }

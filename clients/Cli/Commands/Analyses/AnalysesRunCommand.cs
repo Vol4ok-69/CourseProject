@@ -47,6 +47,18 @@ public sealed partial class AnalysesRunCommand : AsyncCommand<AnalysesRunCommand
             return ExitCodes.InvalidArguments;
         }
 
+        if (settings.Short && settings.Full)
+        {
+            Console.Error.WriteLine("Options --short and --full cannot be used together.");
+            return ExitCodes.InvalidArguments;
+        }
+
+        if (!settings.Wait && (settings.Short || settings.Full))
+        {
+            Console.Error.WriteLine("Options --short and --full can only be used with --wait.");
+            return ExitCodes.InvalidArguments;
+        }
+
         if (!TryBuildRequestPayload(settings.Commit, out var payload, out var validationError))
         {
             Console.Error.WriteLine(validationError);
@@ -72,6 +84,13 @@ public sealed partial class AnalysesRunCommand : AsyncCommand<AnalysesRunCommand
             }
 
             using var scope = clientResult.Scope!;
+
+            if ((settings.Short || settings.Full) && scope.Configuration.Output.Format == "json")
+            {
+                Console.Error.WriteLine("Options --short and --full cannot be used with --output json.");
+                return ExitCodes.InvalidArguments;
+            }
+
             var requestUri = new Uri(scope.BaseUri, $"api/projects/{settings.ProjectId}/analyses").AbsoluteUri;
 
             using var content = JsonContent.Create(payload, options: IgnoreNullJsonOptions);
@@ -99,7 +118,7 @@ public sealed partial class AnalysesRunCommand : AsyncCommand<AnalysesRunCommand
 
             if (!settings.Wait)
             {
-                AnalysisOutput.Write(scope.Configuration.Output.Format, response.Data);
+                AnalysisOutput.Write(scope.Configuration.Output.Format, response.Data, full: false);
                 return ExitCodes.Success;
             }
 
@@ -144,7 +163,7 @@ public sealed partial class AnalysesRunCommand : AsyncCommand<AnalysesRunCommand
 
                 if (current.Status == AnalysisStatus.Completed)
                 {
-                    AnalysisOutput.Write(scope.Configuration.Output.Format, current);
+                    AnalysisOutput.Write(scope.Configuration.Output.Format, current, settings.Full);
                     return ExitCodes.Success;
                 }
 
@@ -159,7 +178,7 @@ public sealed partial class AnalysesRunCommand : AsyncCommand<AnalysesRunCommand
                         Console.Error.WriteLine("Analysis failed.");
                     }
 
-                    AnalysisOutput.Write(scope.Configuration.Output.Format, current);
+                    AnalysisOutput.Write(scope.Configuration.Output.Format, current, settings.Full);
                     return ExitCodes.AnalysisFailed;
                 }
 

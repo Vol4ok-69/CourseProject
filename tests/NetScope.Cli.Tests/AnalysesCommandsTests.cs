@@ -138,6 +138,42 @@ public sealed class AnalysesCommandsTests : IDisposable
     }
 
     [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task RunCommand_WithoutWait_ShortOrFull_RejectedBeforeHttp(bool isShort, bool isFull)
+    {
+        var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
+        var runCmd = new AnalysesRunCommand(factory, NoDelay);
+        var code = await runCmd.ExecuteAsync(
+            CreateContext(),
+            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Wait = false, Short = isShort, Full = isFull },
+            CancellationToken.None);
+
+        Assert.Equal(ExitCodes.InvalidArguments, code);
+        Assert.Empty(_requests);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task RunCommand_Wait_DetailModes_Succeed(bool isShort, bool isFull)
+    {
+        var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
+        _responses.Enqueue((202, "{\"id\":10,\"status\":\"Pending\"}", "/api/projects/4/analyses/10"));
+        _responses.Enqueue((200, "{\"id\":10,\"status\":\"Completed\",\"results\":[]}", null));
+
+        var runCmd = new AnalysesRunCommand(factory, NoDelay);
+        var code = await runCmd.ExecuteAsync(
+            CreateContext(),
+            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Wait = true, Short = isShort, Full = isFull, OutputFormat = "table" },
+            CancellationToken.None);
+
+        Assert.Equal(ExitCodes.Success, code);
+        Assert.Equal(2, _requests.Count);
+    }
+
+    [Theory]
     [InlineData(400, ExitCodes.ApiError)]
     [InlineData(401, ExitCodes.AuthenticationFailed)]
     [InlineData(403, ExitCodes.Forbidden)]
@@ -322,6 +358,242 @@ public sealed class AnalysesCommandsTests : IDisposable
         Assert.Equal("/gateway/api/projects/4/analyses", requests[0].Path);
         Assert.Equal("GET", requests[1].Method);
         Assert.Equal("/gateway/api/projects/4/analyses/10", requests[1].Path);
+    }
+
+    [Theory]
+    [InlineData("table")]
+    [InlineData("json")]
+    public async Task ListCommand_ReturnsPagedSummaries(string format)
+    {
+        var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
+        _responses.Enqueue((200, "{\"items\":[{\"id\":1,\"commitId\":5,\"status\":\"Completed\"}],\"page\":1,\"pageSize\":20,\"totalCount\":1}", null));
+
+        var cmd = new AnalysesListCommand(factory);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesListCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, OutputFormat = format }, CancellationToken.None);
+
+        Assert.Equal(ExitCodes.Success, code);
+        var requests = _requests.ToArray();
+        Assert.Single(requests);
+        Assert.Equal("GET", requests[0].Method);
+        Assert.Equal("/api/projects/4/analyses", requests[0].Path);
+    }
+
+    [Fact]
+    public async Task LatestCommand_WithFull_ReturnsAnalysis()
+    {
+        var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
+        _responses.Enqueue((200, "{\"id\":12,\"commitId\":5,\"status\":\"Completed\",\"results\":[{\"id\":1,\"filePath\":\"Program.cs\",\"lineNumber\":10,\"rule\":\"SEC001\",\"message\":\"Анализ завершён\",\"severity\":\"Warning\",\"recommendation\":\"Fix it\",\"analyzerType\":\"CSharp\"}]}", null));
+
+        var cmd = new AnalysesLatestCommand(factory);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesDetailCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Full = true, OutputFormat = "table" }, CancellationToken.None);
+
+        Assert.Equal(ExitCodes.Success, code);
+        var requests = _requests.ToArray();
+        Assert.Single(requests);
+        Assert.Equal("GET", requests[0].Method);
+        Assert.Equal("/api/projects/4/analyses/latest", requests[0].Path);
+    }
+
+    [Fact]
+    public async Task GetCommand_ValidIds_ReturnsAnalysis()
+    {
+        var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
+        _responses.Enqueue((200, "{\"id\":15,\"commitId\":5,\"status\":\"Completed\",\"results\":[]}", null));
+
+        var cmd = new AnalysesGetCommand(factory);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, AnalysisId = 15, Short = true, OutputFormat = "table" }, CancellationToken.None);
+
+        Assert.Equal(ExitCodes.Success, code);
+        var requests = _requests.ToArray();
+        Assert.Single(requests);
+        Assert.Equal("GET", requests[0].Method);
+        Assert.Equal("/api/projects/4/analyses/15", requests[0].Path);
+    }
+
+    [Fact]
+    public async Task DetailCommands_ShortAndFullTogether_RejectedBeforeHttp()
+    {
+        var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
+        var runCmd = new AnalysesRunCommand(factory, NoDelay);
+        var code = await runCmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Short = true, Full = true }, CancellationToken.None);
+
+        Assert.Equal(ExitCodes.InvalidArguments, code);
+        Assert.Empty(_requests);
+    }
+
+    [Fact]
+    public async Task DetailCommands_ShortOrFullWithJson_RejectedBeforeHttp()
+    {
+        var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
+        var getCmd = new AnalysesGetCommand(factory);
+        var code = await getCmd.ExecuteAsync(CreateContext(), new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, AnalysisId = 15, Full = true, OutputFormat = "json" }, CancellationToken.None);
+
+        Assert.Equal(ExitCodes.InvalidArguments, code);
+        Assert.Empty(_requests);
+    }
+
+    [Fact]
+    public async Task AnalysesGet_CompletedWithEmptyResults_OutputsNoFindingsDetected()
+    {
+        var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
+        _responses.Enqueue((200, "{\"id\":15,\"commitId\":5,\"status\":\"Completed\",\"results\":[]}", null));
+
+        var output = await RunWithCapturedOutAsync(() =>
+        {
+            var cmd = new AnalysesGetCommand(factory);
+            var settings = new AnalysesGetCommandSettings
+            {
+                ApiUrl = _baseUrl,
+                ProjectId = 4,
+                AnalysisId = 15,
+                OutputFormat = "table",
+                Short = true
+            };
+            return cmd.ExecuteAsync(CreateContext(), settings, CancellationToken.None);
+        });
+
+        Assert.Equal(ExitCodes.Success, output.ExitCode);
+        Assert.Contains("No findings detected.", output.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnalysesGet_PendingWithEmptyResults_DoesNotOutputNoFindingsDetected()
+    {
+        var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
+        _responses.Enqueue((200, "{\"id\":15,\"commitId\":5,\"status\":\"Pending\",\"results\":[]}", null));
+
+        var output = await RunWithCapturedOutAsync(() =>
+        {
+            var cmd = new AnalysesGetCommand(factory);
+            var settings = new AnalysesGetCommandSettings
+            {
+                ApiUrl = _baseUrl,
+                ProjectId = 4,
+                AnalysisId = 15,
+                OutputFormat = "table",
+                Short = true
+            };
+            return cmd.ExecuteAsync(CreateContext(), settings, CancellationToken.None);
+        });
+
+        Assert.Equal(ExitCodes.Success, output.ExitCode);
+        Assert.Contains("Analysis is pending execution.", output.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("No findings detected.", output.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnalysesGet_RunningWithEmptyResults_DoesNotOutputNoFindingsDetected()
+    {
+        var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
+        _responses.Enqueue((200, "{\"id\":15,\"commitId\":5,\"status\":\"Running\",\"results\":[]}", null));
+
+        var output = await RunWithCapturedOutAsync(() =>
+        {
+            var cmd = new AnalysesGetCommand(factory);
+            var settings = new AnalysesGetCommandSettings
+            {
+                ApiUrl = _baseUrl,
+                ProjectId = 4,
+                AnalysisId = 15,
+                OutputFormat = "table",
+                Short = true
+            };
+            return cmd.ExecuteAsync(CreateContext(), settings, CancellationToken.None);
+        });
+
+        Assert.Equal(ExitCodes.Success, output.ExitCode);
+        Assert.Contains("Analysis is currently running.", output.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("No findings detected.", output.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnalysesGet_FailedWithEmptyResults_ShowsFailedStateAndNotNoFindingsDetected()
+    {
+        var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
+        _responses.Enqueue((200, "{\"id\":15,\"commitId\":5,\"status\":\"Failed\",\"errorMessage\":\"Build failed\",\"results\":[]}", null));
+
+        var output = await RunWithCapturedOutAsync(() =>
+        {
+            var cmd = new AnalysesGetCommand(factory);
+            var settings = new AnalysesGetCommandSettings
+            {
+                ApiUrl = _baseUrl,
+                ProjectId = 4,
+                AnalysisId = 15,
+                OutputFormat = "table",
+                Short = true
+            };
+            return cmd.ExecuteAsync(CreateContext(), settings, CancellationToken.None);
+        });
+
+        Assert.Equal(ExitCodes.Success, output.ExitCode);
+        Assert.Contains("Analysis failed.", output.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("No findings detected.", output.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnalysesGet_CompletedWithResults_Short_OmitsNoFindingsDetected()
+    {
+        var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
+        _responses.Enqueue((200, "{\"id\":15,\"commitId\":5,\"status\":\"Completed\",\"results\":[{\"id\":1,\"filePath\":\"Program.cs\",\"lineNumber\":10,\"rule\":\"Rule001\",\"message\":\"Unused variable\",\"severity\":\"Warning\",\"recommendation\":\"Remove it\",\"analyzerType\":\"CSharp\"}]}", null));
+
+        var output = await RunWithCapturedOutAsync(() =>
+        {
+            var cmd = new AnalysesGetCommand(factory);
+            var settings = new AnalysesGetCommandSettings
+            {
+                ApiUrl = _baseUrl,
+                ProjectId = 4,
+                AnalysisId = 15,
+                OutputFormat = "table",
+                Short = true
+            };
+            return cmd.ExecuteAsync(CreateContext(), settings, CancellationToken.None);
+        });
+
+        Assert.Equal(ExitCodes.Success, output.ExitCode);
+        Assert.DoesNotContain("No findings detected.", output.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Rule001", output.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnalysesGet_CompletedWithResults_Full_OutputsResults()
+    {
+        var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
+        _responses.Enqueue((200, "{\"id\":15,\"commitId\":5,\"status\":\"Completed\",\"results\":[{\"id\":1,\"filePath\":\"Program.cs\",\"lineNumber\":10,\"rule\":\"Rule001\",\"message\":\"Unused variable\",\"severity\":\"Warning\",\"recommendation\":\"Remove it\",\"analyzerType\":\"CSharp\"}]}", null));
+
+        var output = await RunWithCapturedOutAsync(() =>
+        {
+            var cmd = new AnalysesGetCommand(factory);
+            var settings = new AnalysesGetCommandSettings
+            {
+                ApiUrl = _baseUrl,
+                ProjectId = 4,
+                AnalysisId = 15,
+                OutputFormat = "table",
+                Full = true
+            };
+            return cmd.ExecuteAsync(CreateContext(), settings, CancellationToken.None);
+        });
+
+        Assert.Equal(ExitCodes.Success, output.ExitCode);
+        Assert.DoesNotContain("No findings detected.", output.Text, StringComparison.Ordinal);
+    }
+
+    private static async Task<(int ExitCode, string Text)> RunWithCapturedOutAsync(Func<Task<int>> action)
+    {
+        var originalOut = Console.Out;
+        using var writer = new StringWriter();
+        Console.SetOut(writer);
+        try
+        {
+            var exitCode = await action();
+            return (exitCode, writer.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+        }
     }
 
     private static Task NoDelay(TimeSpan _, CancellationToken ct)
