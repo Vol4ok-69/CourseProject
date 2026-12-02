@@ -158,7 +158,6 @@ netscope auth login Admin --password-stdin
 ```bash
 netscope projects list
 netscope projects get 4
-netscope projects get "CourseProject"
 netscope projects create --name "CourseProject" --repo-url "https://github.com/owner/repo"
 netscope projects update 4 --name "CourseProject v2" --repo-url "https://github.com/owner/repo"
 netscope projects delete 4
@@ -172,12 +171,12 @@ netscope admin projects list --owner 12
 - `list` – список текущего пользователя;
 - `admin projects list` – все проекты для пользователя с ролью `Admin` (запрос `GET /api/projects?all=true`);
 - `admin projects list --owner <ownerId>` – проекты конкретного владельца через endpoint владельца;
-- `get` – получение проекта по ID или имени;
+- `get` – получение проекта по числовому ID (`netscope projects get <ID>`). Поиск проекта по имени репозитория в текущей версии не поддерживается; в будущей версии планируется расширить API и CLI для поддержки получения проекта как по ID, так и по имени репозитория;
 - `create` – создание проекта;
 - `update` – изменение имени и URL репозитория;
 - `delete` – удаление проекта.
 
-Для `create` обязательны `--name` и `--repo-url`. Для `update` CLI должен передавать полный DTO `UpdateProjectDto` в соответствии с контрактом API; если пользователь изменяет только одно поле, второе значение предварительно читается через API и сохраняется без изменения. CLI не должен отправлять частичный JSON, если endpoint не поддерживает PATCH.
+Для `create` и `update` обязательны оба параметра: `--name` и `--repo-url`. CLI передаёт полный DTO `UpdateProjectDto` в соответствии с контрактом API и не выполняет частичное обновление через предварительный `GET`.
 
 Удаление проекта требует интерактивного подтверждения. В автоматизированном режиме обязателен `--yes`.
 
@@ -276,8 +275,8 @@ GitHub PAT является секретом. CLI не должен приним
 ### 4.10. Синхронизация GitHub
 
 ```bash
-netscope github sync --project 4
-netscope github sync --project "CourseProject"
+netscope projects sync 4
+# Выполняет POST /api/projects/{projectId}/github/sync; использует PAT, сохранённый на backend (CLI не получает PAT).
 ```
 
 Команда вызывает `POST /api/projects/{projectId}/github/sync`. Используется GitHub PAT владельца проекта, уже сохранённый на backend. CLI не получает PAT владельца проекта и не реализует обход GitHub API самостоятельно.
@@ -348,16 +347,23 @@ netscope --version
 
 ## 5. Разрешение объектов по ID и имени
 
-Для проекта поддерживаются два способа указания:
+### Текущая реализация
+
+В текущей версии CLI для идентификации проекта принимается **только числовой ID** (`netscope projects get <ID>`). Передача имени репозитория в CLI и соответствующем API-контракте пока не поддерживается.
+
+### Планируемое развитие
+
+В будущей версии планируется расширить API и CLI, чтобы разрешить получение проекта двумя способами — по числовому ID или по имени репозитория:
 
 ```bash
-netscope get project 4
-netscope get project "CourseProject"
+# Планируемый синтаксис (пока не реализован):
+netscope projects get 4
+netscope projects get "CourseProject"
 ```
 
-CLI не должен требовать от пользователя запоминать числовые идентификаторы.
+После реализации этого расширения CLI не должен требовать от пользователя запоминать числовые идентификаторы.
 
-При указании имени CLI получает доступный список проектов и ищет совпадение. Правила:
+При указании имени CLI получает доступный список проектов и ищет совпадение. Планируемые правила:
 
 1. Одно точное совпадение – использовать найденный проект.
 2. Несколько совпадений или неоднозначный результат – показать варианты и запросить выбор в интерактивном режиме.
@@ -429,7 +435,7 @@ CLI должен предоставлять команду для каждой �
 | `POST` | `/api/projects` | `netscope projects create` |
 | `PUT` | `/api/projects/{id}` | `netscope projects update <id>` |
 | `DELETE` | `/api/projects/{id}` | `netscope projects delete <id>` |
-| `POST` | `/api/projects/{projectId}/github/sync` | `netscope github sync --project <project>` |
+| `POST` | `/api/projects/{projectId}/github/sync` | `netscope projects sync <id>` |
 | `GET` | `/api/projects/{projectId}/commits` | `netscope commits list --project <project>` |
 | `GET` | `/api/projects/{projectId}/commits/{id}` | `netscope commits get <id> --project <project>` |
 | `POST` | `/api/projects/{projectId}/commits` | `netscope commits create --project <project>` |

@@ -326,6 +326,15 @@ Assert-Command -Name "GitHub connect help mentions Contents (Read-only)" -Argume
 Assert-Command -Name "GitHub connect help mentions Metadata (Read-only)" -Arguments @("github", "connect", "--help") -ExpectedExitCode 0 -ExpectedText "Metadata (Read-only)"
 Assert-Command -Name "GitHub disconnect help" -Arguments @("github", "disconnect", "--help") -ExpectedExitCode 0 -ExpectedText "--yes"
 
+# Projects help checks.
+Assert-Command -Name "Projects help" -Arguments @("projects", "--help") -ExpectedExitCode 0 -ExpectedText "list"
+Assert-Command -Name "Projects list help" -Arguments @("projects", "list", "--help") -ExpectedExitCode 0 -ExpectedText "--output"
+Assert-Command -Name "Projects get help" -Arguments @("projects", "get", "--help") -ExpectedExitCode 0 -ExpectedText "<ID>"
+Assert-Command -Name "Projects create help" -Arguments @("projects", "create", "--help") -ExpectedExitCode 0 -ExpectedText "--repo-url"
+Assert-Command -Name "Projects update help" -Arguments @("projects", "update", "--help") -ExpectedExitCode 0 -ExpectedText "--repo-url"
+Assert-Command -Name "Projects delete help" -Arguments @("projects", "delete", "--help") -ExpectedExitCode 0 -ExpectedText "--yes"
+Assert-Command -Name "Projects sync help" -Arguments @("projects", "sync", "--help") -ExpectedExitCode 0 -ExpectedText "<ID>"
+
 # GitHub unavailable API check (if authenticated or unauthenticated, should not succeed).
 $ghUnavail = Invoke-Netscope -Arguments @("github", "status", "--api-url", "http://127.0.0.1:1")
 Write-TestResult -Name "GitHub status unavailable API fails safely" -Success ($ghUnavail.ExitCode -ne 0) -Details "ExitCode: $($ghUnavail.ExitCode)"
@@ -390,6 +399,40 @@ else {
             catch { $ghJsonOk = $false }
         }
         Write-TestResult -Name "GitHub status JSON structure" -Success $ghJsonOk -Details "ExitCode: $($ghJsonRes.ExitCode)"
+
+        # Isolated Projects CRUD integration check.
+        $createdProjectId = $null
+        try {
+            $uniqueName = "cli_test_" + ([guid]::NewGuid().ToString("N").Substring(0, 8))
+            $repoUrl = "https://github.com/octocat/Hello-World"
+            $createRes = Invoke-Netscope -Arguments @("projects", "create", "--name", $uniqueName, "--repo-url", $repoUrl, "--api-url", $ApiUrl, "--output", "json")
+            $createOk = $false
+            if ($createRes.ExitCode -eq 0) {
+                try {
+                    $createdObj = $createRes.StdOut | ConvertFrom-Json -ErrorAction Stop
+                    $createdProjectId = $createdObj.id
+                    $createOk = ($null -ne $createdProjectId) -and ($createdObj.name -eq $uniqueName)
+                }
+                catch { $createOk = $false }
+            }
+            Write-TestResult -Name "Projects create (isolated)" -Success $createOk -Details "ExitCode: $($createRes.ExitCode)"
+
+            if ($null -ne $createdProjectId) {
+                Assert-Command -Name "Projects get created" -Arguments @("projects", "get", "$createdProjectId", "--api-url", $ApiUrl, "--output", "json") -ExpectedExitCode 0 -ExpectedText $uniqueName
+                $updatedName = "${uniqueName}_v2"
+                Assert-Command -Name "Projects update created" -Arguments @("projects", "update", "$createdProjectId", "--name", $updatedName, "--repo-url", $repoUrl, "--api-url", $ApiUrl, "--output", "json") -ExpectedExitCode 0 -ExpectedText $updatedName
+                Assert-Command -Name "Projects get updated" -Arguments @("projects", "get", "$createdProjectId", "--api-url", $ApiUrl, "--output", "json") -ExpectedExitCode 0 -ExpectedText $updatedName
+                Assert-Command -Name "Projects delete --yes" -Arguments @("projects", "delete", "$createdProjectId", "--yes", "--api-url", $ApiUrl) -ExpectedExitCode 0 -ExpectedText "deleted"
+                $deletedId = $createdProjectId
+                $createdProjectId = $null
+                Assert-Command -Name "Projects get deleted returns 404 (exit 5)" -Arguments @("projects", "get", "$deletedId", "--api-url", $ApiUrl) -ExpectedExitCode 5
+            }
+        }
+        finally {
+            if ($null -ne $createdProjectId) {
+                $null = Invoke-Netscope -Arguments @("projects", "delete", "$createdProjectId", "--yes", "--api-url", $ApiUrl)
+            }
+        }
     }
     else {
         Write-TestSkipped -Name "Auth status succeeds" -Reason "Authentication failed."

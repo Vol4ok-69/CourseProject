@@ -1,5 +1,6 @@
 ﻿using NetScope.Cli.Commands.Auth;
 using NetScope.Cli.Commands.GitHub;
+using NetScope.Cli.Commands.Projects;
 using NetScope.Cli.Commands.System;
 using Spectre.Console.Cli;
 
@@ -71,6 +72,29 @@ app.Configure(config =>
 
         branch.AddCommand<GitHubDisconnectCommand>("disconnect")
             .WithDescription("Disconnects the GitHub integration.");
+    });
+
+    config.AddBranch("projects", branch =>
+    {
+        branch.SetDescription("Manage user projects and GitHub commit synchronization.");
+
+        branch.AddCommand<ProjectsListCommand>("list")
+            .WithDescription("Lists projects accessible to the current user.");
+
+        branch.AddCommand<ProjectsGetCommand>("get")
+            .WithDescription("Displays details of a project by ID.");
+
+        branch.AddCommand<ProjectsCreateCommand>("create")
+            .WithDescription("Creates a new project.");
+
+        branch.AddCommand<ProjectsUpdateCommand>("update")
+            .WithDescription("Updates an existing project.");
+
+        branch.AddCommand<ProjectsDeleteCommand>("delete")
+            .WithDescription("Deletes a project by ID.");
+
+        branch.AddCommand<ProjectsSyncCommand>("sync")
+            .WithDescription("Synchronizes project commit history with GitHub using the backend-stored PAT.");
     });
 });
 
