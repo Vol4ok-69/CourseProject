@@ -1,4 +1,5 @@
-﻿using NetScope.Cli.Commands.Auth;
+﻿using NetScope.Cli.Commands.Analyses;
+using NetScope.Cli.Commands.Auth;
 using NetScope.Cli.Commands.Commits;
 using NetScope.Cli.Commands.GitHub;
 using NetScope.Cli.Commands.Projects;
@@ -110,6 +111,14 @@ app.Configure(config =>
 
         branch.AddCommand<CommitsCreateCommand>("create")
             .WithDescription("Creates a new commit record for a project.");
+    });
+
+    config.AddBranch("analyses", branch =>
+    {
+        branch.SetDescription("Manage project analyses.");
+
+        branch.AddCommand<AnalysesRunCommand>("run")
+            .WithDescription("Starts a project analysis and optionally waits for completion.");
     });
 });
 

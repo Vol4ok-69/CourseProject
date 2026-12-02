@@ -13,6 +13,12 @@ using Xunit;
 
 namespace NetScope.Cli.Tests;
 
+[CollectionDefinition("ConsoleTests", DisableParallelization = true)]
+public sealed class ConsoleTestsCollection
+{
+}
+
+[Collection("ConsoleTests")]
 public sealed class GitHubCommandsTests : IDisposable
 {
     private readonly HttpListener _listener;

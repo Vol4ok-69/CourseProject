@@ -341,6 +341,10 @@ Assert-Command -Name "Commits list help" -Arguments @("commits", "list", "--help
 Assert-Command -Name "Commits get help" -Arguments @("commits", "get", "--help") -ExpectedExitCode 0 -ExpectedText "<COMMIT_ID>"
 Assert-Command -Name "Commits create help" -Arguments @("commits", "create", "--help") -ExpectedExitCode 0 -ExpectedText "--hash"
 
+# Analyses help checks.
+Assert-Command -Name "Analyses help" -Arguments @("analyses", "--help") -ExpectedExitCode 0 -ExpectedText "run"
+Assert-Command -Name "Analyses run help" -Arguments @("analyses", "run", "--help") -ExpectedExitCode 0 -ExpectedText "--wait"
+
 # GitHub unavailable API check (if authenticated or unauthenticated, should not succeed).
 $ghUnavail = Invoke-Netscope -Arguments @("github", "status", "--api-url", "http://127.0.0.1:1")
 Write-TestResult -Name "GitHub status unavailable API fails safely" -Success ($ghUnavail.ExitCode -ne 0) -Details "ExitCode: $($ghUnavail.ExitCode)"

@@ -40,6 +40,11 @@ public static class ApiUrlResolver
             return false;
         }
 
+        if (!uri.AbsoluteUri.EndsWith('/'))
+        {
+            uri = new Uri($"{uri.AbsoluteUri}/", UriKind.Absolute);
+        }
+
         baseUri = uri;
         return true;
     }

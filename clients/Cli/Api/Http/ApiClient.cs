@@ -62,14 +62,16 @@ public sealed class ApiClient
             return ApiResponse<TResponse>.Failure(error);
         }
 
+        var location = response.Headers.Location?.ToString();
+
         if (response.StatusCode == HttpStatusCode.NoContent || string.IsNullOrWhiteSpace(responseContent))
         {
-            return ApiResponse<TResponse>.Success(response.StatusCode, default);
+            return ApiResponse<TResponse>.Success(response.StatusCode, default, location);
         }
 
         if (typeof(TResponse) == typeof(string))
         {
-            return ApiResponse<TResponse>.Success(response.StatusCode, (TResponse)(object)responseContent);
+            return ApiResponse<TResponse>.Success(response.StatusCode, (TResponse)(object)responseContent, location);
         }
 
         if (!IsJsonContent(responseContentType))
@@ -83,7 +85,7 @@ public sealed class ApiClient
 
         var data = JsonSerializer.Deserialize<TResponse>(responseContent, JsonOptions);
 
-        return ApiResponse<TResponse>.Success(response.StatusCode, data);
+        return ApiResponse<TResponse>.Success(response.StatusCode, data, location);
     }
 
     private static ApiError CreateApiError(HttpResponseMessage response, string responseContent, MediaTypeHeaderValue? contentType)

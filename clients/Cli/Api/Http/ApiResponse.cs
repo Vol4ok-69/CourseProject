@@ -12,13 +12,16 @@ public sealed class ApiResponse<T>
 
     public ApiError? Error { get; private init; }
 
-    public static ApiResponse<T> Success(HttpStatusCode statusCode, T? data)
+    public string? Location { get; private init; }
+
+    public static ApiResponse<T> Success(HttpStatusCode statusCode, T? data, string? location = null)
     {
         return new ApiResponse<T>
         {
             IsSuccess = true,
             StatusCode = statusCode,
-            Data = data
+            Data = data,
+            Location = location
         };
     }
 

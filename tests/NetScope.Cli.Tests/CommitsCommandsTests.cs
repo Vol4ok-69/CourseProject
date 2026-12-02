@@ -10,6 +10,7 @@ using Xunit;
 
 namespace NetScope.Cli.Tests;
 
+[Collection("ConsoleTests")]
 public sealed class CommitsCommandsTests : IDisposable
 {
     private readonly HttpListener _listener;
