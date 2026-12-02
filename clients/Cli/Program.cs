@@ -129,6 +129,44 @@ app.Configure(config =>
         branch.AddCommand<AnalysesGetCommand>("get")
             .WithDescription("Displays details of an analysis by project ID and analysis ID.");
     });
+
+    config.AddBranch("admin", adminBranch =>
+    {
+        adminBranch.SetDescription("Administrative operations.");
+
+        adminBranch.AddBranch("users", usersBranch =>
+        {
+            usersBranch.SetDescription("Manage users.");
+
+            usersBranch.AddCommand<NetScope.Cli.Commands.Admin.Users.AdminUsersListCommand>("list")
+                .WithDescription("Lists users with pagination.");
+
+            usersBranch.AddCommand<NetScope.Cli.Commands.Admin.Users.AdminUsersGetCommand>("get")
+                .WithDescription("Displays details of a user by ID.");
+
+            usersBranch.AddCommand<NetScope.Cli.Commands.Admin.Users.AdminUsersUpdateCommand>("update")
+                .WithDescription("Updates a user's username.");
+
+            usersBranch.AddCommand<NetScope.Cli.Commands.Admin.Users.AdminUsersDeleteCommand>("delete")
+                .WithDescription("Deletes a user by ID.");
+
+            usersBranch.AddBranch("role", roleBranch =>
+            {
+                roleBranch.SetDescription("Manage user roles.");
+
+                roleBranch.AddCommand<NetScope.Cli.Commands.Admin.Users.AdminUsersRoleSetCommand>("set")
+                    .WithDescription("Assigns a role to a user.");
+            });
+        });
+
+        adminBranch.AddBranch("projects", projectsBranch =>
+        {
+            projectsBranch.SetDescription("Administrative project operations.");
+
+            projectsBranch.AddCommand<NetScope.Cli.Commands.Admin.Projects.AdminProjectsListCommand>("list")
+                .WithDescription("Lists all projects or projects owned by a specific user.");
+        });
+    });
 });
 
 return await app.RunAsync(args);

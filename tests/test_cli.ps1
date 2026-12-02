@@ -350,6 +350,15 @@ Assert-Command -Name "Analyses latest help" -Arguments @("analyses", "latest", "
 $analysesCommitRemoved = Invoke-Netscope -Arguments @("analyses", "commit", "--help")
 Write-TestResult -Name "Analyses commit branch removed" -Success ($analysesCommitRemoved.ExitCode -ne 0) -Details "ExitCode: $($analysesCommitRemoved.ExitCode)"
 
+# Admin help checks.
+Assert-Command -Name "Admin help" -Arguments @("admin", "--help") -ExpectedExitCode 0 -ExpectedText "users"
+Assert-Command -Name "Admin users help" -Arguments @("admin", "users", "--help") -ExpectedExitCode 0 -ExpectedText "list"
+Assert-Command -Name "Admin users list help" -Arguments @("admin", "users", "list", "--help") -ExpectedExitCode 0 -ExpectedText "--page-size"
+Assert-Command -Name "Admin users role help" -Arguments @("admin", "users", "role", "--help") -ExpectedExitCode 0 -ExpectedText "set"
+Assert-Command -Name "Admin users role set help" -Arguments @("admin", "users", "role", "set", "--help") -ExpectedExitCode 0 -ExpectedText "--role-id"
+Assert-Command -Name "Admin projects help" -Arguments @("admin", "projects", "--help") -ExpectedExitCode 0 -ExpectedText "list"
+Assert-Command -Name "Admin projects list help" -Arguments @("admin", "projects", "list", "--help") -ExpectedExitCode 0 -ExpectedText "--owner"
+
 # GitHub unavailable API check (if authenticated or unauthenticated, should not succeed).
 $ghUnavail = Invoke-Netscope -Arguments @("github", "status", "--api-url", "http://127.0.0.1:1")
 Write-TestResult -Name "GitHub status unavailable API fails safely" -Success ($ghUnavail.ExitCode -ne 0) -Details "ExitCode: $($ghUnavail.ExitCode)"
