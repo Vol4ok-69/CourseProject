@@ -90,8 +90,34 @@ internal static class AnalysisOutput
             return;
         }
 
-        var items = pageResult.Items?.ToList() ?? [];
+        var items = (pageResult.Items ?? [])
+            .Select(item => (item.Id, item.CommitId, item.Status, item.CreatedAt, item.StartedAt, item.CompletedAt))
+            .ToList();
 
+        WriteListTable(items, pageResult.Page, pageResult.PageSize, pageResult.TotalCount);
+    }
+
+    public static void WriteList(string outputFormat, AnalysisDtoPagedResultDto pageResult)
+    {
+        if (outputFormat == "json")
+        {
+            Console.WriteLine(CliJson.Serialize(pageResult));
+            return;
+        }
+
+        var items = (pageResult.Items ?? [])
+            .Select(item => (item.Id, item.CommitId, item.Status, item.CreatedAt, item.StartedAt, item.CompletedAt))
+            .ToList();
+
+        WriteListTable(items, pageResult.Page, pageResult.PageSize, pageResult.TotalCount);
+    }
+
+    private static void WriteListTable(
+        IReadOnlyList<(int? Id, int? CommitId, AnalysisStatus? Status, DateTimeOffset? CreatedAt, DateTimeOffset? StartedAt, DateTimeOffset? CompletedAt)> items,
+        int? page,
+        int? pageSize,
+        int? totalCount)
+    {
         if (items.Count == 0)
         {
             Console.WriteLine("No analyses found.");
@@ -123,7 +149,7 @@ internal static class AnalysisOutput
         }
 
         Console.WriteLine(
-            $"Page: {pageResult.Page ?? 1}, PageSize: {pageResult.PageSize ?? items.Count}, TotalCount: {pageResult.TotalCount ?? items.Count}");
+            $"Page: {page ?? 1}, PageSize: {pageSize ?? items.Count}, TotalCount: {totalCount ?? items.Count}");
     }
 
     private static string FormatSeveritySummary(IReadOnlyList<AnalysisResultDto> results)
