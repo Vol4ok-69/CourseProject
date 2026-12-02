@@ -1,4 +1,5 @@
 ﻿using NetScope.Cli.Commands.Auth;
+using NetScope.Cli.Commands.Commits;
 using NetScope.Cli.Commands.GitHub;
 using NetScope.Cli.Commands.Projects;
 using NetScope.Cli.Commands.System;
@@ -95,6 +96,20 @@ app.Configure(config =>
 
         branch.AddCommand<ProjectsSyncCommand>("sync")
             .WithDescription("Synchronizes project commit history with GitHub using the backend-stored PAT.");
+    });
+
+    config.AddBranch("commits", branch =>
+    {
+        branch.SetDescription("Manage project commits.");
+
+        branch.AddCommand<CommitsListCommand>("list")
+            .WithDescription("Lists commits for a project.");
+
+        branch.AddCommand<CommitsGetCommand>("get")
+            .WithDescription("Displays details of a commit by project ID and commit ID.");
+
+        branch.AddCommand<CommitsCreateCommand>("create")
+            .WithDescription("Creates a new commit record for a project.");
     });
 });
 
