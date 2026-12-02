@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Spectre.Console.Cli;
 
 namespace NetScope.Cli.Commands.Analyses;
@@ -16,8 +17,9 @@ public class AnalysesDetailCommandSettings : CliCommandSettings
 
 public sealed class AnalysesRunCommandSettings : AnalysesDetailCommandSettings
 {
-    [CommandOption("--commit <COMMIT>")]
-    public string? Commit { get; set; }
+    [CommandOption("--commit <COMMIT_ID>")]
+    [Description("Commit ID.")]
+    public int? CommitId { get; set; }
 
     [CommandOption("--wait")]
     public bool Wait { get; set; }
@@ -27,6 +29,10 @@ public sealed class AnalysesListCommandSettings : CliCommandSettings
 {
     [CommandArgument(0, "<PROJECT_ID>")]
     public int ProjectId { get; set; }
+
+    [CommandOption("--commit <COMMIT_ID>")]
+    [Description("Commit ID.")]
+    public int? CommitId { get; set; }
 
     [CommandOption("--page <NUMBER>")]
     public int Page { get; set; } = 1;
@@ -39,4 +45,8 @@ public sealed class AnalysesGetCommandSettings : AnalysesDetailCommandSettings
 {
     [CommandArgument(1, "<ANALYSIS_ID>")]
     public int AnalysisId { get; set; }
+
+    [CommandOption("--commit <COMMIT_ID>")]
+    [Description("Commit ID.")]
+    public int? CommitId { get; set; }
 }

@@ -128,20 +128,6 @@ app.Configure(config =>
 
         branch.AddCommand<AnalysesGetCommand>("get")
             .WithDescription("Displays details of an analysis by project ID and analysis ID.");
-
-        branch.AddBranch("commit", commitBranch =>
-        {
-            commitBranch.SetDescription("Manage analyses for a specific commit.");
-
-            commitBranch.AddCommand<AnalysesCommitRunCommand>("run")
-                .WithDescription("Starts a commit analysis and optionally waits for completion.");
-
-            commitBranch.AddCommand<AnalysesCommitListCommand>("list")
-                .WithDescription("Lists analysis history for a commit.");
-
-            commitBranch.AddCommand<AnalysesCommitGetCommand>("get")
-                .WithDescription("Displays details of a commit analysis.");
-        });
     });
 });
 

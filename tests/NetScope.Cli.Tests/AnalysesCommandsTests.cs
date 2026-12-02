@@ -93,45 +93,32 @@ public sealed class AnalysesCommandsTests : IDisposable
     }
 
     [Fact]
-    public async Task RunCommand_WithCommitId_SendsCommitId()
+    public async Task RunCommand_WithCommitId_UsesCommitEndpoint()
     {
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
         _responses.Enqueue((202, "{\"id\":10,\"commitId\":15,\"status\":\"Pending\"}", null));
 
         var cmd = new AnalysesRunCommand(factory, NoDelay);
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Commit = "15" }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 15 }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         var requests = _requests.ToArray();
-        Assert.Contains("\"commitId\":15", requests[0].Body);
-    }
-
-    [Fact]
-    public async Task RunCommand_WithCommitHash_SendsCommitHash()
-    {
-        var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
-        _responses.Enqueue((202, "{\"id\":10,\"commitId\":15,\"status\":\"Pending\"}", null));
-
-        var cmd = new AnalysesRunCommand(factory, NoDelay);
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Commit = "a1b2c3d4" }, CancellationToken.None);
-
-        Assert.Equal(ExitCodes.Success, code);
-        var requests = _requests.ToArray();
-        Assert.Contains("\"commitHash\":\"a1b2c3d4\"", requests[0].Body);
+        Assert.Single(requests);
+        Assert.Equal("POST", requests[0].Method);
+        Assert.Equal("/api/projects/4/commits/15/analyses", requests[0].Path);
     }
 
     [Theory]
     [InlineData(0, null)]
     [InlineData(-1, null)]
-    [InlineData(4, "")]
-    [InlineData(4, "abc")]
-    [InlineData(4, "not-hex-value")]
-    public async Task RunCommand_InvalidArgs_RejectedBeforeHttp(int projectId, string? commit)
+    [InlineData(4, 0)]
+    [InlineData(4, -5)]
+    public async Task RunCommand_InvalidArgs_RejectedBeforeHttp(int projectId, int? commitId)
     {
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
         var cmd = new AnalysesRunCommand(factory, NoDelay);
 
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = projectId, Commit = commit }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = projectId, CommitId = commitId }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.InvalidArguments, code);
         Assert.Empty(_requests);

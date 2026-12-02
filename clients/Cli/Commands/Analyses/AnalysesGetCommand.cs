@@ -33,6 +33,12 @@ public sealed class AnalysesGetCommand : AsyncCommand<AnalysesGetCommandSettings
             return ExitCodes.InvalidArguments;
         }
 
+        if (settings.CommitId is <= 0)
+        {
+            Console.Error.WriteLine("Commit ID must be a positive integer.");
+            return ExitCodes.InvalidArguments;
+        }
+
         if (settings.AnalysisId <= 0)
         {
             Console.Error.WriteLine("Analysis ID must be a positive integer.");
@@ -71,9 +77,11 @@ public sealed class AnalysesGetCommand : AsyncCommand<AnalysesGetCommandSettings
                 return ExitCodes.InvalidArguments;
             }
 
-            var requestUri = new Uri(
-                scope.BaseUri,
-                $"api/projects/{settings.ProjectId}/analyses/{settings.AnalysisId}").AbsoluteUri;
+            var relativePath = settings.CommitId.HasValue
+                ? $"api/projects/{settings.ProjectId}/commits/{settings.CommitId.Value}/analyses/{settings.AnalysisId}"
+                : $"api/projects/{settings.ProjectId}/analyses/{settings.AnalysisId}";
+
+            var requestUri = new Uri(scope.BaseUri, relativePath).AbsoluteUri;
 
             var response = await scope.ApiClient.SendAsync<AnalysisDto>(
                 HttpMethod.Get,

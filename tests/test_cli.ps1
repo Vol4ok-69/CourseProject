@@ -343,7 +343,12 @@ Assert-Command -Name "Commits create help" -Arguments @("commits", "create", "--
 
 # Analyses help checks.
 Assert-Command -Name "Analyses help" -Arguments @("analyses", "--help") -ExpectedExitCode 0 -ExpectedText "run"
-Assert-Command -Name "Analyses run help" -Arguments @("analyses", "run", "--help") -ExpectedExitCode 0 -ExpectedText "--wait"
+Assert-Command -Name "Analyses run help" -Arguments @("analyses", "run", "--help") -ExpectedExitCode 0 -ExpectedText "--commit"
+Assert-Command -Name "Analyses list help" -Arguments @("analyses", "list", "--help") -ExpectedExitCode 0 -ExpectedText "--commit"
+Assert-Command -Name "Analyses get help" -Arguments @("analyses", "get", "--help") -ExpectedExitCode 0 -ExpectedText "--commit"
+Assert-Command -Name "Analyses latest help" -Arguments @("analyses", "latest", "--help") -ExpectedExitCode 0 -ExpectedText "<PROJECT_ID>"
+$analysesCommitRemoved = Invoke-Netscope -Arguments @("analyses", "commit", "--help")
+Write-TestResult -Name "Analyses commit branch removed" -Success ($analysesCommitRemoved.ExitCode -ne 0) -Details "ExitCode: $($analysesCommitRemoved.ExitCode)"
 
 # GitHub unavailable API check (if authenticated or unauthenticated, should not succeed).
 $ghUnavail = Invoke-Netscope -Arguments @("github", "status", "--api-url", "http://127.0.0.1:1")

@@ -33,6 +33,12 @@ public sealed class AnalysesListCommand : AsyncCommand<AnalysesListCommandSettin
             return ExitCodes.InvalidArguments;
         }
 
+        if (settings.CommitId is <= 0)
+        {
+            Console.Error.WriteLine("Commit ID must be a positive integer.");
+            return ExitCodes.InvalidArguments;
+        }
+
         if (settings.Page < 1)
         {
             Console.Error.WriteLine("Page must be greater than or equal to 1.");
@@ -64,6 +70,36 @@ public sealed class AnalysesListCommand : AsyncCommand<AnalysesListCommandSettin
             }
 
             using var scope = clientResult.Scope!;
+
+            if (settings.CommitId.HasValue)
+            {
+                var commitRequestUri = new Uri(
+                    scope.BaseUri,
+                    $"api/projects/{settings.ProjectId}/commits/{settings.CommitId.Value}/analyses?page={settings.Page}&pageSize={settings.PageSize}").AbsoluteUri;
+
+                var commitResponse = await scope.ApiClient.SendAsync<AnalysisDtoPagedResultDto>(
+                    HttpMethod.Get,
+                    commitRequestUri,
+                    cancellationToken: cancellationToken);
+
+                if (!commitResponse.IsSuccess)
+                {
+                    Console.Error.WriteLine(commitResponse.Error?.GetMessage() ?? "Failed to retrieve commit analyses.");
+                    return commitResponse.Error is not null
+                        ? ApiErrorMapper.Map(commitResponse.Error)
+                        : ExitCodes.ApiError;
+                }
+
+                if (commitResponse.StatusCode != HttpStatusCode.OK || commitResponse.Data is null)
+                {
+                    Console.Error.WriteLine("Failed to retrieve commit analyses: unexpected API response.");
+                    return ExitCodes.ApiError;
+                }
+
+                AnalysisOutput.WriteList(scope.Configuration.Output.Format, commitResponse.Data);
+                return ExitCodes.Success;
+            }
+
             var requestUri = new Uri(
                 scope.BaseUri,
                 $"api/projects/{settings.ProjectId}/analyses?page={settings.Page}&pageSize={settings.PageSize}").AbsoluteUri;
