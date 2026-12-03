@@ -2791,6 +2791,15 @@
             "type": "string",
             "description": "Дата и время фиксации коммита.",
             "format": "date-time"
+          },
+          "message": {
+            "type": "string",
+            "description": "Сообщение коммита.",
+            "nullable": true
+          },
+          "gitHubUrl": {
+            "type": "string",
+            "description": "Канонический URL коммита на GitHub."
           }
         },
         "additionalProperties": false,

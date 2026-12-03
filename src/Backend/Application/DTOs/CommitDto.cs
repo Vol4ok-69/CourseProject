@@ -24,4 +24,14 @@ public class CommitDto
     /// Дата и время фиксации коммита.
     /// </summary>
     public DateTime CommitDate { get; set; }
+
+    /// <summary>
+    /// Сообщение коммита.
+    /// </summary>
+    public string? Message { get; set; }
+
+    /// <summary>
+    /// Канонический URL коммита на GitHub.
+    /// </summary>
+    public string GitHubUrl { get; set; } = null!;
 }

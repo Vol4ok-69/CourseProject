@@ -75,11 +75,18 @@ public class CommitService(ICommitRepository commitRepository, IProjectRepositor
             throw new InvalidOperationException("Коммит с таким хэшем уже существует в проекте.");
         }
 
+        var repoBaseUrl = project.RepoUrl.TrimEnd('/');
+        if (repoBaseUrl.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
+        {
+            repoBaseUrl = repoBaseUrl[..^4];
+        }
+
         var commit = new Commit
         {
             ProjectId = projectId,
             CommitHash = normalizedCommitHash,
-            CommitDate = normalizedCommitDate
+            CommitDate = normalizedCommitDate,
+            GitHubUrl = $"{repoBaseUrl}/commit/{normalizedCommitHash}"
         };
 
         await commitRepository.AddAsync(commit, cancellationToken);

@@ -208,7 +208,8 @@ public class GitHubService(HttpClient httpClient) : IGitHubService
                         pageCommitsList.Add(new GitHubCommitInfo(
                             commit.Sha,
                             commit.Commit?.Author?.Date,
-                            parentHashes
+                            parentHashes,
+                            commit.Commit?.Message
                         ));
                     }
                 }

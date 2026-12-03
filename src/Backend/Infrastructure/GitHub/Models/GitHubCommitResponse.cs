@@ -9,6 +9,8 @@ public class GitHubCommitResponse
 
 public class GitHubCommitDetails
 {
+    public string? Message { get; set; }
+
     public GitHubCommitAuthor? Author { get; set; }
 }
 

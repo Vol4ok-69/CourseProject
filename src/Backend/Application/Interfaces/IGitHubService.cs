@@ -32,10 +32,11 @@ public interface IGitHubService
 public record GitHubCommitInfo(
     string Hash,
     DateTime? Date,
-    IReadOnlyList<string> ParentHashes)
+    IReadOnlyList<string> ParentHashes,
+    string? Message = null)
 {
     public GitHubCommitInfo(string hash, DateTime? date)
-        : this(hash, date, Array.Empty<string>())
+        : this(hash, date, Array.Empty<string>(), null)
     {
     }
 }

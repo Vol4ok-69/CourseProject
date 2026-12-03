@@ -145,6 +145,12 @@ public class GitHubSyncService
                 parentsByHash[commit.Hash] = parents;
                 vExpanded.Add(commit.Hash);
 
+                var repoBaseUrl = project.RepoUrl.TrimEnd('/');
+                if (repoBaseUrl.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
+                {
+                    repoBaseUrl = repoBaseUrl[..^4];
+                }
+
                 var normalizedHash = commit.Hash.ToLowerInvariant();
                 if (!pageDbStatuses.ContainsKey(commit.Hash))
                 {
@@ -154,12 +160,14 @@ public class GitHubSyncService
                         CommitHash = normalizedHash,
                         CommitDate = commit.Date ?? DateTime.UtcNow,
                         ParentHashes = parents.ToArray(),
-                        IsVerified = true
+                        IsVerified = true,
+                        Message = string.IsNullOrWhiteSpace(commit.Message) ? null : commit.Message,
+                        GitHubUrl = $"{repoBaseUrl}/commit/{normalizedHash}"
                     };
                 }
                 else
                 {
-                    existingUnverifiedUpdates[normalizedHash] = new CommitUpdateDto(normalizedHash, parents);
+                    existingUnverifiedUpdates[normalizedHash] = new CommitUpdateDto(normalizedHash, parents, commit.Message);
                 }
             }
 

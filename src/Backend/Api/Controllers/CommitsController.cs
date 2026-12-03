@@ -88,7 +88,9 @@ public class CommitsController(CommitService commitService, ProjectService proje
                 Id = commit.Id,
                 ProjectId = commit.ProjectId,
                 CommitHash = commit.CommitHash,
-                CommitDate = commit.CommitDate
+                CommitDate = commit.CommitDate,
+                Message = commit.Message,
+                GitHubUrl = commit.GitHubUrl
             })
             .ToList();
 
@@ -145,7 +147,9 @@ public class CommitsController(CommitService commitService, ProjectService proje
             Id = commit.Id,
             ProjectId = commit.ProjectId,
             CommitHash = commit.CommitHash,
-            CommitDate = commit.CommitDate
+            CommitDate = commit.CommitDate,
+            Message = commit.Message,
+            GitHubUrl = commit.GitHubUrl
         };
 
         return Ok(commitDto);
@@ -208,7 +212,9 @@ public class CommitsController(CommitService commitService, ProjectService proje
                 Id = commit.Id,
                 ProjectId = commit.ProjectId,
                 CommitHash = commit.CommitHash,
-                CommitDate = commit.CommitDate
+                CommitDate = commit.CommitDate,
+                Message = commit.Message,
+                GitHubUrl = commit.GitHubUrl
             };
 
             return CreatedAtAction(

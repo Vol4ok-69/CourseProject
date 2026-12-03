@@ -252,7 +252,7 @@ public class ProjectAnalysesController(
                 Message = result.Message,
                 Severity = result.Severity,
                 Recommendation = result.Recommendation,
-                AnalyzerType = result.AnalyzerType
+                AnalyzerType = result.AnalysisRule?.AnalyzerType ?? throw new InvalidOperationException($"AnalysisResult {result.Id} has no associated AnalysisRule.")
             })]
         };
     }

@@ -83,7 +83,12 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
     {
         ArgumentNullException.ThrowIfNull(commit);
 
-        commit.CommitHash = NormalizeHash(commit.CommitHash);
+        var normalizedHash = NormalizeHash(commit.CommitHash);
+        commit.CommitHash = normalizedHash;
+        if (string.IsNullOrWhiteSpace(commit.GitHubUrl))
+        {
+            throw new InvalidOperationException("Commit.GitHubUrl is required.");
+        }
         await context.Commits.AddAsync(commit, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
     }
@@ -210,6 +215,11 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
             {
                 if (existingMap.TryGetValue(commit.CommitHash, out var existingRow))
                 {
+                    if (!string.IsNullOrWhiteSpace(commit.Message) && string.IsNullOrWhiteSpace(existingRow.Message))
+                    {
+                        existingRow.Message = commit.Message;
+                    }
+
                     if (existingRow.IsVerified)
                     {
                         unchangedHashes.Add(commit.CommitHash);
@@ -242,24 +252,35 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
                 {
                     if (existingRow.IsVerified)
                     {
+                        if (!string.IsNullOrWhiteSpace(update.Message) && string.IsNullOrWhiteSpace(existingRow.Message))
+                        {
+                            existingRow.Message = update.Message;
+                        }
                         unchangedHashes.Add(update.CommitHash);
                     }
                     else
                     {
                         existingRow.ParentHashes = update.ParentHashes.ToArray();
                         existingRow.IsVerified = true;
+                        if (!string.IsNullOrWhiteSpace(update.Message))
+                        {
+                            existingRow.Message = update.Message;
+                        }
                         updatedHashes.Add(update.CommitHash);
                     }
                 }
                 else
                 {
+                    var normalizedHash = NormalizeHash(update.CommitHash);
                     var newCommit = new Commit
                     {
                         ProjectId = projectId,
-                        CommitHash = NormalizeHash(update.CommitHash),
+                        CommitHash = normalizedHash,
                         ParentHashes = update.ParentHashes.ToArray(),
                         IsVerified = true,
-                        CommitDate = DateTime.UtcNow
+                        CommitDate = DateTime.UtcNow,
+                        Message = string.IsNullOrWhiteSpace(update.Message) ? null : update.Message,
+                        GitHubUrl = BuildCommitGitHubUrl(project.RepoUrl, normalizedHash)
                     };
                     await context.Commits.AddAsync(newCommit, cancellationToken);
                     insertedHashes.Add(update.CommitHash);
@@ -313,6 +334,11 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
                 {
                     if (reloadedMap.TryGetValue(commit.CommitHash, out var existingRow))
                     {
+                        if (!string.IsNullOrWhiteSpace(commit.Message) && string.IsNullOrWhiteSpace(existingRow.Message))
+                        {
+                            existingRow.Message = commit.Message;
+                        }
+
                         if (existingRow.IsVerified)
                         {
                             unchangedHashes.Add(commit.CommitHash);
@@ -344,24 +370,35 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
                     {
                         if (existingRow.IsVerified)
                         {
+                            if (!string.IsNullOrWhiteSpace(update.Message) && string.IsNullOrWhiteSpace(existingRow.Message))
+                            {
+                                existingRow.Message = update.Message;
+                            }
                             unchangedHashes.Add(update.CommitHash);
                         }
                         else
                         {
                             existingRow.ParentHashes = update.ParentHashes.ToArray();
                             existingRow.IsVerified = true;
+                            if (!string.IsNullOrWhiteSpace(update.Message))
+                            {
+                                existingRow.Message = update.Message;
+                            }
                             updatedHashes.Add(update.CommitHash);
                         }
                     }
                     else
                     {
+                        var normalizedHash = NormalizeHash(update.CommitHash);
                         var newCommit = new Commit
                         {
                             ProjectId = projectId,
-                            CommitHash = NormalizeHash(update.CommitHash),
+                            CommitHash = normalizedHash,
                             ParentHashes = update.ParentHashes.ToArray(),
                             IsVerified = true,
-                            CommitDate = DateTime.UtcNow
+                            CommitDate = DateTime.UtcNow,
+                            Message = string.IsNullOrWhiteSpace(update.Message) ? null : update.Message,
+                            GitHubUrl = BuildCommitGitHubUrl(project.RepoUrl, normalizedHash)
                         };
                         await context.Commits.AddAsync(newCommit, cancellationToken);
                         insertedHashes.Add(update.CommitHash);
@@ -429,7 +466,12 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
 
         foreach (var commit in commits)
         {
-            commit.CommitHash = NormalizeHash(commit.CommitHash);
+            var normalizedHash = NormalizeHash(commit.CommitHash);
+        commit.CommitHash = normalizedHash;
+        if (string.IsNullOrWhiteSpace(commit.GitHubUrl))
+        {
+            throw new InvalidOperationException("Commit.GitHubUrl is required.");
+        }
         }
 
         try
@@ -497,4 +539,15 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
     }
 
     private static string NormalizeHash(string hash) => hash.ToLowerInvariant();
+
+    private static string BuildCommitGitHubUrl(string repoUrl, string commitHash)
+    {
+        var baseUrl = repoUrl.TrimEnd('/');
+        if (baseUrl.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
+        {
+            baseUrl = baseUrl[..^4];
+        }
+
+        return $"{baseUrl}/commit/{commitHash}";
+    }
 }
