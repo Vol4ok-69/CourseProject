@@ -8,6 +8,8 @@ public class AnalysisResult
 
     public int AnalysisId { get; set; }
 
+    public int RuleId { get; set; }
+
     public string FilePath { get; set; } = null!;
 
     public int LineNumber { get; set; }
@@ -20,7 +22,7 @@ public class AnalysisResult
 
     public string? Recommendation { get; set; }
 
-    public AnalyzerType AnalyzerType { get; set; }
-
     public Analysis Analysis { get; set; } = null!;
+
+    public AnalysisRule AnalysisRule { get; set; } = null!;
 }

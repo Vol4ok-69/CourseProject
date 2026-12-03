@@ -14,6 +14,10 @@ public class Commit
 
     public bool IsVerified { get; set; }
 
+    public string? Message { get; set; }
+
+    public string GitHubUrl { get; set; } = null!;
+
     public Project Project { get; set; } = null!;
 
     public ICollection<Analysis> Analyses { get; set; } = new List<Analysis>();

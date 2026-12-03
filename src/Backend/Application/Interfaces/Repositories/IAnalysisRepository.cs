@@ -115,6 +115,12 @@ public interface IAnalysisRepository
     /// </summary>
     int? GetConnectionProcessId() => null;
 
+    Task<IReadOnlyList<AnalysisRule>> GetAllRulesAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<AnalysisRule>>([]);
+
+    Task<IReadOnlyList<ProjectRuleSetting>> GetProjectRuleSettingsAsync(int projectId, CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<ProjectRuleSetting>>([]);
+
     /// <summary>
     /// Возвращает состояние задачи анализа вместе с backend PID соединения PostgreSQL,
     /// на котором был выполнен запрос, если используется провайдер Npgsql.

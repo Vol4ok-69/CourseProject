@@ -23,4 +23,6 @@ public class Project
     public User Owner { get; set; } = null!;
 
     public ICollection<Commit> Commits { get; set; } = new List<Commit>();
+
+    public ICollection<ProjectRuleSetting> RuleSettings { get; set; } = new List<ProjectRuleSetting>();
 }

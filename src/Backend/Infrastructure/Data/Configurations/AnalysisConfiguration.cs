@@ -58,6 +58,11 @@ public class AnalysisConfiguration : IEntityTypeConfiguration<Analysis>
             .HasForeignKey(analysis => analysis.CommitId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        builder.HasOne<AnalysisStatusLookup>()
+            .WithMany()
+            .HasForeignKey("Status")
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasMany(analysis => analysis.Results)
             .WithOne(result => result.Analysis)
             .HasForeignKey(result => result.AnalysisId)

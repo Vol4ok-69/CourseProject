@@ -99,9 +99,6 @@ namespace Infrastructure.Data.Migrations
                     b.Property<int>("AnalysisId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("AnalyzerType")
-                        .HasColumnType("integer");
-
                     b.Property<string>("FilePath")
                         .IsRequired()
                         .HasColumnType("text");
@@ -120,6 +117,9 @@ namespace Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("RuleId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("Severity")
                         .HasColumnType("integer");
 
@@ -127,7 +127,371 @@ namespace Infrastructure.Data.Migrations
 
                     b.HasIndex("AnalysisId");
 
+                    b.HasIndex("RuleId");
+
+                    b.HasIndex("Severity");
+
                     b.ToTable("AnalysisResults");
+                });
+
+            modelBuilder.Entity("Domain.Entities.AnalysisRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AnalyzerType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int>("DefaultSeverity")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnalyzerType");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("DefaultSeverity");
+
+                    b.ToTable("AnalysisRules", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AnalyzerType = 0,
+                            Code = "CSHARP001",
+                            DefaultSeverity = 1,
+                            IsActive = true,
+                            Name = "Large Class"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AnalyzerType = 0,
+                            Code = "CSHARP002",
+                            DefaultSeverity = 1,
+                            IsActive = true,
+                            Name = "Long Method"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AnalyzerType = 2,
+                            Code = "SQL001",
+                            DefaultSeverity = 3,
+                            IsActive = true,
+                            Name = "Unsafe SQL Query"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AnalyzerType = 2,
+                            Code = "SQL002",
+                            DefaultSeverity = 1,
+                            IsActive = true,
+                            Name = "SELECT * Usage"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            AnalyzerType = 3,
+                            Code = "SEC001",
+                            DefaultSeverity = 3,
+                            IsActive = true,
+                            Name = "Hardcoded Secrets"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            AnalyzerType = 3,
+                            Code = "SEC002",
+                            DefaultSeverity = 3,
+                            IsActive = true,
+                            Name = "Plaintext Config Secrets"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            AnalyzerType = 3,
+                            Code = "SEC003",
+                            DefaultSeverity = 2,
+                            IsActive = true,
+                            Name = "Insecure CORS"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            AnalyzerType = 3,
+                            Code = "SEC004",
+                            DefaultSeverity = 2,
+                            IsActive = true,
+                            Name = "Weak Cryptography"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            AnalyzerType = 3,
+                            Code = "SEC005",
+                            DefaultSeverity = 3,
+                            IsActive = true,
+                            Name = "Disabled Certificate Validation"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            AnalyzerType = 1,
+                            Code = "DB01",
+                            DefaultSeverity = 1,
+                            IsActive = true,
+                            Name = "Database Rule 01"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            AnalyzerType = 1,
+                            Code = "DB02",
+                            DefaultSeverity = 1,
+                            IsActive = true,
+                            Name = "Database Rule 02"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            AnalyzerType = 1,
+                            Code = "DB03",
+                            DefaultSeverity = 1,
+                            IsActive = true,
+                            Name = "Database Rule 03"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            AnalyzerType = 1,
+                            Code = "DB04",
+                            DefaultSeverity = 1,
+                            IsActive = true,
+                            Name = "Database Rule 04"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            AnalyzerType = 1,
+                            Code = "DB05",
+                            DefaultSeverity = 1,
+                            IsActive = true,
+                            Name = "Database Rule 05"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            AnalyzerType = 1,
+                            Code = "DB_CONTAINER_UNAVAILABLE",
+                            DefaultSeverity = 1,
+                            IsActive = true,
+                            Name = "Database Container Unavailable"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            AnalyzerType = 1,
+                            Code = "MISSING_DBCONTEXT",
+                            DefaultSeverity = 0,
+                            IsActive = true,
+                            Name = "Missing DbContext"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            AnalyzerType = 1,
+                            Code = "DB_ROSLYN_WARNING",
+                            DefaultSeverity = 1,
+                            IsActive = true,
+                            Name = "Roslyn Warning"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            AnalyzerType = 1,
+                            Code = "DB_EXTRACTION_ERROR",
+                            DefaultSeverity = 2,
+                            IsActive = true,
+                            Name = "Model Extraction Error"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            AnalyzerType = 1,
+                            Code = "CONTAINER_ERROR",
+                            DefaultSeverity = 2,
+                            IsActive = true,
+                            Name = "Database Container Error"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            AnalyzerType = 1,
+                            Code = "CONTAINER_TIMEOUT",
+                            DefaultSeverity = 2,
+                            IsActive = true,
+                            Name = "Database Container Timeout"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            AnalyzerType = 1,
+                            Code = "INTERNAL_ANALYZER_ERROR",
+                            DefaultSeverity = 2,
+                            IsActive = true,
+                            Name = "Internal Database Analyzer Error"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            AnalyzerType = 1,
+                            Code = "UNSUPPORTED_FLUENT_API",
+                            DefaultSeverity = 1,
+                            IsActive = true,
+                            Name = "Unsupported Fluent API"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            AnalyzerType = 1,
+                            Code = "SYNTAX_ERROR",
+                            DefaultSeverity = 2,
+                            IsActive = true,
+                            Name = "Database Model Syntax Error"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            AnalyzerType = 1,
+                            Code = "AMBIGUOUS_MODEL",
+                            DefaultSeverity = 1,
+                            IsActive = true,
+                            Name = "Ambiguous Database Model"
+                        });
+                });
+
+            modelBuilder.Entity("Domain.Entities.AnalysisStatusLookup", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("AnalysisStatuses", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 0,
+                            Code = "Pending",
+                            Name = "Ожидает выполнения"
+                        },
+                        new
+                        {
+                            Id = 1,
+                            Code = "Running",
+                            Name = "Выполняется"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "Completed",
+                            Name = "Завершён"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "Failed",
+                            Name = "Ошибка"
+                        });
+                });
+
+            modelBuilder.Entity("Domain.Entities.AnalyzerTypeLookup", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("AnalyzerTypes", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 0,
+                            Code = "CSharp",
+                            Name = "C# Анализатор"
+                        },
+                        new
+                        {
+                            Id = 1,
+                            Code = "Database",
+                            Name = "Анализатор БД"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "Sql",
+                            Name = "SQL Анализатор"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "Security",
+                            Name = "Анализатор безопасности"
+                        });
                 });
 
             modelBuilder.Entity("Domain.Entities.Commit", b =>
@@ -145,10 +509,17 @@ namespace Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("GitHubUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<bool>("IsVerified")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
+
+                    b.Property<string>("Message")
+                        .HasColumnType("text");
 
                     b.PrimitiveCollection<string[]>("ParentHashes")
                         .IsRequired()
@@ -217,6 +588,34 @@ namespace Infrastructure.Data.Migrations
                     b.ToTable("Projects");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ProjectRuleSetting", b =>
+                {
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RuleId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Configuration")
+                        .HasColumnType("jsonb");
+
+                    b.Property<bool>("IsEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<int?>("SeverityOverride")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProjectId", "RuleId");
+
+                    b.HasIndex("RuleId");
+
+                    b.HasIndex("SeverityOverride");
+
+                    b.ToTable("ProjectRuleSettings", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.Role", b =>
                 {
                     b.Property<int>("Id")
@@ -235,6 +634,55 @@ namespace Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Roles");
+                });
+
+            modelBuilder.Entity("Domain.Entities.SeverityLookup", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("Severities", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 0,
+                            Code = "Info",
+                            Name = "Информация"
+                        },
+                        new
+                        {
+                            Id = 1,
+                            Code = "Warning",
+                            Name = "Предупреждение"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "Error",
+                            Name = "Ошибка"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "Critical",
+                            Name = "Критическая"
+                        });
                 });
 
             modelBuilder.Entity("Domain.Entities.User", b =>
@@ -284,6 +732,12 @@ namespace Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Domain.Entities.AnalysisStatusLookup", null)
+                        .WithMany()
+                        .HasForeignKey("Status")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Commit");
                 });
 
@@ -295,7 +749,36 @@ namespace Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Domain.Entities.AnalysisRule", "AnalysisRule")
+                        .WithMany("Results")
+                        .HasForeignKey("RuleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.SeverityLookup", null)
+                        .WithMany()
+                        .HasForeignKey("Severity")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Analysis");
+
+                    b.Navigation("AnalysisRule");
+                });
+
+            modelBuilder.Entity("Domain.Entities.AnalysisRule", b =>
+                {
+                    b.HasOne("Domain.Entities.AnalyzerTypeLookup", null)
+                        .WithMany()
+                        .HasForeignKey("AnalyzerType")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.SeverityLookup", null)
+                        .WithMany()
+                        .HasForeignKey("DefaultSeverity")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Domain.Entities.Commit", b =>
@@ -320,6 +803,30 @@ namespace Infrastructure.Data.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ProjectRuleSetting", b =>
+                {
+                    b.HasOne("Domain.Entities.Project", "Project")
+                        .WithMany("RuleSettings")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.AnalysisRule", "Rule")
+                        .WithMany("ProjectSettings")
+                        .HasForeignKey("RuleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.SeverityLookup", null)
+                        .WithMany()
+                        .HasForeignKey("SeverityOverride")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Project");
+
+                    b.Navigation("Rule");
+                });
+
             modelBuilder.Entity("Domain.Entities.User", b =>
                 {
                     b.HasOne("Domain.Entities.Role", "Role")
@@ -336,6 +843,13 @@ namespace Infrastructure.Data.Migrations
                     b.Navigation("Results");
                 });
 
+            modelBuilder.Entity("Domain.Entities.AnalysisRule", b =>
+                {
+                    b.Navigation("ProjectSettings");
+
+                    b.Navigation("Results");
+                });
+
             modelBuilder.Entity("Domain.Entities.Commit", b =>
                 {
                     b.Navigation("Analyses");
@@ -344,6 +858,8 @@ namespace Infrastructure.Data.Migrations
             modelBuilder.Entity("Domain.Entities.Project", b =>
                 {
                     b.Navigation("Commits");
+
+                    b.Navigation("RuleSettings");
                 });
 
             modelBuilder.Entity("Domain.Entities.Role", b =>

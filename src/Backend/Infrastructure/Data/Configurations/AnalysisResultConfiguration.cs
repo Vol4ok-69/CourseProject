@@ -32,12 +32,19 @@ public class AnalysisResultConfiguration : IEntityTypeConfiguration<AnalysisResu
         builder.Property(result => result.Recommendation)
             .IsRequired(false);
 
-        builder.Property(result => result.AnalyzerType)
-            .IsRequired();
-
         builder.HasOne(result => result.Analysis)
             .WithMany(analysis => analysis.Results)
             .HasForeignKey(result => result.AnalysisId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(result => result.AnalysisRule)
+            .WithMany(rule => rule.Results)
+            .HasForeignKey(result => result.RuleId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<SeverityLookup>()
+            .WithMany()
+            .HasForeignKey("Severity")
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

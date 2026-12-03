@@ -28,6 +28,12 @@ public class CommitConfiguration : IEntityTypeConfiguration<Commit>
             .IsRequired()
             .HasDefaultValue(false);
 
+        builder.Property(commit => commit.Message)
+            .IsRequired(false);
+
+        builder.Property(commit => commit.GitHubUrl)
+            .IsRequired();
+
         builder.HasOne(commit => commit.Project)
             .WithMany(project => project.Commits)
             .HasForeignKey(commit => commit.ProjectId)

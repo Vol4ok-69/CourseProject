@@ -55,6 +55,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                 var analysis = await context.Analyses
                     .AsNoTracking()
                     .Include(a => a.Results)
+                        .ThenInclude(r => r.AnalysisRule)
                     .Include(a => a.Commit)
                         .ThenInclude(c => c.Project)
                     .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
@@ -78,6 +79,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
         return await context.Analyses
             .AsNoTracking()
             .Include(analysis => analysis.Results)
+                .ThenInclude(r => r.AnalysisRule)
             .Include(analysis => analysis.Commit)
                 .ThenInclude(commit => commit.Project)
             .FirstOrDefaultAsync(analysis => analysis.Id == id, cancellationToken);
@@ -106,6 +108,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
 
         var items = await query
             .Include(analysis => analysis.Results)
+                .ThenInclude(r => r.AnalysisRule)
             .OrderByDescending(analysis => analysis.CreatedAt)
             .ThenByDescending(analysis => analysis.Id)
             .Skip((int)offset)
@@ -153,6 +156,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
             .AsNoTracking()
             .Where(analysis => analysis.Commit.ProjectId == projectId)
             .Include(analysis => analysis.Results)
+                .ThenInclude(r => r.AnalysisRule)
             .Include(analysis => analysis.Commit)
                 .ThenInclude(commit => commit.Project)
             .OrderByDescending(analysis => analysis.CreatedAt)
@@ -166,6 +170,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
             .AsNoTracking()
             .Where(analysis => analysis.Id == analysisId && analysis.Commit.ProjectId == projectId)
             .Include(analysis => analysis.Results)
+                .ThenInclude(r => r.AnalysisRule)
             .Include(analysis => analysis.Commit)
                 .ThenInclude(commit => commit.Project)
             .FirstOrDefaultAsync(cancellationToken);
@@ -1139,6 +1144,12 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
             await transaction.DisposeAsync();
         }
     }
+
+    public async Task<IReadOnlyList<AnalysisRule>> GetAllRulesAsync(CancellationToken cancellationToken = default)
+        => await context.AnalysisRules.AsNoTracking().ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<ProjectRuleSetting>> GetProjectRuleSettingsAsync(int projectId, CancellationToken cancellationToken = default)
+        => await context.ProjectRuleSettings.AsNoTracking().Where(s => s.ProjectId == projectId).ToListAsync(cancellationToken);
 
     private sealed class InMemoryAnalysisRepositoryTransaction(SemaphoreSlim semaphore, IDbContextTransaction? transaction, AppDbContext context) : IAnalysisRepositoryTransaction
     {

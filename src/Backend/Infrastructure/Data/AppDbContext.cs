@@ -28,4 +28,14 @@ public class AppDbContext : DbContext
     public DbSet<Analysis> Analyses => Set<Analysis>();
 
     public DbSet<AnalysisResult> AnalysisResults => Set<AnalysisResult>();
+
+    public DbSet<AnalysisStatusLookup> AnalysisStatuses => Set<AnalysisStatusLookup>();
+
+    public DbSet<SeverityLookup> Severities => Set<SeverityLookup>();
+
+    public DbSet<AnalyzerTypeLookup> AnalyzerTypes => Set<AnalyzerTypeLookup>();
+
+    public DbSet<AnalysisRule> AnalysisRules => Set<AnalysisRule>();
+
+    public DbSet<ProjectRuleSetting> ProjectRuleSettings => Set<ProjectRuleSetting>();
 }

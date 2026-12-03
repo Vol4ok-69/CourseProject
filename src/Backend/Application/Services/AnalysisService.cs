@@ -438,18 +438,48 @@ public class AnalysisService(
                     usefulWorkCompleted = true;
                 }
 
+                var rules = await analysisRepository.GetAllRulesAsync(cancellationToken);
+                var rulesByCode = rules.ToDictionary(r => r.Code, StringComparer.OrdinalIgnoreCase);
+                var projectSettings = await analysisRepository.GetProjectRuleSettingsAsync(commit.ProjectId, cancellationToken);
+                var settingsByRuleId = projectSettings.ToDictionary(s => s.RuleId);
+
                 foreach (var finding in findings)
                 {
+                    if (!rulesByCode.TryGetValue(finding.Rule, out var rule))
+                    {
+                        throw new InvalidOperationException($"Unknown analysis rule code '{finding.Rule}'.");
+                    }
+
+                    if (!rule.IsActive)
+                    {
+                        continue;
+                    }
+
+                    var effectiveSeverity = rule.DefaultSeverity;
+
+                    if (settingsByRuleId.TryGetValue(rule.Id, out var setting))
+                    {
+                        if (!setting.IsEnabled)
+                        {
+                            continue;
+                        }
+
+                        if (setting.SeverityOverride.HasValue)
+                        {
+                            effectiveSeverity = setting.SeverityOverride.Value;
+                        }
+                    }
+
                     results.Add(new AnalysisResult
                     {
                         AnalysisId = analysis.Id,
+                        RuleId = rule.Id,
                         FilePath = finding.FilePath,
                         LineNumber = finding.LineNumber,
-                        Rule = finding.Rule,
+                        Rule = rule.Code,
                         Message = finding.Message,
-                        Severity = finding.Severity,
-                        Recommendation = finding.Recommendation,
-                        AnalyzerType = analyzer.Type
+                        Severity = effectiveSeverity,
+                        Recommendation = finding.Recommendation
                     });
                 }
             }
@@ -1695,7 +1725,7 @@ public class AnalysisService(
                 string.Equals(a.Message, expected.Message, StringComparison.Ordinal) &&
                 a.Severity == expected.Severity &&
                 string.Equals(a.Recommendation, expected.Recommendation, StringComparison.Ordinal) &&
-                a.AnalyzerType == expected.AnalyzerType);
+                a.RuleId == expected.RuleId);
 
             if (matchIndex < 0)
             {
