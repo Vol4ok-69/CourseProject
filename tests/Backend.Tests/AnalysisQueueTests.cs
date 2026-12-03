@@ -1,4 +1,4 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Data;
 using Infrastructure.Repository;
@@ -35,7 +35,9 @@ public sealed class AnalysisQueueTests : IDisposable
         _context.Roles.Add(new Role { Id = 1, Name = "User" });
         _context.Users.Add(new User { Id = 1, Username = "developer", PasswordHash = "hash", RoleId = 1 });
         _context.Projects.Add(new Project { Id = 1, Name = "Repo", RepoUrl = "https://github.com/test/repo", OwnerId = 1 });
-        _context.Commits.Add(new Commit { Id = 1, ProjectId = 1, CommitHash = "hash123", CommitDate = DateTime.UtcNow });
+        _context.Commits.Add(new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 1, ProjectId = 1, CommitHash = "hash123", CommitDate = DateTime.UtcNow });
         _context.SaveChanges();
     }
 
@@ -200,7 +202,7 @@ public sealed class AnalysisQueueTests : IDisposable
                 Rule = "SEC001",
                 Message = "Secret detected",
                 Severity = Severity.Critical,
-                AnalyzerType = AnalyzerType.Security
+                RuleId = 1
             }
         };
 
@@ -362,7 +364,7 @@ public sealed class AnalysisQueueTests : IDisposable
                 Rule = "SEC001",
                 Message = "Stale finding",
                 Severity = Severity.Critical,
-                AnalyzerType = AnalyzerType.Security
+                RuleId = 1
             }
         };
 

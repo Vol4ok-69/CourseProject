@@ -17,6 +17,10 @@ public class AnalysisServiceTests
     public async Task AnalyzeAsync_CommitExists_CompletesAnalysisAndSavesFindings()
     {
         var analysisRepository = new Mock<IAnalysisRepository>();
+        analysisRepository.Setup(x => x.GetAllRulesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new AnalysisRule { Id = 100, Code = "TEST001", Name = "Test Rule", AnalyzerType = AnalyzerType.CSharp, DefaultSeverity = Severity.Warning, IsActive = true }]);
+        analysisRepository.Setup(x => x.GetProjectRuleSettingsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ProjectRuleSetting>());
         var commitRepository = new Mock<ICommitRepository>();
         var repositorySourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -127,7 +131,7 @@ public class AnalysisServiceTests
         Assert.Equal(10, finding.LineNumber);
         Assert.Equal("TEST001", finding.Rule);
         Assert.Equal(Severity.Warning, finding.Severity);
-        Assert.Equal(AnalyzerType.CSharp, finding.AnalyzerType);
+        Assert.Equal(100, finding.RuleId);
 
         analysisRepository.Verify(x => x.AddAsync(
             It.IsAny<Analysis>(),
@@ -179,6 +183,10 @@ public class AnalysisServiceTests
     public async Task AnalyzeAsync_CommitDoesNotExist_ThrowsException()
     {
         var analysisRepository = new Mock<IAnalysisRepository>();
+        analysisRepository.Setup(x => x.GetAllRulesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new AnalysisRule { Id = 100, Code = "TEST001", Name = "Test Rule", AnalyzerType = AnalyzerType.CSharp, DefaultSeverity = Severity.Warning, IsActive = true }]);
+        analysisRepository.Setup(x => x.GetProjectRuleSettingsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ProjectRuleSetting>());
         var commitRepository = new Mock<ICommitRepository>();
         var repositorySourceService = new Mock<IRepositorySourceService>();
         var analyzer = new Mock<IAnalyzer>();
@@ -225,6 +233,10 @@ public class AnalysisServiceTests
     public async Task AnalyzeAsync_WhenOwnerHasNoPat_ThrowsTokenRequiredException_AndNeverCallsSourceService()
     {
         var analysisRepository = new Mock<IAnalysisRepository>();
+        analysisRepository.Setup(x => x.GetAllRulesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new AnalysisRule { Id = 100, Code = "TEST001", Name = "Test Rule", AnalyzerType = AnalyzerType.CSharp, DefaultSeverity = Severity.Warning, IsActive = true }]);
+        analysisRepository.Setup(x => x.GetProjectRuleSettingsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ProjectRuleSetting>());
         var commitRepository = new Mock<ICommitRepository>();
         var repositorySourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -497,6 +509,10 @@ public class AnalysisServiceTests
     public async Task AnalyzeAsync_WhenGuardFailsAndDatabaseUnavailable_FailClosedAndLogsError()
     {
         var analysisRepository = new Mock<IAnalysisRepository>();
+        analysisRepository.Setup(x => x.GetAllRulesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new AnalysisRule { Id = 100, Code = "TEST001", Name = "Test Rule", AnalyzerType = AnalyzerType.CSharp, DefaultSeverity = Severity.Warning, IsActive = true }]);
+        analysisRepository.Setup(x => x.GetProjectRuleSettingsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ProjectRuleSetting>());
         analysisRepository.Setup(x => x.AddAsync(It.IsAny<Analysis>(), It.IsAny<CancellationToken>()))
             .Callback<Analysis, CancellationToken>((a, _) => a.Id = 77)
             .Returns(Task.CompletedTask);
@@ -591,6 +607,10 @@ public class AnalysisServiceTests
     public async Task AnalyzeAsync_WhenInitialOwnershipValidationFails_ThrowsAndNeverTouchesFilesOrDbResults()
     {
         var analysisRepository = new Mock<IAnalysisRepository>();
+        analysisRepository.Setup(x => x.GetAllRulesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new AnalysisRule { Id = 100, Code = "TEST001", Name = "Test Rule", AnalyzerType = AnalyzerType.CSharp, DefaultSeverity = Severity.Warning, IsActive = true }]);
+        analysisRepository.Setup(x => x.GetProjectRuleSettingsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ProjectRuleSetting>());
         var commitRepository = new Mock<ICommitRepository>();
         var repositorySourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -644,6 +664,10 @@ public class AnalysisServiceTests
     public async Task AnalyzeAsync_WhenOwnershipLostBetweenAnalyzers_AbortsWithoutPersistOrCleanup()
     {
         var analysisRepository = new Mock<IAnalysisRepository>();
+        analysisRepository.Setup(x => x.GetAllRulesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new AnalysisRule { Id = 100, Code = "TEST001", Name = "Test Rule", AnalyzerType = AnalyzerType.CSharp, DefaultSeverity = Severity.Warning, IsActive = true }]);
+        analysisRepository.Setup(x => x.GetProjectRuleSettingsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ProjectRuleSetting>());
         var commitRepository = new Mock<ICommitRepository>();
         var repositorySourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();

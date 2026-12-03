@@ -78,6 +78,7 @@ public sealed class PostgreSqlQueueOperationsTests : IClassFixture<PostgreSqlFix
 
         var commit = new Commit
         {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
             ProjectId = project.Id,
             CommitHash = Guid.NewGuid().ToString("N"),
             CommitDate = DateTime.UtcNow
@@ -235,7 +236,8 @@ public sealed class PostgreSqlQueueOperationsTests : IClassFixture<PostgreSqlFix
             var repository = new AnalysisRepository(context);
 
             var findingResult = new AnalysisResult
-            {
+        {
+            RuleId = 1,
                 Rule = "SEC001",
                 Message = "Test finding",
                 Severity = Severity.Critical,
@@ -275,7 +277,8 @@ public sealed class PostgreSqlQueueOperationsTests : IClassFixture<PostgreSqlFix
             var repository = new AnalysisRepository(context);
 
             var findingResult = new AnalysisResult
-            {
+        {
+            RuleId = 1,
                 Rule = "SEC002",
                 Message = "Expired finding",
                 Severity = Severity.Warning,
@@ -507,7 +510,8 @@ public sealed class PostgreSqlQueueOperationsTests : IClassFixture<PostgreSqlFix
             var repository = new AnalysisRepository(context);
 
             var findingResult = new AnalysisResult
-            {
+        {
+            RuleId = 1,
                 Rule = "SEC001",
                 Message = "Test finding",
                 Severity = Severity.Critical,
@@ -583,6 +587,7 @@ public sealed class PostgreSqlQueueOperationsTests : IClassFixture<PostgreSqlFix
 
         var findingResult = new AnalysisResult
         {
+            RuleId = 1,
             Rule = "SEC001",
             Message = "Test finding",
             Severity = Severity.Critical,

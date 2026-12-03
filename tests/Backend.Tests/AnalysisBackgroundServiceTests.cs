@@ -32,7 +32,8 @@ public sealed class AnalysisBackgroundServiceTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 1,
                 CommitHash = "hash101",
                 Project = new Project { RepoUrl = "https://github.com/repo", OwnerId = 1 }
@@ -101,7 +102,9 @@ public sealed class AnalysisBackgroundServiceTests
             CommitId = 1,
             Status = AnalysisStatus.Running,
             ExecutionToken = token1,
-            Commit = new Commit { Id = 1, CommitHash = "h1", Project = new Project { RepoUrl = "url", OwnerId = 1 } }
+            Commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 1, CommitHash = "h1", Project = new Project { RepoUrl = "url", OwnerId = 1 } }
         };
 
         var successTask = new Analysis
@@ -110,7 +113,9 @@ public sealed class AnalysisBackgroundServiceTests
             CommitId = 1,
             Status = AnalysisStatus.Running,
             ExecutionToken = token2,
-            Commit = new Commit { Id = 1, CommitHash = "h2", Project = new Project { RepoUrl = "url", OwnerId = 1 } }
+            Commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 1, CommitHash = "h2", Project = new Project { RepoUrl = "url", OwnerId = 1 } }
         };
 
         var task1FailedTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -202,7 +207,8 @@ public sealed class AnalysisBackgroundServiceTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 1,
                 CommitHash = "hash301",
                 Project = new Project { RepoUrl = "https://github.com/repo", OwnerId = 1 }

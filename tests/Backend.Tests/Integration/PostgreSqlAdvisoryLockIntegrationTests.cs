@@ -1,4 +1,4 @@
-﻿using Infrastructure.Storage;
+using Infrastructure.Storage;
 using System.Data;
 using DatabaseAnalyzer.Runner;
 using Domain.Entities;
@@ -14,8 +14,8 @@ using Moq;
 namespace Backend.Tests.Integration;
 
 /// <summary>
-/// Реальные интеграционные тесты PostgreSQL session-level advisory locks (TD-003).
-/// Выполняются против реального контейнера PostgreSQL 17 (Testcontainers).
+/// �������� �������������� ����� PostgreSQL session-level advisory locks (TD-003).
+/// ����������� ������ ��������� ���������� PostgreSQL 17 (Testcontainers).
 /// </summary>
 public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<PostgreSqlFixture>, IAsyncLifetime
 {
@@ -56,7 +56,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
 
         await using var context = new AppDbContext(options);
 
-        // Создаем пользователя и проект для внешних ключей коммита
+        // ������� ������������ � ������ ��� ������� ������ �������
         var user = new User
         {
             Username = $"user_{Guid.NewGuid():N}"[..16],
@@ -77,6 +77,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
 
         var commit = new Commit
         {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
             ProjectId = project.Id,
             CommitHash = Guid.NewGuid().ToString("N"),
             CommitDate = DateTime.UtcNow
@@ -136,7 +137,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
 		await Assert.ThrowsAsync<IOException>(
 			() => provider.AcquireGuardAsync(analysis.Id, token));
 
-		// Проверяем, что PostgreSQL не оставил session-level advisory lock.
+		// ���������, ��� PostgreSQL �� ������� session-level advisory lock.
 		await using var checkConnection = new NpgsqlConnection(fixture.ConnectionString);
 		await checkConnection.OpenAsync();
 
@@ -178,7 +179,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
         Assert.True(await guard1.ValidateOwnershipAsync(), "Worker 1 ownership validation must succeed!");
         Assert.True(await guard2.ValidateOwnershipAsync(), "Worker 2 ownership validation must succeed!");
 
-        // Cleaner не может получить PostgreSQL ExclusiveLock, пока Worker удерживают SharedLock
+        // Cleaner �� ����� �������� PostgreSQL ExclusiveLock, ���� Worker ���������� SharedLock
         await using var cleanerConn = new NpgsqlConnection(fixture.ConnectionString);
         await cleanerConn.OpenAsync();
 
@@ -189,7 +190,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
             Assert.False(cleanerLockAcquired, "Cleaner must NOT acquire exclusive lock while workers hold shared lock!");
         }
 
-        // После освобождения обоих Worker Cleaner должен получить PostgreSQL ExclusiveLock
+        // ����� ������������ ����� Worker Cleaner ������ �������� PostgreSQL ExclusiveLock
         await guard1.DisposeAsync();
         await guard2.DisposeAsync();
 
@@ -215,12 +216,12 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
 
         var provider = new PostgreSqlAnalysisLeaseGuardProvider(fixture.ConnectionString, _fileLockProvider);
 
-        // 1. Worker захватывает shared lock через guard
+        // 1. Worker ����������� shared lock ����� guard
         var guard = await provider.AcquireGuardAsync(analysis.Id, token);
         Assert.NotNull(guard);
         Assert.True(guard.IsAcquired, "Worker must acquire shared advisory lock!");
 
-        // 2. Очиститель пытается захватить exclusive lock (SELECT pg_try_advisory_lock(...)) -> false
+        // 2. ���������� �������� ��������� exclusive lock (SELECT pg_try_advisory_lock(...)) -> false
         await using var cleanerConn = new NpgsqlConnection(fixture.ConnectionString);
         await cleanerConn.OpenAsync();
 
@@ -231,10 +232,10 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
             Assert.False(cleanerLockAcquired, "Cleaner must NOT acquire exclusive lock while worker holds shared lock!");
         }
 
-        // 3. Worker освобождает guard (await guard.DisposeAsync())
+        // 3. Worker ����������� guard (await guard.DisposeAsync())
         await guard.DisposeAsync();
 
-        // 4. Очиститель повторно пытается захватить exclusive lock -> true
+        // 4. ���������� �������� �������� ��������� exclusive lock -> true
         await using (var cmd = new NpgsqlCommand("SELECT pg_try_advisory_lock(hashtext('netscope_analysis_workspace'), @analysisId);", cleanerConn))
         {
             cmd.Parameters.AddWithValue("analysisId", analysis.Id);
@@ -242,7 +243,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
             Assert.True(cleanerLockAcquired, "Cleaner must successfully acquire exclusive lock after worker released shared lock!");
         }
 
-        // 5. Очиститель освобождает exclusive lock (SELECT pg_advisory_unlock(...))
+        // 5. ���������� ����������� exclusive lock (SELECT pg_advisory_unlock(...))
         await using (var cmd = new NpgsqlCommand("SELECT pg_advisory_unlock(hashtext('netscope_analysis_workspace'), @analysisId);", cleanerConn))
         {
             cmd.Parameters.AddWithValue("analysisId", analysis.Id);
@@ -262,11 +263,11 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
 
         var provider = new PostgreSqlAnalysisLeaseGuardProvider(fixture.ConnectionString, _fileLockProvider);
 
-        // Worker 1 захватывает analysis1
+        // Worker 1 ����������� analysis1
         await using var guard1 = await provider.AcquireGuardAsync(analysis1.Id, token1);
         Assert.True(guard1.IsAcquired);
 
-        // Worker 2 захватывает analysis2 (другой AnalysisId)
+        // Worker 2 ����������� analysis2 (������ AnalysisId)
         await using var guard2 = await provider.AcquireGuardAsync(analysis2.Id, token2);
 
         Assert.NotNull(guard2);
@@ -285,10 +286,10 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
         var guard1 = await provider.AcquireGuardAsync(analysis.Id, token1);
         Assert.True(guard1.IsAcquired);
 
-        // Освобождаем guard1
+        // ����������� guard1
         await guard1.DisposeAsync();
 
-        // Обновляем токен в БД для имитации передачи задачи воркеру 2
+        // ��������� ����� � �� ��� �������� �������� ������ ������� 2
         var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(fixture.ConnectionString).Options;
         await using (var context = new AppDbContext(options))
         {
@@ -297,7 +298,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
             await context.SaveChangesAsync();
         }
 
-        // Worker 2 теперь может успешно захватить блокировку
+        // Worker 2 ������ ����� ������� ��������� ����������
         await using var guard2 = await provider.AcquireGuardAsync(analysis.Id, token2);
 
         Assert.True(guard2.IsAcquired, "Second worker must be able to acquire lock after first worker releases it!");
@@ -309,7 +310,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
         var token = Guid.NewGuid();
         var analysis = await CreateTestAnalysisAsync(AnalysisStatus.Running, token, DateTime.UtcNow.AddMinutes(5));
 
-        // Открываем отдельное «сырое» соединение и захватываем advisory lock
+        // ��������� ��������� ������ ���������� � ����������� advisory lock
         var rawConn = new NpgsqlConnection(fixture.ConnectionString);
         await rawConn.OpenAsync();
         var backendPid = rawConn.ProcessID;
@@ -322,13 +323,13 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
             Assert.True(locked);
         }
 
-        // Проверяем, что второй воркер не может получить блокировку
+        // ���������, ��� ������ ������ �� ����� �������� ����������
         var provider = new PostgreSqlAnalysisLeaseGuardProvider(fixture.ConnectionString, _fileLockProvider);
         var guardBlocked = await provider.AcquireGuardAsync(analysis.Id, token);
         Assert.False(guardBlocked.IsAcquired);
         await guardBlocked.DisposeAsync();
 
-        // Аварийный обрыв соединения первого воркера (Kill/Close через pg_terminate_backend)
+        // ��������� ����� ���������� ������� ������� (Kill/Close ����� pg_terminate_backend)
         await using (var killerConn = new NpgsqlConnection(fixture.ConnectionString))
         {
             await killerConn.OpenAsync();
@@ -345,12 +346,12 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
         }
         catch
         {
-            // Соединение разорвано на стороне сервера
+            // ���������� ��������� �� ������� �������
         }
 
         NpgsqlConnection.ClearPool(rawConn);
 
-        // Даем серверу PostgreSQL небольшое время на освобождение ресурсов сессии
+        // ���� ������� PostgreSQL ��������� ����� �� ������������ �������� ������
         for (var i = 0; i < 20; i++)
         {
             await using var probeGuard = await provider.AcquireGuardAsync(analysis.Id, token);
@@ -361,7 +362,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
             await Task.Delay(50);
         }
 
-        // В PostgreSQL после закрытия сессии advisory lock освобождается немедленно
+        // � PostgreSQL ����� �������� ������ advisory lock ������������� ����������
         await using var guardAfterDrop = await provider.AcquireGuardAsync(analysis.Id, token);
         Assert.True(guardAfterDrop.IsAcquired, "PostgreSQL must automatically release advisory lock when connection drops!");
     }
@@ -377,7 +378,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
         await using var guard = await provider.AcquireGuardAsync(analysis.Id, token);
         Assert.True(guard.IsAcquired);
 
-        // Проверяем наличие активной блокировки в системном представлении pg_locks
+        // ��������� ������� �������� ���������� � ��������� ������������� pg_locks
         await using var checkConn = new NpgsqlConnection(fixture.ConnectionString);
         await checkConn.OpenAsync();
 
@@ -407,7 +408,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
         var guard = await provider.AcquireGuardAsync(analysis.Id, token);
         Assert.True(guard.IsAcquired);
 
-        // Проверяем, что блокировка удерживается в pg_locks
+        // ���������, ��� ���������� ������������ � pg_locks
         await using (var checkConn = new NpgsqlConnection(fixture.ConnectionString))
         {
             await checkConn.OpenAsync();
@@ -424,13 +425,13 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
             Assert.Equal(1L, count);
         }
 
-        // Выполняем повторную валидацию владения
+        // ��������� ��������� ��������� ��������
         Assert.True(await guard.ValidateOwnershipAsync());
 
-        // Освобождаем guard (только здесь соединение должно закрыться и блокировка сняться)
+        // ����������� guard (������ ����� ���������� ������ ��������� � ���������� �������)
         await guard.DisposeAsync();
 
-        // Проверяем, что блокировка действительно снята в pg_locks
+        // ���������, ��� ���������� ������������� ����� � pg_locks
         await using (var checkConn = new NpgsqlConnection(fixture.ConnectionString))
         {
             await checkConn.OpenAsync();
@@ -461,7 +462,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
         Assert.True(guard.IsAcquired);
         Assert.True(await guard.ValidateOwnershipAsync());
 
-        // Другой процесс/воркер изменил ExecutionToken в БД
+        // ������ �������/������ ������� ExecutionToken � ��
         var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(fixture.ConnectionString).Options;
         await using (var context = new AppDbContext(options))
         {
@@ -470,7 +471,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
             await context.SaveChangesAsync();
         }
 
-        // ValidateOwnershipAsync обязана обнаружить смену токена через активный запрос
+        // ValidateOwnershipAsync ������� ���������� ����� ������ ����� �������� ������
         var isStillOwner = await guard.ValidateOwnershipAsync();
         Assert.False(isStillOwner, "ValidateOwnershipAsync must return false when ExecutionToken changes in DB!");
     }
@@ -478,15 +479,15 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
     [Fact]
     public async Task Queue_TryAcquireNextPendingOrStale_DoesNotStealTask_WhileAdvisoryLockHeld()
     {
-        // Имитация: задача со статусом Running и ИСТЁКШЕЙ арендой (LeaseExpiration < now)
-        // Но воркер по-прежнему жив и удерживает advisory lock на рабочем соединении.
+        // ��������: ������ �� �������� Running � ��Ҩ���� ������� (LeaseExpiration < now)
+        // �� ������ ��-�������� ��� � ���������� advisory lock �� ������� ����������.
         var token = Guid.NewGuid();
         var expiredLease = DateTime.UtcNow.AddMinutes(-5);
         var analysis = await CreateTestAnalysisAsync(AnalysisStatus.Running, token, expiredLease);
 
         var provider = new PostgreSqlAnalysisLeaseGuardProvider(fixture.ConnectionString, _fileLockProvider);
 
-        // Воркер удерживает блокировку
+        // ������ ���������� ����������
         await using var guard = await provider.AcquireGuardAsync(analysis.Id, token);
         Assert.True(guard.IsAcquired);
 
@@ -494,16 +495,16 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
         await using var context = new AppDbContext(options);
         var repository = new AnalysisRepository(context);
 
-        // Очередь пытается забрать истёкшую задачу
+        // ������� �������� ������� ������� ������
         var stolenCandidate = await repository.TryAcquireNextPendingOrStaleAsync(TimeSpan.FromMinutes(2));
 
-        // Очередь НЕ должна украсть задачу, пока удерживается активный advisory lock!
+        // ������� �� ������ ������� ������, ���� ������������ �������� advisory lock!
         Assert.Null(stolenCandidate);
 
-        // После того как воркер завершает работу и отпускает лок:
+        // ����� ���� ��� ������ ��������� ������ � ��������� ���:
         await guard.DisposeAsync();
 
-        // Теперь задача может быть безопасно перехвачена как зависшая
+        // ������ ������ ����� ���� ��������� ����������� ��� ��������
         var acquiredAfterRelease = await repository.TryAcquireNextPendingOrStaleAsync(TimeSpan.FromMinutes(2));
         Assert.NotNull(acquiredAfterRelease);
         Assert.Equal(analysis.Id, acquiredAfterRelease.Id);
@@ -512,7 +513,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
     [Fact]
     public async Task ScenarioA_ConcurrentQueueAcquisition_OnlyOneWorkerWins_AndChangesToken()
     {
-        // Создаем единственную задачу со статусом Pending
+        // ������� ������������ ������ �� �������� Pending
         var pendingAnalysis = await CreateTestAnalysisAsync(AnalysisStatus.Pending, Guid.NewGuid(), null);
 
         using var barrier = new Barrier(2);
@@ -544,7 +545,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
         Assert.Equal(AnalysisStatus.Running, winner.Status);
         Assert.NotNull(winner.ExecutionToken);
 
-        // Проверяем в БД: токен соответствует токену победителя
+        // ��������� � ��: ����� ������������� ������ ����������
         var verifyOptions = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(fixture.ConnectionString).Options;
         await using var verifyContext = new AppDbContext(verifyOptions);
         var dbAnalysis = await verifyContext.Analyses.FindAsync(pendingAnalysis.Id);
@@ -558,32 +559,32 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
     public async Task ScenarioB_ExpiredLease_WhileAdvisoryLockHeld_WorkerBCannotStealTask_AndWorkerARetainsOwnership()
     {
         var tokenA = Guid.NewGuid();
-        var expiredLease = DateTime.UtcNow.AddMinutes(-10); // Просроченная аренда
+        var expiredLease = DateTime.UtcNow.AddMinutes(-10); // ������������ ������
         var analysis = await CreateTestAnalysisAsync(AnalysisStatus.Running, tokenA, expiredLease);
 
         var provider = new PostgreSqlAnalysisLeaseGuardProvider(fixture.ConnectionString, _fileLockProvider);
 
-        // Worker A удерживает session-level advisory lock
+        // Worker A ���������� session-level advisory lock
         await using var guardA = await provider.AcquireGuardAsync(analysis.Id, tokenA);
         Assert.True(guardA.IsAcquired);
 
-        // Worker B пытается захватить задачу из очереди как stale
+        // Worker B �������� ��������� ������ �� ������� ��� stale
         var optionsB = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(fixture.ConnectionString).Options;
         await using var contextB = new AppDbContext(optionsB);
         var repoB = new AnalysisRepository(contextB);
 
         var stolenTask = await repoB.TryAcquireNextPendingOrStaleAsync(TimeSpan.FromMinutes(2));
 
-        // Worker B НЕ может перехватить задачу
+        // Worker B �� ����� ����������� ������
         Assert.Null(stolenTask);
 
-        // В БД токен НЕ изменился
+        // � �� ����� �� ���������
         await using var verifyContext = new AppDbContext(optionsB);
         var dbAnalysis = await verifyContext.Analyses.FindAsync(analysis.Id);
         Assert.NotNull(dbAnalysis);
         Assert.Equal(tokenA, dbAnalysis.ExecutionToken);
 
-        // Worker A сохраняет действующее владение
+        // Worker A ��������� ����������� ��������
         Assert.True(await guardA.ValidateOwnershipAsync());
     }
 
@@ -593,7 +594,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
         var tokenA = Guid.NewGuid();
         var analysis = await CreateTestAnalysisAsync(AnalysisStatus.Running, tokenA, DateTime.UtcNow.AddMinutes(5));
 
-        // Worker A открывает физическое соединение с блокировкой
+        // Worker A ��������� ���������� ���������� � �����������
         var rawConnA = new NpgsqlConnection(fixture.ConnectionString);
         await rawConnA.OpenAsync();
         var backendPidA = rawConnA.ProcessID;
@@ -607,12 +608,12 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
 
         var provider = new PostgreSqlAnalysisLeaseGuardProvider(fixture.ConnectionString, _fileLockProvider);
 
-        // Worker B пока не может получить блокировку
+        // Worker B ���� �� ����� �������� ����������
         var guardBBlocked = await provider.AcquireGuardAsync(analysis.Id, Guid.NewGuid());
         Assert.False(guardBBlocked.IsAcquired);
         await guardBBlocked.DisposeAsync();
 
-        // Принудительно разрываем соединение Worker A (серверный kill сессии)
+        // ������������� ��������� ���������� Worker A (��������� kill ������)
         await using (var killerConn = new NpgsqlConnection(fixture.ConnectionString))
         {
             await killerConn.OpenAsync();
@@ -631,11 +632,11 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
 
         NpgsqlConnection.ClearPool(rawConnA);
 
-        // Worker A больше не может выполнять защищённые операции (соединение разорвано)
+        // Worker A ������ �� ����� ��������� ���������� �������� (���������� ���������)
         var guardAAfterDrop = new PostgreSqlAnalysisLeaseGuard(analysis.Id, tokenA, isAcquired: true, rawConnA, workspaceFileLock: null);
         Assert.False(await guardAAfterDrop.ValidateOwnershipAsync());
 
-        // Делаем задачу stale в БД
+        // ������ ������ stale � ��
         var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(fixture.ConnectionString).Options;
         await using (var ctx = new AppDbContext(options))
         {
@@ -644,7 +645,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
             await ctx.SaveChangesAsync();
         }
 
-        // Worker B теперь может получить задачу из очереди
+        // Worker B ������ ����� �������� ������ �� �������
         await using (var ctxB = new AppDbContext(options))
         {
             var repoB = new AnalysisRepository(ctxB);
@@ -654,7 +655,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
             Assert.Equal(analysis.Id, acquiredByB.Id);
             Assert.NotEqual(tokenA, acquiredByB.ExecutionToken);
 
-            // Worker B может захватить workspace guard с новым токеном
+            // Worker B ����� ��������� workspace guard � ����� �������
             await using var guardB = await provider.AcquireGuardAsync(analysis.Id, acquiredByB.ExecutionToken!.Value);
             Assert.True(guardB.IsAcquired);
             Assert.True(await guardB.ValidateOwnershipAsync());
@@ -677,7 +678,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
         Assert.True(guard1.IsAcquired);
         Assert.True(guard2.IsAcquired);
 
-        // Одновременная валидация независимых задач
+        // ������������� ��������� ����������� �����
         var validate1 = guard1.ValidateOwnershipAsync();
         var validate2 = guard2.ValidateOwnershipAsync();
 
@@ -695,20 +696,20 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
 
         var provider = new PostgreSqlAnalysisLeaseGuardProvider(fixture.ConnectionString, _fileLockProvider);
 
-        // Worker A удерживает guard во время анализа
+        // Worker A ���������� guard �� ����� �������
         var guardA = await provider.AcquireGuardAsync(analysis.Id, tokenA);
         Assert.True(guardA.IsAcquired);
 
         var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(fixture.ConnectionString).Options;
 
-        // Попытка завершить анализ с неверным токеном (Worker B / impostor)
+        // ������� ��������� ������ � �������� ������� (Worker B / impostor)
         await using (var ctxImpostor = new AppDbContext(options))
         {
             var repoImpostor = new AnalysisRepository(ctxImpostor);
             var impostorGuard = new FakeAnalysisLeaseGuard(analysis.Id, Guid.NewGuid());
             var completedWithWrongToken = await repoImpostor.CompleteAsync(
                 analysis.Id,
-                Guid.NewGuid(), // Чужой токен
+                Guid.NewGuid(), // ����� �����
                 [new AnalysisResult
                 {
                     Rule = "TEST",
@@ -716,14 +717,14 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
                     LineNumber = 1,
                     Severity = Severity.Warning,
                     Message = "Fake",
-                    AnalyzerType = AnalyzerType.Database
+                    RuleId = 1
                 }],
                 impostorGuard);
 
             Assert.False(completedWithWrongToken);
         }
 
-        // Worker A штатно сохраняет результаты через CompleteAsync под защитой guardA
+        // Worker A ������ ��������� ���������� ����� CompleteAsync ��� ������� guardA
         var findings = new List<AnalysisResult>
         {
             new()
@@ -733,7 +734,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
                 LineNumber = 10,
                 Severity = Severity.Warning,
                 Message = "Table has no primary key.",
-                AnalyzerType = AnalyzerType.Database
+                RuleId = 1
             }
         };
 
@@ -744,10 +745,10 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
             Assert.True(completed);
         }
 
-        // Worker A завершает работу и освобождает guard
+        // Worker A ��������� ������ � ����������� guard
         await guardA.DisposeAsync();
 
-        // Проверяем, что результаты сохранены в БД, а статус перешёл в Completed
+        // ���������, ��� ���������� ��������� � ��, � ������ ������� � Completed
         await using (var verifyCtx = new AppDbContext(options))
         {
             var dbAnalysis = await verifyCtx.Analyses
@@ -801,7 +802,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
     [Fact]
     public async Task AdvisoryLock_AuthenticationAndConfigurationErrors_DoNotRetry()
     {
-        // 1. Ошибка аутентификации PostgreSQL (SQLSTATE 28P01 / 28000)
+        // 1. ������ �������������� PostgreSQL (SQLSTATE 28P01 / 28000)
         var authBuilder = new NpgsqlConnectionStringBuilder(fixture.ConnectionString)
         {
             Password = "invalid_td003_password"
@@ -816,7 +817,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
             $"Unexpected auth SQLSTATE: {authEx.SqlState}");
         Assert.Equal(1, authProvider.AcquireAttemptCount);
 
-        // 2. Ошибка конфигурации строки подключения
+        // 2. ������ ������������ ������ �����������
         var invalidConfigProvider = new PostgreSqlAnalysisLeaseGuardProvider("Host=", _fileLockProvider);
         await Assert.ThrowsAnyAsync<Exception>(
             () => invalidConfigProvider.AcquireGuardAsync(9003, Guid.NewGuid()));
@@ -843,7 +844,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
                 cmd.Parameters.AddWithValue("analysisId", id);
                 await cmd.ExecuteScalarAsync(ct);
 
-                // Симулируем сбой после отправки lock-запроса до подтверждения результата провайдером
+                // ���������� ���� ����� �������� lock-������� �� ������������� ���������� �����������
                 throw new PostgresException(
                     "Simulated indeterminate advisory lock error",
                     "FATAL",
@@ -858,7 +859,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
         Assert.Equal(1, provider.AcquireAttemptCount);
         Assert.Equal(1, provider.PoolClearCount);
 
-        // Файловая и PostgreSQL-блокировки не остались захваченными
+        // �������� � PostgreSQL-���������� �� �������� ������������
         var verifyProvider = new PostgreSqlAnalysisLeaseGuardProvider(fixture.ConnectionString, _fileLockProvider);
         await using var cleanGuard = await verifyProvider.AcquireGuardAsync(analysis.Id, token);
         Assert.True(cleanGuard.IsAcquired);
@@ -879,7 +880,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
             .UseNpgsql(fixture.ConnectionString)
             .Options;
 
-        // Пока воркер удерживает shared lock, Startup Recovery не может получить exclusive lock и не меняет статус
+        // ���� ������ ���������� shared lock, Startup Recovery �� ����� �������� exclusive lock � �� ������ ������
         await using (var recoveryCtx1 = new AppDbContext(options))
         {
             var repo1 = new AnalysisRepository(recoveryCtx1);
@@ -897,7 +898,7 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
             Assert.Equal(token, row.ExecutionToken);
         }
 
-        // После освобождения shared lock повторная попытка Startup Recovery успешно переводит запись в Failed
+        // ����� ������������ shared lock ��������� ������� Startup Recovery ������� ��������� ������ � Failed
         await guard.DisposeAsync();
 
         await using (var recoveryCtx2 = new AppDbContext(options))
@@ -951,19 +952,19 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
 
         await exclusiveLockAcquired.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
-        // Пока Startup Recovery удерживает exclusive lock, воркер не может получить shared lock
+        // ���� Startup Recovery ���������� exclusive lock, ������ �� ����� �������� shared lock
         var provider = new PostgreSqlAnalysisLeaseGuardProvider(fixture.ConnectionString, _fileLockProvider);
         await using (var blockedGuard = await provider.AcquireGuardAsync(analysis.Id, token))
         {
             Assert.False(blockedGuard.IsAcquired);
         }
 
-        // Разрешаем Startup Recovery завершить UPDATE и освободить exclusive lock
+        // ��������� Startup Recovery ��������� UPDATE � ���������� exclusive lock
         allowRecoveryToFinish.TrySetResult();
         Assert.True(await recoveryTask);
         Assert.Equal(0L, await CountWorkspaceAdvisoryLocksAsync(analysis.Id));
 
-        // Теперь воркер может получить lock, но обязан увидеть статус Failed и отказаться от выполнения
+        // ������ ������ ����� �������� lock, �� ������ ������� ������ Failed � ���������� �� ����������
         await using var workerGuard = await provider.AcquireGuardAsync(analysis.Id, token);
         Assert.True(workerGuard.IsAcquired);
         Assert.False(await workerGuard.ValidateOwnershipAsync([(int)AnalysisStatus.Running]));

@@ -1,4 +1,4 @@
-using DatabaseAnalyzer.Runner;
+﻿using DatabaseAnalyzer.Runner;
 using Api.Common;
 using Api.Controllers;
 using Application.DTOs;
@@ -230,7 +230,9 @@ public sealed class PaginationTests
     {
         var (controller, analysisRepo, commitRepo, projectRepo) = CreateAnalysesController(userIdClaim: "1");
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
-        var commit = new Commit { Id = 20, ProjectId = 10, CommitHash = "h" };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "h" };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
@@ -258,7 +260,9 @@ public sealed class PaginationTests
     {
         var (controller, _, commitRepo, projectRepo) = CreateAnalysesController(userIdClaim: "1");
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
-        var commit = new Commit { Id = 20, ProjectId = 10, CommitHash = "h" };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "h" };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
@@ -279,7 +283,9 @@ public sealed class PaginationTests
     {
         var (controller, analysisRepo, commitRepo, projectRepo) = CreateAnalysesController(userIdClaim: "1");
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
-        var commit = new Commit { Id = 20, ProjectId = 10, CommitHash = "h" };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "h" };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
@@ -299,7 +305,9 @@ public sealed class PaginationTests
     {
         var (controller, analysisRepo, commitRepo, projectRepo) = CreateAnalysesController(userIdClaim: "1");
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
-        var commit = new Commit { Id = 20, ProjectId = 999, CommitHash = "h" }; // принадлежит другому проекту
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 999, CommitHash = "h" }; // РїСЂРёРЅР°РґР»РµР¶РёС‚ РґСЂСѓРіРѕРјСѓ РїСЂРѕРµРєС‚Сѓ
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
@@ -387,11 +395,12 @@ public sealed class PaginationTests
 
         var fixedDate = new DateTime(2026, 11, 1, 12, 0, 0, DateTimeKind.Utc);
 
-        // Добавляем 25 коммитов с абсолютно одинаковой датой для проверки детерминированной вторичной сортировки по Id DESC
+        // Р”РѕР±Р°РІР»СЏРµРј 25 РєРѕРјРјРёС‚РѕРІ СЃ Р°Р±СЃРѕР»СЋС‚РЅРѕ РѕРґРёРЅР°РєРѕРІРѕР№ РґР°С‚РѕР№ РґР»СЏ РїСЂРѕРІРµСЂРєРё РґРµС‚РµСЂРјРёРЅРёСЂРѕРІР°РЅРЅРѕР№ РІС‚РѕСЂРёС‡РЅРѕР№ СЃРѕСЂС‚РёСЂРѕРІРєРё РїРѕ Id DESC
         for (var i = 1; i <= 25; i++)
         {
             context.Commits.Add(new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = i,
                 ProjectId = 100,
                 CommitHash = $"hash_{i:D2}",
@@ -399,9 +408,10 @@ public sealed class PaginationTests
             });
         }
 
-        // Также добавляем коммиты другого проекта для проверки корректности фильтрации
+        // РўР°РєР¶Рµ РґРѕР±Р°РІР»СЏРµРј РєРѕРјРјРёС‚С‹ РґСЂСѓРіРѕРіРѕ РїСЂРѕРµРєС‚Р° РґР»СЏ РїСЂРѕРІРµСЂРєРё РєРѕСЂСЂРµРєС‚РЅРѕСЃС‚Рё С„РёР»СЊС‚СЂР°С†РёРё
         context.Commits.Add(new Commit
         {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
             Id = 999,
             ProjectId = 999,
             CommitHash = "foreign_hash",
@@ -412,31 +422,31 @@ public sealed class PaginationTests
 
         var repo = new CommitRepository(context);
 
-        // Страница 1 (20 элементов)
+        // РЎС‚СЂР°РЅРёС†Р° 1 (20 СЌР»РµРјРµРЅС‚РѕРІ)
         var (page1Items, totalCount1) = await repo.GetByProjectIdAsync(100, page: 1, pageSize: 20);
         Assert.Equal(25, totalCount1);
         Assert.Equal(20, page1Items.Count);
 
-        // Проверяем детерминированную сортировку по Id DESC: 25, 24, 23 ... 6
+        // РџСЂРѕРІРµСЂСЏРµРј РґРµС‚РµСЂРјРёРЅРёСЂРѕРІР°РЅРЅСѓСЋ СЃРѕСЂС‚РёСЂРѕРІРєСѓ РїРѕ Id DESC: 25, 24, 23 ... 6
         Assert.Equal(25, page1Items[0].Id);
         Assert.Equal(6, page1Items[^1].Id);
 
-        // Страница 2 (5 элементов)
+        // РЎС‚СЂР°РЅРёС†Р° 2 (5 СЌР»РµРјРµРЅС‚РѕРІ)
         var (page2Items, totalCount2) = await repo.GetByProjectIdAsync(100, page: 2, pageSize: 20);
         Assert.Equal(25, totalCount2);
         Assert.Equal(5, page2Items.Count);
         Assert.Equal(5, page2Items[0].Id);
         Assert.Equal(1, page2Items[^1].Id);
 
-        // Проверяем: нет пересечений между страницами 1 и 2
+        // РџСЂРѕРІРµСЂСЏРµРј: РЅРµС‚ РїРµСЂРµСЃРµС‡РµРЅРёР№ РјРµР¶РґСѓ СЃС‚СЂР°РЅРёС†Р°РјРё 1 Рё 2
         var page1Ids = page1Items.Select(c => c.Id).ToHashSet();
         var page2Ids = page2Items.Select(c => c.Id).ToHashSet();
         Assert.Empty(page1Ids.Intersect(page2Ids));
 
-        // Объединение содержит ровно 25 элементов проекта 100
+        // РћР±СЉРµРґРёРЅРµРЅРёРµ СЃРѕРґРµСЂР¶РёС‚ СЂРѕРІРЅРѕ 25 СЌР»РµРјРµРЅС‚РѕРІ РїСЂРѕРµРєС‚Р° 100
         Assert.Equal(25, page1Ids.Union(page2Ids).Count());
 
-        // Страница за пределами (page = 5, pageSize = 20)
+        // РЎС‚СЂР°РЅРёС†Р° Р·Р° РїСЂРµРґРµР»Р°РјРё (page = 5, pageSize = 20)
         var (page5Items, totalCount5) = await repo.GetByProjectIdAsync(100, page: 5, pageSize: 20);
         Assert.Equal(25, totalCount5);
         Assert.Empty(page5Items);
@@ -451,14 +461,16 @@ public sealed class PaginationTests
 
         var user = new User { Id = 10, Username = "dev", PasswordHash = "h", RoleId = 2 };
         var project = new Project { Id = 100, Name = "P", RepoUrl = "https://github.com/o/r", OwnerId = 10 };
-        var commit = new Commit { Id = 200, ProjectId = 100, CommitHash = "h1", CommitDate = DateTime.UtcNow };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 200, ProjectId = 100, CommitHash = "h1", CommitDate = DateTime.UtcNow };
         context.Users.Add(user);
         context.Projects.Add(project);
         context.Commits.Add(commit);
 
         var fixedCreatedAt = new DateTime(2026, 11, 1, 15, 0, 0, DateTimeKind.Utc);
 
-        // 25 анализов с идентичным временем CreatedAt для проверки вторичной сортировки по Id DESC
+        // 25 Р°РЅР°Р»РёР·РѕРІ СЃ РёРґРµРЅС‚РёС‡РЅС‹Рј РІСЂРµРјРµРЅРµРј CreatedAt РґР»СЏ РїСЂРѕРІРµСЂРєРё РІС‚РѕСЂРёС‡РЅРѕР№ СЃРѕСЂС‚РёСЂРѕРІРєРё РїРѕ Id DESC
         for (var i = 1; i <= 25; i++)
         {
             context.Analyses.Add(new Analysis
@@ -475,7 +487,7 @@ public sealed class PaginationTests
                         Rule = "SEC001",
                         Message = "Test message",
                         Severity = Severity.Warning,
-                        AnalyzerType = AnalyzerType.Security
+                        RuleId = 1
                     }
                 ]
             });
@@ -485,28 +497,28 @@ public sealed class PaginationTests
 
         var repo = new AnalysisRepository(context);
 
-        // Страница 1 (20 элементов)
+        // РЎС‚СЂР°РЅРёС†Р° 1 (20 СЌР»РµРјРµРЅС‚РѕРІ)
         var (page1Items, totalCount1) = await repo.GetByCommitIdAsync(200, page: 1, pageSize: 20);
         Assert.Equal(25, totalCount1);
         Assert.Equal(20, page1Items.Count);
         Assert.Equal(25, page1Items[0].Id);
         Assert.Equal(6, page1Items[^1].Id);
-        Assert.Single(page1Items[0].Results); // Eager load результатов проверен
+        Assert.Single(page1Items[0].Results); // Eager load СЂРµР·СѓР»СЊС‚Р°С‚РѕРІ РїСЂРѕРІРµСЂРµРЅ
 
-        // Страница 2 (5 элементов)
+        // РЎС‚СЂР°РЅРёС†Р° 2 (5 СЌР»РµРјРµРЅС‚РѕРІ)
         var (page2Items, totalCount2) = await repo.GetByCommitIdAsync(200, page: 2, pageSize: 20);
         Assert.Equal(25, totalCount2);
         Assert.Equal(5, page2Items.Count);
         Assert.Equal(5, page2Items[0].Id);
         Assert.Equal(1, page2Items[^1].Id);
 
-        // Проверяем отсутствие дубликатов между страницами
+        // РџСЂРѕРІРµСЂСЏРµРј РѕС‚СЃСѓС‚СЃС‚РІРёРµ РґСѓР±Р»РёРєР°С‚РѕРІ РјРµР¶РґСѓ СЃС‚СЂР°РЅРёС†Р°РјРё
         var page1Ids = page1Items.Select(a => a.Id).ToHashSet();
         var page2Ids = page2Items.Select(a => a.Id).ToHashSet();
         Assert.Empty(page1Ids.Intersect(page2Ids));
         Assert.Equal(25, page1Ids.Union(page2Ids).Count());
 
-        // Запрос страницы за пределами
+        // Р—Р°РїСЂРѕСЃ СЃС‚СЂР°РЅРёС†С‹ Р·Р° РїСЂРµРґРµР»Р°РјРё
         var (emptyItems, totalEmpty) = await repo.GetByCommitIdAsync(200, page: 10, pageSize: 20);
         Assert.Equal(25, totalEmpty);
         Assert.Empty(emptyItems);
@@ -519,8 +531,8 @@ public sealed class PaginationTests
         using var _ = connection;
         using var context = new AppDbContext(options);
 
-        // В БД уже есть 2 роли: Admin (1) и User (2)
-        // Добавляем 25 пользователей
+        // Р’ Р‘Р” СѓР¶Рµ РµСЃС‚СЊ 2 СЂРѕР»Рё: Admin (1) Рё User (2)
+        // Р”РѕР±Р°РІР»СЏРµРј 25 РїРѕР»СЊР·РѕРІР°С‚РµР»РµР№
         for (var i = 1; i <= 25; i++)
         {
             context.Users.Add(new User
@@ -536,28 +548,28 @@ public sealed class PaginationTests
 
         var repo = new UserRepository(context);
 
-        // Страница 1 (20 элементов)
+        // РЎС‚СЂР°РЅРёС†Р° 1 (20 СЌР»РµРјРµРЅС‚РѕРІ)
         var (page1Items, totalCount1) = await repo.GetAllAsync(page: 1, pageSize: 20);
         Assert.Equal(25, totalCount1);
         Assert.Equal(20, page1Items.Count);
         Assert.Equal(101, page1Items[0].Id);
         Assert.Equal(120, page1Items[^1].Id);
-        Assert.NotNull(page1Items[0].Role); // Проверка Include(u => u.Role)
+        Assert.NotNull(page1Items[0].Role); // РџСЂРѕРІРµСЂРєР° Include(u => u.Role)
 
-        // Страница 2 (5 элементов)
+        // РЎС‚СЂР°РЅРёС†Р° 2 (5 СЌР»РµРјРµРЅС‚РѕРІ)
         var (page2Items, totalCount2) = await repo.GetAllAsync(page: 2, pageSize: 20);
         Assert.Equal(25, totalCount2);
         Assert.Equal(5, page2Items.Count);
         Assert.Equal(121, page2Items[0].Id);
         Assert.Equal(125, page2Items[^1].Id);
 
-        // Проверяем: нет дубликатов
+        // РџСЂРѕРІРµСЂСЏРµРј: РЅРµС‚ РґСѓР±Р»РёРєР°С‚РѕРІ
         var page1Ids = page1Items.Select(u => u.Id).ToHashSet();
         var page2Ids = page2Items.Select(u => u.Id).ToHashSet();
         Assert.Empty(page1Ids.Intersect(page2Ids));
         Assert.Equal(25, page1Ids.Union(page2Ids).Count());
 
-        // Страница за пределами
+        // РЎС‚СЂР°РЅРёС†Р° Р·Р° РїСЂРµРґРµР»Р°РјРё
         var (emptyItems, totalEmpty) = await repo.GetAllAsync(page: 3, pageSize: 20);
         Assert.Equal(25, totalEmpty);
         Assert.Empty(emptyItems);
@@ -570,8 +582,8 @@ public sealed class PaginationTests
     [Theory]
     [InlineData(int.MaxValue, 20)]
     [InlineData(int.MaxValue, 100)]
-    [InlineData(100_000_000, 100)] // 100M * 100 = 10 млрд > int.MaxValue (2.14 млрд)
-    [InlineData(25_000_000, 100)]  // 25M * 100 = 2.5 млрд > int.MaxValue
+    [InlineData(100_000_000, 100)] // 100M * 100 = 10 РјР»СЂРґ > int.MaxValue (2.14 РјР»СЂРґ)
+    [InlineData(25_000_000, 100)]  // 25M * 100 = 2.5 РјР»СЂРґ > int.MaxValue
     public async Task CommitRepository_LargePageValue_DoesNotOverflowAndReturnsEmptyListWithCorrectCount(int largePage, int pageSize)
     {
         var (connection, options) = CreateInMemoryDatabase();
@@ -586,7 +598,8 @@ public sealed class PaginationTests
         for (var i = 1; i <= 5; i++)
         {
             context.Commits.Add(new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = i,
                 ProjectId = 100,
                 CommitHash = $"hash_{i}",
@@ -615,7 +628,9 @@ public sealed class PaginationTests
 
         var user = new User { Id = 10, Username = "dev", PasswordHash = "h", RoleId = 2 };
         var project = new Project { Id = 100, Name = "P", RepoUrl = "https://github.com/o/r", OwnerId = 10 };
-        var commit = new Commit { Id = 200, ProjectId = 100, CommitHash = "h", CommitDate = DateTime.UtcNow };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 200, ProjectId = 100, CommitHash = "h", CommitDate = DateTime.UtcNow };
         context.Users.Add(user);
         context.Projects.Add(project);
         context.Commits.Add(commit);
@@ -695,7 +710,9 @@ public sealed class PaginationTests
     {
         var (controller, analysisRepo, commitRepo, projectRepo) = CreateAnalysesController(userIdClaim: "1");
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
-        var commit = new Commit { Id = 20, ProjectId = 10, CommitHash = "h" };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "h" };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
@@ -729,3 +746,4 @@ public sealed class PaginationTests
         Assert.Empty(pagedResult.Items);
     }
 }
+

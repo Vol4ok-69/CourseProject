@@ -60,7 +60,8 @@ public sealed class PostgreSqlGitHubSyncIntegrationTests : IClassFixture<Postgre
             seedContext.Projects.Add(project);
 
             var initCommit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Project = project,
                 CommitHash = initialHead,
                 CommitDate = DateTime.UtcNow.AddHours(-1),
@@ -90,12 +91,12 @@ public sealed class PostgreSqlGitHubSyncIntegrationTests : IClassFixture<Postgre
 
         var commitsTx1 = new List<Commit>
         {
-            new() { CommitHash = headTx1, ParentHashes = [initialHead], CommitDate = DateTime.UtcNow }
+            new() { GitHubUrl = "https://github.com/org/repo/commit/test", CommitHash = headTx1, ParentHashes = [initialHead], CommitDate = DateTime.UtcNow }
         };
 
         var commitsTx2 = new List<Commit>
         {
-            new() { CommitHash = headTx2, ParentHashes = [initialHead], CommitDate = DateTime.UtcNow }
+            new() { GitHubUrl = "https://github.com/org/repo/commit/test", CommitHash = headTx2, ParentHashes = [initialHead], CommitDate = DateTime.UtcNow }
         };
 
         // 3. Первый контекст открывает транзакцию и захватывает строковую блокировку SELECT ... FOR UPDATE
@@ -221,7 +222,8 @@ public sealed class PostgreSqlGitHubSyncIntegrationTests : IClassFixture<Postgre
             seedContext.Projects.Add(project);
 
             var seedCommit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Project = project,
                 CommitHash = existingCommitHash,
                 CommitDate = DateTime.UtcNow.AddMinutes(-10),
@@ -246,7 +248,7 @@ public sealed class PostgreSqlGitHubSyncIntegrationTests : IClassFixture<Postgre
 
             var newCommits = new List<Commit>
             {
-                new() { CommitHash = newCommitHash, ParentHashes = [existingCommitHash], CommitDate = DateTime.UtcNow }
+                new() { GitHubUrl = "https://github.com/org/repo/commit/test", CommitHash = newCommitHash, ParentHashes = [existingCommitHash], CommitDate = DateTime.UtcNow }
             };
             var existingToUpdate = new List<CommitUpdateDto>
             {
@@ -331,7 +333,7 @@ public sealed class PostgreSqlGitHubSyncIntegrationTests : IClassFixture<Postgre
 
         var newCommits = new List<Commit>
         {
-            new() { CommitHash = conflictingSha, ParentHashes = ["parent_from_sync"], CommitDate = DateTime.UtcNow }
+            new() { GitHubUrl = "https://github.com/org/repo/commit/test", CommitHash = conflictingSha, ParentHashes = ["parent_from_sync"], CommitDate = DateTime.UtcNow }
         };
 
         // В момент выборки commit отсутствует в БД, но интерцептор на независимом физическом соединении
@@ -391,7 +393,8 @@ public sealed class PostgreSqlGitHubSyncIntegrationTests : IClassFixture<Postgre
             seedContext.Projects.Add(project);
 
             var initCommit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Project = project,
                 CommitHash = initialHead,
                 CommitDate = initialAt,
@@ -401,7 +404,8 @@ public sealed class PostgreSqlGitHubSyncIntegrationTests : IClassFixture<Postgre
             seedContext.Commits.Add(initCommit);
 
             var seedUnverified = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Project = project,
                 CommitHash = existingUnverifiedSha,
                 CommitDate = initialAt,
@@ -432,8 +436,8 @@ public sealed class PostgreSqlGitHubSyncIntegrationTests : IClassFixture<Postgre
 
             var newCommits = new List<Commit>
             {
-                new() { CommitHash = conflictSha1, ParentHashes = ["app_parent_1"], CommitDate = DateTime.UtcNow },
-                new() { CommitHash = conflictSha2, ParentHashes = ["app_parent_2"], CommitDate = DateTime.UtcNow }
+                new() { GitHubUrl = "https://github.com/org/repo/commit/test", CommitHash = conflictSha1, ParentHashes = ["app_parent_1"], CommitDate = DateTime.UtcNow },
+                new() { GitHubUrl = "https://github.com/org/repo/commit/test", CommitHash = conflictSha2, ParentHashes = ["app_parent_2"], CommitDate = DateTime.UtcNow }
             };
             var existingToUpdate = new List<CommitUpdateDto>
             {
@@ -578,7 +582,7 @@ public sealed class PostgreSqlGitHubSyncIntegrationTests : IClassFixture<Postgre
                     await using var raceConn = new Npgsql.NpgsqlConnection(connectionString);
                     await raceConn.OpenAsync(cancellationToken);
                     await using var insertCmd = raceConn.CreateCommand();
-                    insertCmd.CommandText = $"INSERT INTO \"Commits\" (\"ProjectId\", \"CommitHash\", \"CommitDate\", \"ParentHashes\", \"IsVerified\") VALUES ({projectId}, '{conflictSha1}', NOW(), '{{}}', FALSE);";
+                    insertCmd.CommandText = $"INSERT INTO \"Commits\" (\"ProjectId\", \"CommitHash\", \"CommitDate\", \"ParentHashes\", \"IsVerified\", \"GitHubUrl\") VALUES ({projectId}, '{conflictSha1}', NOW(), '{{}}', FALSE, 'https://github.com/test/pg23505/commit/{conflictSha1}');";
                     await insertCmd.ExecuteNonQueryAsync(cancellationToken);
                 }
                 else if (_selectCount == 1)
@@ -587,7 +591,7 @@ public sealed class PostgreSqlGitHubSyncIntegrationTests : IClassFixture<Postgre
                     await using var raceConn = new Npgsql.NpgsqlConnection(connectionString);
                     await raceConn.OpenAsync(cancellationToken);
                     await using var insertCmd = raceConn.CreateCommand();
-                    insertCmd.CommandText = $"INSERT INTO \"Commits\" (\"ProjectId\", \"CommitHash\", \"CommitDate\", \"ParentHashes\", \"IsVerified\") VALUES ({projectId}, '{conflictSha2}', NOW(), '{{}}', FALSE);";
+                    insertCmd.CommandText = $"INSERT INTO \"Commits\" (\"ProjectId\", \"CommitHash\", \"CommitDate\", \"ParentHashes\", \"IsVerified\", \"GitHubUrl\") VALUES ({projectId}, '{conflictSha2}', NOW(), '{{}}', FALSE, 'https://github.com/test/pg23505/commit/{conflictSha2}');";
                     await insertCmd.ExecuteNonQueryAsync(cancellationToken);
                 }
             }
@@ -612,7 +616,7 @@ public sealed class PostgreSqlGitHubSyncIntegrationTests : IClassFixture<Postgre
                 await using var raceConn = new Npgsql.NpgsqlConnection(connectionString);
                 await raceConn.OpenAsync(cancellationToken);
                 await using var insertCmd = raceConn.CreateCommand();
-                insertCmd.CommandText = $"INSERT INTO \"Commits\" (\"ProjectId\", \"CommitHash\", \"CommitDate\", \"ParentHashes\", \"IsVerified\") VALUES ({projectId}, '{conflictSha}', NOW(), '{{}}', FALSE);";
+                insertCmd.CommandText = $"INSERT INTO \"Commits\" (\"ProjectId\", \"CommitHash\", \"CommitDate\", \"ParentHashes\", \"IsVerified\", \"GitHubUrl\") VALUES ({projectId}, '{conflictSha}', NOW(), '{{}}', FALSE, 'https://github.com/test/pg23505/commit/{conflictSha}');";
                 await insertCmd.ExecuteNonQueryAsync(cancellationToken);
             }
             return await base.ReaderExecutedAsync(command, eventData, result, cancellationToken);

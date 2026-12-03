@@ -407,7 +407,8 @@ public sealed class GitHubSyncServiceTests
             using (var parallelContext = new AppDbContext(options))
             {
                 parallelContext.Commits.Add(new Commit
-                {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                     ProjectId = 200,
                     CommitHash = "conflictinghash",
                     CommitDate = DateTime.UtcNow
@@ -418,9 +419,9 @@ public sealed class GitHubSyncServiceTests
             // Пытаемся добавить пачку, где один коммит уже существует в БД
             var batch = new List<Commit>
             {
-                new() { ProjectId = 200, CommitHash = "newHashA", CommitDate = DateTime.UtcNow },
-                new() { ProjectId = 200, CommitHash = "conflictingHash", CommitDate = DateTime.UtcNow },
-                new() { ProjectId = 200, CommitHash = "newHashB", CommitDate = DateTime.UtcNow }
+                new() { ProjectId = 200, CommitHash = "newHashA", CommitDate = DateTime.UtcNow, GitHubUrl = "https://github.com/org/repo/commit/newhasha" },
+                new() { ProjectId = 200, CommitHash = "conflictingHash", CommitDate = DateTime.UtcNow, GitHubUrl = "https://github.com/org/repo/commit/conflictinghash" },
+                new() { ProjectId = 200, CommitHash = "newHashB", CommitDate = DateTime.UtcNow, GitHubUrl = "https://github.com/org/repo/commit/newhashb" }
             };
 
             var insertedCount = await commitRepo.AddRangeAsync(batch);
@@ -475,7 +476,9 @@ public sealed class GitHubSyncServiceTests
                 seedContext.Users.Add(new User { Id = 1, Username = "dev", PasswordHash = "hash", RoleId = 1 });
                 seedContext.Projects.Add(new Project { Id = 1, Name = "P1", RepoUrl = "https://github.com/test/p1", OwnerId = 1 });
                 seedContext.Projects.Add(new Project { Id = 2, Name = "P2", RepoUrl = "https://github.com/test/p2", OwnerId = 1 });
-                seedContext.Commits.Add(new Commit { ProjectId = 1, CommitHash = "sharedHash", CommitDate = DateTime.UtcNow });
+                seedContext.Commits.Add(new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", ProjectId = 1, CommitHash = "sharedHash", CommitDate = DateTime.UtcNow });
                 seedContext.SaveChanges();
             }
 
@@ -560,7 +563,7 @@ public sealed class GitHubSyncServiceTests
             // Commit ссылается на несуществующий ProjectId = 99999
             var batch = new List<Commit>
             {
-                new() { ProjectId = 99999, CommitHash = "foreignKeyViolation", CommitDate = DateTime.UtcNow }
+                new() { ProjectId = 99999, CommitHash = "foreignKeyViolation", CommitDate = DateTime.UtcNow, GitHubUrl = "https://github.com/org/repo/commit/foreignkeyviolation" }
             };
 
             // Несвязанная ошибка базы данных (FOREIGN KEY constraint) должна пробрасываться, а не маскироваться

@@ -124,7 +124,9 @@ public sealed class DatabaseUniqueConstraintTests
             {
                 seedContext.Users.Add(new User { Id = 1, Username = "owner", PasswordHash = "hash", RoleId = 1 });
                 seedContext.Projects.Add(new Project { Id = 10, Name = "TestProj", RepoUrl = "https://github.com/o/p", OwnerId = 1 });
-                seedContext.Commits.Add(new Commit { Id = 100, ProjectId = 10, CommitHash = "hash123", CommitDate = DateTime.UtcNow });
+                seedContext.Commits.Add(new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 100, ProjectId = 10, CommitHash = "hash123", CommitDate = DateTime.UtcNow });
                 seedContext.SaveChanges();
             }
 

@@ -37,7 +37,9 @@ public sealed class DtoValidationAndAnalysisErrorTests
         context.Roles.Add(new Role { Id = 1, Name = "User" });
         context.Users.Add(new User { Id = 1, Username = "developer", PasswordHash = "hash", RoleId = 1 });
         context.Projects.Add(new Project { Id = 1, Name = "Repo", RepoUrl = "https://github.com/test/repo", OwnerId = 1 });
-        context.Commits.Add(new Commit { Id = 1, ProjectId = 1, CommitHash = "hash123", CommitDate = DateTime.UtcNow });
+        context.Commits.Add(new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 1, ProjectId = 1, CommitHash = "hash123", CommitDate = DateTime.UtcNow });
         context.SaveChanges();
     }
 
@@ -415,7 +417,9 @@ public sealed class DtoValidationAndAnalysisErrorTests
         var projectRepo = new Mock<IProjectRepository>();
 
         var project = new Project { Id = 10, Name = "P", OwnerId = 1 };
-        var commit = new Commit { Id = 20, ProjectId = 10, CommitHash = "hash123" };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "hash123" };
         var analysis = new Analysis
         {
             Id = 30,

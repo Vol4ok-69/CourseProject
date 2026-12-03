@@ -34,7 +34,8 @@ public sealed class AnalysisServiceRetryQueueTests
             LeaseExpiration = DateTime.UtcNow.AddMinutes(5),
             CreatedAt = DateTime.UtcNow.AddMinutes(-5),
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 10,
                 ProjectId = 100,
                 CommitHash = "abcdef123456",
@@ -55,7 +56,7 @@ public sealed class AnalysisServiceRetryQueueTests
         var token = Guid.NewGuid();
         var analysis = CreateRunningAnalysis(id: 42, token: token, attemptCount: 1, maxAttempts: 3);
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(analysis);
         analysisRepo.Setup(x => x.RenewLeaseAsync(42, token, It.IsAny<TimeSpan>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         analysisRepo.Setup(x => x.ScheduleRetryAsync(42, token, It.IsAny<DateTime>(), It.IsAny<string>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -101,7 +102,7 @@ public sealed class AnalysisServiceRetryQueueTests
         var token = Guid.NewGuid();
         var analysis = CreateRunningAnalysis(id: 42, token: token, attemptCount: 1, maxAttempts: 3);
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(analysis);
         analysisRepo.Setup(x => x.RenewLeaseAsync(42, token, It.IsAny<TimeSpan>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         analysisRepo.Setup(x => x.FailAsync(42, token, It.IsAny<string>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -147,7 +148,7 @@ public sealed class AnalysisServiceRetryQueueTests
         // attemptCount 3 == maxAttempts 3 -> Poison Pill
         var analysis = CreateRunningAnalysis(id: 42, token: token, attemptCount: 3, maxAttempts: 3);
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(analysis);
         analysisRepo.Setup(x => x.RenewLeaseAsync(42, token, It.IsAny<TimeSpan>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         analysisRepo.Setup(x => x.FailAsync(42, token, It.IsAny<string>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -196,7 +197,7 @@ public sealed class AnalysisServiceRetryQueueTests
         completedAnalysisInDb.Status = AnalysisStatus.Completed;
         completedAnalysisInDb.CompletedAt = DateTime.UtcNow;
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(runningAnalysis);
         analysisRepo.Setup(x => x.GetAnalysisWithProcessIdAsync(42, It.IsAny<CancellationToken>()))
             .ReturnsAsync((completedAnalysisInDb, (int?)12345));
@@ -255,7 +256,7 @@ public sealed class AnalysisServiceRetryQueueTests
         var token = Guid.NewGuid();
         var runningAnalysis = CreateRunningAnalysis(id: 42, token: token, attemptCount: 1, maxAttempts: 3);
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(runningAnalysis);
         // Recovery check verifies DB state: task is still Running (commit rolled back)
         analysisRepo.Setup(x => x.GetAnalysisWithProcessIdAsync(42, It.IsAny<CancellationToken>()))
@@ -315,7 +316,7 @@ public sealed class AnalysisServiceRetryQueueTests
         var token = Guid.NewGuid();
         var runningAnalysis = CreateRunningAnalysis(id: 42, token: token, attemptCount: 1, maxAttempts: 3);
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(runningAnalysis);
 
         // CompleteAsync throws during commit
@@ -384,7 +385,7 @@ public sealed class AnalysisServiceRetryQueueTests
         // Inconsistent results: DB has 0 results, while analysis produced 1
         completedAnalysisInDb.Results = new List<AnalysisResult>();
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(runningAnalysis);
         analysisRepo.Setup(x => x.GetAnalysisWithProcessIdAsync(42, It.IsAny<CancellationToken>()))
             .ReturnsAsync((completedAnalysisInDb, (int?)12345));
@@ -457,7 +458,7 @@ public sealed class AnalysisServiceRetryQueueTests
         var currentStatus = AnalysisStatus.Running;
         Guid? currentToken = token;
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(52, It.IsAny<CancellationToken>())).ReturnsAsync(analysis);
         analysisRepo.Setup(x => x.RenewLeaseAsync(52, token, It.IsAny<TimeSpan>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         analysisRepo
@@ -528,7 +529,7 @@ public sealed class AnalysisServiceRetryQueueTests
         var token = Guid.NewGuid();
         var analysis = CreateRunningAnalysis(id: 53, token: token, attemptCount: 1, maxAttempts: 3);
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(53, It.IsAny<CancellationToken>())).ReturnsAsync(analysis);
         analysisRepo.Setup(x => x.RenewLeaseAsync(53, token, It.IsAny<TimeSpan>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
@@ -589,7 +590,7 @@ public sealed class AnalysisServiceRetryQueueTests
         var token = Guid.NewGuid();
         var analysis = CreateRunningAnalysis(id: 54, token: token, attemptCount: 1, maxAttempts: 3);
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(54, It.IsAny<CancellationToken>())).ReturnsAsync(analysis);
 
         var sourceService = new Mock<IRepositorySourceService>();
@@ -636,7 +637,7 @@ public sealed class AnalysisServiceRetryQueueTests
         var analysis = CreateRunningAnalysis(id: 55, token: token, attemptCount: 1, maxAttempts: 3);
         var lifecycleEvents = new List<string>();
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(55, It.IsAny<CancellationToken>())).ReturnsAsync(analysis);
         analysisRepo
             .Setup(x => x.ScheduleRetryAsync(55, token, It.IsAny<DateTime>(), It.IsAny<string>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()))
@@ -729,7 +730,7 @@ public sealed class AnalysisServiceRetryQueueTests
         var foreignToken = Guid.NewGuid();
         var analysis = CreateRunningAnalysis(id: 58, token: token, attemptCount: 1, maxAttempts: 3);
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(58, It.IsAny<CancellationToken>())).ReturnsAsync(analysis);
         analysisRepo
             .Setup(x => x.ScheduleRetryAsync(58, token, It.IsAny<DateTime>(), It.IsAny<string>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()))
@@ -796,7 +797,7 @@ public sealed class AnalysisServiceRetryQueueTests
         var analysis = CreateRunningAnalysis(id: 59, token: token, attemptCount: 1, maxAttempts: 3);
         var lifecycleEvents = new List<string>();
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(59, It.IsAny<CancellationToken>())).ReturnsAsync(analysis);
         analysisRepo
             .Setup(x => x.ScheduleRetryAsync(59, token, It.IsAny<DateTime>(), It.IsAny<string>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()))
@@ -874,7 +875,7 @@ public sealed class AnalysisServiceRetryQueueTests
         var token = Guid.NewGuid();
         var analysis = CreateRunningAnalysis(id: 60, token: token, attemptCount: 1, maxAttempts: 3);
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(60, It.IsAny<CancellationToken>())).ReturnsAsync(analysis);
         analysisRepo
             .Setup(x => x.ScheduleRetryAsync(60, token, It.IsAny<DateTime>(), It.IsAny<string>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()))
@@ -930,7 +931,7 @@ public sealed class AnalysisServiceRetryQueueTests
         var analysis = CreateRunningAnalysis(id: 61, token: token, attemptCount: 1, maxAttempts: 3);
 
         var getCalls = 0;
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo
             .Setup(x => x.GetByIdAsync(61, It.IsAny<CancellationToken>()))
             .ReturnsAsync(() =>
@@ -991,7 +992,7 @@ public sealed class AnalysisServiceRetryQueueTests
         var tokenNotFound = Guid.NewGuid();
         var analysisNotFound = CreateRunningAnalysis(id: 56, token: tokenNotFound);
 
-        var repoNotFound = new Mock<IAnalysisRepository>();
+        var repoNotFound = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         repoNotFound.Setup(x => x.GetByIdAsync(56, It.IsAny<CancellationToken>())).ReturnsAsync(analysisNotFound);
         repoNotFound.Setup(x => x.CompleteAsync(56, tokenNotFound, It.IsAny<IReadOnlyList<AnalysisResult>>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
@@ -1034,7 +1035,7 @@ public sealed class AnalysisServiceRetryQueueTests
         var tokenIo = Guid.NewGuid();
         var analysisIo = CreateRunningAnalysis(id: 57, token: tokenIo);
 
-        var repoIo = new Mock<IAnalysisRepository>();
+        var repoIo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         repoIo.Setup(x => x.GetByIdAsync(57, It.IsAny<CancellationToken>())).ReturnsAsync(analysisIo);
         repoIo.Setup(x => x.CompleteAsync(57, tokenIo, It.IsAny<IReadOnlyList<AnalysisResult>>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 

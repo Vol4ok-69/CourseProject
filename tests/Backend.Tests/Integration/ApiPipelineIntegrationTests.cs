@@ -1399,7 +1399,7 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
                 Message = "Обнаружено использование жестко закодированного секрета.",
                 Severity = Severity.Error,
                 Recommendation = "Перенесите секрет в защищенное хранилище конфигурации.",
-                AnalyzerType = AnalyzerType.Security
+                RuleId = 5
             });
             await db.SaveChangesAsync();
         });
@@ -1471,7 +1471,8 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
         return await _factory.ExecuteDbContextAsync(async context =>
         {
             var commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 ProjectId = projectId,
                 CommitHash = hash,
                 CommitDate = DateTime.UtcNow.AddHours(-2)

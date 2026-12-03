@@ -16,7 +16,7 @@ public class AnalysisResultsConsistencyTests
         string message = "SQL injection vulnerability detected",
         Severity severity = Severity.Critical,
         string? recommendation = "Use parameterized queries",
-        AnalyzerType analyzerType = AnalyzerType.Security)
+        AnalyzerType analyzerType = AnalyzerType.CSharp)
     {
         return new AnalysisResult
         {
@@ -28,7 +28,8 @@ public class AnalysisResultsConsistencyTests
             Message = message,
             Severity = severity,
             Recommendation = recommendation,
-            AnalyzerType = analyzerType
+            RuleId = (int)analyzerType + 1,
+            AnalysisRule = new Domain.Entities.AnalysisRule { Id = (int)analyzerType + 1, Code = rule, Name = rule, AnalyzerType = analyzerType, DefaultSeverity = severity }
         };
     }
 

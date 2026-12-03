@@ -56,7 +56,9 @@ public sealed class AnalysesControllerTests
         var (controller, analysisRepo, commitRepo, projectRepo) = CreateController(userId: 1, isAdmin: false);
 
         var project = new Project { Id = 10, Name = "P", RepoUrl = "https://github.com/repo", OwnerId = 1 };
-        var commit = new Commit { Id = 20, ProjectId = 10, CommitHash = "c123" };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "c123" };
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
@@ -102,7 +104,9 @@ public sealed class AnalysesControllerTests
         var (controller, analysisRepo, commitRepo, projectRepo) = CreateController(userId: 99, isAdmin: true);
 
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
-        var commit = new Commit { Id = 20, ProjectId = 10, CommitHash = "c123" };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "c123" };
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
@@ -122,7 +126,9 @@ public sealed class AnalysesControllerTests
         var (controller, _, commitRepo, projectRepo) = CreateController(userId: 1, isAdmin: false);
 
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
-        var foreignCommit = new Commit { Id = 20, ProjectId = 999, CommitHash = "c123" }; // коммит другого проекта
+        var foreignCommit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 999, CommitHash = "c123" }; // коммит другого проекта
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(foreignCommit);
@@ -138,7 +144,9 @@ public sealed class AnalysesControllerTests
         var (controller, analysisRepo, commitRepo, projectRepo) = CreateController(userId: 1, isAdmin: false);
 
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
-        var commit = new Commit { Id = 20, ProjectId = 10, CommitHash = "c123" };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "c123" };
 
         var analysis = new Analysis
         {
@@ -158,7 +166,7 @@ public sealed class AnalysesControllerTests
                     Rule = "SEC001",
                     Message = "Violation",
                     Severity = Severity.Critical,
-                    AnalyzerType = AnalyzerType.Security
+                    RuleId = 1, AnalysisRule = new Domain.Entities.AnalysisRule { Id = 1, Code = "CSHARP001", Name = "Large Class", AnalyzerType = AnalyzerType.CSharp, DefaultSeverity = Severity.Warning }
                 }
             ]
         };
@@ -184,7 +192,9 @@ public sealed class AnalysesControllerTests
         var (controller, analysisRepo, commitRepo, projectRepo) = CreateController(userId: 1, isAdmin: false);
 
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
-        var commit = new Commit { Id = 20, ProjectId = 10, CommitHash = "c123" };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "c123" };
 
         var analyses = new List<Analysis>
         {
@@ -236,7 +246,9 @@ public sealed class AnalysesControllerTests
         var (controller, analysisRepo, commitRepo, projectRepo) = CreateController(userId: 1, isAdmin: false);
 
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
-        var commit = new Commit { Id = 20, ProjectId = 10, CommitHash = "c123" };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "c123" };
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
@@ -318,7 +330,9 @@ public sealed class AnalysesControllerTests
         var (controller, analysisRepo, commitRepo, projectRepo) = CreateController(userId: 1, isAdmin: false);
 
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
-        var commit = new Commit { Id = 20, ProjectId = 10, CommitHash = "c123" };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "c123" };
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);

@@ -158,6 +158,7 @@ public sealed class PostgreSqlWorkspaceCleanupIntegrationTests(PostgreSqlFixture
 
         var commit = new Commit
         {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
             ProjectId = project.Id,
             CommitHash = Guid.NewGuid().ToString("N"),
             CommitDate = DateTime.UtcNow
@@ -2072,7 +2073,7 @@ public sealed class PostgreSqlWorkspaceCleanupIntegrationTests(PostgreSqlFixture
                 LineNumber = 10,
                 Message = "Missing primary key",
                 Severity = Severity.Error,
-                AnalyzerType = AnalyzerType.Database
+                RuleId = 1
             }
         };
 

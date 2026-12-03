@@ -474,7 +474,8 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
             AttemptCount = 1,
             MaxAttempts = 3,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 1,
                 CommitHash = "abcdef123456",
                 Project = new Project
@@ -490,7 +491,7 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
 
     private static Mock<IAnalysisRepository> CreateBaseAnalysisRepoMock(Analysis analysis)
     {
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         analysisRepo.Setup(x => x.GetByIdAsync(analysis.Id, It.IsAny<CancellationToken>())).ReturnsAsync(analysis);
         return analysisRepo;
     }

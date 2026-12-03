@@ -1,4 +1,4 @@
-using Api.Common;
+﻿using Api.Common;
 using Api.Controllers;
 using Application.DTOs;
 using Application.Interfaces.Repositories;
@@ -110,7 +110,9 @@ public sealed class CommitsControllerTests
         var (controller, commitRepo, projectRepo) = CreateController(userIdClaim: "1", isAdmin: false);
 
         var project = new Project { Id = 10, Name = "P", RepoUrl = "https://github.com/o/r", OwnerId = 1 };
-        var commit = new Commit { Id = 100, ProjectId = 10, CommitHash = "hash123", CommitDate = DateTime.UtcNow };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 100, ProjectId = 10, CommitHash = "hash123", CommitDate = DateTime.UtcNow };
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(100, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
@@ -129,7 +131,9 @@ public sealed class CommitsControllerTests
         var (controller, commitRepo, projectRepo) = CreateController(userIdClaim: "1", isAdmin: false);
 
         var project = new Project { Id = 10, Name = "P", RepoUrl = "https://github.com/o/r", OwnerId = 1 };
-        var commitDifferentProject = new Commit { Id = 100, ProjectId = 999, CommitHash = "hash123", CommitDate = DateTime.UtcNow };
+        var commitDifferentProject = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 100, ProjectId = 999, CommitHash = "hash123", CommitDate = DateTime.UtcNow };
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(100, It.IsAny<CancellationToken>())).ReturnsAsync(commitDifferentProject);
@@ -168,7 +172,9 @@ public sealed class CommitsControllerTests
         var (controller, commitRepo, projectRepo) = CreateController(userIdClaim: "1", isAdmin: false);
 
         var project = new Project { Id = 10, Name = "P", RepoUrl = "https://github.com/o/r", OwnerId = 1 };
-        var existingCommit = new Commit { Id = 150, ProjectId = 10, CommitHash = "duphash" };
+        var existingCommit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 150, ProjectId = 10, CommitHash = "duphash" };
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByHashAsync(10, "duphash", It.IsAny<CancellationToken>())).ReturnsAsync(existingCommit);

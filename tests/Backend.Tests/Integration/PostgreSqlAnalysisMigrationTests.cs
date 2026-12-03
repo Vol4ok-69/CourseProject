@@ -1,4 +1,4 @@
-using Domain.Entities;
+﻿using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -47,6 +47,7 @@ public sealed class PostgreSqlAnalysisMigrationTests : IClassFixture<PostgreSqlF
 
         var commit = new Commit
         {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
             ProjectId = project.Id,
             CommitHash = "0123456789abcdef",
             CommitDate = DateTime.UtcNow
@@ -103,6 +104,7 @@ public sealed class PostgreSqlAnalysisMigrationTests : IClassFixture<PostgreSqlF
 
         var commit = new Commit
         {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
             ProjectId = project.Id,
             CommitHash = "abcdef0123456789",
             CommitDate = DateTime.UtcNow
@@ -158,6 +160,7 @@ public sealed class PostgreSqlAnalysisMigrationTests : IClassFixture<PostgreSqlF
 
         var commit = new Commit
         {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
             ProjectId = project.Id,
             CommitHash = "abcdef9876543210",
             CommitDate = DateTime.UtcNow
@@ -185,9 +188,22 @@ public sealed class PostgreSqlAnalysisMigrationTests : IClassFixture<PostgreSqlF
     [Fact]
     public async Task Migration_Rollback_And_Reapply_Succeeds()
     {
+        await using var isolatedContainer = new Testcontainers.PostgreSql.PostgreSqlBuilder("postgres:17-alpine")
+            .WithDatabase("courseproject_migration_test")
+            .WithUsername("test_user")
+            .WithPassword("test_password")
+            .Build();
+
+        await isolatedContainer.StartAsync();
+
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseNpgsql(_fixture.ConnectionString)
+            .UseNpgsql(isolatedContainer.GetConnectionString())
             .Options;
+
+        await using (var context = new AppDbContext(options))
+        {
+            await context.Database.MigrateAsync();
+        }
 
         await using (var context = new AppDbContext(options))
         {
@@ -197,7 +213,7 @@ public sealed class PostgreSqlAnalysisMigrationTests : IClassFixture<PostgreSqlF
 
         await using (var context = new AppDbContext(options))
         {
-            // Reapply all migrations including AddAnalysisRetryAndPoisonPillQueue
+            // Reapply all migrations including AddAnalysisRetryAndPoisonPillQueue and AddDomainLookupsRulesAndCommitMetadata
             await context.Database.MigrateAsync();
         }
 

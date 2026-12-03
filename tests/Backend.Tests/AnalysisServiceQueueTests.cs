@@ -1,4 +1,4 @@
-﻿using IAnalysisLeaseGuard = Application.Interfaces.IAnalysisLeaseGuard;
+using IAnalysisLeaseGuard = Application.Interfaces.IAnalysisLeaseGuard;
 using IAnalysisLeaseGuardProvider = Application.Interfaces.IAnalysisLeaseGuardProvider;
 using DatabaseAnalyzer.Runner;
 using System.Reflection;
@@ -25,13 +25,14 @@ public sealed class AnalysisServiceQueueTests
     [Fact]
     public async Task EnqueueAsync_CreatesPendingAnalysisWithCreatedAt_WithoutRunningAnalyzersOrDownloadingSources()
     {
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var analyzer = new Mock<IAnalyzer>();
 
         var commit = new Commit
         {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
             Id = 1,
             ProjectId = 1,
             CommitHash = "abcdef",
@@ -65,7 +66,7 @@ public sealed class AnalysisServiceQueueTests
     [Fact]
     public async Task EnqueueAsync_WithNonExistentCommit_ThrowsInvalidOperationException()
     {
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var analyzer = new Mock<IAnalyzer>();
@@ -91,7 +92,8 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 1,
                 CommitHash = "hash123",
                 Project = new Project { RepoUrl = "https://github.com/test/repo" }
@@ -100,7 +102,7 @@ public sealed class AnalysisServiceQueueTests
 
         analysis.Commit.Project.OwnerId = 1;
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -151,7 +153,8 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 1,
                 CommitHash = "hash123",
                 Project = new Project { RepoUrl = "https://github.com/test/repo" }
@@ -160,7 +163,7 @@ public sealed class AnalysisServiceQueueTests
 
         analysis.Commit.Project.OwnerId = 1;
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -198,7 +201,8 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 1,
                 CommitHash = "hash123",
                 Project = new Project { RepoUrl = "https://github.com/test/repo" }
@@ -207,7 +211,7 @@ public sealed class AnalysisServiceQueueTests
 
         analysis.Commit.Project.OwnerId = 1;
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -239,13 +243,14 @@ public sealed class AnalysisServiceQueueTests
     [Fact]
     public async Task EnqueueAndExecution_CancellationOfOriginalHttpRequest_DoesNotCancelExecution()
     {
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var analyzer = new Mock<IAnalyzer>();
 
         var commit = new Commit
         {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
             Id = 1,
             ProjectId = 1,
             CommitHash = "hash123",
@@ -309,7 +314,9 @@ public sealed class AnalysisServiceQueueTests
             var role = new Role { Id = 1, Name = "User" };
             var user = new User { Id = 1, Username = "dev", PasswordHash = "hash", RoleId = 1 };
             var project = new Project { Id = 1, Name = "TestProject", RepoUrl = "https://github.com/org/repo.git", OwnerId = 1 };
-            var commit = new Commit { Id = 1, ProjectId = 1, CommitHash = "commit-abc-123", CommitDate = DateTime.UtcNow };
+            var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 1, ProjectId = 1, CommitHash = "commit-abc-123", CommitDate = DateTime.UtcNow };
             var analysis = new Analysis
             {
                 Id = 1,
@@ -377,14 +384,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 1,
                 CommitHash = "hash88",
                 Project = new Project { RepoUrl = "https://github.com/repo", OwnerId = 1 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -437,7 +445,9 @@ public sealed class AnalysisServiceQueueTests
             seedContext.Roles.Add(new Role { Id = 1, Name = "User" });
             seedContext.Users.Add(new User { Id = 1, Username = "dev", PasswordHash = "hash", RoleId = 1 });
             seedContext.Projects.Add(new Project { Id = 1, Name = "P", RepoUrl = "https://github.com/repo", OwnerId = 1 });
-            seedContext.Commits.Add(new Commit { Id = 1, ProjectId = 1, CommitHash = "h1", CommitDate = DateTime.UtcNow });
+            seedContext.Commits.Add(new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 1, ProjectId = 1, CommitHash = "h1", CommitDate = DateTime.UtcNow });
             seedContext.Analyses.Add(new Analysis
             {
                 Id = 99,
@@ -476,7 +486,7 @@ public sealed class AnalysisServiceQueueTests
             Commit = null!
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var analyzer = new Mock<IAnalyzer>();
@@ -506,20 +516,23 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 1,
                 CommitHash = "hash92",
                 Project = null!
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var analyzer = new Mock<IAnalyzer>();
 
         analysisRepo.Setup(x => x.GetByIdAsync(92, It.IsAny<CancellationToken>())).ReturnsAsync(analysis);
-        commitRepo.Setup(x => x.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(new Commit { Id = 1, CommitHash = "hash92", Project = null! });
+        commitRepo.Setup(x => x.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 1, CommitHash = "hash92", Project = null! });
         analysisRepo.Setup(x => x.FailAsync(92, token, It.IsAny<string?>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         var service = new AnalysisService(analysisRepo.Object, commitRepo.Object, sourceService.Object, [analyzer.Object], Mock.Of<IGitHubCredentialService>(), new InMemoryAnalysisLeaseGuardProvider());
@@ -545,7 +558,7 @@ public sealed class AnalysisServiceQueueTests
             Commit = null!
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var analyzer = new Mock<IAnalyzer>();
@@ -575,14 +588,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 1,
                 CommitHash = "hash94",
                 Project = new Project { RepoUrl = "https://github.com/repo", OwnerId = 1 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -632,14 +646,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 1,
                 CommitHash = "hash95",
                 Project = new Project { RepoUrl = "https://github.com/repo", OwnerId = 1 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -679,14 +694,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 1,
                 CommitHash = "hash96",
                 Project = new Project { RepoUrl = "https://github.com/repo", OwnerId = 1 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -725,14 +741,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 1,
                 CommitHash = "hash97",
                 Project = new Project { RepoUrl = "https://github.com/repo", OwnerId = 1 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -774,14 +791,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 10,
                 CommitHash = "hash-stage85",
                 Project = new Project { RepoUrl = "https://github.com/org/repo-stage85", OwnerId = 15 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -837,14 +855,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 20,
                 CommitHash = "hash-admin-test",
                 Project = new Project { RepoUrl = "https://github.com/owner/project", OwnerId = projectOwnerId }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -906,14 +925,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 30,
                 CommitHash = "hash30",
                 Project = new Project { RepoUrl = "https://github.com/owner/repo", OwnerId = 77 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -967,14 +987,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 31,
                 CommitHash = "hash31",
                 Project = new Project { RepoUrl = "https://github.com/owner/repo", OwnerId = 88 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -1021,14 +1042,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 32,
                 CommitHash = "hash32",
                 Project = new Project { RepoUrl = "https://github.com/owner/repo", OwnerId = 99 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -1078,14 +1100,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 33,
                 CommitHash = "hash33",
                 Project = new Project { RepoUrl = "https://github.com/owner/repo", OwnerId = 100 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -1135,14 +1158,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 34,
                 CommitHash = "hash34",
                 Project = new Project { RepoUrl = "https://github.com/owner/repo", OwnerId = 101 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -1192,14 +1216,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 35,
                 CommitHash = "hash35",
                 Project = new Project { RepoUrl = "https://github.com/owner/repo", OwnerId = 102 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -1249,14 +1274,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 36,
                 CommitHash = "hash36",
                 Project = new Project { RepoUrl = "https://github.com/owner/repo", OwnerId = 103 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -1308,14 +1334,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 37,
                 CommitHash = "hash37",
                 Project = new Project { RepoUrl = "https://github.com/owner/repo", OwnerId = 104 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -1371,14 +1398,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 38,
                 CommitHash = "hash38",
                 Project = new Project { RepoUrl = "https://github.com/owner/repo", OwnerId = 105 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -1541,14 +1569,15 @@ public sealed class AnalysisServiceQueueTests
             Status = AnalysisStatus.Running,
             ExecutionToken = token,
             Commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 1,
                 CommitHash = "hash-td002",
                 Project = new Project { RepoUrl = "https://github.com/test/repo", OwnerId = 1 }
             }
         };
 
-        var analysisRepo = new Mock<IAnalysisRepository>();
+        var analysisRepo = TestAnalysisRuleCatalog.CreateAnalysisRepositoryMock();
         var commitRepo = new Mock<ICommitRepository>();
         var sourceService = new Mock<IRepositorySourceService>();
         var credentialService = new Mock<IGitHubCredentialService>();
@@ -1596,8 +1625,8 @@ public sealed class AnalysisServiceQueueTests
             token,
             It.Is<IReadOnlyList<AnalysisResult>>(r =>
                 r.Count == 2 &&
-                r.Any(x => x.Rule == "CS001" && x.AnalyzerType == AnalyzerType.CSharp) &&
-                r.Any(x => x.Rule == DatabaseAnalyzerRules.MissingDbContext && x.Severity == Severity.Info && x.AnalyzerType == AnalyzerType.Database)),
+                r.Any(x => x.Rule == "CS001" && x.RuleId > 0) &&
+                r.Any(x => x.Rule == DatabaseAnalyzerRules.MissingDbContext && x.Severity == Severity.Info && x.RuleId > 0)),
             It.IsAny<IAnalysisLeaseGuard>(),
             It.IsAny<CancellationToken>()), Times.Once);
         analysisRepo.Verify(x => x.FailAsync(It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<string?>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -1628,11 +1657,11 @@ public sealed class AnalysisServiceQueueTests
             token,
             It.Is<IReadOnlyList<AnalysisResult>>(r =>
                 r.Count == 2 &&
-                r.Any(x => x.Rule == "CS001" && x.AnalyzerType == AnalyzerType.CSharp) &&
+                r.Any(x => x.Rule == "CS001" && x.RuleId > 0) &&
                 r.Any(x => x.Rule == DatabaseAnalyzerRules.InternalAnalyzerError &&
                            x.Severity == Severity.Warning &&
                            x.Message.Contains("Fatal database engine crash") &&
-                           x.AnalyzerType == AnalyzerType.Database)),
+                           x.RuleId > 0)),
             It.IsAny<IAnalysisLeaseGuard>(),
             It.IsAny<CancellationToken>()), Times.Once);
         analysisRepo.Verify(x => x.FailAsync(It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<string?>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -1669,8 +1698,8 @@ public sealed class AnalysisServiceQueueTests
             token,
             It.Is<IReadOnlyList<AnalysisResult>>(r =>
                 r.Count == 2 &&
-                r.Any(x => x.Rule == "CS001" && x.AnalyzerType == AnalyzerType.CSharp) &&
-                r.Any(x => x.Rule == DatabaseAnalyzerRules.ContainerError && x.Severity == Severity.Warning && x.AnalyzerType == AnalyzerType.Database)),
+                r.Any(x => x.Rule == "CS001" && x.RuleId > 0) &&
+                r.Any(x => x.Rule == DatabaseAnalyzerRules.ContainerError && x.Severity == Severity.Warning && x.RuleId > 0)),
             It.IsAny<IAnalysisLeaseGuard>(),
             It.IsAny<CancellationToken>()), Times.Once);
         analysisRepo.Verify(x => x.FailAsync(It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<string?>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -1707,8 +1736,8 @@ public sealed class AnalysisServiceQueueTests
             token,
             It.Is<IReadOnlyList<AnalysisResult>>(r =>
                 r.Count == 2 &&
-                r.Any(x => x.Rule == "CS001" && x.AnalyzerType == AnalyzerType.CSharp) &&
-                r.Any(x => x.Rule == DatabaseAnalyzerRules.ContainerTimeout && x.Severity == Severity.Warning && x.AnalyzerType == AnalyzerType.Database)),
+                r.Any(x => x.Rule == "CS001" && x.RuleId > 0) &&
+                r.Any(x => x.Rule == DatabaseAnalyzerRules.ContainerTimeout && x.Severity == Severity.Warning && x.RuleId > 0)),
             It.IsAny<IAnalysisLeaseGuard>(),
             It.IsAny<CancellationToken>()), Times.Once);
         analysisRepo.Verify(x => x.FailAsync(It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<string?>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -1885,9 +1914,9 @@ public sealed class AnalysisServiceQueueTests
             token,
             It.Is<IReadOnlyList<AnalysisResult>>(r =>
                 r.Count == 3 &&
-                r.Any(x => x.Rule == "CS001" && x.AnalyzerType == AnalyzerType.CSharp) &&
-                r.Any(x => x.Rule == "DB01" && x.AnalyzerType == AnalyzerType.Database) &&
-                r.Any(x => x.Rule == DatabaseAnalyzerRules.ContainerError && x.AnalyzerType == AnalyzerType.Database)),
+                r.Any(x => x.Rule == "CS001" && x.RuleId > 0) &&
+                r.Any(x => x.Rule == "DB01" && x.RuleId > 0) &&
+                r.Any(x => x.Rule == DatabaseAnalyzerRules.ContainerError && x.RuleId > 0)),
             It.IsAny<IAnalysisLeaseGuard>(),
             It.IsAny<CancellationToken>()), Times.Once);
         analysisRepo.Verify(x => x.FailAsync(It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<string?>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -2104,8 +2133,8 @@ public sealed class AnalysisServiceQueueTests
                 token,
                 It.Is<IReadOnlyList<AnalysisResult>>(r =>
                     r.Count == 2 &&
-                    r.Any(x => x.Rule == "CS001" && x.AnalyzerType == AnalyzerType.CSharp) &&
-                    r.Any(x => x.Rule == DatabaseAnalyzerRules.MissingDbContext && x.Severity == Severity.Info && x.AnalyzerType == AnalyzerType.Database)),
+                    r.Any(x => x.Rule == "CS001" && x.RuleId > 0) &&
+                    r.Any(x => x.Rule == DatabaseAnalyzerRules.MissingDbContext && x.Severity == Severity.Info && x.RuleId > 0)),
                 It.IsAny<IAnalysisLeaseGuard>(),
                 It.IsAny<CancellationToken>()), Times.Once);
             analysisRepo.Verify(x => x.FailAsync(It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<string?>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -2211,8 +2240,8 @@ public sealed class AnalysisServiceQueueTests
             token,
             It.Is<IReadOnlyList<AnalysisResult>>(r =>
                 r.Count == 2 &&
-                r.Any(x => x.Rule == "CS001" && x.AnalyzerType == AnalyzerType.CSharp) &&
-                r.Any(x => x.Rule == DatabaseAnalyzerRules.MissingDbContext && x.Severity == Severity.Info && x.AnalyzerType == AnalyzerType.Database)),
+                r.Any(x => x.Rule == "CS001" && x.RuleId > 0) &&
+                r.Any(x => x.Rule == DatabaseAnalyzerRules.MissingDbContext && x.Severity == Severity.Info && x.RuleId > 0)),
             It.IsAny<IAnalysisLeaseGuard>(),
             It.IsAny<CancellationToken>()), Times.Once);
         analysisRepo.Verify(x => x.FailAsync(It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<string?>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -2252,11 +2281,11 @@ public sealed class AnalysisServiceQueueTests
             token,
             It.Is<IReadOnlyList<AnalysisResult>>(r =>
                 r.Count == 2 &&
-                r.Any(x => x.Rule == "CS001" && x.AnalyzerType == AnalyzerType.CSharp) &&
+                r.Any(x => x.Rule == "CS001" && x.RuleId > 0) &&
                 r.Any(x => x.Rule == DatabaseAnalyzerRules.ContainerError &&
                            x.Severity == Severity.Warning &&
                            x.Message.Contains(containerErrorMessage) &&
-                           x.AnalyzerType == AnalyzerType.Database)),
+                           x.RuleId > 0)),
             It.IsAny<IAnalysisLeaseGuard>(),
             It.IsAny<CancellationToken>()), Times.Once);
         analysisRepo.Verify(x => x.FailAsync(It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<string?>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -2295,10 +2324,10 @@ public sealed class AnalysisServiceQueueTests
             token,
             It.Is<IReadOnlyList<AnalysisResult>>(r =>
                 r.Count == 2 &&
-                r.Any(x => x.Rule == "CS001" && x.AnalyzerType == AnalyzerType.CSharp) &&
+                r.Any(x => x.Rule == "CS001" && x.RuleId > 0) &&
                 r.Any(x => x.Rule == DatabaseAnalyzerRules.ContainerTimeout &&
                            x.Severity == Severity.Warning &&
-                           x.AnalyzerType == AnalyzerType.Database)),
+                           x.RuleId > 0)),
             It.IsAny<IAnalysisLeaseGuard>(),
             It.IsAny<CancellationToken>()), Times.Once);
         analysisRepo.Verify(x => x.FailAsync(It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<string?>(), It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -3232,7 +3261,8 @@ public sealed class AnalysisServiceQueueTests
                 OwnerId = 1
             };
             var commit = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 Id = 1,
                 ProjectId = 1,
                 CommitHash = "commit_td003_a",

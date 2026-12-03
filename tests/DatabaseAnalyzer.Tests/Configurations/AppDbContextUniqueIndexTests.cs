@@ -145,7 +145,8 @@ public sealed class AppDbContextUniqueIndexTests
             Id = 1,
             ProjectId = 1,
             CommitHash = "abcdef0123456789",
-            CommitDate = commitDate
+            CommitDate = commitDate,
+            GitHubUrl = "https://github.com/org/repo1/commit/abcdef0123456789"
         });
         harness.Context.SaveChanges();
 
@@ -155,7 +156,8 @@ public sealed class AppDbContextUniqueIndexTests
             Id = 2,
             ProjectId = 2,
             CommitHash = "abcdef0123456789",
-            CommitDate = commitDate
+            CommitDate = commitDate,
+            GitHubUrl = "https://github.com/org/repo2/commit/abcdef0123456789"
         });
         harness.Context.SaveChanges();
 
@@ -165,7 +167,8 @@ public sealed class AppDbContextUniqueIndexTests
             Id = 3,
             ProjectId = 1,
             CommitHash = "abcdef0123456789",
-            CommitDate = commitDate
+            CommitDate = commitDate,
+            GitHubUrl = "https://github.com/org/repo1/commit/abcdef0123456789"
         });
 
         Assert.Throws<DbUpdateException>(() => harness.Context.SaveChanges());

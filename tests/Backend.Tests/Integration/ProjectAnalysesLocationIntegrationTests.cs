@@ -39,7 +39,9 @@ public class ProjectAnalysesLocationIntegrationTests : IClassFixture<ApiWebAppli
         db.Users.Add(user);
         var project = new Project { Id = 10, Name = "P", RepoUrl = "https://github.com/repo", OwnerId = 1 };
         db.Projects.Add(project);
-        var commit = new Commit { Id = 20, ProjectId = 10, CommitHash = "abcdef0123456789", CommitDate = DateTime.UtcNow };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "abcdef0123456789", CommitDate = DateTime.UtcNow };
         db.Commits.Add(commit);
         await db.SaveChangesAsync();
 
@@ -91,9 +93,15 @@ public class ProjectAnalysesLocationIntegrationTests : IClassFixture<ApiWebAppli
         var project = new Project { Id = 10, Name = "P", RepoUrl = "https://github.com/repo", OwnerId = 1 };
         db.Projects.Add(project);
         var sameDate = DateTime.UtcNow;
-        var older = new Commit { Id = 1, ProjectId = 10, CommitHash = "1111111111111111", CommitDate = sameDate.AddDays(-1) };
-        var first = new Commit { Id = 2, ProjectId = 10, CommitHash = "2222222222222222", CommitDate = sameDate };
-        var second = new Commit { Id = 3, ProjectId = 10, CommitHash = "3333333333333333", CommitDate = sameDate };
+        var older = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 1, ProjectId = 10, CommitHash = "1111111111111111", CommitDate = sameDate.AddDays(-1) };
+        var first = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 2, ProjectId = 10, CommitHash = "2222222222222222", CommitDate = sameDate };
+        var second = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 3, ProjectId = 10, CommitHash = "3333333333333333", CommitDate = sameDate };
         db.Commits.AddRange(older, first, second);
         await db.SaveChangesAsync();
 
@@ -125,7 +133,7 @@ public class ProjectAnalysesLocationIntegrationTests : IClassFixture<ApiWebAppli
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var analysis = new Analysis { Id = 100, CommitId = commit.Id, Status = AnalysisStatus.Completed, CreatedAt = DateTime.UtcNow };
         db.Analyses.Add(analysis);
-        db.AnalysisResults.Add(new AnalysisResult { Id = 1, AnalysisId = 100, FilePath = "F.cs", LineNumber = 1, Rule = "R", Message = "M", Severity = Severity.Info, AnalyzerType = AnalyzerType.Security });
+        db.AnalysisResults.Add(new AnalysisResult { Id = 1, AnalysisId = 100, FilePath = "F.cs", LineNumber = 1, Rule = "R", Message = "M", Severity = Severity.Info, RuleId = 1 });
         await db.SaveChangesAsync();
 
         using var client = _factory.CreateAuthenticatedClient(token);

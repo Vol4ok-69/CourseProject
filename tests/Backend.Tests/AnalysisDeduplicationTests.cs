@@ -37,7 +37,9 @@ public sealed class AnalysisDeduplicationTests
         var role = new Role { Id = 1, Name = "User" };
         var user = new User { Id = 1, Username = "testuser", PasswordHash = "hash", RoleId = 1 };
         var project = new Project { Id = 10, Name = "Project1", RepoUrl = "https://github.com/o/p", OwnerId = 1 };
-        var commit = new Commit { Id = 100, ProjectId = 10, CommitHash = "hash_dedup", CommitDate = DateTime.UtcNow };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 100, ProjectId = 10, CommitHash = "hash_dedup", CommitDate = DateTime.UtcNow };
 
         context.Roles.Add(role);
         context.Users.Add(user);
@@ -66,7 +68,9 @@ public sealed class AnalysisDeduplicationTests
         var role = new Role { Id = 1, Name = "User" };
         var user = new User { Id = 1, Username = "testuser", PasswordHash = "hash", RoleId = 1 };
         var project = new Project { Id = 10, Name = "Project1", RepoUrl = "https://github.com/o/p", OwnerId = 1 };
-        var commit = new Commit { Id = 100, ProjectId = 10, CommitHash = "hash_dedup", CommitDate = DateTime.UtcNow };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 100, ProjectId = 10, CommitHash = "hash_dedup", CommitDate = DateTime.UtcNow };
 
         context.Roles.Add(role);
         context.Users.Add(user);

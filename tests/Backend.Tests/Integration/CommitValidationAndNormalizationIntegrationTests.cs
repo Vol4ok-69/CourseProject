@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
@@ -116,6 +116,7 @@ public sealed class CommitValidationAndNormalizationIntegrationTests(ApiWebAppli
 
         await repo.AddAsync(new Commit
         {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
             ProjectId = projectId,
             CommitHash = "AAAAAAA1111111",
             CommitDate = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
@@ -123,13 +124,15 @@ public sealed class CommitValidationAndNormalizationIntegrationTests(ApiWebAppli
 
         var inserted = await repo.AddRangeAsync([
             new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 ProjectId = projectId,
                 CommitHash = "aaaaaaa1111111",
                 CommitDate = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
             },
             new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 ProjectId = projectId,
                 CommitHash = "BBBBBBB2222222",
                 CommitDate = new DateTime(2026, 1, 1, 12, 5, 0, DateTimeKind.Utc)
@@ -161,7 +164,8 @@ public sealed class CommitValidationAndNormalizationIntegrationTests(ApiWebAppli
             projectId,
             newCommits: [
                 new Commit
-                {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                     ProjectId = projectId,
                     CommitHash = "CCCCCCC3333333",
                     CommitDate = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
@@ -198,6 +202,7 @@ public sealed class CommitValidationAndNormalizationIntegrationTests(ApiWebAppli
 
         await repo.AddAsync(new Commit
         {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
             ProjectId = projectId,
             CommitHash = "abcdef1234567",
             CommitDate = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),

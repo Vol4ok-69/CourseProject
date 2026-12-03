@@ -95,6 +95,8 @@ public class DelegatingAnalysisRepository(IAnalysisRepository inner) : IAnalysis
 {
     protected readonly IAnalysisRepository Inner = inner;
 
+    public virtual Task<IReadOnlyList<AnalysisRule>> GetAllRulesAsync(CancellationToken cancellationToken = default) => Inner.GetAllRulesAsync(cancellationToken);
+    public virtual Task<IReadOnlyList<ProjectRuleSetting>> GetProjectRuleSettingsAsync(int projectId, CancellationToken cancellationToken = default) => Inner.GetProjectRuleSettingsAsync(projectId, cancellationToken);
     public virtual Task<Analysis?> GetByIdAsync(int id, CancellationToken cancellationToken = default) => Inner.GetByIdAsync(id, cancellationToken);
     public virtual Task<(IReadOnlyList<Analysis> Items, int TotalCount)> GetByCommitIdAsync(int commitId, int page, int pageSize, CancellationToken cancellationToken = default) => Inner.GetByCommitIdAsync(commitId, page, pageSize, cancellationToken);
     public virtual Task<(IReadOnlyList<Analysis> Items, int TotalCount)> GetByProjectIdAsync(int projectId, int page, int pageSize, CancellationToken cancellationToken = default) => Inner.GetByProjectIdAsync(projectId, page, pageSize, cancellationToken);
@@ -238,6 +240,7 @@ public sealed class PostgreSqlCommitAckLossIntegrationTests : IClassFixture<Post
 
         var commit = new Commit
         {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
             ProjectId = project.Id,
             CommitHash = Guid.NewGuid().ToString("N"),
             CommitDate = DateTime.UtcNow
@@ -291,7 +294,7 @@ public sealed class PostgreSqlCommitAckLossIntegrationTests : IClassFixture<Post
             {
                 new()
                 {
-                    Rule = "NET001",
+                    Rule = "CSHARP001",
                     Message = "Buffer boundary check missing",
                     FilePath = "Network.cs",
                     LineNumber = 42,
@@ -390,7 +393,7 @@ public sealed class PostgreSqlCommitAckLossIntegrationTests : IClassFixture<Post
 
         // 5. Результаты анализа сохранены в базе данных (ровно 1 результат, нет дубликатов)
         Assert.Single(refreshedAnalysis.Results);
-        Assert.Equal("NET001", refreshedAnalysis.Results.First().Rule);
+        Assert.Equal("CSHARP001", refreshedAnalysis.Results.First().Rule);
 
         // 6. Очистка рабочего каталога выполнена ровно один раз
         mockSourceService.Verify(x => x.CleanupAsync(analysis.Id, token, It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()), Times.Once);
@@ -638,7 +641,7 @@ public sealed class PostgreSqlCommitAckLossIntegrationTests : IClassFixture<Post
         Assert.NotNull(refreshedAnalysis.CompletedAt);
 
         Assert.Single(refreshedAnalysis.Results);
-        Assert.Equal("NET001", refreshedAnalysis.Results.First().Rule);
+        Assert.Equal("CSHARP001", refreshedAnalysis.Results.First().Rule);
 
         mockSourceService.Verify(x => x.CleanupAsync(analysis.Id, token, It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()), Times.Once);
         Assert.False(Directory.Exists(workspaceDir));

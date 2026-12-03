@@ -83,7 +83,8 @@ public sealed class GitHubSyncDagTraversalTests
                 proj.LastSyncedRepositoryHost = "api.github.com";
 
                 var commit = new Commit
-                {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                     ProjectId = 1,
                     CommitHash = "head1",
                     CommitDate = DateTime.UtcNow,
@@ -126,7 +127,8 @@ public sealed class GitHubSyncDagTraversalTests
             {
                 // Ручная запись коммита: IsVerified = false, ParentHashes пуст
                 seedContext.Commits.Add(new Commit
-                {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                     ProjectId = 1,
                     CommitHash = "manual1",
                     CommitDate = DateTime.UtcNow,
@@ -183,7 +185,8 @@ public sealed class GitHubSyncDagTraversalTests
             {
                 // Проверенный коммит c0 уже в БД
                 seedContext.Commits.Add(new Commit
-                {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                     ProjectId = 1,
                     CommitHash = "c0",
                     CommitDate = DateTime.UtcNow.AddHours(-3),
@@ -241,7 +244,8 @@ public sealed class GitHubSyncDagTraversalTests
             {
                 // b1 уже проверен в БД
                 seedContext.Commits.Add(new Commit
-                {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                     ProjectId = 1,
                     CommitHash = "b1",
                     CommitDate = DateTime.UtcNow.AddHours(-2),
@@ -517,7 +521,8 @@ public sealed class GitHubSyncDagTraversalTests
             {
                 // В БД уже есть проверенные узлы v1 и v0
                 seedContext.Commits.Add(new Commit
-                {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                     ProjectId = 1,
                     CommitHash = "v0",
                     CommitDate = DateTime.UtcNow.AddHours(-2),
@@ -525,7 +530,8 @@ public sealed class GitHubSyncDagTraversalTests
                     IsVerified = true
                 });
                 seedContext.Commits.Add(new Commit
-                {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                     ProjectId = 1,
                     CommitHash = "v1",
                     CommitDate = DateTime.UtcNow.AddHours(-1),
@@ -741,7 +747,7 @@ public sealed class GitHubSyncDagTraversalTests
 
             var newCommits = new List<Commit>
             {
-                new() { CommitHash = "h1", ParentHashes = [], CommitDate = DateTime.UtcNow }
+                new() { GitHubUrl = "https://github.com/org/repo/commit/test", CommitHash = "h1", ParentHashes = [], CommitDate = DateTime.UtcNow }
             };
 
             // Первая вставка
@@ -785,7 +791,7 @@ public sealed class GitHubSyncDagTraversalTests
 
             var newCommits = new List<Commit>
             {
-                new() { CommitHash = "c1", ParentHashes = ["parent_p1"], CommitDate = DateTime.UtcNow }
+                new() { GitHubUrl = "https://github.com/org/repo/commit/test", CommitHash = "c1", ParentHashes = ["parent_p1"], CommitDate = DateTime.UtcNow }
             };
 
             // SaveSyncBatchAsync инициирует вставку, но интерцептор параллельно вставляет 'c1' как unverified,
@@ -818,7 +824,7 @@ public sealed class GitHubSyncDagTraversalTests
                 _triggered = true;
                 using var insertCmd = connection.CreateCommand();
                 insertCmd.Transaction = (SqliteTransaction?)command.Transaction;
-                insertCmd.CommandText = "INSERT INTO \"Commits\" (\"ProjectId\", \"CommitHash\", \"CommitDate\", \"ParentHashes\", \"IsVerified\") VALUES (1, 'c1', '2026-11-24 00:00:00', '[]', 0);";
+                insertCmd.CommandText = "INSERT INTO \"Commits\" (\"ProjectId\", \"CommitHash\", \"CommitDate\", \"ParentHashes\", \"IsVerified\", \"GitHubUrl\") VALUES (1, 'c1', '2026-11-24 00:00:00', '[]', 0, 'https://github.com/owner/repo/commit/c1');";
                 insertCmd.ExecuteNonQuery();
             }
             return base.ReaderExecutedAsync(command, eventData, result, cancellationToken);
@@ -840,7 +846,8 @@ public sealed class GitHubSyncDagTraversalTests
                 p.LastSyncedRepositoryHost = "api.github.com";
 
                 seedContext.Commits.Add(new Commit
-                {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                     ProjectId = p.Id,
                     CommitHash = "head_current",
                     CommitDate = DateTime.UtcNow,
@@ -890,7 +897,8 @@ public sealed class GitHubSyncDagTraversalTests
             using (var seedContext = new AppDbContext(options))
             {
                 seedContext.Commits.Add(new Commit
-                {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                     ProjectId = 1,
                     CommitHash = "old_unverified",
                     CommitDate = DateTime.UtcNow,
@@ -938,7 +946,8 @@ public sealed class GitHubSyncDagTraversalTests
                 p.LastSyncedRepositoryHost = "api.github.com";
 
                 seedContext.Commits.Add(new Commit
-                {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                     ProjectId = 1,
                     CommitHash = "main_head",
                     CommitDate = DateTime.UtcNow,
@@ -990,7 +999,8 @@ public sealed class GitHubSyncDagTraversalTests
                 p.LastSyncedRepositoryHost = "api.github.com";
 
                 seedContext.Commits.Add(new Commit
-                {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                     ProjectId = 1,
                     CommitHash = "old_repo_head",
                     CommitDate = DateTime.UtcNow,
@@ -1042,8 +1052,12 @@ public sealed class GitHubSyncDagTraversalTests
                 p.LastSyncedRepositoryHost = "api.github.com";
 
                 // h0 -> h1 (в БД уже есть h0 и h1)
-                seedContext.Commits.Add(new Commit { ProjectId = 1, CommitHash = "h0", ParentHashes = [], IsVerified = true, CommitDate = DateTime.UtcNow.AddHours(-2) });
-                seedContext.Commits.Add(new Commit { ProjectId = 1, CommitHash = "h1", ParentHashes = ["h0"], IsVerified = true, CommitDate = DateTime.UtcNow.AddHours(-1) });
+                seedContext.Commits.Add(new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", ProjectId = 1, CommitHash = "h0", ParentHashes = [], IsVerified = true, CommitDate = DateTime.UtcNow.AddHours(-2) });
+                seedContext.Commits.Add(new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", ProjectId = 1, CommitHash = "h1", ParentHashes = ["h0"], IsVerified = true, CommitDate = DateTime.UtcNow.AddHours(-1) });
                 seedContext.SaveChanges();
             }
 
@@ -1089,9 +1103,13 @@ public sealed class GitHubSyncDagTraversalTests
                 p.LastSyncedRepositoryHost = "api.github.com";
 
                 // Общий предок common_root
-                seedContext.Commits.Add(new Commit { ProjectId = 1, CommitHash = "common_root", ParentHashes = [], IsVerified = true, CommitDate = DateTime.UtcNow.AddHours(-3) });
+                seedContext.Commits.Add(new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", ProjectId = 1, CommitHash = "common_root", ParentHashes = [], IsVerified = true, CommitDate = DateTime.UtcNow.AddHours(-3) });
                 // Старая ветка: old_head_branch -> common_root
-                seedContext.Commits.Add(new Commit { ProjectId = 1, CommitHash = "old_head_branch", ParentHashes = ["common_root"], IsVerified = true, CommitDate = DateTime.UtcNow.AddHours(-2) });
+                seedContext.Commits.Add(new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", ProjectId = 1, CommitHash = "old_head_branch", ParentHashes = ["common_root"], IsVerified = true, CommitDate = DateTime.UtcNow.AddHours(-2) });
                 seedContext.SaveChanges();
             }
 
@@ -1137,7 +1155,9 @@ public sealed class GitHubSyncDagTraversalTests
                 p.LastSyncedRepositoryHost = "api.github.com";
 
                 // Старая история: root_a
-                seedContext.Commits.Add(new Commit { ProjectId = 1, CommitHash = "old_root", ParentHashes = [], IsVerified = true, CommitDate = DateTime.UtcNow.AddHours(-5) });
+                seedContext.Commits.Add(new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", ProjectId = 1, CommitHash = "old_root", ParentHashes = [], IsVerified = true, CommitDate = DateTime.UtcNow.AddHours(-5) });
                 seedContext.SaveChanges();
             }
 
@@ -1183,7 +1203,9 @@ public sealed class GitHubSyncDagTraversalTests
                 p.LastSyncedRepositoryHost = "api.github.com";
 
                 // Коммит в БД не подтвержден (IsVerified = false)
-                seedContext.Commits.Add(new Commit { ProjectId = 1, CommitHash = "unverified_prev_head", ParentHashes = [], IsVerified = false, CommitDate = DateTime.UtcNow.AddHours(-2) });
+                seedContext.Commits.Add(new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", ProjectId = 1, CommitHash = "unverified_prev_head", ParentHashes = [], IsVerified = false, CommitDate = DateTime.UtcNow.AddHours(-2) });
                 seedContext.SaveChanges();
             }
 
@@ -1223,7 +1245,8 @@ public sealed class GitHubSyncDagTraversalTests
             {
                 // v_boundary проверен в БД
                 seedContext.Commits.Add(new Commit
-                {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                     ProjectId = 1,
                     CommitHash = "v_boundary",
                     CommitDate = DateTime.UtcNow.AddHours(-2),

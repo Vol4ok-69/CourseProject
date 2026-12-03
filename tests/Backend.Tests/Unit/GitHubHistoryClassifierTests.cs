@@ -201,7 +201,8 @@ public sealed class GitHubHistoryClassifierTests
         {
             ["B0"] = VerifiedCommit("B0"),
             ["unverifiedNode"] = new Commit
-            {
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test",
                 ProjectId = ProjectId,
                 CommitHash = "unverifiedNode",
                 ParentHashes = [],

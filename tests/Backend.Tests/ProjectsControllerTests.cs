@@ -429,7 +429,7 @@ public sealed class ProjectsControllerTests
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
         gitHubService.Setup(x => x.GetRepositoryInfoAsync("https://github.com/owner/repo", "ghp_default_test_token", It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new GitHubIntegrationException(GitHubErrorKind.RateLimited, "Превышен лимит запросов."));
+            .ThrowsAsync(new GitHubIntegrationException(GitHubErrorKind.RateLimited, "�������� ����� ��������."));
 
         var actionResult = await controller.SyncGitHub(10, CancellationToken.None);
 
@@ -449,7 +449,7 @@ public sealed class ProjectsControllerTests
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
         gitHubService.Setup(x => x.GetRepositoryInfoAsync("https://github.com/owner/repo", "ghp_default_test_token", It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new GitHubIntegrationException(GitHubErrorKind.RepoNotFound, "Репозиторий не найден."));
+            .ThrowsAsync(new GitHubIntegrationException(GitHubErrorKind.RepoNotFound, "����������� �� ������."));
 
         var actionResult = await controller.SyncGitHub(10, CancellationToken.None);
 
@@ -497,7 +497,7 @@ public sealed class ProjectsControllerTests
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
         gitHubService.Setup(x => x.GetRepositoryInfoAsync("https://github.com/owner/repo", "ghp_default_test_token", It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new GitHubIntegrationException(GitHubErrorKind.TokenExpired, "Токен недействителен или отозван."));
+            .ThrowsAsync(new GitHubIntegrationException(GitHubErrorKind.TokenExpired, "����� �������������� ��� �������."));
 
         var actionResult = await controller.SyncGitHub(10, CancellationToken.None);
 

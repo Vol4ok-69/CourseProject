@@ -6,10 +6,10 @@ using Npgsql;
 namespace Backend.Tests.Integration;
 
 /// <summary>
-/// Реальный in-process TCP proxy для инъекции сетевых сбоев между Npgsql и PostgreSQL.
-/// Реализует потоковый парсинг бинарного PostgreSQL wire protocol 3.0 без регулярных выражений,
-/// корректно обрабатывает склеенные (coalesced) и частичные (partial) сообщения и управляет
-/// жизненным циклом фоновых TCP-задач.
+/// �������� in-process TCP proxy ��� �������� ������� ����� ����� Npgsql � PostgreSQL.
+/// ��������� ��������� ������� ��������� PostgreSQL wire protocol 3.0 ��� ���������� ���������,
+/// ��������� ������������ ��������� (coalesced) � ��������� (partial) ��������� � ���������
+/// ��������� ������ ������� TCP-�����.
 /// </summary>
 public sealed class PostgreSqlLoopbackFaultProxy : IAsyncDisposable
 {
@@ -22,36 +22,36 @@ public sealed class PostgreSqlLoopbackFaultProxy : IAsyncDisposable
     public int LocalPort => ((IPEndPoint)_listener.LocalEndpoint).Port;
 
     /// <summary>
-    /// Если true, при получении от сервера подтверждения COMMIT (CommandComplete 'C' с тегом COMMIT),
-    /// прокси НЕ пересылает пакет клиенту, а немедленно разрывает TCP-сокет клиента с RST.
+    /// ���� true, ��� ��������� �� ������� ������������� COMMIT (CommandComplete 'C' � ����� COMMIT),
+    /// ������ �� ���������� ����� �������, � ���������� ��������� TCP-����� ������� � RST.
     /// </summary>
     public volatile bool DropOnCommitAck;
 
     /// <summary>
-    /// Если true, после сброса подтверждения COMMIT (CommitAckIntercepted == true),
-    /// все последующие попытки подключения к прокси немедленно сбрасываются с TCP RST.
-    /// Позволяет имитировать сценарий недоступности базы данных при recovery-проверке (Scenario C).
+    /// ���� true, ����� ������ ������������� COMMIT (CommitAckIntercepted == true),
+    /// ��� ����������� ������� ����������� � ������ ���������� ������������ � TCP RST.
+    /// ��������� ����������� �������� ������������� ���� ������ ��� recovery-�������� (Scenario C).
     /// </summary>
     public volatile bool RejectNewConnectionsAfterDrop;
 
     /// <summary>
-    /// Если true, при получении от клиента команды COMMIT, прокси разрывает сокет ДО
-    /// отправки команды на сервер PostgreSQL (транзакция не фиксируется сервером).
+    /// ���� true, ��� ��������� �� ������� ������� COMMIT, ������ ��������� ����� ��
+    /// �������� ������� �� ������ PostgreSQL (���������� �� ����������� ��������).
     /// </summary>
     public volatile bool DropOnClientCommit;
 
     /// <summary>
-    /// Флаг фиксации того, что в потоке клиент-сервер была распознана команда COMMIT в разобранном сообщении.
+    /// ���� �������� ����, ��� � ������ ������-������ ���� ���������� ������� COMMIT � ����������� ���������.
     /// </summary>
     public volatile bool CommitDetected;
 
     /// <summary>
-    /// Флаг фиксации того, что ответ CommandComplete('C') с тегом COMMIT был перехвачен и сброшен.
+    /// ���� �������� ����, ��� ����� CommandComplete('C') � ����� COMMIT ��� ���������� � �������.
     /// </summary>
     public volatile bool CommitAckIntercepted;
 
     /// <summary>
-    /// Флаг фиксации того, что клиентский сокет был принудительно разорван через RST (LingerState=0).
+    /// ���� �������� ����, ��� ���������� ����� ��� ������������� �������� ����� RST (LingerState=0).
     /// </summary>
     public volatile bool ClientSocketAborted;
 
@@ -81,8 +81,8 @@ public sealed class PostgreSqlLoopbackFaultProxy : IAsyncDisposable
         {
             Host = IPAddress.Loopback.ToString(),
             Port = LocalPort,
-            Pooling = false, // Отключаем пул для выделенного TCP-соединения
-            SslMode = SslMode.Disable // Отключаем SSL для прозрачного парсинга wire protocol
+            Pooling = false, // ��������� ��� ��� ����������� TCP-����������
+            SslMode = SslMode.Disable // ��������� SSL ��� ����������� �������� wire protocol
         };
         return builder.ConnectionString;
     }
@@ -167,7 +167,7 @@ public sealed class PostgreSqlLoopbackFaultProxy : IAsyncDisposable
 
                         clientParser.Append(buffer, 0, read);
 
-                        // Начальная фаза подключения (StartupMessage без 1-байтового типа)
+                        // ��������� ���� ����������� (StartupMessage ��� 1-��������� ����)
                         if (!isStartupComplete)
                         {
                             if (clientParser.TryReadStartupMessage(out var startupMsg))
@@ -182,14 +182,14 @@ public sealed class PostgreSqlLoopbackFaultProxy : IAsyncDisposable
                             }
                         }
 
-                        // Потоковый разбор стандартных frontend-сообщений PostgreSQL 3.0
+                        // ��������� ������ ����������� frontend-��������� PostgreSQL 3.0
                         while (clientParser.TryReadMessage(out var msg))
                         {
                             if (PostgreSqlProtocolParser.IsCommitCommand(msg!))
                             {
                                 CommitDetected = true;
 
-                                // Сброс ДО фиксации коммита в PostgreSQL
+                                // ����� �� �������� ������� � PostgreSQL
                                 if (DropOnClientCommit)
                                 {
                                     try
@@ -245,18 +245,18 @@ public sealed class PostgreSqlLoopbackFaultProxy : IAsyncDisposable
 
                         serverParser.Append(buffer, 0, read);
 
-                        // Потоковый разбор серверных сообщений PostgreSQL 3.0
+                        // ��������� ������ ��������� ��������� PostgreSQL 3.0
                         while (serverParser.TryReadMessage(out var msg))
                         {
                             if (PostgreSqlProtocolParser.IsCommitCommandComplete(msg!))
                             {
                                 if (DropOnCommitAck && CommitDetected)
                                 {
-                                    // Пакет CommandComplete('C') с тегом COMMIT перехвачен!
+                                    // ����� CommandComplete('C') � ����� COMMIT ����������!
                                     CommitAckIntercepted = true;
                                     try
                                     {
-                                        // Немедленно прерываем сокет клиента через TCP RST
+                                        // ���������� ��������� ����� ������� ����� TCP RST
                                         clientSocket.LingerState = new LingerOption(true, 0);
                                         clientSocket.Close();
                                         ClientSocketAborted = true;

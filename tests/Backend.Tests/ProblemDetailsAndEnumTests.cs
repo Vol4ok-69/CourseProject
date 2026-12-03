@@ -595,7 +595,9 @@ public sealed class ProblemDetailsAndEnumTests
             .ReturnsAsync(project);
 
         commitRepo.Setup(x => x.GetByHashAsync(10, "abc1234", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Commit { Id = 1, ProjectId = 10, CommitHash = "abc1234" });
+            .ReturnsAsync(new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 1, ProjectId = 10, CommitHash = "abc1234" });
 
         var commitService = new CommitService(commitRepo.Object, projectRepo.Object);
         var projectService = new ProjectService(projectRepo.Object);
@@ -829,7 +831,9 @@ public sealed class ProblemDetailsAndEnumTests
         var project = new Project { Id = 10, Name = "TestProject", OwnerId = 1 };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
-        var commit = new Commit { Id = 20, ProjectId = 10, CommitHash = "hash123", CommitDate = DateTime.UtcNow };
+        var commit = new Commit
+        {
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "hash123", CommitDate = DateTime.UtcNow };
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
         var analysis = new Analysis
@@ -849,7 +853,8 @@ public sealed class ProblemDetailsAndEnumTests
                     Rule = "SEC001",
                     Message = "SQL Injection",
                     Severity = Severity.Critical,
-                    AnalyzerType = AnalyzerType.Security
+                    RuleId = 5,
+                    AnalysisRule = new Domain.Entities.AnalysisRule { Id = 5, Code = "SEC001", Name = "Hardcoded Secrets", AnalyzerType = AnalyzerType.Security, DefaultSeverity = Severity.Critical }
                 }
             ]
         };
