@@ -60,7 +60,7 @@ public sealed class Sec005DisabledCertificateValidationRule : ISecurityRule
     {
         foreach (var ancestor in assignment.Ancestors())
         {
-            SyntaxList<UsingDirectiveSyntax> usings = ancestor switch
+            var usings = ancestor switch
             {
                 BaseNamespaceDeclarationSyntax ns => ns.Usings,
                 CompilationUnitSyntax cu => cu.Usings,

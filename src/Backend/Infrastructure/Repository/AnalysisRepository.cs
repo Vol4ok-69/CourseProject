@@ -44,14 +44,14 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
         if (context.Database.IsNpgsql())
         {
             var conn = context.Database.GetDbConnection();
-            bool wasClosed = conn.State == ConnectionState.Closed;
+            var wasClosed = conn.State == ConnectionState.Closed;
             if (wasClosed)
             {
                 await conn.OpenAsync(cancellationToken);
             }
             try
             {
-                int? pid = (conn as NpgsqlConnection)?.ProcessID;
+                var pid = (conn as NpgsqlConnection)?.ProcessID;
                 var analysis = await context.Analyses
                     .AsNoTracking()
                     .Include(a => a.Results)
@@ -217,7 +217,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
 
         var totalCount = await query.CountAsync(cancellationToken);
 
-        IOrderedQueryable<AnalysisResult> orderedQuery = sortBy.ToLowerInvariant() switch
+        var orderedQuery = sortBy.ToLowerInvariant() switch
         {
             "linenumber" => sortDescending
                 ? query.OrderByDescending(r => r.LineNumber).ThenByDescending(r => r.Id)
@@ -270,7 +270,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
 
             await context.Database.ExecuteSqlRawAsync(
                 "SELECT pg_advisory_xact_lock(hashtext('analysis_enqueue_' || {0}::text));",
-                new object[] { commitId },
+                [commitId],
                 cancellationToken);
 
             return new NpgsqlAnalysisRepositoryTransaction(transaction, context);
@@ -386,14 +386,14 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                         cancellationToken);
 
                     try
-            {
-                await transaction.CommitAsync(cancellationToken);
-            }
-            catch
-            {
-                context.ChangeTracker.Clear();
-                throw;
-            }
+                    {
+                        await transaction.CommitAsync(cancellationToken);
+                    }
+                    catch
+                    {
+                        context.ChangeTracker.Clear();
+                        throw;
+                    }
                     skippedCandidateIds.Add(candidate.Id);
                     continue;
                 }
@@ -452,14 +452,14 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                 }
 
                 try
-            {
-                await transaction.CommitAsync(cancellationToken);
-            }
-            catch
-            {
-                context.ChangeTracker.Clear();
-                throw;
-            }
+                {
+                    await transaction.CommitAsync(cancellationToken);
+                }
+                catch
+                {
+                    context.ChangeTracker.Clear();
+                    throw;
+                }
                 return analysis;
             }
 
@@ -558,10 +558,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
             }
 
             var local = context.Analyses.Local.FirstOrDefault(a => a.Id == analysisId);
-            if (local != null)
-            {
-                local.LeaseExpiration = newExpiration;
-            }
+            local?.LeaseExpiration = newExpiration;
 
             return true;
         }
@@ -622,7 +619,9 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                 UPDATE "Analyses"
                 SET "Status" = 2,
                     "CompletedAt" = clock_timestamp(),
-                    "LeaseExpiration" = NULL
+                    "LeaseExpiration" = NULL,
+                    "ErrorMessage" = NULL,
+                    "NextAttemptAt" = NULL
                 WHERE "Id" = @id
                   AND "ExecutionToken" = @token
                   AND "Status" = 1
@@ -726,6 +725,8 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                 local.Status = AnalysisStatus.Completed;
                 local.CompletedAt = now;
                 local.LeaseExpiration = null;
+                local.ErrorMessage = null;
+                local.NextAttemptAt = null;
             }
 
             return true;
@@ -811,6 +812,8 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                     .SetProperty(a => a.Status, AnalysisStatus.Failed)
                     .SetProperty(a => a.CompletedAt, now)
                     .SetProperty(a => a.LeaseExpiration, (DateTime?)null)
+                    .SetProperty(a => a.ErrorMessage, (string?)null)
+                    .SetProperty(a => a.NextAttemptAt, (DateTime?)null)
                     .SetProperty(a => a.ErrorMessage, errorMessage),
                     cancellationToken);
 
@@ -825,6 +828,8 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                 local.Status = AnalysisStatus.Failed;
                 local.CompletedAt = now;
                 local.LeaseExpiration = null;
+                local.ErrorMessage = null;
+                local.NextAttemptAt = null;
                 local.ErrorMessage = errorMessage;
             }
 
@@ -1227,14 +1232,14 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
             if (transaction != null)
             {
                 try
-            {
-                await transaction.CommitAsync(cancellationToken);
-            }
-            catch
-            {
-                context.ChangeTracker.Clear();
-                throw;
-            }
+                {
+                    await transaction.CommitAsync(cancellationToken);
+                }
+                catch
+                {
+                    context.ChangeTracker.Clear();
+                    throw;
+                }
             }
 
             _completed = true;

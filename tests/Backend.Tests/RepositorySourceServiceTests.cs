@@ -489,7 +489,7 @@ public sealed class RepositorySourceServiceTests
             await Task.WhenAll(tasks);
 
             Assert.Equal(20, recordedTokens.Count);
-            for (int i = 1; i <= 20; i++)
+            for (var i = 1; i <= 20; i++)
             {
                 var expectedUrl = $"https://api.github.com/repos/owner/repo{i}/zipball/sha{i}";
                 Assert.True(recordedTokens.TryGetValue(expectedUrl, out var actualToken));

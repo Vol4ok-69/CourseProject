@@ -135,10 +135,7 @@ public sealed class InconsistentResultsRepository(IAnalysisRepository inner) : D
     public override async Task<(Analysis? Analysis, int? ProcessId)> GetAnalysisWithProcessIdAsync(int id, CancellationToken cancellationToken = default)
     {
         var (analysis, pid) = await base.GetAnalysisWithProcessIdAsync(id, cancellationToken);
-        if (analysis != null)
-        {
-            analysis.Results.Clear();
-        }
+        analysis?.Results.Clear();
         return (analysis, pid);
     }
 }
@@ -159,10 +156,7 @@ public sealed class ForeignTokenRepository(IAnalysisRepository inner) : Delegati
     public override async Task<(Analysis? Analysis, int? ProcessId)> GetAnalysisWithProcessIdAsync(int id, CancellationToken cancellationToken = default)
     {
         var (analysis, pid) = await base.GetAnalysisWithProcessIdAsync(id, cancellationToken);
-        if (analysis != null)
-        {
-            analysis.ExecutionToken = Guid.NewGuid();
-        }
+        analysis?.ExecutionToken = Guid.NewGuid();
         return (analysis, pid);
     }
 }

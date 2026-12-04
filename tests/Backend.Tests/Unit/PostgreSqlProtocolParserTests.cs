@@ -502,7 +502,7 @@ public sealed class PostgreSqlProtocolParserTests
         parser.Append(fullBytes, 0, 5);
         Assert.False(parser.TryReadMessage(out var msg1));
 
-        int half = (fullBytes.Length - 5) / 2;
+        var half = (fullBytes.Length - 5) / 2;
         parser.Append(fullBytes, 5, half);
         Assert.False(parser.TryReadMessage(out var msg2));
 
@@ -603,7 +603,7 @@ public sealed class PostgreSqlProtocolParserTests
     public void Parse_LengthExceedsMaximum_ThrowsExceptionWithoutOverflow()
     {
         var parser = new PostgreSqlProtocolParser();
-        int excessiveLength = 100 * 1024 * 1024;
+        var excessiveLength = 100 * 1024 * 1024;
         var invalidBytes = new byte[]
         {
             (byte)'Q',

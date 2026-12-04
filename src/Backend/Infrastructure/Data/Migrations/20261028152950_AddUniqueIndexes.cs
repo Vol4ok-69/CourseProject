@@ -25,13 +25,13 @@ namespace Infrastructure.Data.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Projects_OwnerId_Name",
                 table: "Projects",
-                columns: new[] { "OwnerId", "Name" },
+                columns: ["OwnerId", "Name"],
                 unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Commits_ProjectId_CommitHash",
                 table: "Commits",
-                columns: new[] { "ProjectId", "CommitHash" },
+                columns: ["ProjectId", "CommitHash"],
                 unique: true);
         }
 

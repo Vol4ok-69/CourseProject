@@ -430,7 +430,7 @@ public class GitHubService(HttpClient httpClient) : IGitHubService
         }
 
         // 429: Too Many Requests (Rate limit)
-        string body = string.Empty;
+        var body = string.Empty;
         try
         {
             body = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -515,7 +515,7 @@ public class GitHubService(HttpClient httpClient) : IGitHubService
                     continue;
                 }
 
-                for (int i = 1; i < segments.Length; i++)
+                for (var i = 1; i < segments.Length; i++)
                 {
                     var relMatch = Regex.Match(segments[i].Trim(), @"^rel\s*=\s*(?:""([^""]+)""|([^;,\s]+))$", RegexOptions.IgnoreCase);
                     if (relMatch.Success)

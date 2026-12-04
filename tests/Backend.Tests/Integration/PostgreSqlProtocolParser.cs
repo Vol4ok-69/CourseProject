@@ -25,7 +25,7 @@ public sealed class PostgreSqlProtocolMessage
     {
         var bytes = new byte[1 + 4 + Payload.Length];
         bytes[0] = Type;
-        int msgLen = 4 + Payload.Length;
+        var msgLen = 4 + Payload.Length;
         bytes[1] = (byte)(msgLen >> 24);
         bytes[2] = (byte)(msgLen >> 16);
         bytes[3] = (byte)(msgLen >> 8);
@@ -94,8 +94,8 @@ public sealed class PostgreSqlProtocolParser
             return false;
         }
 
-        byte type = _buffer[_start];
-        long msgLen = ((long)_buffer[_start + 1] << 24) |
+        var type = _buffer[_start];
+        var msgLen = ((long)_buffer[_start + 1] << 24) |
                       ((long)_buffer[_start + 2] << 16) |
                       ((long)_buffer[_start + 3] << 8) |
                        (long)_buffer[_start + 4];
@@ -105,7 +105,7 @@ public sealed class PostgreSqlProtocolParser
             throw new InvalidDataException($"Invalid PostgreSQL message length {msgLen} (must be >= 4).");
         }
 
-        long totalMessageBytes = 1L + msgLen;
+        var totalMessageBytes = 1L + msgLen;
         if (totalMessageBytes > (long)MaxAllowedMessageLength + 1L)
         {
             throw new InvalidDataException($"PostgreSQL message length {msgLen} exceeds maximum allowed size ({MaxAllowedMessageLength} bytes).");
@@ -117,7 +117,7 @@ public sealed class PostgreSqlProtocolParser
             return false;
         }
 
-        long payloadLength = msgLen - 4;
+        var payloadLength = msgLen - 4;
         var payload = new byte[payloadLength];
         if (payloadLength > 0)
         {
@@ -143,7 +143,7 @@ public sealed class PostgreSqlProtocolParser
             return false;
         }
 
-        long len = ((long)_buffer[_start] << 24) |
+        var len = ((long)_buffer[_start] << 24) |
                    ((long)_buffer[_start + 1] << 16) |
                    ((long)_buffer[_start + 2] << 8) |
                     (long)_buffer[_start + 3];
@@ -260,7 +260,7 @@ public sealed class PostgreSqlProtocolParser
             return false;
         }
 
-        long expectedOidBytes = (long)parameterCount * sizeof(int);
+        var expectedOidBytes = (long)parameterCount * sizeof(int);
         if (payload.Length - offset != expectedOidBytes)
         {
             return false;

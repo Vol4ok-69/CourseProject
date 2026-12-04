@@ -132,7 +132,7 @@ namespace Infrastructure.Data.Migrations
 
             migrationBuilder.InsertData(
                 table: "AnalysisStatuses",
-                columns: new[] { "Id", "Code", "Name" },
+                columns: ["Id", "Code", "Name"],
                 values: new object[,]
                 {
                     { 0, "Pending", "Ожидает выполнения" },
@@ -143,7 +143,7 @@ namespace Infrastructure.Data.Migrations
 
             migrationBuilder.InsertData(
                 table: "AnalyzerTypes",
-                columns: new[] { "Id", "Code", "Name" },
+                columns: ["Id", "Code", "Name"],
                 values: new object[,]
                 {
                     { 0, "CSharp", "C# Анализатор" },
@@ -154,7 +154,7 @@ namespace Infrastructure.Data.Migrations
 
             migrationBuilder.InsertData(
                 table: "Severities",
-                columns: new[] { "Id", "Code", "Name" },
+                columns: ["Id", "Code", "Name"],
                 values: new object[,]
                 {
                     { 0, "Info", "Информация" },
@@ -165,7 +165,7 @@ namespace Infrastructure.Data.Migrations
 
             migrationBuilder.InsertData(
                 table: "AnalysisRules",
-                columns: new[] { "Id", "AnalyzerType", "Code", "DefaultSeverity", "Description", "IsActive", "Name" },
+                columns: ["Id", "AnalyzerType", "Code", "DefaultSeverity", "Description", "IsActive", "Name"],
                 values: new object[,]
                 {
                     { 1, 0, "CSHARP001", 1, null, true, "Large Class" },

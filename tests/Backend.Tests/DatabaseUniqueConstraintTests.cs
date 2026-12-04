@@ -156,11 +156,11 @@ public sealed class DatabaseUniqueConstraintTests
                 {
                     HttpContext = new DefaultHttpContext
                     {
-                        User = new ClaimsPrincipal(new ClaimsIdentity(new[]
-                        {
+                        User = new ClaimsPrincipal(new ClaimsIdentity(
+                        [
                             new Claim(ClaimTypes.NameIdentifier, "1"),
                             new Claim(ClaimTypes.Role, "User")
-                        }, "TestAuth"))
+                        ], "TestAuth"))
                     }
                 }
             };
@@ -302,11 +302,11 @@ public sealed class DatabaseUniqueConstraintTests
             {
                 HttpContext = new DefaultHttpContext
                 {
-                    User = new ClaimsPrincipal(new ClaimsIdentity(new[]
-                    {
+                    User = new ClaimsPrincipal(new ClaimsIdentity(
+                    [
                         new Claim(ClaimTypes.NameIdentifier, "1"),
                         new Claim(ClaimTypes.Role, "User")
-                    }, "TestAuth"))
+                    ], "TestAuth"))
                 }
             }
         };

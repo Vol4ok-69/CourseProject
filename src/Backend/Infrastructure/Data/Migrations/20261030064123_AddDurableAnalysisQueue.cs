@@ -45,12 +45,12 @@ namespace Infrastructure.Data.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Analyses_CommitId_CreatedAt",
                 table: "Analyses",
-                columns: new[] { "CommitId", "CreatedAt" });
+                columns: ["CommitId", "CreatedAt"]);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Analyses_Status_CreatedAt",
                 table: "Analyses",
-                columns: new[] { "Status", "CreatedAt" });
+                columns: ["Status", "CreatedAt"]);
         }
 
         /// <inheritdoc />

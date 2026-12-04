@@ -226,7 +226,7 @@ public class AnalysisService(
 
         var ownershipConfirmed = true;
         var workspaceCleaned = false;
-        bool isAmbiguousCommit = false;
+        var isAmbiguousCommit = false;
         string? terminalErrorMessage = null;
 
         try
@@ -363,7 +363,7 @@ public class AnalysisService(
                             throw;
                         }
 
-                        bool isStillOwnerAfterCancel = false;
+                        var isStillOwnerAfterCancel = false;
                         try
                         {
                             isStillOwnerAfterCancel = await guard.ValidateOwnershipAsync([(int)AnalysisStatus.Running], CancellationToken.None);
@@ -495,7 +495,7 @@ public class AnalysisService(
                     throw new OperationCanceledException(linkedCts.Token);
                 }
 
-                bool isStillOwnerOnFail = false;
+                var isStillOwnerOnFail = false;
                 try
                 {
                     isStillOwnerOnFail = await guard.ValidateOwnershipAsync([(int)AnalysisStatus.Running], CancellationToken.None);
@@ -534,7 +534,7 @@ public class AnalysisService(
                 throw new OperationCanceledException(linkedCts.Token);
             }
 
-            bool isStillOwnerBeforeComplete = false;
+            var isStillOwnerBeforeComplete = false;
             try
             {
                 isStillOwnerBeforeComplete = await guard.ValidateOwnershipAsync([(int)AnalysisStatus.Running], CancellationToken.None);
@@ -550,8 +550,8 @@ public class AnalysisService(
                 return new GuardedExecutionOutcome(false, false, "Владение арендой анализа было потеряно перед сохранением результатов.", Array.Empty<AnalysisResult>());
             }
 
-            int? guardProcessId = guard.ConnectionProcessId;
-            bool completed = false;
+            var guardProcessId = guard.ConnectionProcessId;
+            var completed = false;
             _recoveryObserver?.OnCommitStarted(analysis.Id, executionToken);
             try
             {
@@ -675,7 +675,7 @@ public class AnalysisService(
             renewalState.TrySetTerminalReason(LeaseRenewalStopReason.ExternalCancellation);
             await StopLeaseRenewalAsync(linkedCts, leaseRenewalTask);
 
-            bool isStillOwner = false;
+            var isStillOwner = false;
             try
             {
                 isStillOwner = await guard.ValidateOwnershipAsync([(int)AnalysisStatus.Running], CancellationToken.None);
@@ -700,7 +700,7 @@ public class AnalysisService(
 
             if (cancellationToken.IsCancellationRequested || renewalState.StopReason == LeaseRenewalStopReason.ExternalCancellation)
             {
-                bool isStillOwnerOnCancel = false;
+                var isStillOwnerOnCancel = false;
                 try
                 {
                     isStillOwnerOnCancel = await guard.ValidateOwnershipAsync([(int)AnalysisStatus.Running], CancellationToken.None);
@@ -733,7 +733,7 @@ public class AnalysisService(
             }
 
             // 3. Проверяем актуальное состояние владения
-            bool isStillOwner = false;
+            var isStillOwner = false;
             try
             {
                 isStillOwner = await guard.ValidateOwnershipAsync([(int)AnalysisStatus.Running], CancellationToken.None);
@@ -795,7 +795,7 @@ public class AnalysisService(
 
             if (cancellationToken.IsCancellationRequested || renewalState.StopReason == LeaseRenewalStopReason.ExternalCancellation)
             {
-                bool isStillOwnerOnCancel = false;
+                var isStillOwnerOnCancel = false;
                 try
                 {
                     isStillOwnerOnCancel = await guard.ValidateOwnershipAsync([(int)AnalysisStatus.Running], CancellationToken.None);
@@ -820,7 +820,7 @@ public class AnalysisService(
                 return new GuardedExecutionOutcome(false, false, "Владение задачей анализа было потеряно.", Array.Empty<AnalysisResult>());
             }
 
-            bool isStillOwner = false;
+            var isStillOwner = false;
             try
             {
                 isStillOwner = await guard.ValidateOwnershipAsync([(int)AnalysisStatus.Running], CancellationToken.None);

@@ -706,7 +706,7 @@ public class RepositorySourceService : IRepositorySourceService
                 "Репозиторий GitHub не найден или токен не имеет к нему доступа.");
         }
 
-        string body = string.Empty;
+        var body = string.Empty;
         try
         {
             body = await response.Content.ReadAsStringAsync(cancellationToken);

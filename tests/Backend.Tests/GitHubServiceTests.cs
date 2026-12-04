@@ -339,7 +339,7 @@ public sealed class GitHubServiceTests
         await Task.WhenAll(tasks);
 
         Assert.Equal(20, recordedTokens.Count);
-        for (int i = 1; i <= 20; i++)
+        for (var i = 1; i <= 20; i++)
         {
             var expectedUrl = $"https://api.github.com/repos/owner/repo{i}/commits?per_page=100";
             Assert.True(recordedTokens.TryGetValue(expectedUrl, out var actualToken));

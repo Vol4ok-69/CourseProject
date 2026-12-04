@@ -220,7 +220,7 @@ public sealed class ProjectAnalysesControllerTests
         {
             GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "abcdef0123456789" };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
-        commitRepo.Setup(x => x.FindByHashPrefixAsync(10, "ABCDEF0123456789", 2, It.IsAny<CancellationToken>())).ReturnsAsync(new[] { commit });
+        commitRepo.Setup(x => x.FindByHashPrefixAsync(10, "ABCDEF0123456789", 2, It.IsAny<CancellationToken>())).ReturnsAsync([commit]);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
         commitRepo.Setup(x => x.GetByIdForProjectAsync(10, 20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
         commitRepo.Setup(x => x.GetByIdForProjectAsync(10, 20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);

@@ -34,7 +34,7 @@ namespace Infrastructure.Data.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Analyses_Status_NextAttemptAt_CreatedAt",
                 table: "Analyses",
-                columns: new[] { "Status", "NextAttemptAt", "CreatedAt" });
+                columns: ["Status", "NextAttemptAt", "CreatedAt"]);
 
             migrationBuilder.AddCheckConstraint(
                 name: "CK_Analyses_AttemptCount",
