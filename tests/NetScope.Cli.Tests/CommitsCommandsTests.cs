@@ -205,16 +205,14 @@ public sealed class CommitsCommandsTests : IDisposable
         {
             ApiUrl = _baseUrl,
             ProjectId = 1,
-            Hash = "abcdef1234567",
-            Date = "2026-12-02T10:30:00Z",
+            CommitUrl = "https://github.com/owner/repo/commit/abcdef1234567",
             OutputFormat = format
         }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         Assert.Equal("POST", _lastMethod);
         Assert.Equal("/api/projects/1/commits", _lastPath);
-        Assert.Contains("\"commitHash\":\"abcdef1234567\"", _lastBody);
-        Assert.Contains("\"commitDate\":\"2026-12-02T10:30:00", _lastBody);
+        Assert.Contains("\"commitUrl\":\"https://github.com/owner/repo/commit/abcdef1234567\"", _lastBody);
     }
 
     [Theory]
@@ -234,8 +232,7 @@ public sealed class CommitsCommandsTests : IDisposable
         {
             ApiUrl = _baseUrl,
             ProjectId = 1,
-            Hash = "abcdef1",
-            Date = "2026-12-02T10:30:00+03:00"
+            CommitUrl = "https://github.com/owner/repo/commit/abcdef1"
         }, CancellationToken.None);
 
         Assert.Equal(expectedExitCode, code);
@@ -287,20 +284,20 @@ public sealed class CommitsCommandsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0, "abcdef1", "2026-12-02T10:30:00Z")]
-    [InlineData(1, "", "2026-12-02T10:30:00Z")]
-    [InlineData(1, "abc123", "2026-12-02T10:30:00Z")]
-    [InlineData(1, "zzzzzzz", "2026-12-02T10:30:00Z")]
-    [InlineData(1, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0", "2026-12-02T10:30:00Z")]
-    [InlineData(1, "abcdef1", "2026-12-02T10:30:00")]
-    [InlineData(1, "abcdef1", "not-a-date")]
-    [InlineData(1, "abcdef1", "2026-02-30T10:30:00Z")]
-    [InlineData(1, "abcdef1", "2026-12-02T10:30:00+25:00")]
-    [InlineData(1, "abcdef1", "extra2026-12-02T10:30:00Z")]
-    [InlineData(1, "abcdef1", "2026-12-02T10:30:00Zextra")]
-    [InlineData(1, "abcdef1", " 2026-12-02T10:30:00Z")]
-    [InlineData(1, "abcdef1", "2026-12-02T10:30:00Z ")]
-    public async Task CreateCommand_InvalidArgs_RejectedBeforeHttp(int projectId, string hash, string date)
+    [InlineData(0, "https://github.com/owner/repo/commit/abcdef1")]
+    [InlineData(-1, "https://github.com/owner/repo/commit/abcdef1")]
+    [InlineData(1, "")]
+    [InlineData(1, "   ")]
+    [InlineData(1, "not-a-url")]
+    [InlineData(1, "http://github.com/owner/repo/commit/abcdef1")]
+    [InlineData(1, "https://gitlab.com/owner/repo/commit/abcdef1")]
+    [InlineData(1, "https://github.com/owner/repo/pull/123")]
+    [InlineData(1, "https://github.com/owner/repo/commit/nothex!")]
+    [InlineData(1, "https://github.com:8443/owner/repo/commit/abcdef1")]
+    [InlineData(1, "https://user:pass@github.com/owner/repo/commit/abcdef1")]
+    [InlineData(1, "https://github.com/owner/repo/commit/abcdef1?w=1")]
+    [InlineData(1, "https://github.com/owner/repo/commit/abcdef1#diff")]
+    public async Task CreateCommand_InvalidArgs_RejectedBeforeHttp(int projectId, string commitUrl)
     {
         var before = _requestCount;
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
@@ -310,8 +307,7 @@ public sealed class CommitsCommandsTests : IDisposable
         {
             ApiUrl = _baseUrl,
             ProjectId = projectId,
-            Hash = hash,
-            Date = date
+            CommitUrl = commitUrl
         }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.InvalidArguments, code);
@@ -330,18 +326,16 @@ public sealed class CommitsCommandsTests : IDisposable
         {
             ApiUrl = _baseUrl,
             ProjectId = 1,
-            Hash = "abcdef1",
-            Date = "2026-12-02T10:30:00Z"
+            CommitUrl = "https://github.com/owner/repo/commit/abcdef1"
         }, cts.Token);
 
         Assert.Equal(ExitCodes.Interrupted, code);
     }
 
     [Theory]
-    [InlineData("2026-12-02T10:30:00Z", "2026-12-02T10:30:00+00:00")]
-    [InlineData("2026-12-02T10:30:00+03:00", "2026-12-02T10:30:00+03:00")]
-    [InlineData("2026-12-02T10:30:00-05:00", "2026-12-02T10:30:00-05:00")]
-    public async Task CreateCommand_PreservesTimezoneOffsetInJson(string inputDate, string expectedSerializedDate)
+    [InlineData("https://github.com/owner/repo/commit/abcdef1")]
+    [InlineData("https://github.com/owner/repo/commit/1234567890abcdef")]
+    public async Task CreateCommand_PreservesCommitUrlInJson(string commitUrl)
     {
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
         _nextStatusCode = 201;
@@ -352,14 +346,13 @@ public sealed class CommitsCommandsTests : IDisposable
         {
             ApiUrl = _baseUrl,
             ProjectId = 1,
-            Hash = "abcdef1",
-            Date = inputDate
+            CommitUrl = commitUrl
         }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         using var doc = System.Text.Json.JsonDocument.Parse(_lastBody!);
-        var actualDate = doc.RootElement.GetProperty("commitDate").GetString();
-        Assert.Equal(expectedSerializedDate, actualDate);
+        var actualUrl = doc.RootElement.GetProperty("commitUrl").GetString();
+        Assert.Equal(commitUrl, actualUrl);
     }
 
     [Fact]
@@ -387,8 +380,7 @@ public sealed class CommitsCommandsTests : IDisposable
         {
             ApiUrl = _baseUrl,
             ProjectId = 1,
-            Hash = "abcdef1",
-            Date = "2026-12-02T10:30:00Z"
+            CommitUrl = "https://github.com/owner/repo/commit/abcdef1"
         }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.ApiError, code);
@@ -408,8 +400,7 @@ public sealed class CommitsCommandsTests : IDisposable
         {
             ApiUrl = _baseUrl,
             ProjectId = 1,
-            Hash = "abcdef1",
-            Date = "2026-12-02T10:30:00Z"
+            CommitUrl = "https://github.com/owner/repo/commit/abcdef1"
         }, cts.Token);
 
         await _requestReceived.Task.WaitAsync(TimeSpan.FromSeconds(5));

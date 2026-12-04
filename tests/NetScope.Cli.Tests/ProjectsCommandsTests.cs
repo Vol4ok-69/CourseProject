@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using NetScope.Cli.Api.Contracts;
 using NetScope.Cli.Api.Http;
 using NetScope.Cli.Commands.Projects;
 using NetScope.Cli.Common;
@@ -266,6 +267,44 @@ public sealed class ProjectsCommandsTests : IDisposable
         Assert.Equal("POST", _lastMethod);
         Assert.Equal("/api/projects/4/github/sync", _lastPath);
         Assert.Equal("Bearer jwt-1", _lastAuth);
+    }
+
+    [Theory]
+    [InlineData("InitialSync", HistoryClassification.InitialSync)]
+    [InlineData("FastForward", HistoryClassification.FastForward)]
+    [InlineData("NonFastForwardHistory", HistoryClassification.NonFastForwardHistory)]
+    public void HistoryClassification2_DeserializesValidEnumStrings(string jsonValue, HistoryClassification expected)
+    {
+        var json = $"{{\"historyClassification\":\"{jsonValue}\"}}";
+        var dto = System.Text.Json.JsonSerializer.Deserialize<GitHubSyncResultDto>(json, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+
+        Assert.NotNull(dto);
+        Assert.NotNull(dto!.HistoryClassification);
+        Assert.Equal(expected, dto.HistoryClassification!.Value);
+        Assert.Equal(jsonValue, dto.HistoryClassification.ToString());
+    }
+
+    [Fact]
+    public void HistoryClassification2_DeserializesNull()
+    {
+        const string json = "{\"historyClassification\":null}";
+        var dto = System.Text.Json.JsonSerializer.Deserialize<GitHubSyncResultDto>(json, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+
+        Assert.NotNull(dto);
+        Assert.Null(dto!.HistoryClassification);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("1")]
+    [InlineData("999")]
+    [InlineData("UnknownValue")]
+    [InlineData("")]
+    public void HistoryClassification2_RejectsNumericAndUnknownStrings(string invalidValue)
+    {
+        var json = $"{{\"historyClassification\":\"{invalidValue}\"}}";
+        Assert.Throws<System.Text.Json.JsonException>(() =>
+            System.Text.Json.JsonSerializer.Deserialize<GitHubSyncResultDto>(json, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)));
     }
 
     [Theory]
