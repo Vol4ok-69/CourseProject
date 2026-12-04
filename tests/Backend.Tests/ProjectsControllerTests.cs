@@ -212,7 +212,7 @@ public sealed class ProjectsControllerTests
         var project = new Project { Id = 10, Name = "MyProject", RepoUrl = "https://github.com/u/p", OwnerId = 1 };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
-        var actionResult = await controller.GetById(10, CancellationToken.None);
+        var actionResult = await controller.GetById("10", CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var dto = Assert.IsType<ProjectDto>(okResult.Value);
@@ -228,7 +228,7 @@ public sealed class ProjectsControllerTests
         var project = new Project { Id = 10, Name = "UserProject", RepoUrl = "https://github.com/u/p", OwnerId = 1 };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
-        var actionResult = await controller.GetById(10, CancellationToken.None);
+        var actionResult = await controller.GetById("10", CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var dto = Assert.IsType<ProjectDto>(okResult.Value);
@@ -244,9 +244,9 @@ public sealed class ProjectsControllerTests
         var project = new Project { Id = 10, Name = "User1Project", RepoUrl = "https://github.com/u/p", OwnerId = 1 };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
-        var actionResult = await controller.GetById(10, CancellationToken.None);
+        var actionResult = await controller.GetById("10", CancellationToken.None);
 
-        Assert.IsType<ForbidResult>(actionResult.Result);
+        var forbid = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status403Forbidden, forbid.StatusCode);
     }
 
     [Fact]
@@ -256,9 +256,9 @@ public sealed class ProjectsControllerTests
 
         projectRepo.Setup(x => x.GetByIdAsync(999, It.IsAny<CancellationToken>())).ReturnsAsync((Project?)null);
 
-        var actionResult = await controller.GetById(999, CancellationToken.None);
+        var actionResult = await controller.GetById("999", CancellationToken.None);
 
-        Assert.IsType<NotFoundResult>(actionResult.Result);
+        var notFound = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status404NotFound, notFound.StatusCode);
     }
 
     [Fact]
@@ -339,7 +339,7 @@ public sealed class ProjectsControllerTests
         projectRepo.Setup(x => x.UpdateAsync(It.IsAny<Project>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
         var dto = new UpdateProjectDto { Name = "UpdatedName", RepoUrl = "https://github.com/o/r" };
-        var actionResult = await controller.Update(10, dto, CancellationToken.None);
+        var actionResult = await controller.Update("10", dto, CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var projectDto = Assert.IsType<ProjectDto>(okResult.Value);
@@ -355,9 +355,9 @@ public sealed class ProjectsControllerTests
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
         var dto = new UpdateProjectDto { Name = "UpdatedName", RepoUrl = "https://github.com/o/r" };
-        var actionResult = await controller.Update(10, dto, CancellationToken.None);
+        var actionResult = await controller.Update("10", dto, CancellationToken.None);
 
-        Assert.IsType<ForbidResult>(actionResult.Result);
+        var forbid = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status403Forbidden, forbid.StatusCode);
     }
 
     [Fact]
@@ -369,7 +369,7 @@ public sealed class ProjectsControllerTests
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         projectRepo.Setup(x => x.DeleteAsync(It.IsAny<Project>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
-        var actionResult = await controller.Delete(10, CancellationToken.None);
+        var actionResult = await controller.Delete("10", CancellationToken.None);
 
         Assert.IsType<NoContentResult>(actionResult);
     }
@@ -382,9 +382,9 @@ public sealed class ProjectsControllerTests
         var project = new Project { Id = 10, Name = "Proj", OwnerId = 1, RepoUrl = "https://github.com/o/r" };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
-        var actionResult = await controller.Delete(10, CancellationToken.None);
+        var actionResult = await controller.Delete("10", CancellationToken.None);
 
-        Assert.IsType<ForbidResult>(actionResult);
+        var forbid = Assert.IsType<ObjectResult>(actionResult); Assert.Equal(StatusCodes.Status403Forbidden, forbid.StatusCode);
     }
 
     private static async IAsyncEnumerable<IReadOnlyList<GitHubCommitInfo>> ToAsyncEnumerable(params IReadOnlyList<GitHubCommitInfo>[] pages)
@@ -413,7 +413,7 @@ public sealed class ProjectsControllerTests
                 new("head_sha_123", DateTime.UtcNow, Array.Empty<string>())
             }));
 
-        var actionResult = await controller.SyncGitHub(10, CancellationToken.None);
+        var actionResult = await controller.SyncGitHub("10", CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var result = Assert.IsType<GitHubSyncResultDto>(okResult.Value);
@@ -431,7 +431,7 @@ public sealed class ProjectsControllerTests
         gitHubService.Setup(x => x.GetRepositoryInfoAsync("https://github.com/owner/repo", "ghp_default_test_token", It.IsAny<CancellationToken>()))
             .ThrowsAsync(new GitHubIntegrationException(GitHubErrorKind.RateLimited, "�������� ����� ��������."));
 
-        var actionResult = await controller.SyncGitHub(10, CancellationToken.None);
+        var actionResult = await controller.SyncGitHub("10", CancellationToken.None);
 
         var errorResult = Assert.IsType<ObjectResult>(actionResult.Result);
         Assert.Equal(StatusCodes.Status502BadGateway, errorResult.StatusCode);
@@ -451,7 +451,7 @@ public sealed class ProjectsControllerTests
         gitHubService.Setup(x => x.GetRepositoryInfoAsync("https://github.com/owner/repo", "ghp_default_test_token", It.IsAny<CancellationToken>()))
             .ThrowsAsync(new GitHubIntegrationException(GitHubErrorKind.RepoNotFound, "����������� �� ������."));
 
-        var actionResult = await controller.SyncGitHub(10, CancellationToken.None);
+        var actionResult = await controller.SyncGitHub("10", CancellationToken.None);
 
         var errorResult = Assert.IsType<ObjectResult>(actionResult.Result);
         Assert.Equal(StatusCodes.Status404NotFound, errorResult.StatusCode);
@@ -475,7 +475,7 @@ public sealed class ProjectsControllerTests
         var project = new Project { Id = 10, Name = "Proj", OwnerId = 1, RepoUrl = "https://github.com/owner/repo" };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
-        var actionResult = await controller.SyncGitHub(10, CancellationToken.None);
+        var actionResult = await controller.SyncGitHub("10", CancellationToken.None);
 
         var errorResult = Assert.IsType<ObjectResult>(actionResult.Result);
         Assert.Equal(StatusCodes.Status400BadRequest, errorResult.StatusCode);
@@ -499,7 +499,7 @@ public sealed class ProjectsControllerTests
         gitHubService.Setup(x => x.GetRepositoryInfoAsync("https://github.com/owner/repo", "ghp_default_test_token", It.IsAny<CancellationToken>()))
             .ThrowsAsync(new GitHubIntegrationException(GitHubErrorKind.TokenExpired, "����� �������������� ��� �������."));
 
-        var actionResult = await controller.SyncGitHub(10, CancellationToken.None);
+        var actionResult = await controller.SyncGitHub("10", CancellationToken.None);
 
         var errorResult = Assert.IsType<ObjectResult>(actionResult.Result);
         Assert.Equal(StatusCodes.Status400BadRequest, errorResult.StatusCode);
@@ -540,7 +540,7 @@ public sealed class ProjectsControllerTests
                 new("head_sha_owner", DateTime.UtcNow, Array.Empty<string>())
             }));
 
-        var actionResult = await controller.SyncGitHub(10, CancellationToken.None);
+        var actionResult = await controller.SyncGitHub("10", CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         Assert.Equal(StatusCodes.Status200OK, okResult.StatusCode);

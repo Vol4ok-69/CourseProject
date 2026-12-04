@@ -1,4 +1,4 @@
-﻿using DatabaseAnalyzer.Runner;
+using DatabaseAnalyzer.Runner;
 using Api.Common;
 using Api.Controllers;
 using Application.DTOs;
@@ -144,7 +144,7 @@ public sealed class PaginationTests
         commitRepo.Setup(x => x.GetByProjectIdAsync(10, 1, 20, It.IsAny<CancellationToken>()))
             .ReturnsAsync((commits, 1));
 
-        var actionResult = await controller.GetByProjectId(10, cancellationToken: CancellationToken.None);
+        var actionResult = await controller.GetByProjectId("10", cancellationToken: CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var pagedResult = Assert.IsType<PagedResultDto<CommitDto>>(okResult.Value);
@@ -164,7 +164,7 @@ public sealed class PaginationTests
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
-        var actionResult = await controller.GetByProjectId(10, page: invalidPage, pageSize: 20);
+        var actionResult = await controller.GetByProjectId("10", page: invalidPage, pageSize: 20);
 
         var objectResult = Assert.IsType<ObjectResult>(actionResult.Result);
         Assert.Equal(StatusCodes.Status400BadRequest, objectResult.StatusCode);
@@ -182,7 +182,7 @@ public sealed class PaginationTests
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
-        var actionResult = await controller.GetByProjectId(10, page: 1, pageSize: invalidPageSize);
+        var actionResult = await controller.GetByProjectId("10", page: 1, pageSize: invalidPageSize);
 
         var objectResult = Assert.IsType<ObjectResult>(actionResult.Result);
         Assert.Equal(StatusCodes.Status400BadRequest, objectResult.StatusCode);
@@ -200,7 +200,7 @@ public sealed class PaginationTests
         commitRepo.Setup(x => x.GetByProjectIdAsync(10, 1, 100, It.IsAny<CancellationToken>()))
             .ReturnsAsync(([], 0));
 
-        var actionResult = await controller.GetByProjectId(10, page: 1, pageSize: 500);
+        var actionResult = await controller.GetByProjectId("10", page: 1, pageSize: 500);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var pagedResult = Assert.IsType<PagedResultDto<CommitDto>>(okResult.Value);
@@ -215,9 +215,9 @@ public sealed class PaginationTests
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
-        var actionResult = await controller.GetByProjectId(10, page: 1, pageSize: 20);
+        var actionResult = await controller.GetByProjectId("10", page: 1, pageSize: 20);
 
-        Assert.IsType<ForbidResult>(actionResult.Result);
+        var forbid = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status403Forbidden, forbid.StatusCode);
         commitRepo.Verify(x => x.GetByProjectIdAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -235,6 +235,7 @@ public sealed class PaginationTests
             GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "h" };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
+        commitRepo.Setup(x => x.GetByIdForProjectAsync(It.IsAny<int>(), 20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
         var analyses = new List<Analysis>
         {
@@ -243,7 +244,7 @@ public sealed class PaginationTests
         analysisRepo.Setup(x => x.GetByCommitIdAsync(20, 1, 20, It.IsAny<CancellationToken>()))
             .ReturnsAsync((analyses, 1));
 
-        var actionResult = await controller.GetByCommitId(10, 20, cancellationToken: CancellationToken.None);
+        var actionResult = await controller.GetByCommitId("10", "20", cancellationToken: CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var pagedResult = Assert.IsType<PagedResultDto<AnalysisDto>>(okResult.Value);
@@ -265,9 +266,10 @@ public sealed class PaginationTests
             GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "h" };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
+        commitRepo.Setup(x => x.GetByIdForProjectAsync(It.IsAny<int>(), 20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
-        var pageResult = await controller.GetByCommitId(10, 20, page: invalidVal, pageSize: 20);
-        var sizeResult = await controller.GetByCommitId(10, 20, page: 1, pageSize: invalidVal);
+        var pageResult = await controller.GetByCommitId("10", "20", page: invalidVal, pageSize: 20);
+        var sizeResult = await controller.GetByCommitId("10", "20", page: 1, pageSize: invalidVal);
 
         var pageObj = Assert.IsType<ObjectResult>(pageResult.Result);
         Assert.Equal(StatusCodes.Status400BadRequest, pageObj.StatusCode);
@@ -288,11 +290,12 @@ public sealed class PaginationTests
             GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "h" };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
+        commitRepo.Setup(x => x.GetByIdForProjectAsync(It.IsAny<int>(), 20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
         analysisRepo.Setup(x => x.GetByCommitIdAsync(20, 1, 100, It.IsAny<CancellationToken>()))
             .ReturnsAsync(([], 0));
 
-        var actionResult = await controller.GetByCommitId(10, 20, page: 1, pageSize: 250);
+        var actionResult = await controller.GetByCommitId("10", "20", page: 1, pageSize: 250);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var pagedResult = Assert.IsType<PagedResultDto<AnalysisDto>>(okResult.Value);
@@ -311,9 +314,9 @@ public sealed class PaginationTests
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
-        var actionResult = await controller.GetByCommitId(10, 20, page: 1, pageSize: 20);
+        var actionResult = await controller.GetByCommitId("10", "20", page: 1, pageSize: 20);
 
-        Assert.IsType<NotFoundResult>(actionResult.Result);
+        var notFound = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status404NotFound, notFound.StatusCode);
         analysisRepo.Verify(x => x.GetByCommitIdAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -695,7 +698,7 @@ public sealed class PaginationTests
         commitRepo.Setup(x => x.GetByProjectIdAsync(10, int.MaxValue, 20, It.IsAny<CancellationToken>()))
             .ReturnsAsync(([], 15));
 
-        var actionResult = await controller.GetByProjectId(10, page: int.MaxValue, pageSize: 20);
+        var actionResult = await controller.GetByProjectId("10", page: int.MaxValue, pageSize: 20);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var pagedResult = Assert.IsType<PagedResultDto<CommitDto>>(okResult.Value);
@@ -715,11 +718,12 @@ public sealed class PaginationTests
             GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "h" };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
+        commitRepo.Setup(x => x.GetByIdForProjectAsync(It.IsAny<int>(), 20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
         analysisRepo.Setup(x => x.GetByCommitIdAsync(20, int.MaxValue, 20, It.IsAny<CancellationToken>()))
             .ReturnsAsync(([], 8));
 
-        var actionResult = await controller.GetByCommitId(10, 20, page: int.MaxValue, pageSize: 20);
+        var actionResult = await controller.GetByCommitId("10", "20", page: int.MaxValue, pageSize: 20);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var pagedResult = Assert.IsType<PagedResultDto<AnalysisDto>>(okResult.Value);

@@ -126,14 +126,28 @@ public sealed class DatabaseUniqueConstraintTests
                 seedContext.Projects.Add(new Project { Id = 10, Name = "TestProj", RepoUrl = "https://github.com/o/p", OwnerId = 1 });
                 seedContext.Commits.Add(new Commit
         {
-            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 100, ProjectId = 10, CommitHash = "hash123", CommitDate = DateTime.UtcNow });
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 100, ProjectId = 10, CommitHash = "abcdef1234567890abcdef1234567890abcdef12", CommitDate = DateTime.UtcNow });
                 seedContext.SaveChanges();
             }
 
             using var context = new AppDbContext(options);
             var commitRepo = new CommitRepository(context);
             var projectRepo = new ProjectRepository(context);
-            var commitService = new CommitService(commitRepo, projectRepo);
+            var gitHubService = new Mock<Application.Interfaces.IGitHubService>();
+            gitHubService
+                .Setup(x => x.GetRepositoryInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new Application.DTOs.GitHubRepositoryInfoDto("api.github.com", "1", "main", "0000000000000000000000000000000000000000", "o/p"));
+            gitHubService
+                .Setup(x => x.GetCommitAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((string _, string sha, string _, CancellationToken _) =>
+                {
+                    var fullSha = sha.Length is 40 or 64 ? sha.ToLowerInvariant() : sha.ToLowerInvariant().PadRight(40, '0');
+                    return new Application.Interfaces.GitHubCommitInfo(fullSha, DateTime.UtcNow, Array.Empty<string>(), "Test", $"https://github.com/o/p/commit/{fullSha}");
+                });
+            var credentialService = new Mock<Application.Interfaces.IGitHubCredentialService>();
+            credentialService.Setup(x => x.GetUserTokenAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync("ghp_test");
+
+            var commitService = new CommitService(commitRepo, projectRepo, gitHubService.Object, credentialService.Object);
             var projectService = new ProjectService(projectRepo);
 
             var controller = new CommitsController(commitService, projectService)
@@ -153,11 +167,10 @@ public sealed class DatabaseUniqueConstraintTests
 
             var dto = new CreateCommitDto
             {
-                CommitHash = "hash123",
-                CommitDate = DateTime.UtcNow
+                CommitUrl = "https://github.com/o/p/commit/abcdef1234567890abcdef1234567890abcdef12"
             };
 
-            var result = await controller.Create(10, dto, CancellationToken.None);
+            var result = await controller.Create("10", dto, CancellationToken.None);
 
             var objectResult = Assert.IsType<ObjectResult>(result.Result);
             Assert.Equal(StatusCodes.Status409Conflict, objectResult.StatusCode);
@@ -266,7 +279,21 @@ public sealed class DatabaseUniqueConstraintTests
         commitRepoMock.Setup(x => x.AddAsync(It.IsAny<Commit>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new DbUpdateException("General disk failure", new IOException()));
 
-        var commitService = new CommitService(commitRepoMock.Object, projectRepoMock.Object);
+        var gitHubService = new Mock<Application.Interfaces.IGitHubService>();
+        gitHubService
+            .Setup(x => x.GetRepositoryInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Application.DTOs.GitHubRepositoryInfoDto("api.github.com", "1", "main", "0000000000000000000000000000000000000000", "o/r"));
+        gitHubService
+            .Setup(x => x.GetCommitAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string _, string sha, string _, CancellationToken _) =>
+            {
+                var fullSha = sha.Length is 40 or 64 ? sha.ToLowerInvariant() : sha.ToLowerInvariant().PadRight(40, '0');
+                return new Application.Interfaces.GitHubCommitInfo(fullSha, DateTime.UtcNow, Array.Empty<string>(), "Test", $"https://github.com/o/r/commit/{fullSha}");
+            });
+        var credentialService = new Mock<Application.Interfaces.IGitHubCredentialService>();
+        credentialService.Setup(x => x.GetUserTokenAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync("ghp_test");
+
+        var commitService = new CommitService(commitRepoMock.Object, projectRepoMock.Object, gitHubService.Object, credentialService.Object);
         var projectService = new ProjectService(projectRepoMock.Object);
 
         var controller = new CommitsController(commitService, projectService)
@@ -284,8 +311,8 @@ public sealed class DatabaseUniqueConstraintTests
             }
         };
 
-        var dto = new CreateCommitDto { CommitHash = "hash1", CommitDate = DateTime.UtcNow };
+        var dto = new CreateCommitDto { CommitUrl = "https://github.com/o/r/commit/1234567890abcdef1234567890abcdef12345678" };
 
-        await Assert.ThrowsAsync<DbUpdateException>(() => controller.Create(1, dto, CancellationToken.None));
+        await Assert.ThrowsAsync<DbUpdateException>(() => controller.Create("1", dto, CancellationToken.None));
     }
 }

@@ -131,7 +131,7 @@ public sealed class AnalysisDeduplicationTests
             using var context = new AppDbContext(options);
             var controller = CreateController(context);
 
-            var result = await controller.Create(10, 100, CancellationToken.None);
+            var result = await controller.Create("10", "100", CancellationToken.None);
 
             var objectResult = Assert.IsType<ObjectResult>(result.Result);
             Assert.Equal(StatusCodes.Status409Conflict, objectResult.StatusCode);
@@ -165,7 +165,7 @@ public sealed class AnalysisDeduplicationTests
             using var context = new AppDbContext(options);
             var controller = CreateController(context);
 
-            var result = await controller.Create(10, 100, CancellationToken.None);
+            var result = await controller.Create("10", "100", CancellationToken.None);
 
             var objectResult = Assert.IsType<ObjectResult>(result.Result);
             Assert.Equal(StatusCodes.Status409Conflict, objectResult.StatusCode);
@@ -198,7 +198,7 @@ public sealed class AnalysisDeduplicationTests
             using var context = new AppDbContext(options);
             var controller = CreateController(context);
 
-            var result = await controller.Create(10, 100, CancellationToken.None);
+            var result = await controller.Create("10", "100", CancellationToken.None);
 
             var acceptedResult = Assert.IsType<AcceptedAtActionResult>(result.Result);
             Assert.Equal(StatusCodes.Status202Accepted, acceptedResult.StatusCode);
@@ -234,7 +234,7 @@ public sealed class AnalysisDeduplicationTests
             using var context = new AppDbContext(options);
             var controller = CreateController(context);
 
-            var result = await controller.Create(10, 100, CancellationToken.None);
+            var result = await controller.Create("10", "100", CancellationToken.None);
 
             var acceptedResult = Assert.IsType<AcceptedAtActionResult>(result.Result);
             Assert.Equal(StatusCodes.Status202Accepted, acceptedResult.StatusCode);
@@ -263,7 +263,7 @@ public sealed class AnalysisDeduplicationTests
                 var opt = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(conn).Options;
                 using var context = new AppDbContext(opt);
                 var controller = CreateController(context);
-                return await controller.Create(10, 100, CancellationToken.None);
+                return await controller.Create("10", "100", CancellationToken.None);
             });
 
             var task2 = Task.Run(async () =>
@@ -274,7 +274,7 @@ public sealed class AnalysisDeduplicationTests
                 var opt = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(conn).Options;
                 using var context = new AppDbContext(opt);
                 var controller = CreateController(context);
-                return await controller.Create(10, 100, CancellationToken.None);
+                return await controller.Create("10", "100", CancellationToken.None);
             });
 
             startBarrier.SetResult();

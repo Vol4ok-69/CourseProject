@@ -62,19 +62,20 @@ public sealed class AnalysesControllerTests
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
+        commitRepo.Setup(x => x.GetByIdForProjectAsync(It.IsAny<int>(), 20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
         analysisRepo.Setup(x => x.AddAsync(It.IsAny<Analysis>(), It.IsAny<CancellationToken>()))
             .Callback<Analysis, CancellationToken>((a, _) => a.Id = 300)
             .Returns(Task.CompletedTask);
 
-        var actionResult = await controller.Create(10, 20, CancellationToken.None);
+        var actionResult = await controller.Create("10", "20", CancellationToken.None);
 
         var acceptedResult = Assert.IsType<AcceptedAtActionResult>(actionResult.Result);
         Assert.Equal(StatusCodes.Status202Accepted, acceptedResult.StatusCode);
         Assert.Equal(nameof(AnalysesController.GetById), acceptedResult.ActionName);
 
-        Assert.Equal(10, acceptedResult.RouteValues!["projectId"]);
-        Assert.Equal(20, acceptedResult.RouteValues["commitId"]);
+        Assert.Equal(10, acceptedResult.RouteValues!["projectSelector"]);
+        Assert.Equal(20, acceptedResult.RouteValues["commitSelector"]);
         Assert.Equal(300, acceptedResult.RouteValues["analysisId"]);
 
         var dto = Assert.IsType<AnalysisDto>(acceptedResult.Value);
@@ -93,9 +94,9 @@ public sealed class AnalysesControllerTests
         var project = new Project { Id = 10, Name = "P", RepoUrl = "https://github.com/repo", OwnerId = 1 }; // владелец - 1, запрашивает - 2
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
-        var actionResult = await controller.Create(10, 20, CancellationToken.None);
+        var actionResult = await controller.Create("10", "20", CancellationToken.None);
 
-        Assert.IsType<ForbidResult>(actionResult.Result);
+        var forbid = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status403Forbidden, forbid.StatusCode);
     }
 
     [Fact]
@@ -110,11 +111,12 @@ public sealed class AnalysesControllerTests
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
+        commitRepo.Setup(x => x.GetByIdForProjectAsync(It.IsAny<int>(), 20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
         analysisRepo.Setup(x => x.AddAsync(It.IsAny<Analysis>(), It.IsAny<CancellationToken>()))
             .Callback<Analysis, CancellationToken>((a, _) => a.Id = 400)
             .Returns(Task.CompletedTask);
 
-        var actionResult = await controller.Create(10, 20, CancellationToken.None);
+        var actionResult = await controller.Create("10", "20", CancellationToken.None);
 
         var acceptedResult = Assert.IsType<AcceptedAtActionResult>(actionResult.Result);
         Assert.Equal(StatusCodes.Status202Accepted, acceptedResult.StatusCode);
@@ -133,9 +135,9 @@ public sealed class AnalysesControllerTests
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(foreignCommit);
 
-        var actionResult = await controller.Create(10, 20, CancellationToken.None);
+        var actionResult = await controller.Create("10", "20", CancellationToken.None);
 
-        Assert.IsType<NotFoundResult>(actionResult.Result);
+        var notFound = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status404NotFound, notFound.StatusCode);
     }
 
     [Fact]
@@ -173,9 +175,10 @@ public sealed class AnalysesControllerTests
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
+        commitRepo.Setup(x => x.GetByIdForProjectAsync(It.IsAny<int>(), 20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
         analysisRepo.Setup(x => x.GetByIdAsync(50, It.IsAny<CancellationToken>())).ReturnsAsync(analysis);
 
-        var actionResult = await controller.GetById(10, 20, 50, CancellationToken.None);
+        var actionResult = await controller.GetById("10", "20", 50, CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var dto = Assert.IsType<AnalysisDto>(okResult.Value);
@@ -204,9 +207,10 @@ public sealed class AnalysesControllerTests
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
+        commitRepo.Setup(x => x.GetByIdForProjectAsync(It.IsAny<int>(), 20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
         analysisRepo.Setup(x => x.GetByCommitIdAsync(20, 1, 20, It.IsAny<CancellationToken>())).ReturnsAsync((analyses, 2));
 
-        var actionResult = await controller.GetByCommitId(10, 20, 1, 20, CancellationToken.None);
+        var actionResult = await controller.GetByCommitId("10", "20", 1, 20, CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var pagedResult = Assert.IsType<PagedResultDto<AnalysisDto>>(okResult.Value);
@@ -224,7 +228,7 @@ public sealed class AnalysesControllerTests
     {
         var (controller, _, _, _) = CreateController(userId: null);
 
-        var actionResult = await controller.Create(10, 20, CancellationToken.None);
+        var actionResult = await controller.Create("10", "20", CancellationToken.None);
 
         Assert.IsType<UnauthorizedResult>(actionResult.Result);
     }
@@ -235,9 +239,9 @@ public sealed class AnalysesControllerTests
         var (controller, _, _, projectRepo) = CreateController(userId: 1, isAdmin: false);
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync((Project?)null);
 
-        var actionResult = await controller.Create(10, 20, CancellationToken.None);
+        var actionResult = await controller.Create("10", "20", CancellationToken.None);
 
-        Assert.IsType<NotFoundResult>(actionResult.Result);
+        var notFound = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status404NotFound, notFound.StatusCode);
     }
 
     [Fact]
@@ -252,13 +256,14 @@ public sealed class AnalysesControllerTests
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
+        commitRepo.Setup(x => x.GetByIdForProjectAsync(It.IsAny<int>(), 20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
         var txMock = new Mock<IAnalysisRepositoryTransaction>();
         txMock.Setup(x => x.DisposeAsync()).Returns(ValueTask.CompletedTask);
         analysisRepo.Setup(x => x.BeginEnqueueTransactionAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(txMock.Object);
         analysisRepo.Setup(x => x.HasActiveAnalysisAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
-        var actionResult = await controller.Create(10, 20, CancellationToken.None);
+        var actionResult = await controller.Create("10", "20", CancellationToken.None);
 
         var conflictResult = Assert.IsType<ObjectResult>(actionResult.Result);
         Assert.Equal(StatusCodes.Status409Conflict, conflictResult.StatusCode);
@@ -272,7 +277,7 @@ public sealed class AnalysesControllerTests
     {
         var (controller, _, _, _) = CreateController(userId: null);
 
-        var actionResult = await controller.GetByCommitId(10, 20, 1, 20, CancellationToken.None);
+        var actionResult = await controller.GetByCommitId("10", "20", 1, 20, CancellationToken.None);
 
         Assert.IsType<UnauthorizedResult>(actionResult.Result);
     }
@@ -285,9 +290,9 @@ public sealed class AnalysesControllerTests
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
-        var actionResult = await controller.GetByCommitId(10, 20, 1, 20, CancellationToken.None);
+        var actionResult = await controller.GetByCommitId("10", "20", 1, 20, CancellationToken.None);
 
-        Assert.IsType<ForbidResult>(actionResult.Result);
+        var forbid = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status403Forbidden, forbid.StatusCode);
     }
 
     [Fact]
@@ -296,9 +301,9 @@ public sealed class AnalysesControllerTests
         var (controller, _, _, projectRepo) = CreateController(userId: 1, isAdmin: false);
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync((Project?)null);
 
-        var actionResult = await controller.GetByCommitId(10, 20, 1, 20, CancellationToken.None);
+        var actionResult = await controller.GetByCommitId("10", "20", 1, 20, CancellationToken.None);
 
-        Assert.IsType<NotFoundResult>(actionResult.Result);
+        var notFound = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status404NotFound, notFound.StatusCode);
     }
 
     [Fact]
@@ -306,7 +311,7 @@ public sealed class AnalysesControllerTests
     {
         var (controller, _, _, _) = CreateController(userId: null);
 
-        var actionResult = await controller.GetById(10, 20, 50, CancellationToken.None);
+        var actionResult = await controller.GetById("10", "20", 50, CancellationToken.None);
 
         Assert.IsType<UnauthorizedResult>(actionResult.Result);
     }
@@ -319,9 +324,9 @@ public sealed class AnalysesControllerTests
         var project = new Project { Id = 10, Name = "P", RepoUrl = "url", OwnerId = 1 };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
-        var actionResult = await controller.GetById(10, 20, 50, CancellationToken.None);
+        var actionResult = await controller.GetById("10", "20", 50, CancellationToken.None);
 
-        Assert.IsType<ForbidResult>(actionResult.Result);
+        var forbid = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status403Forbidden, forbid.StatusCode);
     }
 
     [Fact]
@@ -336,9 +341,10 @@ public sealed class AnalysesControllerTests
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
+        commitRepo.Setup(x => x.GetByIdForProjectAsync(It.IsAny<int>(), 20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
         analysisRepo.Setup(x => x.GetByIdAsync(50, It.IsAny<CancellationToken>())).ReturnsAsync((Analysis?)null);
 
-        var actionResult = await controller.GetById(10, 20, 50, CancellationToken.None);
+        var actionResult = await controller.GetById("10", "20", 50, CancellationToken.None);
 
         Assert.IsType<NotFoundResult>(actionResult.Result);
     }

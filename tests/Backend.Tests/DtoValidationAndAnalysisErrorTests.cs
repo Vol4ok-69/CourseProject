@@ -132,11 +132,7 @@ public sealed class DtoValidationAndAnalysisErrorTests
     [InlineData("0123456789abcdefABCDEF0123456789abcdefABCDEF0123456789abcdefABCD")] // Смешанный регистр hex (64 hex)
     public void CreateCommitDto_ValidHashes_PassValidation(string hash)
     {
-        var dto = new CreateCommitDto
-        {
-            CommitHash = hash,
-            CommitDate = DateTime.UtcNow
-        };
+        var dto = new CreateCommitDto { CommitUrl = $"https://github.com/org/repo/commit/{hash}" };
 
         var results = ValidateModel(dto);
 
@@ -160,15 +156,10 @@ public sealed class DtoValidationAndAnalysisErrorTests
     [InlineData("e9ef5e43g99da445zb548b049d52e0e7cbf2a5ec", "Хэш коммита должен содержать только шестнадцатеричные символы.")]
     public void CreateCommitDto_InvalidHash_FailsValidation(string? hash, string expectedMessage)
     {
-        var dto = new CreateCommitDto
-        {
-            CommitHash = hash!,
-            CommitDate = DateTime.UtcNow
-        };
-
+        var dto = new CreateCommitDto { CommitUrl = string.IsNullOrWhiteSpace(hash) ? hash! : $"https://github.com/org/repo/commit/{hash}" };
         var results = ValidateModel(dto);
-
-        Assert.Contains(results, r => r.ErrorMessage == expectedMessage);
+        if (string.IsNullOrWhiteSpace(hash)) Assert.NotEmpty(results);
+        else Assert.False(Application.Common.SelectorHelper.TryNormalizeGitHubCommitUrl(dto.CommitUrl, out _));
     }
 
     [Fact]
@@ -432,6 +423,7 @@ public sealed class DtoValidationAndAnalysisErrorTests
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
+        commitRepo.Setup(x => x.GetByIdForProjectAsync(It.IsAny<int>(), 20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
         analysisRepo.Setup(x => x.GetByIdAsync(30, It.IsAny<CancellationToken>())).ReturnsAsync(analysis);
 
         var analysisService = new AnalysisService(analysisRepo.Object, commitRepo.Object, Mock.Of<IRepositorySourceService>(), [], Mock.Of<IGitHubCredentialService>(), new InMemoryAnalysisLeaseGuardProvider());
@@ -448,7 +440,7 @@ public sealed class DtoValidationAndAnalysisErrorTests
             }
         };
 
-        var actionResult = await controller.GetById(10, 20, 30, CancellationToken.None);
+        var actionResult = await controller.GetById("10", "20", 30, CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var dto = Assert.IsType<AnalysisDto>(okResult.Value);

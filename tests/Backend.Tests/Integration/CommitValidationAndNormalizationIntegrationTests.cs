@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
@@ -50,7 +50,17 @@ public sealed class CommitValidationAndNormalizationIntegrationTests(ApiWebAppli
     public async Task CreateCommit_ValidDateWithUtcOrOffset_PersistsExactUtcMomentInPostgreSql(string rawDate)
     {
         var projectId = await CreateAuthenticatedProjectAsync();
-        var jsonBody = $"{{\"commitHash\":\"abcdef1234567\",\"commitDate\":\"{rawDate}\"}}";
+        var parsedGitHubDate = DateTimeOffset.Parse(rawDate, System.Globalization.CultureInfo.InvariantCulture).UtcDateTime;
+        _factory.MockGitHubService
+            .Setup(x => x.GetCommitAsync("https://github.com/vol4ok-69/courseproject", "f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5", It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Application.Interfaces.GitHubCommitInfo(
+                "f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5",
+                parsedGitHubDate,
+                Array.Empty<string>(),
+                "Test commit",
+                "https://github.com/Vol4ok-69/CourseProject/commit/f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5"));
+
+        var jsonBody = "{\"commitUrl\":\"https://github.com/Vol4ok-69/CourseProject/commit/f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5\"}";
 
         using var content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
         var response = await _client.PostAsync($"/api/projects/{projectId}/commits", content);
@@ -71,19 +81,15 @@ public sealed class CommitValidationAndNormalizationIntegrationTests(ApiWebAppli
     }
 
     [Theory]
-    [InlineData("ABCDEF1234567", "abcdef1234567")]
-    [InlineData("AbCdEf1234567", "abcdef1234567")]
+    [InlineData("F7EB559BFA9AD9A0590DDFF90D9B6B65351B42B5", "f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5")]
+    [InlineData("F7eb559Bfa9ad9a0590DdFf90D9b6b65351B42b5", "f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5")]
     public async Task CreateCommit_UppercaseOrMixedHash_PersistsLowercaseAndDetectsCaseInsensitiveDuplicate(
         string inputHash,
         string expectedHash)
     {
         var projectId = await CreateAuthenticatedProjectAsync();
 
-        var createResponse = await _client.PostAsJsonAsync($"/api/projects/{projectId}/commits", new CreateCommitDto
-        {
-            CommitHash = inputHash,
-            CommitDate = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
-        });
+        var createResponse = await _client.PostAsJsonAsync($"/api/projects/{projectId}/commits", new CreateCommitDto { CommitUrl = $"https://github.com/Vol4ok-69/CourseProject/commit/{inputHash}" });
 
         Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
 
@@ -96,11 +102,7 @@ public sealed class CommitValidationAndNormalizationIntegrationTests(ApiWebAppli
         var stored = await db.Commits.AsNoTracking().SingleAsync(c => c.Id == created.Id);
         Assert.Equal(expectedHash, stored.CommitHash);
 
-        var duplicateResponse = await _client.PostAsJsonAsync($"/api/projects/{projectId}/commits", new CreateCommitDto
-        {
-            CommitHash = expectedHash,
-            CommitDate = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
-        });
+        var duplicateResponse = await _client.PostAsJsonAsync($"/api/projects/{projectId}/commits", new CreateCommitDto { CommitUrl = $"https://github.com/Vol4ok-69/CourseProject/commit/{expectedHash}" });
 
         Assert.Equal(HttpStatusCode.Conflict, duplicateResponse.StatusCode);
     }
@@ -299,10 +301,33 @@ public sealed class CommitValidationAndNormalizationIntegrationTests(ApiWebAppli
 
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.AccessToken);
 
+        var patResponse = await _client.PutAsJsonAsync("/api/auth/me/github", new GitHubTokenRequestDto { Token = "ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" });
+        patResponse.EnsureSuccessStatusCode();
+
+        _factory.MockGitHubService
+            .Setup(x => x.GetRepositoryInfoAsync("https://github.com/vol4ok-69/courseproject", It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new GitHubRepositoryInfoDto("api.github.com", "1", "main", "f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5", "Vol4ok-69/CourseProject"));
+
+        _factory.MockGitHubService
+            .Setup(x => x.GetCommitAsync("https://github.com/vol4ok-69/courseproject", It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string _, string sha, string _, CancellationToken _) =>
+            {
+                var normalizedSha = sha.Trim().ToLowerInvariant();
+                var fullSha = normalizedSha.Length is 40 or 64
+                    ? normalizedSha
+                    : normalizedSha.PadRight(40, '0');
+                return new Application.Interfaces.GitHubCommitInfo(
+                    fullSha,
+                    new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+                    Array.Empty<string>(),
+                    "Test commit",
+                    $"https://github.com/Vol4ok-69/CourseProject/commit/{fullSha}");
+            });
+
         var projectResponse = await _client.PostAsJsonAsync("/api/projects", new CreateProjectDto
         {
             Name = $"Proj_{Guid.NewGuid():N}"[..16],
-            RepoUrl = "https://github.com/octocat/Hello-World"
+            RepoUrl = "https://github.com/Vol4ok-69/CourseProject"
         });
         projectResponse.EnsureSuccessStatusCode();
 

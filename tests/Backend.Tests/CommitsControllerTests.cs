@@ -1,6 +1,7 @@
-﻿using Api.Common;
+using Api.Common;
 using Api.Controllers;
 using Application.DTOs;
+using Application.Interfaces;
 using Application.Interfaces.Repositories;
 using Application.Services;
 using Domain.Entities;
@@ -19,7 +20,27 @@ public sealed class CommitsControllerTests
         var commitRepo = new Mock<ICommitRepository>();
         var projectRepo = new Mock<IProjectRepository>();
 
-        var commitService = new CommitService(commitRepo.Object, projectRepo.Object);
+        var gitHubService = new Mock<IGitHubService>();
+        gitHubService
+            .Setup(x => x.GetRepositoryInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string repoUrl, string _, CancellationToken _) =>
+                new GitHubRepositoryInfoDto("api.github.com", "1", "main", "abcdef1234567890abcdef1234567890abcdef12", "o/r"));
+        gitHubService
+            .Setup(x => x.GetCommitAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string _, string sha, string _, CancellationToken _) =>
+                new GitHubCommitInfo(
+                    sha.Length is 40 or 64 ? sha.ToLowerInvariant() : "abcdef1234567890abcdef1234567890abcdef12",
+                    DateTime.UtcNow,
+                    Array.Empty<string>(),
+                    "Test commit",
+                    $"https://github.com/o/r/commit/{(sha.Length is 40 or 64 ? sha.ToLowerInvariant() : "abcdef1234567890abcdef1234567890abcdef12")}"));
+
+        var credentialService = new Mock<IGitHubCredentialService>();
+        credentialService
+            .Setup(x => x.GetUserTokenAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("ghp_test_token");
+
+        var commitService = new CommitService(commitRepo.Object, projectRepo.Object, gitHubService.Object, credentialService.Object);
         var projectService = new ProjectService(projectRepo.Object);
 
         var controller = new CommitsController(commitService, projectService);
@@ -58,7 +79,7 @@ public sealed class CommitsControllerTests
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByProjectIdAsync(10, 1, 20, It.IsAny<CancellationToken>())).ReturnsAsync((commits, 2));
 
-        var actionResult = await controller.GetByProjectId(10, 1, 20, CancellationToken.None);
+        var actionResult = await controller.GetByProjectId("10", 1, 20, CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var pagedResult = Assert.IsType<PagedResultDto<CommitDto>>(okResult.Value);
@@ -74,7 +95,7 @@ public sealed class CommitsControllerTests
     {
         var (controller, _, _) = CreateController(userIdClaim: null);
 
-        var actionResult = await controller.GetByProjectId(10, 1, 20, CancellationToken.None);
+        var actionResult = await controller.GetByProjectId("10", 1, 20, CancellationToken.None);
 
         Assert.IsType<UnauthorizedResult>(actionResult.Result);
     }
@@ -86,9 +107,9 @@ public sealed class CommitsControllerTests
 
         projectRepo.Setup(x => x.GetByIdAsync(999, It.IsAny<CancellationToken>())).ReturnsAsync((Project?)null);
 
-        var actionResult = await controller.GetByProjectId(999, 1, 20, CancellationToken.None);
+        var actionResult = await controller.GetByProjectId("999", 1, 20, CancellationToken.None);
 
-        Assert.IsType<NotFoundResult>(actionResult.Result);
+        var notFound = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status404NotFound, notFound.StatusCode);
     }
 
     [Fact]
@@ -99,9 +120,9 @@ public sealed class CommitsControllerTests
         var project = new Project { Id = 10, Name = "P", RepoUrl = "https://github.com/o/r", OwnerId = 1 };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
-        var actionResult = await controller.GetByProjectId(10, 1, 20, CancellationToken.None);
+        var actionResult = await controller.GetByProjectId("10", 1, 20, CancellationToken.None);
 
-        Assert.IsType<ForbidResult>(actionResult.Result);
+        var forbid = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status403Forbidden, forbid.StatusCode);
     }
 
     [Fact]
@@ -116,8 +137,9 @@ public sealed class CommitsControllerTests
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(100, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
+        commitRepo.Setup(x => x.GetByIdForProjectAsync(It.IsAny<int>(), 100, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
-        var actionResult = await controller.GetById(10, 100, CancellationToken.None);
+        var actionResult = await controller.GetById("10", "100", CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var dto = Assert.IsType<CommitDto>(okResult.Value);
@@ -138,9 +160,9 @@ public sealed class CommitsControllerTests
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
         commitRepo.Setup(x => x.GetByIdAsync(100, It.IsAny<CancellationToken>())).ReturnsAsync(commitDifferentProject);
 
-        var actionResult = await controller.GetById(10, 100, CancellationToken.None);
+        var actionResult = await controller.GetById("10", "100", CancellationToken.None);
 
-        Assert.IsType<NotFoundResult>(actionResult.Result);
+        var notFound = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status404NotFound, notFound.StatusCode);
     }
 
     [Fact]
@@ -150,20 +172,21 @@ public sealed class CommitsControllerTests
 
         var project = new Project { Id = 10, Name = "P", RepoUrl = "https://github.com/o/r", OwnerId = 1 };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
-        commitRepo.Setup(x => x.GetByHashAsync(10, "newhash", It.IsAny<CancellationToken>())).ReturnsAsync((Commit?)null);
+        const string fullSha = "abcdef1234567890abcdef1234567890abcdef12";
+        commitRepo.Setup(x => x.GetByHashAsync(10, fullSha, It.IsAny<CancellationToken>())).ReturnsAsync((Commit?)null);
         commitRepo.Setup(x => x.AddAsync(It.IsAny<Commit>(), It.IsAny<CancellationToken>()))
             .Callback<Commit, CancellationToken>((c, _) => c.Id = 200)
             .Returns(Task.CompletedTask);
 
-        var dto = new CreateCommitDto { CommitHash = "newhash", CommitDate = DateTime.UtcNow };
-        var actionResult = await controller.Create(10, dto, CancellationToken.None);
+        var dto = new CreateCommitDto { CommitUrl = $"https://github.com/o/r/commit/{fullSha}" };
+        var actionResult = await controller.Create("10", dto, CancellationToken.None);
 
         var createdResult = Assert.IsType<CreatedAtActionResult>(actionResult.Result);
         Assert.Equal(StatusCodes.Status201Created, createdResult.StatusCode);
 
         var commitDto = Assert.IsType<CommitDto>(createdResult.Value);
         Assert.Equal(200, commitDto.Id);
-        Assert.Equal("newhash", commitDto.CommitHash);
+        Assert.Equal(fullSha, commitDto.CommitHash);
     }
 
     [Fact]
@@ -174,13 +197,13 @@ public sealed class CommitsControllerTests
         var project = new Project { Id = 10, Name = "P", RepoUrl = "https://github.com/o/r", OwnerId = 1 };
         var existingCommit = new Commit
         {
-            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 150, ProjectId = 10, CommitHash = "duphash" };
+            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 150, ProjectId = 10, CommitHash = "abcdef1234567890abcdef1234567890abcdef12" };
 
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
-        commitRepo.Setup(x => x.GetByHashAsync(10, "duphash", It.IsAny<CancellationToken>())).ReturnsAsync(existingCommit);
+        commitRepo.Setup(x => x.GetByHashAsync(10, "abcdef1234567890abcdef1234567890abcdef12", It.IsAny<CancellationToken>())).ReturnsAsync(existingCommit);
 
-        var dto = new CreateCommitDto { CommitHash = "duphash", CommitDate = DateTime.UtcNow };
-        var actionResult = await controller.Create(10, dto, CancellationToken.None);
+        var dto = new CreateCommitDto { CommitUrl = $"https://github.com/o/r/commit/{"abcdef1234567890abcdef1234567890abcdef12"}" };
+        var actionResult = await controller.Create("10", dto, CancellationToken.None);
 
         var conflictResult = Assert.IsType<ObjectResult>(actionResult.Result);
         Assert.Equal(StatusCodes.Status409Conflict, conflictResult.StatusCode);
@@ -197,9 +220,9 @@ public sealed class CommitsControllerTests
         var project = new Project { Id = 10, Name = "P", RepoUrl = "https://github.com/o/r", OwnerId = 1 };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(project);
 
-        var dto = new CreateCommitDto { CommitHash = "anyhash", CommitDate = DateTime.UtcNow };
-        var actionResult = await controller.Create(10, dto, CancellationToken.None);
+        var dto = new CreateCommitDto { CommitUrl = $"https://github.com/o/r/commit/{"anyhash"}" };
+        var actionResult = await controller.Create("10", dto, CancellationToken.None);
 
-        Assert.IsType<ForbidResult>(actionResult.Result);
+        var forbid = Assert.IsType<ObjectResult>(actionResult.Result); Assert.Equal(StatusCodes.Status403Forbidden, forbid.StatusCode);
     }
 }

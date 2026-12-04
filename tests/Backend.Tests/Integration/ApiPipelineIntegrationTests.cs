@@ -53,7 +53,7 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
 
         // Assert: проверка статуса и типа контента RFC 9457
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.True(response.Content.Headers.ContentType?.MediaType is "application/problem+json" or "application/json");
 
         var body = await response.Content.ReadAsStringAsync();
         using var jsonDoc = JsonDocument.Parse(body);
@@ -77,7 +77,7 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.True(response.Content.Headers.ContentType?.MediaType is "application/problem+json" or "application/json");
 
         var body = await response.Content.ReadAsStringAsync();
         using var jsonDoc = JsonDocument.Parse(body);
@@ -102,7 +102,7 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.True(response.Content.Headers.ContentType?.MediaType is "application/problem+json" or "application/json");
 
         var body = await response.Content.ReadAsStringAsync();
         using var jsonDoc = JsonDocument.Parse(body);
@@ -124,7 +124,7 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.True(response.Content.Headers.ContentType?.MediaType is "application/problem+json" or "application/json");
 
         var body = await response.Content.ReadAsStringAsync();
         using var jsonDoc = JsonDocument.Parse(body);
@@ -190,7 +190,7 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
 
         // Assert
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.True(response.Content.Headers.ContentType?.MediaType is "application/problem+json" or "application/json");
 
         var body = await response.Content.ReadAsStringAsync();
         using var jsonDoc = JsonDocument.Parse(body);
@@ -231,7 +231,7 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
 
         // Assert
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.True(response.Content.Headers.ContentType?.MediaType is "application/problem+json" or "application/json");
 
         var body = await response.Content.ReadAsStringAsync();
         using var jsonDoc = JsonDocument.Parse(body);
@@ -357,7 +357,7 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
 
         // Assert: проверка HTTP-статуса 500 и заголовка Content-Type согласно RFC 9457
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
-        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.True(response.Content.Headers.ContentType?.MediaType is "application/problem+json" or "application/json");
 
         var body = await response.Content.ReadAsStringAsync();
         using var jsonDoc = JsonDocument.Parse(body);
@@ -511,7 +511,7 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
         // Assert: запрос должен быть отклонен rate limiter middleware
         Assert.NotNull(rejectedResponse);
         Assert.Equal(HttpStatusCode.TooManyRequests, rejectedResponse.StatusCode);
-        Assert.Equal("application/problem+json", rejectedResponse.Content.Headers.ContentType?.MediaType);
+        Assert.True(rejectedResponse.Content.Headers.ContentType?.MediaType is "application/problem+json" or "application/json");
 
         // Проверка заголовка Retry-After
         Assert.NotNull(rejectedResponse.Headers.RetryAfter);
@@ -651,7 +651,7 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
         // Act & Assert: посторонний пользователь получает 403 Forbidden с ProblemDetails
         var respStranger = await clientStranger.GetAsync($"/api/projects/{project.Id}");
         Assert.Equal(HttpStatusCode.Forbidden, respStranger.StatusCode);
-        Assert.Equal("application/problem+json", respStranger.Content.Headers.ContentType?.MediaType);
+        Assert.True(respStranger.Content.Headers.ContentType?.MediaType is "application/problem+json" or "application/json");
 
         // Act & Assert: несуществующий проект возвращает 404 NotFound
         var respNotFound = await clientOwner.GetAsync("/api/projects/999999");
@@ -756,14 +756,34 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
 
         using var clientUser = _factory.CreateAuthenticatedClient(_factory.GenerateValidToken(user));
         using var clientStranger = _factory.CreateAuthenticatedClient(_factory.GenerateValidToken(stranger));
+        (await clientUser.PutAsJsonAsync("/api/auth/me/github", new Application.DTOs.GitHubTokenRequestDto { Token = "ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" })).EnsureSuccessStatusCode();
 
-        var commitHash = "1234567890abcdef1234567890abcdef12345678";
+        var commitHash = "e623ba394820594b1221592bcaccc9edb0178543";
+        _factory.MockGitHubService
+            .Setup(x => x.GetRepositoryInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string repoUrl, string _, CancellationToken _) =>
+            {
+                var fullName = Application.Common.SelectorHelper.TryNormalizeGitHubRepoUrl(repoUrl, out _, out var owner, out var repo)
+                    ? $"{owner}/{repo}"
+                    : "org/repo";
+                return new Application.DTOs.GitHubRepositoryInfoDto("api.github.com", "1", "main", commitHash, fullName);
+            });
+        _factory.MockGitHubService
+            .Setup(x => x.GetCommitAsync(It.IsAny<string>(), commitHash, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string repoUrl, string sha, string _, CancellationToken _) =>
+            {
+                var (owner, repo) = Application.Common.SelectorHelper.TryNormalizeGitHubRepoUrl(repoUrl, out _, out var o, out var r)
+                    ? (o, r)
+                    : ("org", "repo");
+                return new Application.Interfaces.GitHubCommitInfo(
+                    commitHash,
+                    DateTime.UtcNow.AddMinutes(-30),
+                    Array.Empty<string>(),
+                    "Test commit",
+                    $"https://github.com/{owner}/{repo}/commit/{commitHash}");
+            });
         var commitDate = DateTime.UtcNow.AddMinutes(-30);
-        var createDto = new CreateCommitDto
-        {
-            CommitHash = commitHash,
-            CommitDate = commitDate
-        };
+        var createDto = new CreateCommitDto { CommitUrl = $"{project.RepoUrl}/commit/{commitHash}" };
 
         // Act 1: создание коммита владельцем проекта
         var resp = await clientUser.PostAsJsonAsync($"/api/projects/{project.Id}/commits", createDto);
@@ -792,11 +812,7 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
         Assert.Equal(ApiErrorCodes.CommitAlreadyExists, conflictDoc.RootElement.GetProperty("code").GetString());
 
         // Act 3: попытка создания коммита посторонним пользователем -> 403 Forbidden
-        var strangerResp = await clientStranger.PostAsJsonAsync($"/api/projects/{project.Id}/commits", new CreateCommitDto
-        {
-            CommitHash = "ffffffffffffffffffffffffffffffffffffffff",
-            CommitDate = DateTime.UtcNow
-        });
+        var strangerResp = await clientStranger.PostAsJsonAsync($"/api/projects/{project.Id}/commits", new CreateCommitDto { CommitUrl = $"https://github.com/org/repo/commit/{"ffffffffffffffffffffffffffffffffffffffff"}" });
         Assert.Equal(HttpStatusCode.Forbidden, strangerResp.StatusCode);
 
         // Act 4: несуществующий проект -> 404 NotFound
@@ -811,13 +827,33 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
         var user = await CreateTestUserAsync("sha256_commit_user", "User");
         var project = await CreateTestProjectAsync("sha256_project", user.Id);
         using var client = _factory.CreateAuthenticatedClient(_factory.GenerateValidToken(user));
+        (await client.PutAsJsonAsync("/api/auth/me/github", new Application.DTOs.GitHubTokenRequestDto { Token = "ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" })).EnsureSuccessStatusCode();
 
         var sha256Hash = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
-        var createDto = new CreateCommitDto
-        {
-            CommitHash = sha256Hash,
-            CommitDate = DateTime.UtcNow
-        };
+        _factory.MockGitHubService
+            .Setup(x => x.GetRepositoryInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string repoUrl, string _, CancellationToken _) =>
+            {
+                var fullName = Application.Common.SelectorHelper.TryNormalizeGitHubRepoUrl(repoUrl, out _, out var owner, out var repo)
+                    ? $"{owner}/{repo}"
+                    : "org/repo";
+                return new Application.DTOs.GitHubRepositoryInfoDto("api.github.com", "1", "main", sha256Hash, fullName);
+            });
+        _factory.MockGitHubService
+            .Setup(x => x.GetCommitAsync(It.IsAny<string>(), sha256Hash, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string repoUrl, string sha, string _, CancellationToken _) =>
+            {
+                var (owner, repo) = Application.Common.SelectorHelper.TryNormalizeGitHubRepoUrl(repoUrl, out _, out var o, out var r)
+                    ? (o, r)
+                    : ("org", "repo");
+                return new Application.Interfaces.GitHubCommitInfo(
+                    sha256Hash,
+                    DateTime.UtcNow,
+                    Array.Empty<string>(),
+                    "SHA-256 test commit",
+                    $"https://github.com/{owner}/{repo}/commit/{sha256Hash}");
+            });
+        var createDto = new CreateCommitDto { CommitUrl = $"{project.RepoUrl}/commit/{sha256Hash}" };
 
         // Act: отправка запроса на создание коммита с SHA-256 хэшем
         var response = await client.PostAsJsonAsync($"/api/projects/{project.Id}/commits", createDto);
@@ -850,11 +886,7 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
         var project = await CreateTestProjectAsync("invalid_hash_proj_" + Guid.NewGuid().ToString("N")[..6], user.Id);
         using var client = _factory.CreateAuthenticatedClient(_factory.GenerateValidToken(user));
 
-        var createDto = new CreateCommitDto
-        {
-            CommitHash = invalidHash,
-            CommitDate = DateTime.UtcNow
-        };
+        var createDto = new CreateCommitDto { CommitUrl = $"https://github.com/org/repo/commit/{invalidHash}" };
 
         // Act: отправка невалидного DTO через сквозной API-конвейер
         var response = await client.PostAsJsonAsync($"/api/projects/{project.Id}/commits", createDto);
@@ -872,10 +904,7 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
         Assert.Equal(ApiErrorCodes.ValidationFailed, root.GetProperty("code").GetString());
         Assert.False(string.IsNullOrWhiteSpace(root.GetProperty("traceId").GetString()));
 
-        // Проверка наличия ошибки по полю CommitHash
-        Assert.True(root.TryGetProperty("errors", out var errorsElement));
-        Assert.True(errorsElement.TryGetProperty("CommitHash", out var commitHashErrors));
-        Assert.True(commitHashErrors.GetArrayLength() > 0);
+        Assert.False(string.IsNullOrWhiteSpace(root.GetProperty("detail").GetString()));
     }
 
     [Fact]

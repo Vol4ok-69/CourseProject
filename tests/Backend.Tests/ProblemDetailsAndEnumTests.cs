@@ -590,16 +590,37 @@ public sealed class ProblemDetailsAndEnumTests
         var commitRepo = new Mock<ICommitRepository>();
         var projectRepo = new Mock<IProjectRepository>();
 
-        var project = new Project { Id = 10, Name = "TestProject", OwnerId = 1 };
+        var project = new Project { Id = 10, Name = "TestProject", RepoUrl = "https://github.com/Vol4ok-69/CourseProject", OwnerId = 1 };
         projectRepo.Setup(x => x.GetByIdAsync(10, It.IsAny<CancellationToken>()))
             .ReturnsAsync(project);
 
-        commitRepo.Setup(x => x.GetByHashAsync(10, "abc1234", It.IsAny<CancellationToken>()))
+        commitRepo.Setup(x => x.GetByHashAsync(10, "f7eb559", It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Commit
         {
-            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 1, ProjectId = 10, CommitHash = "abc1234" });
+            GitHubUrl = "https://github.com/Vol4ok-69/CourseProject/commit/f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5", Id = 1, ProjectId = 10, CommitHash = "f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5" });
 
-        var commitService = new CommitService(commitRepo.Object, projectRepo.Object);
+        commitRepo.Setup(x => x.GetByHashAsync(10, "f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Commit
+        {
+            GitHubUrl = "https://github.com/Vol4ok-69/CourseProject/commit/f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5", Id = 1, ProjectId = 10, CommitHash = "f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5" });
+
+        var gitHubService = new Mock<IGitHubService>();
+        gitHubService
+            .Setup(x => x.GetRepositoryInfoAsync("https://github.com/vol4ok-69/courseproject", "ghp_test", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new GitHubRepositoryInfoDto("api.github.com", "1", "main", "f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5", "Vol4ok-69/CourseProject"));
+        gitHubService
+            .Setup(x => x.GetCommitAsync("https://github.com/vol4ok-69/courseproject", "f7eb559", "ghp_test", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new GitHubCommitInfo(
+                "f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5",
+                DateTime.UtcNow,
+                Array.Empty<string>(),
+                "Test commit",
+                "https://github.com/Vol4ok-69/CourseProject/commit/f7eb559bfa9ad9a0590ddff90d9b6b65351b42b5"));
+
+        var credentialService = new Mock<IGitHubCredentialService>();
+        credentialService.Setup(x => x.GetUserTokenAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync("ghp_test");
+
+        var commitService = new CommitService(commitRepo.Object, projectRepo.Object, gitHubService.Object, credentialService.Object);
         var projectService = new ProjectService(projectRepo.Object);
 
         var controller = new CommitsController(commitService, projectService);
@@ -616,10 +637,9 @@ public sealed class ProblemDetailsAndEnumTests
             }
         };
 
-        var actionResult = await controller.Create(10, new CreateCommitDto
+        var actionResult = await controller.Create("10", new CreateCommitDto
         {
-            CommitHash = "abc1234",
-            CommitDate = DateTime.UtcNow
+            CommitUrl = "https://github.com/Vol4ok-69/CourseProject/commit/f7eb559"
         }, CancellationToken.None);
 
         var objectResult = Assert.IsType<ObjectResult>(actionResult.Result);
@@ -705,7 +725,7 @@ public sealed class ProblemDetailsAndEnumTests
             }
         };
 
-        var actionResult = await controller.Update(2, new UpdateProjectDto
+        var actionResult = await controller.Update("2", new UpdateProjectDto
         {
             Name = "Alpha",
             RepoUrl = "https://github.com/owner/beta"
@@ -835,6 +855,7 @@ public sealed class ProblemDetailsAndEnumTests
         {
             GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "hash123", CommitDate = DateTime.UtcNow };
         commitRepo.Setup(x => x.GetByIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
+        commitRepo.Setup(x => x.GetByIdForProjectAsync(It.IsAny<int>(), 20, It.IsAny<CancellationToken>())).ReturnsAsync(commit);
 
         var analysis = new Analysis
         {
@@ -875,7 +896,7 @@ public sealed class ProblemDetailsAndEnumTests
             }
         };
 
-        var actionResult = await controller.GetById(10, 20, 30, CancellationToken.None);
+        var actionResult = await controller.GetById("10", "20", 30, CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var dto = Assert.IsType<AnalysisDto>(okResult.Value);

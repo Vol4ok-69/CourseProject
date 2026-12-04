@@ -474,7 +474,7 @@ public sealed class GitHubServiceTests
 
         var controller = CreateProjectsControllerWithGitHubMock(gitHubMock.Object);
 
-        var result = await controller.SyncGitHub(1, CancellationToken.None);
+        var result = await controller.SyncGitHub("1", CancellationToken.None);
 
         var objectResult = Assert.IsType<ObjectResult>(result.Result);
         Assert.Equal(StatusCodes.Status400BadRequest, objectResult.StatusCode);
@@ -493,7 +493,7 @@ public sealed class GitHubServiceTests
 
         var controller = CreateProjectsControllerWithGitHubMock(gitHubMock.Object);
 
-        var result = await controller.SyncGitHub(1, CancellationToken.None);
+        var result = await controller.SyncGitHub("1", CancellationToken.None);
 
         var objectResult = Assert.IsType<ObjectResult>(result.Result);
         Assert.Equal(StatusCodes.Status404NotFound, objectResult.StatusCode);
@@ -512,7 +512,7 @@ public sealed class GitHubServiceTests
 
         var controller = CreateProjectsControllerWithGitHubMock(gitHubMock.Object);
 
-        var result = await controller.SyncGitHub(1, CancellationToken.None);
+        var result = await controller.SyncGitHub("1", CancellationToken.None);
 
         var objectResult = Assert.IsType<ObjectResult>(result.Result);
         Assert.Equal(StatusCodes.Status502BadGateway, objectResult.StatusCode);
@@ -531,7 +531,7 @@ public sealed class GitHubServiceTests
 
         var controller = CreateProjectsControllerWithGitHubMock(gitHubMock.Object);
 
-        var result = await controller.SyncGitHub(1, CancellationToken.None);
+        var result = await controller.SyncGitHub("1", CancellationToken.None);
 
         var objectResult = Assert.IsType<ObjectResult>(result.Result);
         Assert.Equal(StatusCodes.Status502BadGateway, objectResult.StatusCode);
@@ -550,7 +550,7 @@ public sealed class GitHubServiceTests
 
         var controller = CreateProjectsControllerWithGitHubMock(gitHubMock.Object);
 
-        var result = await controller.SyncGitHub(1, CancellationToken.None);
+        var result = await controller.SyncGitHub("1", CancellationToken.None);
 
         var objectResult = Assert.IsType<ObjectResult>(result.Result);
         Assert.Equal(StatusCodes.Status502BadGateway, objectResult.StatusCode);
@@ -566,7 +566,7 @@ public sealed class GitHubServiceTests
         var gitHubMock = new Mock<IGitHubService>();
         var controller = CreateProjectsControllerWithGitHubMock(gitHubMock.Object, userId: 1, token: null);
 
-        var result = await controller.SyncGitHub(1, CancellationToken.None);
+        var result = await controller.SyncGitHub("1", CancellationToken.None);
 
         var objectResult = Assert.IsType<ObjectResult>(result.Result);
         Assert.Equal(StatusCodes.Status400BadRequest, objectResult.StatusCode);
@@ -585,7 +585,7 @@ public sealed class GitHubServiceTests
 
         var controller = CreateProjectsControllerWithGitHubMock(gitHubMock.Object);
 
-        var result = await controller.SyncGitHub(1, CancellationToken.None);
+        var result = await controller.SyncGitHub("1", CancellationToken.None);
 
         var objectResult = Assert.IsType<ObjectResult>(result.Result);
         Assert.Equal(StatusCodes.Status400BadRequest, objectResult.StatusCode);
@@ -905,6 +905,7 @@ public sealed class GitHubServiceTests
         var repoJson = JsonSerializer.Serialize(new
         {
             id = 987654321L,
+            full_name = "Vol4ok-69/CourseProject",
             default_branch = "develop"
         });
 

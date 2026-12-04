@@ -205,6 +205,44 @@ public class ApiWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLi
             }
 
             // Подменяем внешние службы интеграции с GitHub
+            MockGitHubService
+                .Setup(x => x.VerifyTokenAndGetUsernameAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync("test-github-user");
+
+            MockGitHubService
+                .Setup(x => x.GetRepositoryInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((string repoUrl, string _, CancellationToken _) =>
+                {
+                    var fullName = Application.Common.SelectorHelper.TryNormalizeGitHubRepoUrl(repoUrl, out _, out var owner, out var repo)
+                        ? $"{owner}/{repo}"
+                        : "org/repo";
+                    return new Application.DTOs.GitHubRepositoryInfoDto(
+                        "api.github.com",
+                        "1",
+                        "main",
+                        "0000000000000000000000000000000000000000",
+                        fullName);
+                });
+
+            MockGitHubService
+                .Setup(x => x.GetCommitAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((string repoUrl, string sha, string _, CancellationToken _) =>
+                {
+                    var normalizedSha = sha.Trim().ToLowerInvariant();
+                    var fullSha = normalizedSha.Length is 40 or 64
+                        ? normalizedSha
+                        : normalizedSha.PadRight(40, '0');
+                    var (owner, repo) = Application.Common.SelectorHelper.TryNormalizeGitHubRepoUrl(repoUrl, out _, out var o, out var r)
+                        ? (o, r)
+                        : ("org", "repo");
+                    return new Application.Interfaces.GitHubCommitInfo(
+                        fullSha,
+                        new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+                        Array.Empty<string>(),
+                        "Test commit",
+                        $"https://github.com/{owner}/{repo}/commit/{fullSha}");
+                });
+
             var gitHubDescriptor = services.SingleOrDefault(d => d.ServiceType == typeof(IGitHubService));
             if (gitHubDescriptor != null)
             {

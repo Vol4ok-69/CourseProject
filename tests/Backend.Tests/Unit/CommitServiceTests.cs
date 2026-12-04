@@ -15,13 +15,12 @@ public sealed class CommitServiceTests
     {
         var dto = new CreateCommitDto
         {
-            CommitHash = "abcdef1234567",
-            CommitDate = null
+            CommitUrl = null!
         };
 
         var results = ValidateDto(dto);
 
-        Assert.Contains(results, r => r.MemberNames.Contains(nameof(CreateCommitDto.CommitDate)));
+        Assert.Contains(results, r => r.MemberNames.Contains(nameof(CreateCommitDto.CommitUrl)));
     }
 
     [Fact]
@@ -29,13 +28,12 @@ public sealed class CommitServiceTests
     {
         var dto = new CreateCommitDto
         {
-            CommitHash = "abcdef1234567",
-            CommitDate = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Unspecified)
+            CommitUrl = "   "
         };
 
         var results = ValidateDto(dto);
 
-        Assert.Contains(results, r => r.MemberNames.Contains(nameof(CreateCommitDto.CommitDate)));
+        Assert.Contains(results, r => r.MemberNames.Contains(nameof(CreateCommitDto.CommitUrl)));
     }
 
     [Fact]
@@ -51,13 +49,32 @@ public sealed class CommitServiceTests
             .Callback<Commit, CancellationToken>((c, _) => savedCommit = c)
             .Returns(Task.CompletedTask);
 
-        var service = new CommitService(commitRepo.Object, projectRepo.Object);
         var localDate = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Local);
+        const string fullSha = "abcdef1234567890abcdef1234567890abcdef12";
+
+        var gitHubService = new Mock<Application.Interfaces.IGitHubService>();
+        gitHubService
+            .Setup(x => x.GetRepositoryInfoAsync("https://github.com/a/b", "ghp_test", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new GitHubRepositoryInfoDto("api.github.com", "1", "main", fullSha, "a/b"));
+        gitHubService
+            .Setup(x => x.GetCommitAsync("https://github.com/a/b", "abcdef1234567", "ghp_test", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Application.Interfaces.GitHubCommitInfo(
+                fullSha,
+                localDate,
+                Array.Empty<string>(),
+                "Test commit",
+                $"https://github.com/a/b/commit/{fullSha}"));
+
+        var credentialService = new Mock<Application.Interfaces.IGitHubCredentialService>();
+        credentialService
+            .Setup(x => x.GetUserTokenAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync("ghp_test");
+
+        var service = new CommitService(commitRepo.Object, projectRepo.Object, gitHubService.Object, credentialService.Object);
 
         var result = await service.CreateAsync(1, new CreateCommitDto
         {
-            CommitHash = "abcdef1234567",
-            CommitDate = localDate
+            CommitUrl = "https://github.com/a/b/commit/abcdef1234567"
         });
 
         Assert.NotNull(result);
@@ -82,18 +99,36 @@ public sealed class CommitServiceTests
             .Callback<Commit, CancellationToken>((c, _) => savedCommit = c)
             .Returns(Task.CompletedTask);
 
-        var service = new CommitService(commitRepo.Object, projectRepo.Object);
+        var fullSha = expectedHash.PadRight(40, '0');
+        var gitHubService = new Mock<Application.Interfaces.IGitHubService>();
+        gitHubService
+            .Setup(x => x.GetRepositoryInfoAsync("https://github.com/a/b", "ghp_test", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new GitHubRepositoryInfoDto("api.github.com", "1", "main", fullSha, "a/b"));
+        gitHubService
+            .Setup(x => x.GetCommitAsync("https://github.com/a/b", expectedHash, "ghp_test", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Application.Interfaces.GitHubCommitInfo(
+                fullSha,
+                new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+                Array.Empty<string>(),
+                "Test commit",
+                $"https://github.com/a/b/commit/{fullSha}"));
+
+        var credentialService = new Mock<Application.Interfaces.IGitHubCredentialService>();
+        credentialService
+            .Setup(x => x.GetUserTokenAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync("ghp_test");
+
+        var service = new CommitService(commitRepo.Object, projectRepo.Object, gitHubService.Object, credentialService.Object);
 
         var result = await service.CreateAsync(1, new CreateCommitDto
         {
-            CommitHash = inputHash,
-            CommitDate = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+            CommitUrl = $"https://github.com/a/b/commit/{inputHash}"
         });
 
         Assert.NotNull(result);
         Assert.NotNull(savedCommit);
-        Assert.Equal(expectedHash, savedCommit.CommitHash);
-        commitRepo.Verify(x => x.GetByHashAsync(1, expectedHash, It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(fullSha, savedCommit.CommitHash);
+        commitRepo.Verify(x => x.GetByHashAsync(1, fullSha, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     private static List<ValidationResult> ValidateDto(object dto)

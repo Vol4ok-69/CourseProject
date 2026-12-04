@@ -25,23 +25,23 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         ("Auth_GetGitHubStatus", "get", "/api/auth/me/github"),
         ("Auth_SetGitHubToken", "put", "/api/auth/me/github"),
         ("Auth_RemoveGitHubToken", "delete", "/api/auth/me/github"),
-        ("Analyses_Create", "post", "/api/projects/{projectId}/commits/{commitId}/analyses"),
-        ("Analyses_GetByCommitId", "get", "/api/projects/{projectId}/commits/{commitId}/analyses"),
-        ("Analyses_GetById", "get", "/api/projects/{projectId}/commits/{commitId}/analyses/{analysisId}"),
-        ("ProjectAnalyses_GetByProjectId", "get", "/api/projects/{projectId}/analyses"),
-        ("ProjectAnalyses_GetLatest", "get", "/api/projects/{projectId}/analyses/latest"),
-        ("ProjectAnalyses_GetById", "get", "/api/projects/{projectId}/analyses/{analysisId}"),
-        ("ProjectAnalyses_Create", "post", "/api/projects/{projectId}/analyses"),
-        ("Commits_GetByProjectId", "get", "/api/projects/{projectId}/commits"),
-        ("Commits_GetById", "get", "/api/projects/{projectId}/commits/{id}"),
-        ("Commits_Create", "post", "/api/projects/{projectId}/commits"),
+        ("Analyses_Create", "post", "/api/projects/{projectSelector}/commits/{commitSelector}/analyses"),
+        ("Analyses_GetByCommitId", "get", "/api/projects/{projectSelector}/commits/{commitSelector}/analyses"),
+        ("Analyses_GetById", "get", "/api/projects/{projectSelector}/commits/{commitSelector}/analyses/{analysisId}"),
+        ("ProjectAnalyses_GetByProjectId", "get", "/api/projects/{projectSelector}/analyses"),
+        ("ProjectAnalyses_GetLatest", "get", "/api/projects/{projectSelector}/analyses/latest"),
+        ("ProjectAnalyses_GetById", "get", "/api/projects/{projectSelector}/analyses/{analysisId}"),
+        ("ProjectAnalyses_Create", "post", "/api/projects/{projectSelector}/analyses"),
+        ("Commits_GetByProjectId", "get", "/api/projects/{projectSelector}/commits"),
+        ("Commits_GetById", "get", "/api/projects/{projectSelector}/commits/{commitSelector}"),
+        ("Commits_Create", "post", "/api/projects/{projectSelector}/commits"),
         ("Projects_GetAll", "get", "/api/projects"),
-        ("Projects_GetById", "get", "/api/projects/{id}"),
+        ("Projects_GetById", "get", "/api/projects/{projectSelector}"),
         ("Projects_GetByOwnerId", "get", "/api/projects/owner/{ownerId}"),
         ("Projects_Create", "post", "/api/projects"),
-        ("Projects_Update", "put", "/api/projects/{id}"),
-        ("Projects_Delete", "delete", "/api/projects/{id}"),
-        ("Projects_SyncGitHub", "post", "/api/projects/{projectId}/github/sync")
+        ("Projects_Update", "put", "/api/projects/{projectSelector}"),
+        ("Projects_Delete", "delete", "/api/projects/{projectSelector}"),
+        ("Projects_SyncGitHub", "post", "/api/projects/{projectSelector}/github/sync")
     ];
 
     public OpenApiContractIntegrationTests(ApiWebApplicationFactory factory)
@@ -242,28 +242,14 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         // Required properties
         Assert.True(commitDto.TryGetProperty("required", out var requiredProp));
         var requiredList = requiredProp.EnumerateArray().Select(r => r.GetString()).ToList();
-        Assert.Contains("commitHash", requiredList);
-        Assert.Contains("commitDate", requiredList);
+        Assert.Contains("commitUrl", requiredList);
 
         var props = commitDto.GetProperty("properties");
 
-        // commitHash
-        Assert.True(props.TryGetProperty("commitHash", out var hashProp));
-        Assert.True(hashProp.TryGetProperty("minLength", out var minLen));
-        Assert.Equal(7, minLen.GetInt32());
+        // commitUrl
+        Assert.True(props.TryGetProperty("commitUrl", out var urlProp));
+        Assert.Equal("string", urlProp.GetProperty("type").GetString());
 
-        Assert.True(hashProp.TryGetProperty("maxLength", out var maxLen));
-        Assert.Equal(64, maxLen.GetInt32());
-
-        Assert.True(hashProp.TryGetProperty("pattern", out var pattern));
-        Assert.Contains("[0-9a-fA-F]", pattern.GetString());
-
-        // commitDate
-        Assert.True(props.TryGetProperty("commitDate", out var dateProp));
-        Assert.True(dateProp.TryGetProperty("description", out var dateDesc));
-        var descText = dateDesc.GetString()!;
-        Assert.Contains("ISO 8601", descText);
-        Assert.Contains("часового пояса", descText);
     }
 
     [Fact]
@@ -272,7 +258,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         using var doc = await GetOpenApiDocumentAsync();
         var paths = doc.RootElement.GetProperty("paths");
 
-        Assert.True(paths.TryGetProperty("/api/projects/{projectId}/github/sync", out var syncPath));
+        Assert.True(paths.TryGetProperty("/api/projects/{projectSelector}/github/sync", out var syncPath));
         Assert.True(syncPath.TryGetProperty("post", out var syncOp));
         var responses = syncOp.GetProperty("responses");
 
@@ -482,9 +468,9 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         var paginatedOperations = new[]
         {
             ("/api/admin/users", "get"),
-            ("/api/projects/{projectId}/commits/{commitId}/analyses", "get"),
-            ("/api/projects/{projectId}/analyses", "get"),
-            ("/api/projects/{projectId}/commits", "get")
+            ("/api/projects/{projectSelector}/commits/{commitSelector}/analyses", "get"),
+            ("/api/projects/{projectSelector}/analyses", "get"),
+            ("/api/projects/{projectSelector}/commits", "get")
         };
 
         foreach (var (path, method) in paginatedOperations)
