@@ -57,6 +57,7 @@ services:
       Jwt__Key: ${JWT_KEY}
       Jwt__Issuer: ${JWT_ISSUER:-CourseProjectApi}
       Jwt__Audience: ${JWT_AUDIENCE:-CourseProjectClient}
+      Jwt__ExpirationHours: ${JWT_EXPIRATION_HOURS:-72}
       Swagger__Enabled: ${SWAGGER_ENABLED:-false}
       Cors__AllowedOrigins: "${CORS_ALLOWED_ORIGINS-http://localhost:5173,http://localhost:3000}"
       Docker__ExchangeVolume: courseproject-exchange-data

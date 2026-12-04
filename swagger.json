@@ -3982,6 +3982,15 @@
           "roleName": {
             "type": "string",
             "description": "Название роли пользователя."
+          },
+          "projectsCount": {
+            "type": "integer",
+            "description": "Количество проектов, принадлежащих пользователю.",
+            "format": "int32"
+          },
+          "isGitHubConnected": {
+            "type": "boolean",
+            "description": "Признак наличия сохранённой интеграции с GitHub у пользователя."
           }
         },
         "additionalProperties": false,

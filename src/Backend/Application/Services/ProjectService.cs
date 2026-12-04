@@ -23,6 +23,11 @@ public class ProjectService(IProjectRepository projectRepository)
         return await projectRepository.GetByOwnerIdAsync(ownerId, cancellationToken);
     }
 
+    public async Task<int> CountByOwnerIdAsync(int ownerId, CancellationToken cancellationToken = default)
+    {
+        return await projectRepository.CountByOwnerIdAsync(ownerId, cancellationToken);
+    }
+
     public async Task<Project> CreateAsync(CreateProjectDto dto, int ownerId, CancellationToken cancellationToken = default)
     {
         var existingProjects = await projectRepository.GetByOwnerIdAsync(ownerId, cancellationToken);

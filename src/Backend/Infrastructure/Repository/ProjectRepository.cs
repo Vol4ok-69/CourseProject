@@ -72,6 +72,13 @@ public class ProjectRepository(AppDbContext context) : IProjectRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<int> CountByOwnerIdAsync(int ownerId, CancellationToken cancellationToken = default)
+    {
+        return await context.Projects
+            .AsNoTracking()
+            .CountAsync(p => p.OwnerId == ownerId, cancellationToken);
+    }
+
     public async Task AddAsync(Project project, CancellationToken cancellationToken = default)
     {
         try

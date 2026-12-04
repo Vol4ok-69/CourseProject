@@ -24,4 +24,14 @@ public class UserDto
     /// Название роли пользователя.
     /// </summary>
     public string RoleName { get; set; } = null!;
+
+    /// <summary>
+    /// Количество проектов, принадлежащих пользователю.
+    /// </summary>
+    public int ProjectsCount { get; set; }
+
+    /// <summary>
+    /// Признак наличия сохранённой интеграции с GitHub у пользователя.
+    /// </summary>
+    public bool IsGitHubConnected { get; set; }
 }

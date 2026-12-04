@@ -29,7 +29,7 @@ public sealed class AuthGitHubControllerTests
 
         credentialMock ??= new Mock<IGitHubCredentialService>();
 
-        var controller = new AuthController(authService, userService, credentialMock.Object);
+        var controller = new AuthController(authService, userService, credentialMock.Object, new ProjectService(new Mock<IProjectRepository>().Object));
 
         var claims = new List<Claim>();
         if (userIdClaim is not null)

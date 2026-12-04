@@ -12,6 +12,11 @@ public interface IProjectRepository
 
     Task<IReadOnlyList<Project>> GetByOwnerIdAsync(int ownerId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Возвращает количество проектов, принадлежащих указанному пользователю.
+    /// </summary>
+    Task<int> CountByOwnerIdAsync(int ownerId, CancellationToken cancellationToken = default);
+
     Task AddAsync(Project project, CancellationToken cancellationToken = default);
 
     Task UpdateAsync(Project project, CancellationToken cancellationToken = default);

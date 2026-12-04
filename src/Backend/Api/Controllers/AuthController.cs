@@ -22,7 +22,8 @@ namespace Api.Controllers;
 public class AuthController(
     AuthService authService,
     UserService userService,
-    IGitHubCredentialService gitHubCredentialService) : ControllerBase
+    IGitHubCredentialService gitHubCredentialService,
+    ProjectService projectService) : ControllerBase
 {
     /// <summary>
     /// Инициализирует новый экземпляр контроллера для обратной совместимости.
@@ -30,7 +31,7 @@ public class AuthController(
     /// <param name="authService">Сервис аутентификации.</param>
     /// <param name="userService">Сервис пользователей.</param>
     public AuthController(AuthService authService, UserService userService)
-        : this(authService, userService, null!)
+        : this(authService, userService, null!, null!)
     {
     }
     /// <summary>
@@ -128,12 +129,17 @@ public class AuthController(
             return NotFound();
         }
 
+        var projectsCount = await projectService.CountByOwnerIdAsync(userId, cancellationToken);
+        var gitHubStatus = await gitHubCredentialService.GetIntegrationStatusAsync(userId, cancellationToken);
+
         var userDto = new UserDto
         {
             Id = user.Id,
             Username = user.Username,
             RoleId = user.RoleId,
-            RoleName = user.Role.Name
+            RoleName = user.Role.Name,
+            ProjectsCount = projectsCount,
+            IsGitHubConnected = gitHubStatus?.IsConnected ?? false
         };
 
         return Ok(userDto);

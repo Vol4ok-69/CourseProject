@@ -24,8 +24,10 @@ public sealed class AuthControllerTests
 
         var authService = new AuthService(userRepo.Object, passwordHasher.Object, tokenService.Object);
         var userService = new UserService(userRepo.Object, roleRepo.Object);
+        var gitHubCredentialService = new Mock<IGitHubCredentialService>().Object;
+        var projectService = new ProjectService(new Mock<IProjectRepository>().Object);
 
-        var controller = new AuthController(authService, userService);
+        var controller = new AuthController(authService, userService, gitHubCredentialService, projectService);
 
         var claims = new List<Claim>();
 
