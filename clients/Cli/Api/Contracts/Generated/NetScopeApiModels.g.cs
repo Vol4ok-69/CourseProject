@@ -178,6 +178,79 @@ namespace NetScope.Cli.Api.Contracts
 
     }
 
+    /// <summary>
+    /// Обобщенный результат постраничной выборки данных.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AnalysisResultDtoPagedResultDto
+    {
+
+        /// <summary>
+        /// Элементы запрошенной страницы.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        public System.Collections.Generic.ICollection<AnalysisResultDto>? Items { get; set; } = default!;
+
+        /// <summary>
+        /// Общее количество записей, удовлетворяющих условиям выборки (до применения пагинации).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("totalCount")]
+        public int? TotalCount { get; set; } = default!;
+
+        /// <summary>
+        /// Фактически примененный номер страницы.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("page")]
+        public int? Page { get; set; } = default!;
+
+        /// <summary>
+        /// Фактически примененный размер страницы.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("pageSize")]
+        public int? PageSize { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Параметры серверной фильтрации, сортировки и пагинации результатов анализа.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AnalysisResultsQueryDto
+    {
+
+        /// <summary>
+        /// Необязательный фильтр по уровням критичности (пустая коллекция или null — без фильтрации).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("severities")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<Severity>? Severities { get; set; } = default!;
+
+        /// <summary>
+        /// Поле сортировки: severity, lineNumber, filePath, id (по умолчанию severity).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sortBy")]
+        public string? SortBy { get; set; } = default!;
+
+        /// <summary>
+        /// Направление сортировки: asc или desc (по умолчанию desc).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sortOrder")]
+        public string? SortOrder { get; set; } = default!;
+
+        /// <summary>
+        /// Номер страницы (начиная с 1).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("page")]
+        public int? Page { get; set; } = default!;
+
+        /// <summary>
+        /// Размер страницы (от 1 до 100, по умолчанию 50).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("pageSize")]
+        public int? PageSize { get; set; } = default!;
+
+    }
+
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum AnalysisStatus
     {
@@ -398,6 +471,18 @@ namespace NetScope.Cli.Api.Contracts
         [System.Text.Json.Serialization.JsonPropertyName("commitDate")]
         public System.DateTimeOffset? CommitDate { get; set; } = default!;
 
+        /// <summary>
+        /// Сообщение коммита.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        public string? Message { get; set; } = default!;
+
+        /// <summary>
+        /// Канонический URL коммита на GitHub.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("gitHubUrl")]
+        public string? GitHubUrl { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -441,20 +526,11 @@ namespace NetScope.Cli.Api.Contracts
     {
 
         /// <summary>
-        /// Хэш коммита в Git (SHA-1 или SHA-256).
+        /// Полный URL коммита в GitHub (https://github.com/{owner}/{repo}/commit/{sha}).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commitHash")]
+        [System.Text.Json.Serialization.JsonPropertyName("commitUrl")]
         [System.ComponentModel.DataAnnotations.Required]
-        [System.ComponentModel.DataAnnotations.StringLength(64, MinimumLength = 7)]
-        [System.ComponentModel.DataAnnotations.RegularExpression(@"\A[0-9a-fA-F]{7,64}\z")]
-        public string CommitHash { get; set; } = default!;
-
-        /// <summary>
-        /// Дата и время создания коммита в формате ISO 8601 с обязательным указанием часового пояса (например, 'Z' или '+00:00'). Значения без часового пояса (Unspecified) отклоняются.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commitDate")]
-        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public System.DateTimeOffset CommitDate { get; set; } = default!;
+        public string CommitUrl { get; set; } = default!;
 
     }
 
@@ -563,8 +639,7 @@ namespace NetScope.Cli.Api.Contracts
         /// Классификация изменения истории относительно предыдущего чекпоинта (если применимо).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("historyClassification")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<HistoryClassification>))]
-        public HistoryClassification? HistoryClassification { get; set; } = default!;
+        public HistoryClassification2? HistoryClassification { get; set; } = default!;
 
     }
 
@@ -713,6 +788,65 @@ namespace NetScope.Cli.Api.Contracts
     }
 
     /// <summary>
+    /// Представляет правило анализа вместе с его текущей настройкой для проекта.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ProjectRuleDto
+    {
+
+        /// <summary>
+        /// Уникальный идентификатор правила.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int? Id { get; set; } = default!;
+
+        /// <summary>
+        /// Уникальный код правила.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public string? Code { get; set; } = default!;
+
+        /// <summary>
+        /// Название правила.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Описание правила.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("description")]
+        public string? Description { get; set; } = default!;
+
+        /// <summary>
+        /// Тип анализатора, к которому относится правило.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("analyzerType")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<AnalyzerType>))]
+        public AnalyzerType? AnalyzerType { get; set; } = default!;
+
+        /// <summary>
+        /// Уровень критичности по умолчанию.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("defaultSeverity")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Severity>))]
+        public Severity? DefaultSeverity { get; set; } = default!;
+
+        /// <summary>
+        /// Глобальный признак активности правила.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("isActive")]
+        public bool? IsActive { get; set; } = default!;
+
+        /// <summary>
+        /// Признак включения правила в настройках проекта.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("isEnabled")]
+        public bool? IsEnabled { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Данные для регистрации нового пользователя.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -781,6 +915,21 @@ namespace NetScope.Cli.Api.Contracts
     }
 
     /// <summary>
+    /// Запрос на изменение состояния правила анализа в проекте.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class UpdateProjectRuleDto
+    {
+
+        /// <summary>
+        /// Признак включения правила в проекте.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("isEnabled")]
+        public bool IsEnabled { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Данные для обновления профиля пользователя администратором.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -843,6 +992,18 @@ namespace NetScope.Cli.Api.Contracts
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("roleName")]
         public string? RoleName { get; set; } = default!;
+
+        /// <summary>
+        /// Количество проектов, принадлежащих пользователю.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("projectsCount")]
+        public int? ProjectsCount { get; set; } = default!;
+
+        /// <summary>
+        /// Признак наличия сохранённой интеграции с GitHub у пользователя.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("isGitHubConnected")]
+        public bool? IsGitHubConnected { get; set; } = default!;
 
     }
 
@@ -912,6 +1073,21 @@ namespace NetScope.Cli.Api.Contracts
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("traceId")]
         public string? TraceId { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class HistoryClassification2
+    {
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

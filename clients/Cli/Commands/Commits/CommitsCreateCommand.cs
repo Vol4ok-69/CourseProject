@@ -44,22 +44,10 @@ public sealed partial class CommitsCreateCommand : AsyncCommand<CommitsCreateCom
             return ExitCodes.InvalidArguments;
         }
 
-        var hash = settings.Hash?.Trim() ?? string.Empty;
-        if (!CommitHashRegex().IsMatch(hash))
+        var commitUrl = settings.CommitUrl?.Trim() ?? string.Empty;
+        if (!IsValidGitHubCommitUrl(commitUrl))
         {
-            Console.Error.WriteLine("Commit hash must be 7 to 64 hexadecimal characters.");
-            return ExitCodes.InvalidArguments;
-        }
-
-        var dateText = settings.Date ?? string.Empty;
-        if (!DateTimeOffset.TryParseExact(
-                dateText,
-                SupportedDateFormats,
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.AssumeUniversal,
-                out var commitDate))
-        {
-            Console.Error.WriteLine("Commit date must be a valid ISO 8601 date/time with an explicit timezone (e.g. Z or +03:00).");
+            Console.Error.WriteLine("Commit URL must be a valid HTTPS GitHub commit URL (https://github.com/{owner}/{repository}/commit/{sha}).");
             return ExitCodes.InvalidArguments;
         }
 
@@ -85,8 +73,7 @@ public sealed partial class CommitsCreateCommand : AsyncCommand<CommitsCreateCom
             var requestUri = new Uri(scope.BaseUri, $"api/projects/{settings.ProjectId}/commits").AbsoluteUri;
             var payload = new CreateCommitDto
             {
-                CommitHash = hash,
-                CommitDate = commitDate
+                CommitUrl = commitUrl
             };
 
             using var content = JsonContent.Create(payload);
@@ -139,6 +126,27 @@ public sealed partial class CommitsCreateCommand : AsyncCommand<CommitsCreateCom
         }
     }
 
-    [GeneratedRegex(@"^[0-9a-fA-F]{7,64}$")]
-    private static partial Regex CommitHashRegex();
+    private static bool IsValidGitHubCommitUrl(string commitUrl)
+    {
+        if (string.IsNullOrWhiteSpace(commitUrl) ||
+            !Uri.TryCreate(commitUrl, UriKind.Absolute, out var uri))
+        {
+            return false;
+        }
+
+        if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase) ||
+            !uri.IsDefaultPort ||
+            !string.IsNullOrEmpty(uri.UserInfo) ||
+            !string.IsNullOrEmpty(uri.Query) ||
+            !string.IsNullOrEmpty(uri.Fragment))
+        {
+            return false;
+        }
+
+        return GitHubCommitPathRegex().IsMatch(uri.AbsolutePath);
+    }
+
+    [GeneratedRegex("^/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/commit/[0-9a-fA-F]{7,64}/?$", RegexOptions.CultureInvariant)]
+    private static partial Regex GitHubCommitPathRegex();
 }

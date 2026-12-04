@@ -28,9 +28,6 @@ public sealed class CommitsCreateCommandSettings : CliCommandSettings
     [CommandArgument(0, "<PROJECT_ID>")]
     public int ProjectId { get; set; }
 
-    [CommandOption("--hash <HASH>")]
-    public string Hash { get; set; } = string.Empty;
-
-    [CommandOption("--date <ISO_DATE>")]
-    public string Date { get; set; } = string.Empty;
+    [CommandOption("--url <COMMIT_URL>")]
+    public string CommitUrl { get; set; } = string.Empty;
 }
