@@ -38,6 +38,9 @@ public static class ApiErrorCodes
     /// <summary>Анализ не найден.</summary>
     public const string AnalysisNotFound = "ANALYSIS_NOT_FOUND";
 
+    /// <summary>Правило анализа не найдено.</summary>
+    public const string RuleNotFound = "RULE_NOT_FOUND";
+
     /// <summary>Роль пользователя не найдена.</summary>
     public const string RoleNotFound = "ROLE_NOT_FOUND";
 

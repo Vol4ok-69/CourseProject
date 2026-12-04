@@ -2353,6 +2353,223 @@
         }
       }
     },
+    "/api/projects/{projectSelector}/rules": {
+      "get": {
+        "tags": [
+          "ProjectRules"
+        ],
+        "summary": "Возвращает каталог правил анализа вместе с текущими настройками включения для проекта.",
+        "operationId": "ProjectRules_GetRules",
+        "parameters": [
+          {
+            "name": "projectSelector",
+            "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "description": "Представляет правило анализа вместе с его текущей настройкой для проекта.",
+                    "$ref": "#/components/schemas/ProjectRuleDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectSelector}/rules/{ruleId}": {
+      "put": {
+        "tags": [
+          "ProjectRules"
+        ],
+        "summary": "Включает или отключает правило анализа для выбранного проекта.",
+        "operationId": "ProjectRules_UpdateRule",
+        "parameters": [
+          {
+            "name": "projectSelector",
+            "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ruleId",
+            "in": "path",
+            "description": "Идентификатор правила анализа.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Новое состояние включения правила.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на изменение состояния правила анализа в проекте.",
+                    "$ref": "#/components/schemas/UpdateProjectRuleDto"
+                  }
+                ],
+                "description": "Запрос на изменение состояния правила анализа в проекте."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на изменение состояния правила анализа в проекте.",
+                    "$ref": "#/components/schemas/UpdateProjectRuleDto"
+                  }
+                ],
+                "description": "Запрос на изменение состояния правила анализа в проекте."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на изменение состояния правила анализа в проекте.",
+                    "$ref": "#/components/schemas/UpdateProjectRuleDto"
+                  }
+                ],
+                "description": "Запрос на изменение состояния правила анализа в проекте."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Представляет правило анализа вместе с его текущей настройкой для проекта.",
+                  "$ref": "#/components/schemas/ProjectRuleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects": {
       "get": {
         "tags": [
@@ -3593,6 +3810,57 @@
         "additionalProperties": false,
         "description": "Данные проекта."
       },
+      "ProjectRuleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Уникальный идентификатор правила.",
+            "format": "int32"
+          },
+          "code": {
+            "type": "string",
+            "description": "Уникальный код правила."
+          },
+          "name": {
+            "type": "string",
+            "description": "Название правила."
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Описание правила."
+          },
+          "analyzerType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnalyzerType"
+              }
+            ],
+            "description": "Тип анализатора, к которому относится правило."
+          },
+          "defaultSeverity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              }
+            ],
+            "description": "Уровень критичности по умолчанию."
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Глобальный признак активности правила."
+          },
+          "isEnabled": {
+            "type": "boolean",
+            "description": "Признак включения правила в настройках проекта."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Представляет правило анализа вместе с его текущей настройкой для проекта."
+      },
       "RegisterDto": {
         "required": [
           "password",
@@ -3646,6 +3914,20 @@
         },
         "additionalProperties": false,
         "description": "Данные для обновления проекта."
+      },
+      "UpdateProjectRuleDto": {
+        "required": [
+          "isEnabled"
+        ],
+        "type": "object",
+        "properties": {
+          "isEnabled": {
+            "type": "boolean",
+            "description": "Признак включения правила в проекте."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Запрос на изменение состояния правила анализа в проекте."
       },
       "UpdateUserDto": {
         "required": [
@@ -3822,6 +4104,9 @@
     },
     {
       "name": "ProjectAnalyses"
+    },
+    {
+      "name": "ProjectRules"
     },
     {
       "name": "Projects"

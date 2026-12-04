@@ -42,6 +42,7 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddScoped<ICommitRepository, CommitRepository>();
 builder.Services.AddScoped<IAnalysisRepository, AnalysisRepository>();
+builder.Services.AddScoped<IProjectRuleRepository, ProjectRuleRepository>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
@@ -125,6 +126,7 @@ builder.Services.AddSingleton<IGitHubSyncCoordinator, Infrastructure.Services.Gi
 builder.Services.AddScoped<GitHubSyncService>();
 builder.Services.AddSingleton<IAnalysisRetryPolicy, AnalysisRetryPolicy>();
 builder.Services.AddScoped<AnalysisService>();
+builder.Services.AddScoped<ProjectRuleService>();
 builder.Services.AddScoped<IAnalysisCleanupService, Infrastructure.Storage.AnalysisCleanupService>();
 builder.Services.AddScoped<IGitHubCredentialService, GitHubCredentialService>();
 builder.Services.AddHostedService<AnalysisBackgroundService>();
