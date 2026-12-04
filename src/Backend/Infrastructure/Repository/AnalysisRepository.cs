@@ -176,6 +176,72 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<AnalysisResult?> GetResultByIdAsync(int resultId, CancellationToken cancellationToken = default)
+    {
+        return await context.AnalysisResults
+            .AsNoTracking()
+            .Include(r => r.AnalysisRule)
+            .Include(r => r.Analysis)
+                .ThenInclude(a => a.Commit)
+                    .ThenInclude(c => c.Project)
+            .FirstOrDefaultAsync(r => r.Id == resultId, cancellationToken);
+    }
+
+    public async Task<int?> GetProjectIdByAnalysisIdAsync(int analysisId, CancellationToken cancellationToken = default)
+    {
+        return await context.Analyses
+            .AsNoTracking()
+            .Where(a => a.Id == analysisId)
+            .Select(a => (int?)a.Commit.ProjectId)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<(IReadOnlyList<AnalysisResult> Items, int TotalCount)> QueryResultsAsync(
+        int analysisId,
+        IReadOnlyCollection<Severity>? severities,
+        string sortBy,
+        bool sortDescending,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        var query = context.AnalysisResults
+            .AsNoTracking()
+            .Include(r => r.AnalysisRule)
+            .Where(r => r.AnalysisId == analysisId);
+
+        if (severities is { Count: > 0 })
+        {
+            query = query.Where(r => severities.Contains(r.Severity));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        IOrderedQueryable<AnalysisResult> orderedQuery = sortBy.ToLowerInvariant() switch
+        {
+            "linenumber" => sortDescending
+                ? query.OrderByDescending(r => r.LineNumber).ThenByDescending(r => r.Id)
+                : query.OrderBy(r => r.LineNumber).ThenBy(r => r.Id),
+            "filepath" => sortDescending
+                ? query.OrderByDescending(r => r.FilePath).ThenByDescending(r => r.Id)
+                : query.OrderBy(r => r.FilePath).ThenBy(r => r.Id),
+            "id" => sortDescending
+                ? query.OrderByDescending(r => r.Id)
+                : query.OrderBy(r => r.Id),
+            _ => sortDescending
+                ? query.OrderByDescending(r => r.Severity).ThenByDescending(r => r.Id)
+                : query.OrderBy(r => r.Severity).ThenBy(r => r.Id)
+        };
+
+        var skip = (page - 1) * pageSize;
+        var items = await orderedQuery
+            .Skip(skip)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
+    }
+
     public async Task AddAsync(Analysis analysis, CancellationToken cancellationToken = default)
     {
         await context.Analyses.AddAsync(analysis, cancellationToken);

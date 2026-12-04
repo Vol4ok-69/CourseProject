@@ -1,10 +1,16 @@
 using Domain.Entities;
+using Domain.Enums;
 
 namespace Application.Interfaces.Repositories;
 
 public interface IAnalysisRepository
 {
     Task<Analysis?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Возвращает идентификатор проекта для указанного анализа без загрузки коллекции Results.
+    /// </summary>
+    Task<int?> GetProjectIdByAnalysisIdAsync(int analysisId, CancellationToken cancellationToken = default);
 
     Task<(IReadOnlyList<Analysis> Items, int TotalCount)> GetByCommitIdAsync(int commitId, int page, int pageSize, CancellationToken cancellationToken = default);
 
@@ -22,6 +28,23 @@ public interface IAnalysisRepository
     /// Возвращает анализ по идентификатору с проверкой принадлежности к проекту (с загрузкой Results, Commit и Project).
     /// </summary>
     Task<Analysis?> GetByIdForProjectAsync(int analysisId, int projectId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Возвращает отдельный результат анализа по идентификатору с загрузкой AnalysisRule, Analysis, Commit и Project.
+    /// </summary>
+    Task<AnalysisResult?> GetResultByIdAsync(int resultId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Выполняет серверную фильтрацию, сортировку и пагинацию результатов анализа в БД.
+    /// </summary>
+    Task<(IReadOnlyList<AnalysisResult> Items, int TotalCount)> QueryResultsAsync(
+        int analysisId,
+        IReadOnlyCollection<Severity>? severities,
+        string sortBy,
+        bool sortDescending,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default);
 
     Task AddAsync(Analysis analysis, CancellationToken cancellationToken = default);
 

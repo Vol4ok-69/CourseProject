@@ -98,10 +98,13 @@ public class DelegatingAnalysisRepository(IAnalysisRepository inner) : IAnalysis
     public virtual Task<IReadOnlyList<AnalysisRule>> GetAllRulesAsync(CancellationToken cancellationToken = default) => Inner.GetAllRulesAsync(cancellationToken);
     public virtual Task<IReadOnlyList<ProjectRuleSetting>> GetProjectRuleSettingsAsync(int projectId, CancellationToken cancellationToken = default) => Inner.GetProjectRuleSettingsAsync(projectId, cancellationToken);
     public virtual Task<Analysis?> GetByIdAsync(int id, CancellationToken cancellationToken = default) => Inner.GetByIdAsync(id, cancellationToken);
+    public virtual Task<int?> GetProjectIdByAnalysisIdAsync(int analysisId, CancellationToken cancellationToken = default) => Inner.GetProjectIdByAnalysisIdAsync(analysisId, cancellationToken);
     public virtual Task<(IReadOnlyList<Analysis> Items, int TotalCount)> GetByCommitIdAsync(int commitId, int page, int pageSize, CancellationToken cancellationToken = default) => Inner.GetByCommitIdAsync(commitId, page, pageSize, cancellationToken);
     public virtual Task<(IReadOnlyList<Analysis> Items, int TotalCount)> GetByProjectIdAsync(int projectId, int page, int pageSize, CancellationToken cancellationToken = default) => Inner.GetByProjectIdAsync(projectId, page, pageSize, cancellationToken);
     public virtual Task<Analysis?> GetLatestByProjectIdAsync(int projectId, CancellationToken cancellationToken = default) => Inner.GetLatestByProjectIdAsync(projectId, cancellationToken);
     public virtual Task<Analysis?> GetByIdForProjectAsync(int analysisId, int projectId, CancellationToken cancellationToken = default) => Inner.GetByIdForProjectAsync(analysisId, projectId, cancellationToken);
+    public virtual Task<AnalysisResult?> GetResultByIdAsync(int resultId, CancellationToken cancellationToken = default) => Inner.GetResultByIdAsync(resultId, cancellationToken);
+    public virtual Task<(IReadOnlyList<AnalysisResult> Items, int TotalCount)> QueryResultsAsync(int analysisId, IReadOnlyCollection<Domain.Enums.Severity>? severities, string sortBy, bool sortDescending, int page, int pageSize, CancellationToken cancellationToken = default) => Inner.QueryResultsAsync(analysisId, severities, sortBy, sortDescending, page, pageSize, cancellationToken);
     public virtual Task AddAsync(Analysis analysis, CancellationToken cancellationToken = default) => Inner.AddAsync(analysis, cancellationToken);
     public virtual Task UpdateAsync(Analysis analysis, CancellationToken cancellationToken = default) => Inner.UpdateAsync(analysis, cancellationToken);
     public virtual Task<bool> HasActiveAnalysisAsync(int commitId, CancellationToken cancellationToken = default) => Inner.HasActiveAnalysisAsync(commitId, cancellationToken);

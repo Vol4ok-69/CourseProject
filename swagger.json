@@ -1,5 +1,5 @@
 {
-  "openapi": "3.0.4",
+  "openapi": "3.2.0",
   "info": {
     "title": "CourseProject API",
     "description": "REST API сервиса автоматизированного аудита исходного кода и схем реляционных баз данных CourseProject.",
@@ -43,6 +43,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Обобщенный результат постраничной выборки данных.",
                   "$ref": "#/components/schemas/UserDtoPagedResultDto"
                 }
               }
@@ -106,6 +107,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Данные учетной записи пользователя.",
                   "$ref": "#/components/schemas/UserDto"
                 }
               }
@@ -168,6 +170,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для обновления профиля пользователя администратором.",
                     "$ref": "#/components/schemas/UpdateUserDto"
                   }
                 ],
@@ -178,6 +181,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для обновления профиля пользователя администратором.",
                     "$ref": "#/components/schemas/UpdateUserDto"
                   }
                 ],
@@ -188,6 +192,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для обновления профиля пользователя администратором.",
                     "$ref": "#/components/schemas/UpdateUserDto"
                   }
                 ],
@@ -202,6 +207,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Данные учетной записи пользователя.",
                   "$ref": "#/components/schemas/UserDto"
                 }
               }
@@ -353,6 +359,7 @@
                 ],
                 "allOf": [
                   {
+                    "description": "Данные для обновления роли пользователя администратором.",
                     "$ref": "#/components/schemas/UpdateUserRoleDto"
                   }
                 ],
@@ -366,6 +373,7 @@
                 ],
                 "allOf": [
                   {
+                    "description": "Данные для обновления роли пользователя администратором.",
                     "$ref": "#/components/schemas/UpdateUserRoleDto"
                   }
                 ],
@@ -379,6 +387,7 @@
                 ],
                 "allOf": [
                   {
+                    "description": "Данные для обновления роли пользователя администратором.",
                     "$ref": "#/components/schemas/UpdateUserRoleDto"
                   }
                 ],
@@ -393,6 +402,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Данные учетной записи пользователя.",
                   "$ref": "#/components/schemas/UserDto"
                 }
               }
@@ -482,6 +492,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Данные о задаче анализа коммита.",
                   "$ref": "#/components/schemas/AnalysisDto"
                 }
               }
@@ -591,6 +602,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Обобщенный результат постраничной выборки данных.",
                   "$ref": "#/components/schemas/AnalysisDtoPagedResultDto"
                 }
               }
@@ -690,6 +702,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Данные о задаче анализа коммита.",
                   "$ref": "#/components/schemas/AnalysisDto"
                 }
               }
@@ -762,6 +775,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для регистрации нового пользователя.",
                     "$ref": "#/components/schemas/RegisterDto"
                   }
                 ],
@@ -772,6 +786,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для регистрации нового пользователя.",
                     "$ref": "#/components/schemas/RegisterDto"
                   }
                 ],
@@ -782,6 +797,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для регистрации нового пользователя.",
                     "$ref": "#/components/schemas/RegisterDto"
                   }
                 ],
@@ -796,6 +812,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Результат аутентификации или регистрации пользователя.",
                   "$ref": "#/components/schemas/AuthResponseDto"
                 }
               }
@@ -859,6 +876,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для входа пользователя в систему.",
                     "$ref": "#/components/schemas/LoginDto"
                   }
                 ],
@@ -869,6 +887,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для входа пользователя в систему.",
                     "$ref": "#/components/schemas/LoginDto"
                   }
                 ],
@@ -879,6 +898,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для входа пользователя в систему.",
                     "$ref": "#/components/schemas/LoginDto"
                   }
                 ],
@@ -893,6 +913,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Результат аутентификации или регистрации пользователя.",
                   "$ref": "#/components/schemas/AuthResponseDto"
                 }
               }
@@ -955,6 +976,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Данные учетной записи пользователя.",
                   "$ref": "#/components/schemas/UserDto"
                 }
               }
@@ -997,6 +1019,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для смены имени пользователя.",
                     "$ref": "#/components/schemas/ChangeUsernameDto"
                   }
                 ],
@@ -1007,6 +1030,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для смены имени пользователя.",
                     "$ref": "#/components/schemas/ChangeUsernameDto"
                   }
                 ],
@@ -1017,6 +1041,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для смены имени пользователя.",
                     "$ref": "#/components/schemas/ChangeUsernameDto"
                   }
                 ],
@@ -1031,6 +1056,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Результат аутентификации или регистрации пользователя.",
                   "$ref": "#/components/schemas/AuthResponseDto"
                 }
               }
@@ -1093,6 +1119,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для смены пароля пользователя.",
                     "$ref": "#/components/schemas/ChangePasswordDto"
                   }
                 ],
@@ -1103,6 +1130,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для смены пароля пользователя.",
                     "$ref": "#/components/schemas/ChangePasswordDto"
                   }
                 ],
@@ -1113,6 +1141,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для смены пароля пользователя.",
                     "$ref": "#/components/schemas/ChangePasswordDto"
                   }
                 ],
@@ -1127,6 +1156,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Результат аутентификации или регистрации пользователя.",
                   "$ref": "#/components/schemas/AuthResponseDto"
                 }
               }
@@ -1198,6 +1228,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Статус интеграции учетной записи с внешним сервисом GitHub.",
                   "$ref": "#/components/schemas/GitHubIntegrationStatusDto"
                 }
               }
@@ -1238,6 +1269,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Запрос на сохранение или обновление персонального токена GitHub (PAT).",
                     "$ref": "#/components/schemas/GitHubTokenRequestDto"
                   }
                 ],
@@ -1248,6 +1280,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Запрос на сохранение или обновление персонального токена GitHub (PAT).",
                     "$ref": "#/components/schemas/GitHubTokenRequestDto"
                   }
                 ],
@@ -1258,6 +1291,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Запрос на сохранение или обновление персонального токена GitHub (PAT).",
                     "$ref": "#/components/schemas/GitHubTokenRequestDto"
                   }
                 ],
@@ -1272,6 +1306,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Статус интеграции учетной записи с внешним сервисом GitHub.",
                   "$ref": "#/components/schemas/GitHubIntegrationStatusDto"
                 }
               }
@@ -1341,6 +1376,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Статус интеграции учетной записи с внешним сервисом GitHub.",
                   "$ref": "#/components/schemas/GitHubIntegrationStatusDto"
                 }
               }
@@ -1414,6 +1450,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Обобщенный результат постраничной выборки данных.",
                   "$ref": "#/components/schemas/CommitDtoPagedResultDto"
                 }
               }
@@ -1494,6 +1531,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для регистрации коммита.",
                     "$ref": "#/components/schemas/CreateCommitDto"
                   }
                 ],
@@ -1504,6 +1542,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для регистрации коммита.",
                     "$ref": "#/components/schemas/CreateCommitDto"
                   }
                 ],
@@ -1514,6 +1553,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для регистрации коммита.",
                     "$ref": "#/components/schemas/CreateCommitDto"
                   }
                 ],
@@ -1528,6 +1568,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Данные коммита проекта.",
                   "$ref": "#/components/schemas/CommitDto"
                 }
               }
@@ -1617,6 +1658,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Данные коммита проекта.",
                   "$ref": "#/components/schemas/CommitDto"
                 }
               }
@@ -1675,6 +1717,246 @@
         }
       }
     },
+    "/api/analyses/{analysisId}": {
+      "get": {
+        "tags": [
+          "GlobalAnalyses"
+        ],
+        "summary": "Возвращает полный анализ по его идентификатору с проверкой прав доступа к проекту.",
+        "operationId": "GlobalAnalyses_GetAnalysisById",
+        "parameters": [
+          {
+            "name": "analysisId",
+            "in": "path",
+            "description": "Идентификатор анализа.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Данные о задаче анализа коммита.",
+                  "$ref": "#/components/schemas/AnalysisDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analysis-results/{resultId}": {
+      "get": {
+        "tags": [
+          "GlobalAnalyses"
+        ],
+        "summary": "Возвращает отдельный результат анализа по его идентификатору с проверкой прав доступа к проекту.",
+        "operationId": "GlobalAnalyses_GetResultById",
+        "parameters": [
+          {
+            "name": "resultId",
+            "in": "path",
+            "description": "Идентификатор результата анализа.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Результат отдельной проверки анализатора.",
+                  "$ref": "#/components/schemas/AnalysisResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analyses/{analysisId}/results": {
+      "query": {
+        "tags": [
+          "GlobalAnalyses"
+        ],
+        "summary": "Выполняет серверную фильтрацию, сортировку и пагинацию результатов анализа через HTTP QUERY.",
+        "operationId": "GlobalAnalyses_QueryResults",
+        "parameters": [
+          {
+            "name": "analysisId",
+            "in": "path",
+            "description": "Идентификатор анализа.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Параметры фильтрации, сортировки и пагинации.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Параметры серверной фильтрации, сортировки и пагинации результатов анализа.",
+                    "$ref": "#/components/schemas/AnalysisResultsQueryDto"
+                  }
+                ],
+                "description": "Параметры серверной фильтрации, сортировки и пагинации результатов анализа."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Параметры серверной фильтрации, сортировки и пагинации результатов анализа.",
+                    "$ref": "#/components/schemas/AnalysisResultsQueryDto"
+                  }
+                ],
+                "description": "Параметры серверной фильтрации, сортировки и пагинации результатов анализа."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Параметры серверной фильтрации, сортировки и пагинации результатов анализа.",
+                    "$ref": "#/components/schemas/AnalysisResultsQueryDto"
+                  }
+                ],
+                "description": "Параметры серверной фильтрации, сортировки и пагинации результатов анализа."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Обобщенный результат постраничной выборки данных.",
+                  "$ref": "#/components/schemas/AnalysisResultDtoPagedResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{projectSelector}/analyses": {
       "get": {
         "tags": [
@@ -1720,6 +2002,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Обобщенный результат постраничной выборки данных.",
                   "$ref": "#/components/schemas/AnalysisSummaryDtoPagedResultDto"
                 }
               }
@@ -1800,6 +2083,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для запуска задачи анализа на уровне проекта.",
                     "$ref": "#/components/schemas/CreateProjectAnalysisDto"
                   }
                 ],
@@ -1810,6 +2094,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для запуска задачи анализа на уровне проекта.",
                     "$ref": "#/components/schemas/CreateProjectAnalysisDto"
                   }
                 ],
@@ -1820,6 +2105,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для запуска задачи анализа на уровне проекта.",
                     "$ref": "#/components/schemas/CreateProjectAnalysisDto"
                   }
                 ],
@@ -1834,6 +2120,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Данные о задаче анализа коммита.",
                   "$ref": "#/components/schemas/AnalysisDto"
                 }
               }
@@ -1915,6 +2202,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Данные о задаче анализа коммита.",
                   "$ref": "#/components/schemas/AnalysisDto"
                 }
               }
@@ -2006,6 +2294,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Данные о задаче анализа коммита.",
                   "$ref": "#/components/schemas/AnalysisDto"
                 }
               }
@@ -2090,6 +2379,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
+                    "description": "Данные проекта.",
                     "$ref": "#/components/schemas/ProjectDto"
                   }
                 }
@@ -2121,6 +2411,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для создания проекта.",
                     "$ref": "#/components/schemas/CreateProjectDto"
                   }
                 ],
@@ -2131,6 +2422,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для создания проекта.",
                     "$ref": "#/components/schemas/CreateProjectDto"
                   }
                 ],
@@ -2141,6 +2433,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для создания проекта.",
                     "$ref": "#/components/schemas/CreateProjectDto"
                   }
                 ],
@@ -2155,6 +2448,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Данные проекта.",
                   "$ref": "#/components/schemas/ProjectDto"
                 }
               }
@@ -2216,6 +2510,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Данные проекта.",
                   "$ref": "#/components/schemas/ProjectDto"
                 }
               }
@@ -2296,6 +2591,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для обновления проекта.",
                     "$ref": "#/components/schemas/UpdateProjectDto"
                   }
                 ],
@@ -2306,6 +2602,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для обновления проекта.",
                     "$ref": "#/components/schemas/UpdateProjectDto"
                   }
                 ],
@@ -2316,6 +2613,7 @@
               "schema": {
                 "allOf": [
                   {
+                    "description": "Данные для обновления проекта.",
                     "$ref": "#/components/schemas/UpdateProjectDto"
                   }
                 ],
@@ -2330,6 +2628,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Данные проекта.",
                   "$ref": "#/components/schemas/ProjectDto"
                 }
               }
@@ -2487,6 +2786,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
+                    "description": "Данные проекта.",
                     "$ref": "#/components/schemas/ProjectDto"
                   }
                 }
@@ -2539,6 +2839,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "description": "Результат синхронизации коммитов проекта с GitHub.",
                   "$ref": "#/components/schemas/GitHubSyncResultDto"
                 }
               }
@@ -2637,25 +2938,32 @@
             "format": "date-time"
           },
           "startedAt": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Дата и время фактического начала выполнения анализа.",
-            "format": "date-time",
-            "nullable": true
+            "format": "date-time"
           },
           "completedAt": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Дата и время завершения анализа.",
-            "format": "date-time",
-            "nullable": true
+            "format": "date-time"
           },
           "errorMessage": {
-            "type": "string",
-            "description": "Сообщение об ошибке при сбое выполнения анализа. Равно null при успешном завершении.",
-            "nullable": true
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Сообщение об ошибке при сбое выполнения анализа. Равно null при успешном завершении."
           },
           "results": {
             "type": "array",
             "items": {
+              "description": "Результат отдельной проверки анализатора.",
               "$ref": "#/components/schemas/AnalysisResultDto"
             },
             "description": "Результаты проверок анализаторов."
@@ -2670,6 +2978,7 @@
           "items": {
             "type": "array",
             "items": {
+              "description": "Данные о задаче анализа коммита.",
               "$ref": "#/components/schemas/AnalysisDto"
             },
             "description": "Элементы запрошенной страницы."
@@ -2727,9 +3036,11 @@
             "description": "Уровень важности замечания."
           },
           "recommendation": {
-            "type": "string",
-            "description": "Рекомендация по исправлению замечания.",
-            "nullable": true
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Рекомендация по исправлению замечания."
           },
           "analyzerType": {
             "allOf": [
@@ -2742,6 +3053,77 @@
         },
         "additionalProperties": false,
         "description": "Результат отдельной проверки анализатора."
+      },
+      "AnalysisResultDtoPagedResultDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "description": "Результат отдельной проверки анализатора.",
+              "$ref": "#/components/schemas/AnalysisResultDto"
+            },
+            "description": "Элементы запрошенной страницы."
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Общее количество записей, удовлетворяющих условиям выборки (до применения пагинации).",
+            "format": "int32"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Фактически примененный номер страницы.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Фактически примененный размер страницы.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Обобщенный результат постраничной выборки данных."
+      },
+      "AnalysisResultsQueryDto": {
+        "type": "object",
+        "properties": {
+          "severities": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Severity"
+            },
+            "description": "Необязательный фильтр по уровням критичности (пустая коллекция или null — без фильтрации)."
+          },
+          "sortBy": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Поле сортировки: severity, lineNumber, filePath, id (по умолчанию severity)."
+          },
+          "sortOrder": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Направление сортировки: asc или desc (по умолчанию desc)."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Номер страницы (начиная с 1).",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Размер страницы (от 1 до 100, по умолчанию 50).",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Параметры серверной фильтрации, сортировки и пагинации результатов анализа."
       },
       "AnalysisStatus": {
         "enum": [
@@ -2788,21 +3170,27 @@
             "format": "date-time"
           },
           "startedAt": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Дата и время фактического начала выполнения анализа.",
-            "format": "date-time",
-            "nullable": true
+            "format": "date-time"
           },
           "completedAt": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Дата и время завершения анализа.",
-            "format": "date-time",
-            "nullable": true
+            "format": "date-time"
           },
           "errorMessage": {
-            "type": "string",
-            "description": "Сообщение об ошибке при сбое выполнения анализа. Равно null при успешном завершении.",
-            "nullable": true
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Сообщение об ошибке при сбое выполнения анализа. Равно null при успешном завершении."
           }
         },
         "additionalProperties": false,
@@ -2814,6 +3202,7 @@
           "items": {
             "type": "array",
             "items": {
+              "description": "Краткие сведения об анализе проекта в истории анализов (без детальных замечаний проверок).",
               "$ref": "#/components/schemas/AnalysisSummaryDto"
             },
             "description": "Элементы запрошенной страницы."
@@ -2917,9 +3306,11 @@
             "format": "date-time"
           },
           "message": {
-            "type": "string",
-            "description": "Сообщение коммита.",
-            "nullable": true
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Сообщение коммита."
           },
           "gitHubUrl": {
             "type": "string",
@@ -2935,6 +3326,7 @@
           "items": {
             "type": "array",
             "items": {
+              "description": "Данные коммита проекта.",
               "$ref": "#/components/schemas/CommitDto"
             },
             "description": "Элементы запрошенной страницы."
@@ -2979,18 +3371,22 @@
           "commitId": {
             "maximum": 2147483647,
             "minimum": 1,
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "description": "Идентификатор коммита. Если не указан совместно с CommitHash, анализируется последний коммит проекта.",
-            "format": "int32",
-            "nullable": true
+            "format": "int32"
           },
           "commitHash": {
             "maxLength": 64,
             "minLength": 7,
             "pattern": "\\A[0-9a-fA-F]{7,64}\\z",
-            "type": "string",
-            "description": "Полный или короткий Git-хэш коммита (от 7 до 64 шестнадцатеричных символов).",
-            "nullable": true
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Полный или короткий Git-хэш коммита (от 7 до 64 шестнадцатеричных символов)."
           }
         },
         "additionalProperties": false,
@@ -3027,15 +3423,19 @@
             "description": "Признак наличия сохраненного персонального токена GitHub."
           },
           "gitHubUsername": {
-            "type": "string",
-            "description": "Имя пользователя GitHub, если интеграция подключена.",
-            "nullable": true
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Имя пользователя GitHub, если интеграция подключена."
           },
           "connectedAt": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Дата и время подключения интеграции в формате UTC.",
-            "format": "date-time",
-            "nullable": true
+            "format": "date-time"
           }
         },
         "additionalProperties": false,
@@ -3059,13 +3459,16 @@
             "description": "Флаг, указывающий, что проект уже синхронизирован с текущим HEAD (новых коммитов нет)."
           },
           "historyClassification": {
-            "allOf": [
+            "anyOf": [
               {
+                "description": "Классификация изменения истории коммитов относительно предыдущей контрольной точки.",
                 "$ref": "#/components/schemas/HistoryClassification"
+              },
+              {
+                "type": "null"
               }
             ],
-            "description": "Классификация изменения истории относительно предыдущего чекпоинта (если применимо).",
-            "nullable": true
+            "description": "Классификация изменения истории относительно предыдущего чекпоинта (если применимо)."
           }
         },
         "additionalProperties": false,
@@ -3124,25 +3527,35 @@
         "type": "object",
         "properties": {
           "type": {
-            "type": "string",
-            "nullable": true
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "title": {
-            "type": "string",
-            "nullable": true
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "status": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           },
           "detail": {
-            "type": "string",
-            "nullable": true
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "instance": {
-            "type": "string",
-            "nullable": true
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "code": {
             "type": "string",
@@ -3298,6 +3711,7 @@
           "items": {
             "type": "array",
             "items": {
+              "description": "Данные учетной записи пользователя.",
               "$ref": "#/components/schemas/UserDto"
             },
             "description": "Элементы запрошенной страницы."
@@ -3325,25 +3739,35 @@
         "type": "object",
         "properties": {
           "type": {
-            "type": "string",
-            "nullable": true
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "title": {
-            "type": "string",
-            "nullable": true
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "status": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           },
           "detail": {
-            "type": "string",
-            "nullable": true
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "instance": {
-            "type": "string",
-            "nullable": true
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "errors": {
             "type": "object",
@@ -3392,6 +3816,9 @@
     },
     {
       "name": "Commits"
+    },
+    {
+      "name": "GlobalAnalyses"
     },
     {
       "name": "ProjectAnalyses"

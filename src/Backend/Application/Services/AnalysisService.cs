@@ -1486,6 +1486,72 @@ public class AnalysisService(
         return await analysisRepository.GetByIdAsync(analysisId, cancellationToken);
     }
 
+    public async Task<int?> GetProjectIdByAnalysisIdAsync(int analysisId, CancellationToken cancellationToken = default)
+    {
+        return await analysisRepository.GetProjectIdByAnalysisIdAsync(analysisId, cancellationToken);
+    }
+
+    public async Task<AnalysisResult?> GetResultByIdAsync(int resultId, CancellationToken cancellationToken = default)
+    {
+        return await analysisRepository.GetResultByIdAsync(resultId, cancellationToken);
+    }
+
+    public async Task<(IReadOnlyList<AnalysisResult> Items, int TotalCount)> QueryResultsAsync(
+        int analysisId,
+        Application.DTOs.AnalysisResultsQueryDto query,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        if (query.Page < 1)
+        {
+            throw new ArgumentException("Номер страницы (page) должен быть больше или равен 1.", nameof(query));
+        }
+
+        if (query.PageSize < 1 || query.PageSize > 100)
+        {
+            throw new ArgumentException("Размер страницы (pageSize) должен быть от 1 до 100.", nameof(query));
+        }
+
+        if ((long)(query.Page - 1) * query.PageSize > int.MaxValue)
+        {
+            throw new ArgumentException("Слишком большой номер страницы.", nameof(query));
+        }
+
+        if (query.Severities is { Count: > 0 })
+        {
+            foreach (var severity in query.Severities)
+            {
+                if (!Enum.IsDefined(severity))
+                {
+                    throw new ArgumentException($"Недопустимое значение уровня критичности: {severity}.", nameof(query));
+                }
+            }
+        }
+
+        var sortBy = string.IsNullOrWhiteSpace(query.SortBy) ? "severity" : query.SortBy.Trim().ToLowerInvariant();
+        if (sortBy is not ("severity" or "linenumber" or "filepath" or "id"))
+        {
+            throw new ArgumentException("Недопустимое поле сортировки. Допустимые значения: severity, lineNumber, filePath, id.", nameof(query));
+        }
+
+        var sortOrder = string.IsNullOrWhiteSpace(query.SortOrder) ? "desc" : query.SortOrder.Trim().ToLowerInvariant();
+        if (sortOrder is not ("asc" or "desc"))
+        {
+            throw new ArgumentException("Недопустимое направление сортировки. Допустимые значения: asc, desc.", nameof(query));
+        }
+
+        var sortDescending = sortOrder == "desc";
+        return await analysisRepository.QueryResultsAsync(
+            analysisId,
+            query.Severities,
+            sortBy,
+            sortDescending,
+            query.Page,
+            query.PageSize,
+            cancellationToken);
+    }
+
     public async Task<(IReadOnlyList<Analysis> Items, int TotalCount)> GetByCommitIdAsync(
         int commitId,
         int page,

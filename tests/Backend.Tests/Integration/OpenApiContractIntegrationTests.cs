@@ -41,7 +41,10 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         ("Projects_Create", "post", "/api/projects"),
         ("Projects_Update", "put", "/api/projects/{projectSelector}"),
         ("Projects_Delete", "delete", "/api/projects/{projectSelector}"),
-        ("Projects_SyncGitHub", "post", "/api/projects/{projectSelector}/github/sync")
+        ("Projects_SyncGitHub", "post", "/api/projects/{projectSelector}/github/sync"),
+        ("GlobalAnalyses_GetAnalysisById", "get", "/api/analyses/{analysisId}"),
+        ("GlobalAnalyses_GetResultById", "get", "/api/analysis-results/{resultId}"),
+        ("GlobalAnalyses_QueryResults", "query", "/api/analyses/{analysisId}/results")
     ];
 
     public OpenApiContractIntegrationTests(ApiWebApplicationFactory factory)
@@ -80,7 +83,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
     }
 
     [Fact]
-    public async Task Operations_All26OperationsPresent_AndHaveUniqueOperationIds_MatchingMethodsAndRoutes()
+    public async Task Operations_All33OperationsPresent_AndHaveUniqueOperationIds_MatchingMethodsAndRoutes()
     {
         using var doc = await GetOpenApiDocumentAsync();
         var paths = doc.RootElement.GetProperty("paths");
@@ -94,7 +97,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
             foreach (var methodProperty in pathItem.EnumerateObject())
             {
                 var method = methodProperty.Name.ToLowerInvariant();
-                if (method is not ("get" or "post" or "put" or "delete" or "patch"))
+                if (method is not ("get" or "post" or "put" or "delete" or "patch" or "query"))
                 {
                     continue;
                 }
@@ -110,11 +113,11 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         }
 
         // Проверка общего количества операций
-        Assert.Equal(30, actualOperations.Count);
+        Assert.Equal(33, actualOperations.Count);
 
         // Проверка 100% уникальности operationId
         var operationIds = actualOperations.Select(o => o.OperationId).ToList();
-        Assert.Equal(30, operationIds.Distinct().Count());
+        Assert.Equal(33, operationIds.Distinct().Count());
 
         // Проверка соответствия каждого ожидаемого operationId своему методу и маршруту
         foreach (var expected in ExpectedOperations)
@@ -177,7 +180,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
             .Where(o => o.OperationId is not ("Auth_Register" or "Auth_Login"))
             .ToList();
 
-        Assert.Equal(28, protectedOperations.Count);
+        Assert.Equal(31, protectedOperations.Count);
 
         foreach (var (_, method, path) in protectedOperations)
         {
@@ -211,12 +214,8 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         // historyClassification references enum HistoryClassification and is nullable (not required)
         Assert.True(props.TryGetProperty("historyClassification", out var hcProp));
         Assert.True(
-            (hcProp.TryGetProperty("$ref", out var refProp) && refProp.GetString()!.Contains("HistoryClassification")) ||
-            (hcProp.TryGetProperty("allOf", out var allOfProp) && allOfProp.EnumerateArray().Any(item => item.TryGetProperty("$ref", out var r) && r.GetString()!.Contains("HistoryClassification"))),
-            "historyClassification must reference HistoryClassification schema");
-
-        Assert.True(hcProp.TryGetProperty("nullable", out var hcNullable) && hcNullable.GetBoolean(),
-            "historyClassification property must explicitly declare 'nullable: true'");
+            IsNullableEnumUnionSchema(hcProp, "HistoryClassification"),
+            $"historyClassification must use anyOf/oneOf containing both $ref to HistoryClassification and type: \"null\" (without allOf). Actual: {hcProp.GetRawText()}");
 
         var isHcRequired = syncDto.TryGetProperty("required", out var syncRequired) &&
             syncRequired.EnumerateArray().Any(r => r.GetString() == "historyClassification");
@@ -309,7 +308,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
             foreach (var methodProp in pathProp.Value.EnumerateObject())
             {
                 var method = methodProp.Name.ToLowerInvariant();
-                if (method is not ("get" or "post" or "put" or "delete" or "patch"))
+                if (method is not ("get" or "post" or "put" or "delete" or "patch" or "query"))
                 {
                     continue;
                 }
@@ -544,11 +543,9 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
 
         var regProps = registerDto.GetProperty("properties");
         Assert.True(regProps.TryGetProperty("username", out var regUserProp));
-        Assert.False(regUserProp.TryGetProperty("nullable", out var regUserNullable) && regUserNullable.GetBoolean(),
-            "RegisterDto.username must not be marked nullable");
+        Assert.False(IsNullableSchema(regUserProp), "RegisterDto.username must not be marked nullable");
         Assert.True(regProps.TryGetProperty("password", out var regPassProp));
-        Assert.False(regPassProp.TryGetProperty("nullable", out var regPassNullable) && regPassNullable.GetBoolean(),
-            "RegisterDto.password must not be marked nullable");
+        Assert.False(IsNullableSchema(regPassProp), "RegisterDto.password must not be marked nullable");
 
         // Non-nullable reference types in CreateProjectDto must be required and not nullable
         Assert.True(schemas.TryGetProperty("CreateProjectDto", out var projectDto));
@@ -559,33 +556,111 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
 
         var projProps = projectDto.GetProperty("properties");
         Assert.True(projProps.TryGetProperty("name", out var projNameProp));
-        Assert.False(projNameProp.TryGetProperty("nullable", out var projNameNullable) && projNameNullable.GetBoolean(),
-            "CreateProjectDto.name must not be marked nullable");
+        Assert.False(IsNullableSchema(projNameProp), "CreateProjectDto.name must not be marked nullable");
         Assert.True(projProps.TryGetProperty("repoUrl", out var projRepoProp));
-        Assert.False(projRepoProp.TryGetProperty("nullable", out var projRepoNullable) && projRepoNullable.GetBoolean(),
-            "CreateProjectDto.repoUrl must not be marked nullable");
+        Assert.False(IsNullableSchema(projRepoProp), "CreateProjectDto.repoUrl must not be marked nullable");
 
-        // Nullable reference types in AnalysisDto must be nullable: true and strictly absent from required
+        // Nullable reference types in AnalysisDto must allow null and be strictly absent from required
         Assert.True(schemas.TryGetProperty("AnalysisDto", out var analysisDto));
         var analysisProps = analysisDto.GetProperty("properties");
         Assert.True(analysisProps.TryGetProperty("errorMessage", out var errMsgProp));
-        Assert.True(errMsgProp.TryGetProperty("nullable", out var errMsgNullable));
-        Assert.True(errMsgNullable.GetBoolean(), "AnalysisDto.errorMessage must be marked as nullable: true");
+        Assert.True(IsNullableSchema(errMsgProp), "AnalysisDto.errorMessage must allow null");
 
         var isErrMsgRequired = analysisDto.TryGetProperty("required", out var analysisRequired) &&
             analysisRequired.EnumerateArray().Any(r => r.GetString() == "errorMessage");
         Assert.False(isErrMsgRequired, "AnalysisDto.errorMessage must not be in required properties");
 
-        // Nullable property in GitHubIntegrationStatusDto must be nullable: true and strictly absent from required
+        // Nullable property in GitHubIntegrationStatusDto must allow null and be strictly absent from required
         Assert.True(schemas.TryGetProperty("GitHubIntegrationStatusDto", out var ghStatusDto));
         var ghProps = ghStatusDto.GetProperty("properties");
         Assert.True(ghProps.TryGetProperty("gitHubUsername", out var ghUserProp));
-        Assert.True(ghUserProp.TryGetProperty("nullable", out var ghUserNullable));
-        Assert.True(ghUserNullable.GetBoolean(), "GitHubIntegrationStatusDto.gitHubUsername must be marked as nullable: true");
+        Assert.True(IsNullableSchema(ghUserProp), "GitHubIntegrationStatusDto.gitHubUsername must allow null");
 
         var isGhUserRequired = ghStatusDto.TryGetProperty("required", out var ghRequired) &&
             ghRequired.EnumerateArray().Any(r => r.GetString() == "gitHubUsername");
         Assert.False(isGhUserRequired, "GitHubIntegrationStatusDto.gitHubUsername must not be in required properties");
+    }
+
+    private static bool IsNullableSchema(JsonElement prop)
+    {
+        if (prop.TryGetProperty("nullable", out var nullableProp) && nullableProp.GetBoolean())
+        {
+            return true;
+        }
+
+        if (prop.TryGetProperty("type", out var typeProp) &&
+            typeProp.ValueKind == JsonValueKind.Array &&
+            typeProp.EnumerateArray().Any(t => t.GetString() == "null"))
+        {
+            return true;
+        }
+
+        if ((prop.TryGetProperty("anyOf", out var composite) || prop.TryGetProperty("oneOf", out composite)) &&
+            composite.ValueKind == JsonValueKind.Array &&
+            composite.EnumerateArray().Any(item =>
+                item.TryGetProperty("type", out var itemType) &&
+                itemType.GetString() == "null"))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool IsNullableEnumUnionSchema(JsonElement prop, string schemaName)
+    {
+        if (prop.TryGetProperty("allOf", out _))
+        {
+            return false;
+        }
+
+        foreach (var keyword in new[] { "anyOf", "oneOf" })
+        {
+            if (!prop.TryGetProperty(keyword, out var composite) ||
+                composite.ValueKind != JsonValueKind.Array)
+            {
+                continue;
+            }
+
+            var hasEnumRef = composite.EnumerateArray().Any(item =>
+                item.TryGetProperty("$ref", out var refProp) &&
+                refProp.GetString()?.Contains(schemaName, StringComparison.Ordinal) == true);
+
+            var hasNullBranch = composite.EnumerateArray().Any(item =>
+                item.TryGetProperty("type", out var itemType) &&
+                itemType.ValueKind == JsonValueKind.String &&
+                itemType.GetString() == "null");
+
+            if (hasEnumRef && hasNullBranch)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasSchemaRef(JsonElement prop, string schemaName)
+    {
+        if (prop.TryGetProperty("$ref", out var refProp) &&
+            refProp.GetString()?.Contains(schemaName, StringComparison.Ordinal) == true)
+        {
+            return true;
+        }
+
+        foreach (var keyword in new[] { "allOf", "anyOf", "oneOf" })
+        {
+            if (prop.TryGetProperty(keyword, out var arr) &&
+                arr.ValueKind == JsonValueKind.Array &&
+                arr.EnumerateArray().Any(item =>
+                    item.TryGetProperty("$ref", out var r) &&
+                    r.GetString()?.Contains(schemaName, StringComparison.Ordinal) == true))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     [Fact]

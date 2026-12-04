@@ -290,6 +290,7 @@ builder.Services.AddSwaggerGen(options =>
     options.OperationFilter<PaginationParametersOperationFilter>();
     options.SchemaFilter<ProblemDetailsSchemaFilter>();
     options.SchemaFilter<UpdateUserRoleDtoSchemaFilter>();
+    options.SchemaFilter<NullableEnumSchemaFilter>();
     options.DocumentFilter<ValidationProblemDetailsDocumentFilter>();
 });
 
@@ -308,7 +309,10 @@ var enableSwagger = app.Environment.IsDevelopment() ||
 
 if (enableSwagger)
 {
-    app.UseSwagger();
+    app.UseSwagger(options =>
+    {
+        options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_2;
+    });
     app.UseSwaggerUI();
 }
 
