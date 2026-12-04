@@ -3,6 +3,7 @@
 public class GitHubCommitResponse
 {
     public string Sha { get; set; } = null!;
+    public string? HtmlUrl { get; set; }
     public GitHubCommitDetails? Commit { get; set; }
     public List<GitHubCommitParentResponse>? Parents { get; set; }
 }

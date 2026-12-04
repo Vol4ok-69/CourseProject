@@ -7,11 +7,17 @@ public interface ICommitRepository
 {
     Task<Commit?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
+    Task<Commit?> GetByIdForProjectAsync(int projectId, int id, CancellationToken cancellationToken = default);
+
     Task<Commit?> GetByHashAsync(int projectId, string commitHash, CancellationToken cancellationToken = default);
 
     Task<Commit?> GetLatestByProjectIdAsync(int projectId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<Commit>> FindByHashPrefixAsync(int projectId, string hashPrefix, int maxResults = 2, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Commit>> FindByExactMessageAsync(int projectId, string message, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Commit>> FindByGitHubUrlAsync(int projectId, string normalizedGitHubUrl, CancellationToken cancellationToken = default);
 
     Task<(IReadOnlyList<Commit> Items, int TotalCount)> GetByProjectIdAsync(int projectId, int page, int pageSize, CancellationToken cancellationToken = default);
 

@@ -4,6 +4,10 @@ public interface IProjectRepository
 {
     Task<Project?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<Project>> FindByExactNameAsync(string name, int? ownerId = null, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Project>> FindByNormalizedRepoUrlAsync(string normalizedRepoUrl, int? ownerId = null, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<Project>> GetAllAsync(CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<Project>> GetByOwnerIdAsync(int ownerId, CancellationToken cancellationToken = default);

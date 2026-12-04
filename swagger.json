@@ -451,7 +451,7 @@
         }
       }
     },
-    "/api/projects/{projectId}/commits/{commitId}/analyses": {
+    "/api/projects/{projectSelector}/commits/{commitSelector}/analyses": {
       "post": {
         "tags": [
           "Analyses"
@@ -460,23 +460,19 @@
         "operationId": "Analyses_Create",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "projectSelector",
             "in": "path",
-            "description": "Идентификатор проекта.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           },
           {
-            "name": "commitId",
+            "name": "commitSelector",
             "in": "path",
-            "description": "Идентификатор коммита.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -487,6 +483,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AnalysisDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -541,23 +547,19 @@
         "operationId": "Analyses_GetByCommitId",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "projectSelector",
             "in": "path",
-            "description": "Идентификатор проекта.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           },
           {
-            "name": "commitId",
+            "name": "commitSelector",
             "in": "path",
-            "description": "Идентификатор коммита.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           },
           {
@@ -633,11 +635,21 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/api/projects/{projectId}/commits/{commitId}/analyses/{analysisId}": {
+    "/api/projects/{projectSelector}/commits/{commitSelector}/analyses/{analysisId}": {
       "get": {
         "tags": [
           "Analyses"
@@ -646,23 +658,19 @@
         "operationId": "Analyses_GetById",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "projectSelector",
             "in": "path",
-            "description": "Идентификатор проекта.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           },
           {
-            "name": "commitId",
+            "name": "commitSelector",
             "in": "path",
-            "description": "Идентификатор коммита.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           },
           {
@@ -683,6 +691,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AnalysisDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -709,6 +727,16 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1341,7 +1369,7 @@
         }
       }
     },
-    "/api/projects/{projectId}/commits": {
+    "/api/projects/{projectSelector}/commits": {
       "get": {
         "tags": [
           "Commits"
@@ -1350,13 +1378,11 @@
         "operationId": "Commits_GetByProjectId",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "projectSelector",
             "in": "path",
-            "description": "Идентификатор проекта.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           },
           {
@@ -1432,6 +1458,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       },
@@ -1443,13 +1479,11 @@
         "operationId": "Commits_Create",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "projectSelector",
             "in": "path",
-            "description": "Идентификатор проекта.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -1552,7 +1586,7 @@
         }
       }
     },
-    "/api/projects/{projectId}/commits/{id}": {
+    "/api/projects/{projectSelector}/commits/{commitSelector}": {
       "get": {
         "tags": [
           "Commits"
@@ -1561,23 +1595,19 @@
         "operationId": "Commits_GetById",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "projectSelector",
             "in": "path",
-            "description": "Идентификатор проекта.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           },
           {
-            "name": "id",
+            "name": "commitSelector",
             "in": "path",
-            "description": "Идентификатор коммита.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -1588,6 +1618,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CommitDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1621,11 +1661,21 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/api/projects/{projectId}/analyses": {
+    "/api/projects/{projectSelector}/analyses": {
       "get": {
         "tags": [
           "ProjectAnalyses"
@@ -1634,13 +1684,11 @@
         "operationId": "ProjectAnalyses_GetByProjectId",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "projectSelector",
             "in": "path",
-            "description": "Идентификатор проекта.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           },
           {
@@ -1716,6 +1764,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       },
@@ -1727,13 +1785,11 @@
         "operationId": "ProjectAnalyses_Create",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "projectSelector",
             "in": "path",
-            "description": "Идентификатор проекта.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -1836,7 +1892,7 @@
         }
       }
     },
-    "/api/projects/{projectId}/analyses/latest": {
+    "/api/projects/{projectSelector}/analyses/latest": {
       "get": {
         "tags": [
           "ProjectAnalyses"
@@ -1845,13 +1901,11 @@
         "operationId": "ProjectAnalyses_GetLatest",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "projectSelector",
             "in": "path",
-            "description": "Идентификатор проекта.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -1862,6 +1916,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AnalysisDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1895,11 +1959,21 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/api/projects/{projectId}/analyses/{analysisId}": {
+    "/api/projects/{projectSelector}/analyses/{analysisId}": {
       "get": {
         "tags": [
           "ProjectAnalyses"
@@ -1908,13 +1982,11 @@
         "operationId": "ProjectAnalyses_GetById",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "projectSelector",
             "in": "path",
-            "description": "Идентификатор проекта.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           },
           {
@@ -1939,6 +2011,16 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -1961,6 +2043,16 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2101,7 +2193,7 @@
         }
       }
     },
-    "/api/projects/{id}": {
+    "/api/projects/{projectSelector}": {
       "get": {
         "tags": [
           "Projects"
@@ -2110,13 +2202,11 @@
         "operationId": "Projects_GetById",
         "parameters": [
           {
-            "name": "id",
+            "name": "projectSelector",
             "in": "path",
-            "description": "Идентификатор проекта.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -2127,6 +2217,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProjectDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -2160,6 +2260,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       },
@@ -2171,13 +2281,11 @@
         "operationId": "Projects_Update",
         "parameters": [
           {
-            "name": "id",
+            "name": "projectSelector",
             "in": "path",
-            "description": "Идентификатор проекта.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -2287,19 +2395,27 @@
         "operationId": "Projects_Delete",
         "parameters": [
           {
-            "name": "id",
+            "name": "projectSelector",
             "in": "path",
-            "description": "Идентификатор проекта.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "401": {
             "description": "Unauthorized",
@@ -2323,6 +2439,16 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2390,7 +2516,7 @@
         }
       }
     },
-    "/api/projects/{projectId}/github/sync": {
+    "/api/projects/{projectSelector}/github/sync": {
       "post": {
         "tags": [
           "Projects"
@@ -2399,13 +2525,11 @@
         "operationId": "Projects_SyncGitHub",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "projectSelector",
             "in": "path",
-            "description": "Идентификатор проекта.",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           }
         ],
@@ -2836,22 +2960,14 @@
       },
       "CreateCommitDto": {
         "required": [
-          "commitDate",
-          "commitHash"
+          "commitUrl"
         ],
         "type": "object",
         "properties": {
-          "commitHash": {
-            "maxLength": 64,
-            "minLength": 7,
-            "pattern": "\\A[0-9a-fA-F]{7,64}\\z",
+          "commitUrl": {
+            "minLength": 1,
             "type": "string",
-            "description": "Хэш коммита в Git (SHA-1 или SHA-256)."
-          },
-          "commitDate": {
-            "type": "string",
-            "description": "Дата и время создания коммита в формате ISO 8601 с обязательным указанием часового пояса (например, 'Z' или '+00:00'). Значения без часового пояса (Unspecified) отклоняются.",
-            "format": "date-time"
+            "description": "Полный URL коммита в GitHub (https://github.com/{owner}/{repo}/commit/{sha})."
           }
         },
         "additionalProperties": false,

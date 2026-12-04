@@ -92,6 +92,12 @@ public static class ApiErrorCodes
     /// <summary>Указанный префикс хэша коммита соответствует нескольким коммитам проекта.</summary>
     public const string CommitHashAmbiguous = "COMMIT_HASH_AMBIGUOUS";
 
+    /// <summary>Указанный селектор проекта соответствует нескольким проектам.</summary>
+    public const string ProjectSelectorAmbiguous = "PROJECT_SELECTOR_AMBIGUOUS";
+
+    /// <summary>Указанный селектор коммита соответствует нескольким коммитам проекта.</summary>
+    public const string CommitSelectorAmbiguous = "COMMIT_SELECTOR_AMBIGUOUS";
+
     /// <summary>В проекте отсутствуют коммиты.</summary>
     public const string NoCommitsInProject = "NO_COMMITS_IN_PROJECT";
 

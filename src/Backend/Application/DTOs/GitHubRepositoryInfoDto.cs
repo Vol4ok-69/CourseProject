@@ -11,4 +11,5 @@ public record GitHubRepositoryInfoDto(
     string ApiHost,
     string RepositoryId,
     string DefaultBranch,
-    string DefaultBranchHeadSha);
+    string DefaultBranchHeadSha,
+    string? FullName = null);

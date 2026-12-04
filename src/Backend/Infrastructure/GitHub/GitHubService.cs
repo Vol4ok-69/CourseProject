@@ -4,6 +4,7 @@ using Application.Interfaces;
 using Infrastructure.GitHub.Models;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -12,6 +13,79 @@ namespace Infrastructure.GitHub;
 
 public class GitHubService(HttpClient httpClient) : IGitHubService
 {
+    public async Task<GitHubCommitInfo?> GetCommitAsync(
+        string repositoryUrl,
+        string sha,
+        string personalAccessToken,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(personalAccessToken))
+            throw new ArgumentException("Не указан персональный токен доступа GitHub (PAT).", nameof(personalAccessToken));
+
+        var repository = GitHubRepositoryReference.Parse(repositoryUrl);
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"repos/{repository.Owner}/{repository.Name}/commits/{sha}");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", personalAccessToken);
+
+        HttpResponseMessage response;
+        try
+        {
+            response = await httpClient.SendAsync(request, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            throw new GitHubIntegrationException(
+                GitHubErrorKind.ServiceUnavailable,
+                "Сервис GitHub недоступен или превышено время ожидания ответа.",
+                ex);
+        }
+
+        var apiHost = httpClient.BaseAddress?.Host ?? "api.github.com";
+        using (response)
+        {
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                return null;
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var kind = response.StatusCode switch
+                {
+                    System.Net.HttpStatusCode.Unauthorized => GitHubErrorKind.TokenExpired,
+                    System.Net.HttpStatusCode.Forbidden => GitHubErrorKind.AccessDenied,
+                    System.Net.HttpStatusCode.TooManyRequests => GitHubErrorKind.RateLimited,
+                    _ => GitHubErrorKind.ServiceUnavailable
+                };
+
+                throw new GitHubIntegrationException(
+                    kind,
+                    $"GitHub API вернул статус {(int)response.StatusCode} при проверке коммита.");
+            }
+
+            var commit = await response.Content.ReadFromJsonAsync<GitHubCommitResponse>(cancellationToken: cancellationToken);
+            if (commit is null || string.IsNullOrWhiteSpace(commit.Sha))
+            {
+                return null;
+            }
+
+            var parents = commit.Parents?
+                .Select(p => p.Sha.ToLowerInvariant())
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .ToArray() ?? Array.Empty<string>();
+
+            return new GitHubCommitInfo(
+                commit.Sha.ToLowerInvariant(),
+                commit.Commit?.Author?.Date,
+                parents,
+                commit.Commit?.Message,
+                commit.HtmlUrl);
+        }
+    }
+
     public async Task<GitHubRepositoryInfoDto> GetRepositoryInfoAsync(
         string repositoryUrl,
         string personalAccessToken,
@@ -45,6 +119,7 @@ public class GitHubService(HttpClient httpClient) : IGitHubService
 
         string defaultBranch;
         string repositoryId;
+        string? fullName;
         var apiHost = httpClient.BaseAddress?.Host ?? "api.github.com";
 
         using (repoResponse)
@@ -60,6 +135,9 @@ public class GitHubService(HttpClient httpClient) : IGitHubService
                 using var doc = JsonDocument.Parse(json);
                 var root = doc.RootElement;
                 repositoryId = root.GetProperty("id").GetInt64().ToString();
+                fullName = root.TryGetProperty("full_name", out var fullNameProp)
+                    ? fullNameProp.GetString()
+                    : null;
                 defaultBranch = root.TryGetProperty("default_branch", out var branchProp)
                     ? branchProp.GetString() ?? "main"
                     : "main";
@@ -121,7 +199,14 @@ public class GitHubService(HttpClient httpClient) : IGitHubService
             }
         }
 
-        return new GitHubRepositoryInfoDto(apiHost, repositoryId, defaultBranch, headSha);
+        if (string.IsNullOrWhiteSpace(fullName))
+        {
+            throw new GitHubIntegrationException(
+                GitHubErrorKind.ServiceUnavailable,
+                "GitHub API не вернул каноническое имя репозитория (full_name).");
+        }
+
+        return new GitHubRepositoryInfoDto(apiHost, repositoryId, defaultBranch, headSha, fullName);
     }
 
     public async IAsyncEnumerable<IReadOnlyList<GitHubCommitInfo>> GetCommitPagesAsync(

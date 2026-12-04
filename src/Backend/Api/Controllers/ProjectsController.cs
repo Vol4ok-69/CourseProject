@@ -62,12 +62,14 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
     /// <param name="id">Идентификатор проекта.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Данные проекта.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{projectSelector}")]
     [ProducesResponseType(typeof(ProjectDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ProjectDto>> GetById(int id, CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<ProjectDto>> GetById(string projectSelector, CancellationToken cancellationToken)
     {
         var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -76,19 +78,14 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
             return Unauthorized();
         }
 
-        var project = await projectService.GetByIdAsync(id, cancellationToken);
-
-        if (project is null)
-        {
-            return NotFound();
-        }
-
         var isAdmin = User.IsInRole("Admin");
-
-        if (project.OwnerId != userId && !isAdmin)
+        var resolution = await projectService.ResolveProjectAsync(projectSelector, userId, isAdmin, cancellationToken);
+        if (!resolution.IsSuccess)
         {
-            return Forbid();
+            return ApiProblemDetails.FromResolution(this, resolution);
         }
+
+        var project = resolution.Value!;
 
         var projectDto = new ProjectDto
         {
@@ -175,7 +172,7 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
                 OwnerId = project.OwnerId
             };
 
-            return CreatedAtAction(nameof(GetById), new { id = project.Id }, projectDto);
+            return CreatedAtAction(nameof(GetById), new { projectSelector = project.Id }, projectDto);
         }
         catch (InvalidOperationException exception)
         {
@@ -204,14 +201,14 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
     /// <param name="dto">Новые данные проекта.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Обновленный проект.</returns>
-    [HttpPut("{id:int}")]
+    [HttpPut("{projectSelector}")]
     [ProducesResponseType(typeof(ProjectDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<ProjectDto>> Update(int id, UpdateProjectDto dto, CancellationToken cancellationToken)
+    public async Task<ActionResult<ProjectDto>> Update(string projectSelector, UpdateProjectDto dto, CancellationToken cancellationToken)
     {
         var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -220,23 +217,18 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
             return Unauthorized();
         }
 
-        var project = await projectService.GetByIdAsync(id, cancellationToken);
-
-        if (project is null)
-        {
-            return NotFound();
-        }
-
         var isAdmin = User.IsInRole("Admin");
-
-        if (project.OwnerId != userId && !isAdmin)
+        var resolution = await projectService.ResolveProjectAsync(projectSelector, userId, isAdmin, cancellationToken);
+        if (!resolution.IsSuccess)
         {
-            return Forbid();
+            return ApiProblemDetails.FromResolution(this, resolution);
         }
+
+        var project = resolution.Value!;
 
         try
         {
-            var updatedProject = await projectService.UpdateAsync(id, dto, cancellationToken);
+            var updatedProject = await projectService.UpdateAsync(project.Id, dto, cancellationToken);
 
             if (updatedProject is null)
             {
@@ -278,12 +270,14 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
     /// </summary>
     /// <param name="id">Идентификатор проекта.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{projectSelector}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Delete(string projectSelector, CancellationToken cancellationToken)
     {
         var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -292,21 +286,16 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
             return Unauthorized();
         }
 
-        var project = await projectService.GetByIdAsync(id, cancellationToken);
-
-        if (project is null)
-        {
-            return NotFound();
-        }
-
         var isAdmin = User.IsInRole("Admin");
-
-        if (project.OwnerId != userId && !isAdmin)
+        var resolution = await projectService.ResolveProjectAsync(projectSelector, userId, isAdmin, cancellationToken);
+        if (!resolution.IsSuccess)
         {
-            return Forbid();
+            return ApiProblemDetails.FromResolution(this, resolution);
         }
 
-        var deleted = await projectService.DeleteAsync(id, cancellationToken);
+        var project = resolution.Value!;
+
+        var deleted = await projectService.DeleteAsync(project.Id, cancellationToken);
 
         if (!deleted)
         {
@@ -322,7 +311,7 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
     /// <param name="projectId">Идентификатор проекта.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Результат синхронизации.</returns>
-    [HttpPost("{projectId:int}/github/sync")]
+    [HttpPost("{projectSelector}/github/sync")]
     [ProducesResponseType(typeof(GitHubSyncResultDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
@@ -330,7 +319,7 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status502BadGateway)]
-    public async Task<ActionResult<GitHubSyncResultDto>> SyncGitHub(int projectId, CancellationToken cancellationToken)
+    public async Task<ActionResult<GitHubSyncResultDto>> SyncGitHub(string projectSelector, CancellationToken cancellationToken)
     {
         var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -339,23 +328,18 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
             return Unauthorized();
         }
 
-        var project = await projectService.GetByIdAsync(projectId, cancellationToken);
-
-        if (project is null)
-        {
-            return NotFound();
-        }
-
         var isAdmin = User.IsInRole("Admin");
-
-        if (project.OwnerId != userId && !isAdmin)
+        var resolution = await projectService.ResolveProjectAsync(projectSelector, userId, isAdmin, cancellationToken);
+        if (!resolution.IsSuccess)
         {
-            return Forbid();
+            return ApiProblemDetails.FromResolution(this, resolution);
         }
+
+        var project = resolution.Value!;
 
         try
         {
-            var result = await gitHubSyncService.SyncAsync(projectId, cancellationToken);
+            var result = await gitHubSyncService.SyncAsync(project.Id, cancellationToken);
 
             if (result is null)
             {

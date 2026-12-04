@@ -1,3 +1,4 @@
+using Application.Common;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
@@ -9,6 +10,11 @@ namespace Api.Common;
 /// </summary>
 public static class ApiProblemDetails
 {
+    public static ActionResult FromResolution<T>(ControllerBase controller, SelectorResolutionResult<T> resolution)
+    {
+        return Create(controller, resolution.StatusCode, resolution.Title, resolution.Detail, resolution.ErrorCode);
+    }
+
     /// <summary>
     /// Создает результат ObjectResult, содержащий объект ProblemDetails со всеми обязательными полями RFC 9457.
     /// </summary>

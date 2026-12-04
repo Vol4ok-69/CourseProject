@@ -14,6 +14,48 @@ public class ProjectRepository(AppDbContext context) : IProjectRepository
             .FirstOrDefaultAsync(project => project.Id == id, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Project>> FindByExactNameAsync(string name, int? ownerId = null, CancellationToken cancellationToken = default)
+    {
+        var query = context.Projects
+            .AsNoTracking()
+            .Include(project => project.Owner)
+            .Where(project => project.Name == name);
+
+        if (ownerId.HasValue)
+        {
+            query = query.Where(project => project.OwnerId == ownerId.Value);
+        }
+
+        return await query
+            .Take(2)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Project>> FindByNormalizedRepoUrlAsync(string normalizedRepoUrl, int? ownerId = null, CancellationToken cancellationToken = default)
+    {
+        var withSlash = normalizedRepoUrl + "/";
+        var withGit = normalizedRepoUrl + ".git";
+        var withGitSlash = normalizedRepoUrl + ".git/";
+
+        var query = context.Projects
+            .AsNoTracking()
+            .Include(project => project.Owner)
+            .Where(project => project.RepoUrl != null &&
+                              (project.RepoUrl.ToLower() == normalizedRepoUrl ||
+                               project.RepoUrl.ToLower() == withSlash ||
+                               project.RepoUrl.ToLower() == withGit ||
+                               project.RepoUrl.ToLower() == withGitSlash));
+
+        if (ownerId.HasValue)
+        {
+            query = query.Where(project => project.OwnerId == ownerId.Value);
+        }
+
+        return await query
+            .Take(2)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<Project>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await context.Projects

@@ -1,4 +1,4 @@
-﻿using Api.Common;
+using Api.Common;
 using Application.DTOs;
 using Application.Exceptions;
 using Application.Services;
@@ -17,7 +17,7 @@ namespace Api.Controllers;
 /// <param name="projectService">Сервис работы с проектами.</param>
 [Authorize]
 [ApiController]
-[Route("api/projects/{projectId:int}/analyses")]
+[Route("api/projects/{projectSelector}/analyses")]
 [Produces("application/json")]
 public class ProjectAnalysesController(
     AnalysisService analysisService,
@@ -38,8 +38,9 @@ public class ProjectAnalysesController(
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<PagedResultDto<AnalysisSummaryDto>>> GetByProjectId(
-        int projectId,
+        string projectSelector,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
@@ -48,13 +49,12 @@ public class ProjectAnalysesController(
         if (userIdClaim is null || !int.TryParse(userIdClaim, out var userId))
             return Unauthorized();
 
-        var project = await projectService.GetByIdAsync(projectId, cancellationToken);
-        if (project is null)
-            return NotFound();
-
         var isAdmin = User.IsInRole("Admin");
-        if (project.OwnerId != userId && !isAdmin)
-            return Forbid();
+        var projectResolution = await projectService.ResolveProjectAsync(projectSelector, userId, isAdmin, cancellationToken);
+        if (!projectResolution.IsSuccess)
+            return ApiProblemDetails.FromResolution(this, projectResolution);
+
+        var projectId = projectResolution.Value!.Id;
 
         if (page < 1)
             return ApiProblemDetails.Create(this, StatusCodes.Status400BadRequest, "Ошибка валидации", "Номер страницы (page) должен быть больше или равен 1.", ApiErrorCodes.ValidationFailed);
@@ -89,24 +89,25 @@ public class ProjectAnalysesController(
     /// <returns>Полные сведения об анализе.</returns>
     [HttpGet("latest")]
     [ProducesResponseType(typeof(AnalysisDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<AnalysisDto>> GetLatest(
-        int projectId,
+        string projectSelector,
         CancellationToken cancellationToken = default)
     {
         var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userIdClaim is null || !int.TryParse(userIdClaim, out var userId))
             return Unauthorized();
 
-        var project = await projectService.GetByIdAsync(projectId, cancellationToken);
-        if (project is null)
-            return NotFound();
-
         var isAdmin = User.IsInRole("Admin");
-        if (project.OwnerId != userId && !isAdmin)
-            return Forbid();
+        var projectResolution = await projectService.ResolveProjectAsync(projectSelector, userId, isAdmin, cancellationToken);
+        if (!projectResolution.IsSuccess)
+            return ApiProblemDetails.FromResolution(this, projectResolution);
+
+        var projectId = projectResolution.Value!.Id;
 
         var analysis = await analysisService.GetLatestByProjectIdAsync(projectId, cancellationToken);
         if (analysis is null)
@@ -124,11 +125,13 @@ public class ProjectAnalysesController(
     /// <returns>Полные сведения об анализе.</returns>
     [HttpGet("{analysisId:int}")]
     [ProducesResponseType(typeof(AnalysisDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<AnalysisDto>> GetById(
-        int projectId,
+        string projectSelector,
         int analysisId,
         CancellationToken cancellationToken = default)
     {
@@ -136,13 +139,12 @@ public class ProjectAnalysesController(
         if (userIdClaim is null || !int.TryParse(userIdClaim, out var userId))
             return Unauthorized();
 
-        var project = await projectService.GetByIdAsync(projectId, cancellationToken);
-        if (project is null)
-            return NotFound();
-
         var isAdmin = User.IsInRole("Admin");
-        if (project.OwnerId != userId && !isAdmin)
-            return Forbid();
+        var projectResolution = await projectService.ResolveProjectAsync(projectSelector, userId, isAdmin, cancellationToken);
+        if (!projectResolution.IsSuccess)
+            return ApiProblemDetails.FromResolution(this, projectResolution);
+
+        var projectId = projectResolution.Value!.Id;
 
         var analysis = await analysisService.GetByIdForProjectAsync(analysisId, projectId, cancellationToken);
         if (analysis is null)
@@ -166,7 +168,7 @@ public class ProjectAnalysesController(
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<AnalysisDto>> Create(
-        int projectId,
+        string projectSelector,
         CreateProjectAnalysisDto dto,
         CancellationToken cancellationToken = default)
     {
@@ -174,38 +176,26 @@ public class ProjectAnalysesController(
         if (userIdClaim is null || !int.TryParse(userIdClaim, out var userId))
             return Unauthorized();
 
-        var project = await projectService.GetByIdAsync(projectId, cancellationToken);
-        if (project is null)
-            return NotFound();
-
         var isAdmin = User.IsInRole("Admin");
-        if (project.OwnerId != userId && !isAdmin)
-            return Forbid();
+        var projectResolution = await projectService.ResolveProjectAsync(projectSelector, userId, isAdmin, cancellationToken);
+        if (!projectResolution.IsSuccess)
+            return ApiProblemDetails.FromResolution(this, projectResolution);
+
+        var projectId = projectResolution.Value!.Id;
 
         Commit? commit = null;
 
-        if (dto.CommitId.HasValue)
+        if (dto.CommitId.HasValue || !string.IsNullOrWhiteSpace(dto.CommitHash))
         {
-            commit = await commitService.GetByIdAsync(dto.CommitId.Value, cancellationToken);
-            if (commit is null || commit.ProjectId != projectId)
-                return NotFound();
-        }
-        else if (!string.IsNullOrWhiteSpace(dto.CommitHash))
-        {
-            var normalizedHash = dto.CommitHash.Trim().ToLowerInvariant();
-            commit = await commitService.GetByHashAsync(projectId, normalizedHash, cancellationToken);
+            var commitSelector = dto.CommitId.HasValue
+                ? dto.CommitId.Value.ToString()
+                : dto.CommitHash!;
 
-            if (commit is null)
-            {
-                var candidates = await commitService.FindByHashPrefixAsync(projectId, normalizedHash, 2, cancellationToken);
-                if (candidates.Count == 0)
-                    return NotFound();
+            var commitResolution = await commitService.ResolveCommitAsync(projectId, commitSelector, cancellationToken);
+            if (!commitResolution.IsSuccess)
+                return ApiProblemDetails.FromResolution(this, commitResolution);
 
-                if (candidates.Count > 1)
-                    return ApiProblemDetails.Create(this, StatusCodes.Status409Conflict, "Конфликт данных", "Указанный префикс хэша коммита соответствует нескольким коммитам проекта.", ApiErrorCodes.CommitHashAmbiguous);
-
-                commit = candidates[0];
-            }
+            commit = commitResolution.Value!;
         }
         else
         {
@@ -214,13 +204,10 @@ public class ProjectAnalysesController(
                 return ApiProblemDetails.Create(this, StatusCodes.Status404NotFound, "Ресурс не найден", "В проекте отсутствуют коммиты.", ApiErrorCodes.NoCommitsInProject);
         }
 
-        if (commit is null)
-            return NotFound();
-
         try
         {
             var analysis = await analysisService.EnqueueAsync(commit.Id, cancellationToken);
-            return AcceptedAtAction(nameof(GetById), new { projectId, analysisId = analysis.Id }, MapToDto(analysis));
+            return AcceptedAtAction(nameof(GetById), new { projectSelector = projectId, analysisId = analysis.Id }, MapToDto(analysis));
         }
         catch (AnalysisAlreadyQueuedException exception)
         {

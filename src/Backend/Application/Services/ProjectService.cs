@@ -1,3 +1,5 @@
+using System.Globalization;
+using Application.Common;
 using Application.DTOs;
 using Application.Interfaces.Repositories;
 using Domain.Entities;
@@ -78,5 +80,125 @@ public class ProjectService(IProjectRepository projectRepository)
         await projectRepository.DeleteAsync(project, cancellationToken);
 
         return true;
+    }
+
+    public async Task<SelectorResolutionResult<Project>> ResolveProjectAsync(
+        string projectSelector,
+        int currentUserId,
+        bool isAdmin,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(projectSelector))
+        {
+            return SelectorResolutionResult<Project>.Failure(
+                400,
+                "Ошибка валидации",
+                "Селектор проекта не может быть пустым.",
+                "VALIDATION_FAILED");
+        }
+
+        var trimmed = projectSelector.Trim();
+
+        if (trimmed.StartsWith(SelectorHelper.UrlPrefix, StringComparison.Ordinal))
+        {
+            if (!SelectorHelper.TryDecodeUrlSelector(trimmed, out var decodedUrl, out var decodeError))
+            {
+                return SelectorResolutionResult<Project>.Failure(
+                    400,
+                    "Ошибка валидации",
+                    decodeError ?? "Некорректный Base64Url-селектор URL.",
+                    "VALIDATION_FAILED");
+            }
+
+            if (!SelectorHelper.TryNormalizeGitHubRepoUrl(decodedUrl, out var normalizedUrl))
+            {
+                return SelectorResolutionResult<Project>.Failure(
+                    400,
+                    "Ошибка валидации",
+                    "Некорректный URL репозитория GitHub.",
+                    "INVALID_REPO_URL");
+            }
+
+            var scopedOwnerId = isAdmin ? (int?)null : currentUserId;
+            var byUrl = await projectRepository.FindByNormalizedRepoUrlAsync(normalizedUrl, scopedOwnerId, cancellationToken);
+            return ValidateProjectMatch(byUrl, currentUserId, isAdmin);
+        }
+
+        if (int.TryParse(trimmed, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0)
+        {
+            var byId = await projectRepository.GetByIdAsync(id, cancellationToken);
+            if (byId is null)
+            {
+                return SelectorResolutionResult<Project>.Failure(
+                    404,
+                    "Ресурс не найден",
+                    "Проект не найден.",
+                    "PROJECT_NOT_FOUND");
+            }
+
+            return AuthorizeProject(byId, currentUserId, isAdmin);
+        }
+
+        var ownerScope = isAdmin ? (int?)null : currentUserId;
+        var byName = await projectRepository.FindByExactNameAsync(trimmed, ownerScope, cancellationToken);
+        if (byName.Count > 0)
+        {
+            return ValidateProjectMatch(byName, currentUserId, isAdmin);
+        }
+
+        if (SelectorHelper.TryNormalizeGitHubRepoUrl(trimmed, out var directNormalizedUrl))
+        {
+            var byDirectUrl = await projectRepository.FindByNormalizedRepoUrlAsync(directNormalizedUrl, ownerScope, cancellationToken);
+            return ValidateProjectMatch(byDirectUrl, currentUserId, isAdmin);
+        }
+
+        return SelectorResolutionResult<Project>.Failure(
+            404,
+            "Ресурс не найден",
+            "Проект не найден.",
+            "PROJECT_NOT_FOUND");
+    }
+
+    private static SelectorResolutionResult<Project> ValidateProjectMatch(
+        IReadOnlyList<Project> matches,
+        int currentUserId,
+        bool isAdmin)
+    {
+        if (matches.Count == 0)
+        {
+            return SelectorResolutionResult<Project>.Failure(
+                404,
+                "Ресурс не найден",
+                "Проект не найден.",
+                "PROJECT_NOT_FOUND");
+        }
+
+        if (matches.Count > 1)
+        {
+            return SelectorResolutionResult<Project>.Failure(
+                409,
+                "Конфликт данных",
+                "Указанный селектор проекта соответствует нескольким проектам.",
+                "PROJECT_SELECTOR_AMBIGUOUS");
+        }
+
+        return AuthorizeProject(matches[0], currentUserId, isAdmin);
+    }
+
+    private static SelectorResolutionResult<Project> AuthorizeProject(
+        Project project,
+        int currentUserId,
+        bool isAdmin)
+    {
+        if (!isAdmin && project.OwnerId != currentUserId)
+        {
+            return SelectorResolutionResult<Project>.Failure(
+                403,
+                "Доступ запрещён",
+                "Доступ к проекту запрещён.",
+                "FORBIDDEN");
+        }
+
+        return SelectorResolutionResult<Project>.Success(project);
     }
 }

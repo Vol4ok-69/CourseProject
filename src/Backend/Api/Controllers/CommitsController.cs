@@ -1,5 +1,6 @@
 using Api.Common;
 using Application.DTOs;
+using Application.Exceptions;
 using Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,7 +14,7 @@ namespace Api.Controllers;
 /// </summary>
 [Authorize]
 [ApiController]
-[Route("api/projects/{projectId:int}/commits")]
+[Route("api/projects/{projectSelector}/commits")]
 [Produces("application/json")]
 public class CommitsController(CommitService commitService, ProjectService projectService) : ControllerBase
 {
@@ -31,8 +32,9 @@ public class CommitsController(CommitService commitService, ProjectService proje
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<PagedResultDto<CommitDto>>> GetByProjectId(
-        int projectId,
+        string projectSelector,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
@@ -44,19 +46,14 @@ public class CommitsController(CommitService commitService, ProjectService proje
             return Unauthorized();
         }
 
-        var project = await projectService.GetByIdAsync(projectId, cancellationToken);
-
-        if (project is null)
-        {
-            return NotFound();
-        }
-
         var isAdmin = User.IsInRole("Admin");
-
-        if (project.OwnerId != userId && !isAdmin)
+        var projectResolution = await projectService.ResolveProjectAsync(projectSelector, userId, isAdmin, cancellationToken);
+        if (!projectResolution.IsSuccess)
         {
-            return Forbid();
+            return ApiProblemDetails.FromResolution(this, projectResolution);
         }
+
+        var projectId = projectResolution.Value!.Id;
 
         if (page < 1)
         {
@@ -104,14 +101,16 @@ public class CommitsController(CommitService commitService, ProjectService proje
     /// <param name="id">Идентификатор коммита.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Конкретный коммит проекта.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{commitSelector}")]
     [ProducesResponseType(typeof(CommitDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<CommitDto>> GetById(
-        int projectId,
-        int id,
+        string projectSelector,
+        string commitSelector,
         CancellationToken cancellationToken)
     {
         var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -121,26 +120,20 @@ public class CommitsController(CommitService commitService, ProjectService proje
             return Unauthorized();
         }
 
-        var project = await projectService.GetByIdAsync(projectId, cancellationToken);
-
-        if (project is null)
-        {
-            return NotFound();
-        }
-
         var isAdmin = User.IsInRole("Admin");
-
-        if (project.OwnerId != userId && !isAdmin)
+        var projectResolution = await projectService.ResolveProjectAsync(projectSelector, userId, isAdmin, cancellationToken);
+        if (!projectResolution.IsSuccess)
         {
-            return Forbid();
+            return ApiProblemDetails.FromResolution(this, projectResolution);
         }
 
-        var commit = await commitService.GetByIdAsync(id, cancellationToken);
-
-        if (commit is null || commit.ProjectId != projectId)
+        var commitResolution = await commitService.ResolveCommitAsync(projectResolution.Value!.Id, commitSelector, cancellationToken);
+        if (!commitResolution.IsSuccess)
         {
-            return NotFound();
+            return ApiProblemDetails.FromResolution(this, commitResolution);
         }
+
+        var commit = commitResolution.Value!;
 
         var commitDto = new CommitDto
         {
@@ -170,7 +163,7 @@ public class CommitsController(CommitService commitService, ProjectService proje
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<CommitDto>> Create(
-        int projectId,
+        string projectSelector,
         CreateCommitDto dto,
         CancellationToken cancellationToken)
     {
@@ -181,19 +174,14 @@ public class CommitsController(CommitService commitService, ProjectService proje
             return Unauthorized();
         }
 
-        var project = await projectService.GetByIdAsync(projectId, cancellationToken);
-
-        if (project is null)
-        {
-            return NotFound();
-        }
-
         var isAdmin = User.IsInRole("Admin");
-
-        if (project.OwnerId != userId && !isAdmin)
+        var projectResolution = await projectService.ResolveProjectAsync(projectSelector, userId, isAdmin, cancellationToken);
+        if (!projectResolution.IsSuccess)
         {
-            return Forbid();
+            return ApiProblemDetails.FromResolution(this, projectResolution);
         }
+
+        var projectId = projectResolution.Value!.Id;
 
         try
         {
@@ -219,10 +207,32 @@ public class CommitsController(CommitService commitService, ProjectService proje
 
             return CreatedAtAction(
                 nameof(GetById),
-                new { projectId, id = commit.Id },
+                new { projectSelector = projectId, commitSelector = commit.Id },
                 commitDto);
         }
-        catch (InvalidOperationException exception)
+        catch (ArgumentException exception)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Ошибка валидации входных данных",
+                exception.Message,
+                ApiErrorCodes.ValidationFailed);
+        }
+        catch (GitHubIntegrationException exception)
+        {
+            return exception.Kind switch
+            {
+                GitHubErrorKind.TokenRequired => ApiProblemDetails.Create(this, StatusCodes.Status400BadRequest, "Ошибка интеграции GitHub", exception.Message, ApiErrorCodes.GitHubTokenRequired),
+                GitHubErrorKind.TokenExpired => ApiProblemDetails.Create(this, StatusCodes.Status401Unauthorized, "Ошибка интеграции GitHub", exception.Message, ApiErrorCodes.GitHubTokenExpired),
+                GitHubErrorKind.InvalidRepoUrl => ApiProblemDetails.Create(this, StatusCodes.Status400BadRequest, "Ошибка интеграции GitHub", exception.Message, ApiErrorCodes.InvalidRepoUrl),
+                GitHubErrorKind.RepoNotFound => ApiProblemDetails.Create(this, StatusCodes.Status404NotFound, "Ресурс не найден", exception.Message, ApiErrorCodes.GitHubRepoNotFound),
+                GitHubErrorKind.RateLimited => ApiProblemDetails.Create(this, StatusCodes.Status429TooManyRequests, "Превышен лимит запросов", exception.Message, ApiErrorCodes.GitHubRateLimited),
+                GitHubErrorKind.AccessDenied => ApiProblemDetails.Create(this, StatusCodes.Status403Forbidden, "Доступ запрещён", exception.Message, ApiErrorCodes.GitHubAccessDenied),
+                _ => ApiProblemDetails.Create(this, StatusCodes.Status502BadGateway, "Ошибка внешнего сервиса", exception.Message, ApiErrorCodes.GitHubServiceUnavailable)
+            };
+        }
+        catch (CommitAlreadyExistsException exception)
         {
             return ApiProblemDetails.Create(
                 this,

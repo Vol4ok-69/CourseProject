@@ -16,6 +16,13 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
             .FirstOrDefaultAsync(commit => commit.Id == id, cancellationToken);
     }
 
+    public async Task<Commit?> GetByIdForProjectAsync(int projectId, int id, CancellationToken cancellationToken = default)
+    {
+        return await context.Commits
+            .AsNoTracking()
+            .FirstOrDefaultAsync(commit => commit.ProjectId == projectId && commit.Id == id, cancellationToken);
+    }
+
     public async Task<Commit?> GetByHashAsync(int projectId, string commitHash, CancellationToken cancellationToken = default)
     {
         return await context.Commits
@@ -45,6 +52,24 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
             .OrderByDescending(commit => commit.CommitDate)
             .ThenByDescending(commit => commit.Id)
             .Take(maxResults)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Commit>> FindByExactMessageAsync(int projectId, string message, CancellationToken cancellationToken = default)
+    {
+        return await context.Commits
+            .AsNoTracking()
+            .Where(commit => commit.ProjectId == projectId && commit.Message == message)
+            .Take(2)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Commit>> FindByGitHubUrlAsync(int projectId, string normalizedGitHubUrl, CancellationToken cancellationToken = default)
+    {
+        return await context.Commits
+            .AsNoTracking()
+            .Where(commit => commit.ProjectId == projectId && commit.GitHubUrl.ToLower() == normalizedGitHubUrl)
+            .Take(2)
             .ToListAsync(cancellationToken);
     }
 
@@ -89,8 +114,15 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
         {
             throw new InvalidOperationException("Commit.GitHubUrl is required.");
         }
-        await context.Commits.AddAsync(commit, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await context.Commits.AddAsync(commit, cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (IsCommitUniqueConstraintViolation(exception))
+        {
+            throw new CommitAlreadyExistsException("Коммит с таким хэшем уже существует в проекте.", exception);
+        }
     }
 
     public async Task<IReadOnlySet<string>> GetExistingHashesAsync(
@@ -521,9 +553,7 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
         if (exception.InnerException is Npgsql.PostgresException postgresException)
         {
             return postgresException.SqlState == "23505" &&
-                   (string.IsNullOrEmpty(postgresException.ConstraintName) ||
-                    postgresException.ConstraintName.Contains("Commits", StringComparison.OrdinalIgnoreCase) ||
-                    postgresException.ConstraintName.Contains("CommitHash", StringComparison.OrdinalIgnoreCase));
+                   string.Equals(postgresException.ConstraintName, "IX_Commits_ProjectId_CommitHash", StringComparison.Ordinal);
         }
 
         var inner = exception.InnerException;
@@ -531,8 +561,8 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
         {
             var message = inner.Message;
             return message.Contains("UNIQUE constraint failed", StringComparison.OrdinalIgnoreCase) &&
-                   (message.Contains("Commits", StringComparison.OrdinalIgnoreCase) ||
-                    message.Contains("CommitHash", StringComparison.OrdinalIgnoreCase));
+                   message.Contains("Commits.ProjectId", StringComparison.OrdinalIgnoreCase) &&
+                   message.Contains("Commits.CommitHash", StringComparison.OrdinalIgnoreCase);
         }
 
         return false;
