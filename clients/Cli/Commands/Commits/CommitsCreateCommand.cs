@@ -38,9 +38,9 @@ public sealed partial class CommitsCreateCommand : AsyncCommand<CommitsCreateCom
         CommitsCreateCommandSettings settings,
         CancellationToken cancellationToken)
     {
-        if (settings.ProjectId <= 0)
+        if (!SelectorPath.IsValid(settings.ProjectId))
         {
-            Console.Error.WriteLine("Project ID must be a positive integer.");
+            Console.Error.WriteLine("Project selector must not be empty and must be a positive ID when numeric.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -70,7 +70,7 @@ public sealed partial class CommitsCreateCommand : AsyncCommand<CommitsCreateCom
             }
 
             using var scope = clientResult.Scope!;
-            var requestUri = new Uri(scope.BaseUri, $"api/projects/{settings.ProjectId}/commits").AbsoluteUri;
+            var requestUri = new Uri(scope.BaseUri, $"api/projects/{SelectorPath.Encode(settings.ProjectId)}/commits").AbsoluteUri;
             var payload = new CreateCommitDto
             {
                 CommitUrl = commitUrl

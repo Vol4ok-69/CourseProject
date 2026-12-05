@@ -105,7 +105,7 @@ app.Configure(config =>
             .WithDescription("Lists projects accessible to the current user.");
 
         branch.AddCommand<ProjectsGetCommand>("get")
-            .WithDescription("Displays details of a project by ID.");
+            .WithDescription("Displays details of a project by ID, exact name, or GitHub repository URL.");
 
         branch.AddCommand<ProjectsCreateCommand>("create")
             .WithDescription("Creates a new project.");
@@ -114,7 +114,7 @@ app.Configure(config =>
             .WithDescription("Updates an existing project.");
 
         branch.AddCommand<ProjectsDeleteCommand>("delete")
-            .WithDescription("Deletes a project by ID.");
+            .WithDescription("Deletes a project by ID, exact name, or GitHub repository URL.");
 
         branch.AddCommand<ProjectsSyncCommand>("sync")
             .WithDescription("Synchronizes project commit history with GitHub using the backend-stored PAT.");
@@ -128,7 +128,7 @@ app.Configure(config =>
             .WithDescription("Lists commits for a project.");
 
         branch.AddCommand<CommitsGetCommand>("get")
-            .WithDescription("Displays details of a commit by project ID and commit ID.");
+            .WithDescription("Displays details of a commit by project and commit selectors.");
 
         branch.AddCommand<CommitsCreateCommand>("create")
             .WithDescription("Creates a new commit record for a project.");
@@ -148,7 +148,7 @@ app.Configure(config =>
             .WithDescription("Displays the latest analysis for a project.");
 
         branch.AddCommand<AnalysesGetCommand>("get")
-            .WithDescription("Displays details of an analysis by project ID and analysis ID.");
+            .WithDescription("Displays details of an analysis by project selector and analysis ID.");
     });
 
     config.AddBranch("admin", adminBranch =>

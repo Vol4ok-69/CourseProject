@@ -27,15 +27,15 @@ public sealed class AnalysesGetCommand : AsyncCommand<AnalysesGetCommandSettings
         AnalysesGetCommandSettings settings,
         CancellationToken cancellationToken)
     {
-        if (settings.ProjectId <= 0)
+        if (!SelectorPath.IsValid(settings.ProjectId))
         {
-            Console.Error.WriteLine("Project ID must be a positive integer.");
+            Console.Error.WriteLine("Project selector must not be empty and must be a positive ID when numeric.");
             return ExitCodes.InvalidArguments;
         }
 
-        if (settings.CommitId is <= 0)
+        if (settings.CommitId is not null && !SelectorPath.IsValid(settings.CommitId))
         {
-            Console.Error.WriteLine("Commit ID must be a positive integer.");
+            Console.Error.WriteLine("Commit selector must not be empty and must be a positive ID when numeric.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -77,9 +77,9 @@ public sealed class AnalysesGetCommand : AsyncCommand<AnalysesGetCommandSettings
                 return ExitCodes.InvalidArguments;
             }
 
-            var relativePath = settings.CommitId.HasValue
-                ? $"api/projects/{settings.ProjectId}/commits/{settings.CommitId.Value}/analyses/{settings.AnalysisId}"
-                : $"api/projects/{settings.ProjectId}/analyses/{settings.AnalysisId}";
+            var relativePath = settings.CommitId is not null
+                ? $"api/projects/{SelectorPath.Encode(settings.ProjectId)}/commits/{SelectorPath.Encode(settings.CommitId)}/analyses/{settings.AnalysisId}"
+                : $"api/projects/{SelectorPath.Encode(settings.ProjectId)}/analyses/{settings.AnalysisId}";
 
             var requestUri = new Uri(scope.BaseUri, relativePath).AbsoluteUri;
 

@@ -81,7 +81,7 @@ public sealed class AnalysesCommandsTests : IDisposable
         _responses.Enqueue((202, "{\"id\":10,\"commitId\":5,\"status\":\"Pending\",\"createdAt\":\"2026-12-02T10:00:00Z\"}", "/api/projects/4/analyses/10"));
 
         var cmd = new AnalysesRunCommand(factory, NoDelay);
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4 }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4" }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         var requests = _requests.ToArray();
@@ -99,7 +99,7 @@ public sealed class AnalysesCommandsTests : IDisposable
         _responses.Enqueue((202, "{\"id\":10,\"commitId\":15,\"status\":\"Pending\"}", null));
 
         var cmd = new AnalysesRunCommand(factory, NoDelay);
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 15 }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "15" }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         var requests = _requests.ToArray();
@@ -109,11 +109,11 @@ public sealed class AnalysesCommandsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0, null)]
-    [InlineData(-1, null)]
-    [InlineData(4, 0)]
-    [InlineData(4, -5)]
-    public async Task RunCommand_InvalidArgs_RejectedBeforeHttp(int projectId, int? commitId)
+    [InlineData("0", null)]
+    [InlineData("", null)]
+    [InlineData("4", "0")]
+    [InlineData("4", "")]
+    public async Task RunCommand_InvalidArgs_RejectedBeforeHttp(string projectId, string? commitId)
     {
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
         var cmd = new AnalysesRunCommand(factory, NoDelay);
@@ -133,7 +133,7 @@ public sealed class AnalysesCommandsTests : IDisposable
         var runCmd = new AnalysesRunCommand(factory, NoDelay);
         var code = await runCmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Wait = false, Short = isShort, Full = isFull },
+            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", Wait = false, Short = isShort, Full = isFull },
             CancellationToken.None);
 
         Assert.Equal(ExitCodes.InvalidArguments, code);
@@ -153,7 +153,7 @@ public sealed class AnalysesCommandsTests : IDisposable
         var runCmd = new AnalysesRunCommand(factory, NoDelay);
         var code = await runCmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Wait = true, Short = isShort, Full = isFull, OutputFormat = "table" },
+            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", Wait = true, Short = isShort, Full = isFull, OutputFormat = "table" },
             CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
@@ -172,7 +172,7 @@ public sealed class AnalysesCommandsTests : IDisposable
         _responses.Enqueue((status, "{}", null));
 
         var cmd = new AnalysesRunCommand(factory, NoDelay);
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4 }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4" }, CancellationToken.None);
 
         Assert.Equal(expectedExitCode, code);
     }
@@ -187,7 +187,7 @@ public sealed class AnalysesCommandsTests : IDisposable
         _responses.Enqueue((status, body, null));
 
         var cmd = new AnalysesRunCommand(factory, NoDelay);
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4 }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4" }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.ApiError, code);
     }
@@ -202,7 +202,7 @@ public sealed class AnalysesCommandsTests : IDisposable
         _responses.Enqueue((200, "{\"id\":10,\"status\":\"Completed\"}", null));
 
         var cmd = new AnalysesRunCommand(factory, NoDelay);
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Wait = true, OutputFormat = "json" }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", Wait = true, OutputFormat = "json" }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         var requests = _requests.ToArray();
@@ -222,7 +222,7 @@ public sealed class AnalysesCommandsTests : IDisposable
         _responses.Enqueue((200, "{\"id\":10,\"status\":\"Failed\",\"errorMessage\":\"Analyzer crashed\"}", null));
 
         var cmd = new AnalysesRunCommand(factory, NoDelay);
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Wait = true }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", Wait = true }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.AnalysisFailed, code);
         Assert.Equal(2, _requests.Count);
@@ -243,7 +243,7 @@ public sealed class AnalysesCommandsTests : IDisposable
         _responses.Enqueue((202, "{\"id\":10,\"status\":\"Pending\"}", location));
 
         var cmd = new AnalysesRunCommand(factory, NoDelay);
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Wait = true }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", Wait = true }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.ApiError, code);
         Assert.Single(_requests);
@@ -263,7 +263,7 @@ public sealed class AnalysesCommandsTests : IDisposable
             return Task.CompletedTask;
         });
 
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Wait = true }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", Wait = true }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         Assert.Equal(2, _requests.Count);
@@ -279,7 +279,7 @@ public sealed class AnalysesCommandsTests : IDisposable
         _responses.Enqueue((200, "{\"id\":10,\"status\":\"Failed\",\"errorMessage\":\"Boom\"}", null));
 
         var cmd = new AnalysesRunCommand(factory, NoDelay);
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Wait = true }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", Wait = true }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.AnalysisFailed, code);
         Assert.Equal(2, _requests.Count);
@@ -299,7 +299,7 @@ public sealed class AnalysesCommandsTests : IDisposable
         _responses.Enqueue((status, body, null));
 
         var cmd = new AnalysesRunCommand(factory, NoDelay);
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Wait = true }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", Wait = true }, CancellationToken.None);
 
         Assert.Equal(expectedExitCode, code);
         Assert.Equal(2, _requests.Count);
@@ -319,7 +319,7 @@ public sealed class AnalysesCommandsTests : IDisposable
             return Task.CompletedTask;
         });
 
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Wait = true }, cts.Token);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", Wait = true }, cts.Token);
 
         Assert.Equal(ExitCodes.Interrupted, code);
         Assert.Single(_requests);
@@ -336,7 +336,7 @@ public sealed class AnalysesCommandsTests : IDisposable
 
         var cmd = new AnalysesRunCommand(factory, NoDelay);
         var prefixedUrl = $"{_baseUrl}{prefix}";
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = prefixedUrl, ProjectId = 4, Wait = true }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = prefixedUrl, ProjectId = "4", Wait = true }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         var requests = _requests.ToArray();
@@ -356,7 +356,7 @@ public sealed class AnalysesCommandsTests : IDisposable
         _responses.Enqueue((200, "{\"items\":[{\"id\":1,\"commitId\":5,\"status\":\"Completed\"}],\"page\":1,\"pageSize\":20,\"totalCount\":1}", null));
 
         var cmd = new AnalysesListCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesListCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, OutputFormat = format }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesListCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", OutputFormat = format }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         var requests = _requests.ToArray();
@@ -372,7 +372,7 @@ public sealed class AnalysesCommandsTests : IDisposable
         _responses.Enqueue((200, "{\"id\":12,\"commitId\":5,\"status\":\"Completed\",\"results\":[{\"id\":1,\"filePath\":\"Program.cs\",\"lineNumber\":10,\"rule\":\"SEC001\",\"message\":\"Анализ завершён\",\"severity\":\"Warning\",\"recommendation\":\"Fix it\",\"analyzerType\":\"CSharp\"}]}", null));
 
         var cmd = new AnalysesLatestCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesDetailCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Full = true, OutputFormat = "table" }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesDetailCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", Full = true, OutputFormat = "table" }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         var requests = _requests.ToArray();
@@ -388,7 +388,7 @@ public sealed class AnalysesCommandsTests : IDisposable
         _responses.Enqueue((200, "{\"id\":15,\"commitId\":5,\"status\":\"Completed\",\"results\":[]}", null));
 
         var cmd = new AnalysesGetCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, AnalysisId = 15, Short = true, OutputFormat = "table" }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", AnalysisId = 15, Short = true, OutputFormat = "table" }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         var requests = _requests.ToArray();
@@ -402,7 +402,7 @@ public sealed class AnalysesCommandsTests : IDisposable
     {
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
         var runCmd = new AnalysesRunCommand(factory, NoDelay);
-        var code = await runCmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, Short = true, Full = true }, CancellationToken.None);
+        var code = await runCmd.ExecuteAsync(CreateContext(), new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", Short = true, Full = true }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.InvalidArguments, code);
         Assert.Empty(_requests);
@@ -413,7 +413,7 @@ public sealed class AnalysesCommandsTests : IDisposable
     {
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
         var getCmd = new AnalysesGetCommand(factory);
-        var code = await getCmd.ExecuteAsync(CreateContext(), new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, AnalysisId = 15, Full = true, OutputFormat = "json" }, CancellationToken.None);
+        var code = await getCmd.ExecuteAsync(CreateContext(), new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", AnalysisId = 15, Full = true, OutputFormat = "json" }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.InvalidArguments, code);
         Assert.Empty(_requests);
@@ -431,7 +431,7 @@ public sealed class AnalysesCommandsTests : IDisposable
             var settings = new AnalysesGetCommandSettings
             {
                 ApiUrl = _baseUrl,
-                ProjectId = 4,
+                ProjectId = "4",
                 AnalysisId = 15,
                 OutputFormat = "table",
                 Short = true
@@ -455,7 +455,7 @@ public sealed class AnalysesCommandsTests : IDisposable
             var settings = new AnalysesGetCommandSettings
             {
                 ApiUrl = _baseUrl,
-                ProjectId = 4,
+                ProjectId = "4",
                 AnalysisId = 15,
                 OutputFormat = "table",
                 Short = true
@@ -480,7 +480,7 @@ public sealed class AnalysesCommandsTests : IDisposable
             var settings = new AnalysesGetCommandSettings
             {
                 ApiUrl = _baseUrl,
-                ProjectId = 4,
+                ProjectId = "4",
                 AnalysisId = 15,
                 OutputFormat = "table",
                 Short = true
@@ -505,7 +505,7 @@ public sealed class AnalysesCommandsTests : IDisposable
             var settings = new AnalysesGetCommandSettings
             {
                 ApiUrl = _baseUrl,
-                ProjectId = 4,
+                ProjectId = "4",
                 AnalysisId = 15,
                 OutputFormat = "table",
                 Short = true
@@ -530,7 +530,7 @@ public sealed class AnalysesCommandsTests : IDisposable
             var settings = new AnalysesGetCommandSettings
             {
                 ApiUrl = _baseUrl,
-                ProjectId = 4,
+                ProjectId = "4",
                 AnalysisId = 15,
                 OutputFormat = "table",
                 Short = true
@@ -555,7 +555,7 @@ public sealed class AnalysesCommandsTests : IDisposable
             var settings = new AnalysesGetCommandSettings
             {
                 ApiUrl = _baseUrl,
-                ProjectId = 4,
+                ProjectId = "4",
                 AnalysisId = 15,
                 OutputFormat = "table",
                 Full = true

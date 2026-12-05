@@ -27,9 +27,9 @@ public sealed class ProjectsSyncCommand : AsyncCommand<ProjectIdCommandSettings>
         ProjectIdCommandSettings settings,
         CancellationToken cancellationToken)
     {
-        if (settings.Id <= 0)
+        if (!SelectorPath.IsValid(settings.Id))
         {
-            Console.Error.WriteLine("Project ID must be a positive integer.");
+            Console.Error.WriteLine("Project selector must not be empty and must be a positive ID when numeric.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -52,7 +52,7 @@ public sealed class ProjectsSyncCommand : AsyncCommand<ProjectIdCommandSettings>
             }
 
             using var scope = clientResult.Scope!;
-            var requestUri = new Uri(scope.BaseUri, $"api/projects/{settings.Id}/github/sync").AbsoluteUri;
+            var requestUri = new Uri(scope.BaseUri, $"api/projects/{SelectorPath.Encode(settings.Id)}/github/sync").AbsoluteUri;
 
             var response = await scope.ApiClient.SendAsync<GitHubSyncResultDto>(
                 HttpMethod.Post,

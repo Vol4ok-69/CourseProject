@@ -5,8 +5,8 @@ namespace NetScope.Cli.Commands.Analyses;
 
 public class AnalysesDetailCommandSettings : CliCommandSettings
 {
-    [CommandArgument(0, "<PROJECT_ID>")]
-    public int ProjectId { get; set; }
+    [CommandArgument(0, "<PROJECT_SELECTOR>")]
+    public string ProjectId { get; set; } = string.Empty;
 
     [CommandOption("--short")]
     public bool Short { get; set; }
@@ -17,9 +17,9 @@ public class AnalysesDetailCommandSettings : CliCommandSettings
 
 public sealed class AnalysesRunCommandSettings : AnalysesDetailCommandSettings
 {
-    [CommandOption("--commit <COMMIT_ID>")]
-    [Description("Commit ID.")]
-    public int? CommitId { get; set; }
+    [CommandOption("--commit <COMMIT_SELECTOR>")]
+    [Description("Commit selector.")]
+    public string? CommitId { get; set; }
 
     [CommandOption("--wait")]
     public bool Wait { get; set; }
@@ -27,12 +27,12 @@ public sealed class AnalysesRunCommandSettings : AnalysesDetailCommandSettings
 
 public sealed class AnalysesListCommandSettings : CliCommandSettings
 {
-    [CommandArgument(0, "<PROJECT_ID>")]
-    public int ProjectId { get; set; }
+    [CommandArgument(0, "<PROJECT_SELECTOR>")]
+    public string ProjectId { get; set; } = string.Empty;
 
-    [CommandOption("--commit <COMMIT_ID>")]
-    [Description("Commit ID.")]
-    public int? CommitId { get; set; }
+    [CommandOption("--commit <COMMIT_SELECTOR>")]
+    [Description("Commit selector.")]
+    public string? CommitId { get; set; }
 
     [CommandOption("--page <NUMBER>")]
     public int Page { get; set; } = 1;
@@ -46,7 +46,7 @@ public sealed class AnalysesGetCommandSettings : AnalysesDetailCommandSettings
     [CommandArgument(1, "<ANALYSIS_ID>")]
     public int AnalysisId { get; set; }
 
-    [CommandOption("--commit <COMMIT_ID>")]
-    [Description("Commit ID.")]
-    public int? CommitId { get; set; }
+    [CommandOption("--commit <COMMIT_SELECTOR>")]
+    [Description("Commit selector.")]
+    public string? CommitId { get; set; }
 }

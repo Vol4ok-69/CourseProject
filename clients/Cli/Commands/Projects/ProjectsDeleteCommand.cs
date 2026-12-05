@@ -29,9 +29,9 @@ public sealed class ProjectsDeleteCommand : AsyncCommand<ProjectsDeleteCommandSe
         ProjectsDeleteCommandSettings settings,
         CancellationToken cancellationToken)
     {
-        if (settings.Id <= 0)
+        if (!SelectorPath.IsValid(settings.Id))
         {
-            Console.Error.WriteLine("Project ID must be a positive integer.");
+            Console.Error.WriteLine("Project selector must not be empty and must be a positive ID when numeric.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -71,7 +71,7 @@ public sealed class ProjectsDeleteCommand : AsyncCommand<ProjectsDeleteCommandSe
                 }
             }
 
-            var requestUri = new Uri(scope.BaseUri, $"api/projects/{settings.Id}").AbsoluteUri;
+            var requestUri = new Uri(scope.BaseUri, $"api/projects/{SelectorPath.Encode(settings.Id)}").AbsoluteUri;
 
             var response = await scope.ApiClient.SendAsync<string>(
                 HttpMethod.Delete,

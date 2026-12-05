@@ -117,7 +117,7 @@ public sealed class ProjectsCommandsTests : IDisposable
         _nextResponseBody = "{\"id\":4,\"name\":\"CourseProject\",\"repoUrl\":\"https://github.com/o/r\",\"ownerId\":1}";
 
         var cmd = new ProjectsGetCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectIdCommandSettings { ApiUrl = _baseUrl, Id = 4 }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectIdCommandSettings { ApiUrl = _baseUrl, Id = "4" }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         Assert.Equal("GET", _lastMethod);
@@ -125,9 +125,9 @@ public sealed class ProjectsCommandsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(-5)]
-    public async Task GetCommand_InvalidId_RejectedBeforeHttp(int id)
+    [InlineData("0")]
+    [InlineData("")]
+    public async Task GetCommand_InvalidId_RejectedBeforeHttp(string id)
     {
         var before = _requestCount;
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
@@ -193,7 +193,7 @@ public sealed class ProjectsCommandsTests : IDisposable
         var code = await cmd.ExecuteAsync(CreateContext(), new ProjectsUpdateCommandSettings
         {
             ApiUrl = _baseUrl,
-            Id = 4,
+            Id = "4",
             Name = "Updated",
             RepoUrl = "https://github.com/o/r"
         }, CancellationToken.None);
@@ -217,7 +217,7 @@ public sealed class ProjectsCommandsTests : IDisposable
         var code = await cmd.ExecuteAsync(CreateContext(), new ProjectsUpdateCommandSettings
         {
             ApiUrl = _baseUrl,
-            Id = 4,
+            Id = "4",
             Name = name,
             RepoUrl = repoUrl
         }, CancellationToken.None);
@@ -233,7 +233,7 @@ public sealed class ProjectsCommandsTests : IDisposable
         _nextStatusCode = 204;
 
         var cmd = new ProjectsDeleteCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectsDeleteCommandSettings { ApiUrl = _baseUrl, Id = 4, Confirm = true }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectsDeleteCommandSettings { ApiUrl = _baseUrl, Id = "4", Confirm = true }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         Assert.Equal("DELETE", _lastMethod);
@@ -247,7 +247,7 @@ public sealed class ProjectsCommandsTests : IDisposable
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
         var cmd = new ProjectsDeleteCommand(factory);
 
-        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectsDeleteCommandSettings { ApiUrl = _baseUrl, Id = 4, Confirm = false }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectsDeleteCommandSettings { ApiUrl = _baseUrl, Id = "4", Confirm = false }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.InvalidArguments, code);
         Assert.Equal(before, _requestCount);
@@ -261,7 +261,7 @@ public sealed class ProjectsCommandsTests : IDisposable
         _nextResponseBody = "{\"added\":3,\"skipped\":1,\"alreadyCurrent\":false,\"historyClassification\":\"FastForward\"}";
 
         var cmd = new ProjectsSyncCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectIdCommandSettings { ApiUrl = _baseUrl, Id = 4, OutputFormat = "json" }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectIdCommandSettings { ApiUrl = _baseUrl, Id = "4", OutputFormat = "json" }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         Assert.Equal("POST", _lastMethod);
@@ -374,7 +374,7 @@ public sealed class ProjectsCommandsTests : IDisposable
         _nextResponseBody = "{}";
 
         var cmd = new ProjectsSyncCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectIdCommandSettings { ApiUrl = _baseUrl, Id = 4 }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectIdCommandSettings { ApiUrl = _baseUrl, Id = "4" }, CancellationToken.None);
 
         Assert.Equal(expectedExitCode, code);
         _nextRetryAfter = null;
@@ -388,7 +388,7 @@ public sealed class ProjectsCommandsTests : IDisposable
         cts.Cancel();
 
         var cmd = new ProjectsSyncCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectIdCommandSettings { ApiUrl = _baseUrl, Id = 4 }, cts.Token);
+        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectIdCommandSettings { ApiUrl = _baseUrl, Id = "4" }, cts.Token);
 
         Assert.Equal(ExitCodes.Interrupted, code);
     }

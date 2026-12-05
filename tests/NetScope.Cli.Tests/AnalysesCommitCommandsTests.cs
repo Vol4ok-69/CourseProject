@@ -91,7 +91,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
             var cmd = new AnalysesRunCommand(factory, NoDelay);
             return cmd.ExecuteAsync(
                 CreateContext(),
-                new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, OutputFormat = "table" },
+                new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", OutputFormat = "table" },
                 CancellationToken.None);
         });
 
@@ -104,11 +104,11 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(0, 1)]
-    [InlineData(-1, 1)]
-    [InlineData(1, 0)]
-    [InlineData(1, -5)]
-    public async Task CommitRun_InvalidIds_RejectedBeforeHttp(int projectId, int commitId)
+    [InlineData("0", "1")]
+    [InlineData("", "1")]
+    [InlineData("1", "0")]
+    [InlineData("1", "")]
+    public async Task CommitRun_InvalidIds_RejectedBeforeHttp(string projectId, string commitId)
     {
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
         var cmd = new AnalysesRunCommand(factory, NoDelay);
@@ -131,7 +131,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
         var cmd = new AnalysesRunCommand(factory, NoDelay);
         var code = await cmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7 },
+            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7" },
             CancellationToken.None);
 
         Assert.Equal(ExitCodes.ApiError, code);
@@ -149,7 +149,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
         var cmd = new AnalysesRunCommand(factory, NoDelay);
         var code = await cmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7 },
+            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7" },
             CancellationToken.None);
 
         Assert.Equal(ExitCodes.ApiError, code);
@@ -169,7 +169,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
             var cmd = new AnalysesRunCommand(factory, (d, ct) => { delays.Add(d); return NoDelay(d, ct); });
             return cmd.ExecuteAsync(
                 CreateContext(),
-                new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, Wait = true, Full = true, OutputFormat = "table" },
+                new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", Wait = true, Full = true, OutputFormat = "table" },
                 CancellationToken.None);
         });
 
@@ -198,7 +198,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
             var cmd = new AnalysesRunCommand(factory, NoDelay);
             return cmd.ExecuteAsync(
                 CreateContext(),
-                new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, Wait = true, OutputFormat = "table" },
+                new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", Wait = true, OutputFormat = "table" },
                 CancellationToken.None);
         });
 
@@ -217,7 +217,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
         var cmd = new AnalysesRunCommand(factory, NoDelay);
         var code = await cmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, Wait = true },
+            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", Wait = true },
             CancellationToken.None);
 
         Assert.Equal(ExitCodes.ApiError, code);
@@ -233,7 +233,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
         var cmd = new AnalysesRunCommand(factory, NoDelay);
         var code = await cmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, Wait = true },
+            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", Wait = true },
             CancellationToken.None);
 
         Assert.Equal(ExitCodes.NotFound, code);
@@ -251,7 +251,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
             var cmd = new AnalysesRunCommand(factory, NoDelay);
             return cmd.ExecuteAsync(
                 CreateContext(),
-                new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, Wait = true, Full = true, OutputFormat = "table" },
+                new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", Wait = true, Full = true, OutputFormat = "table" },
                 CancellationToken.None);
         });
 
@@ -276,7 +276,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
 
         var code = await cmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, Wait = true },
+            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", Wait = true },
             cts.Token);
 
         Assert.Equal(130, code);
@@ -290,12 +290,12 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
 
         var codeShort = await cmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, Short = true },
+            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", Short = true },
             CancellationToken.None);
 
         var codeFull = await cmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, Full = true },
+            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", Full = true },
             CancellationToken.None);
 
         Assert.Equal(ExitCodes.InvalidArguments, codeShort);
@@ -311,7 +311,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
 
         var code = await cmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, Wait = true, Short = true, Full = true },
+            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", Wait = true, Short = true, Full = true },
             CancellationToken.None);
 
         Assert.Equal(ExitCodes.InvalidArguments, code);
@@ -326,7 +326,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
 
         var code = await cmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, Wait = true, Short = true, OutputFormat = "json" },
+            new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", Wait = true, Short = true, OutputFormat = "json" },
             CancellationToken.None);
 
         Assert.Equal(ExitCodes.InvalidArguments, code);
@@ -344,7 +344,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
             var cmd = new AnalysesRunCommand(factory, NoDelay);
             return cmd.ExecuteAsync(
                 CreateContext(),
-                new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, OutputFormat = "json" },
+                new AnalysesRunCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", OutputFormat = "json" },
                 CancellationToken.None);
         });
 
@@ -367,7 +367,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
             var cmd = new AnalysesListCommand(factory);
             return cmd.ExecuteAsync(
                 CreateContext(),
-                new AnalysesListCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, OutputFormat = format },
+                new AnalysesListCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", OutputFormat = format },
                 CancellationToken.None);
         });
 
@@ -390,7 +390,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
             var cmd = new AnalysesListCommand(factory);
             return cmd.ExecuteAsync(
                 CreateContext(),
-                new AnalysesListCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, Page = 2, PageSize = 50, OutputFormat = "table" },
+                new AnalysesListCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", Page = 2, PageSize = 50, OutputFormat = "table" },
                 CancellationToken.None);
         });
 
@@ -403,11 +403,11 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(0, 7, 1, 20)]
-    [InlineData(4, 0, 1, 20)]
-    [InlineData(4, 7, 0, 20)]
-    [InlineData(4, 7, 1, 0)]
-    public async Task CommitList_InvalidArguments_RejectedBeforeHttp(int projectId, int commitId, int page, int pageSize)
+    [InlineData("0", "7", 1, 20)]
+    [InlineData("4", "0", 1, 20)]
+    [InlineData("4", "7", 0, 20)]
+    [InlineData("4", "7", 1, 0)]
+    public async Task CommitList_InvalidArguments_RejectedBeforeHttp(string projectId, string commitId, int page, int pageSize)
     {
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
         var cmd = new AnalysesListCommand(factory);
@@ -430,7 +430,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
         var cmd = new AnalysesListCommand(factory);
         var code = await cmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesListCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7 },
+            new AnalysesListCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7" },
             CancellationToken.None);
 
         Assert.Equal(ExitCodes.NotFound, code);
@@ -445,7 +445,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
         var cmd = new AnalysesListCommand(factory);
         var code = await cmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesListCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7 },
+            new AnalysesListCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7" },
             CancellationToken.None);
 
         Assert.Equal(ExitCodes.ApiError, code);
@@ -464,7 +464,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
             var cmd = new AnalysesGetCommand(factory);
             return cmd.ExecuteAsync(
                 CreateContext(),
-                new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, AnalysisId = 15, Short = true, OutputFormat = "table" },
+                new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", AnalysisId = 15, Short = true, OutputFormat = "table" },
                 CancellationToken.None);
         });
 
@@ -477,10 +477,10 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(0, 7, 15)]
-    [InlineData(4, 0, 15)]
-    [InlineData(4, 7, 0)]
-    public async Task CommitGet_InvalidIds_RejectedBeforeHttp(int projectId, int commitId, int analysisId)
+    [InlineData("0", "7", 15)]
+    [InlineData("4", "0", 15)]
+    [InlineData("4", "7", 0)]
+    public async Task CommitGet_InvalidIds_RejectedBeforeHttp(string projectId, string commitId, int analysisId)
     {
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
         var cmd = new AnalysesGetCommand(factory);
@@ -502,7 +502,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
 
         var code = await cmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, AnalysisId = 15, Short = true, Full = true },
+            new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", AnalysisId = 15, Short = true, Full = true },
             CancellationToken.None);
 
         Assert.Equal(ExitCodes.InvalidArguments, code);
@@ -518,7 +518,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
         var cmd = new AnalysesGetCommand(factory);
         var code = await cmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, AnalysisId = 15 },
+            new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", AnalysisId = 15 },
             CancellationToken.None);
 
         Assert.Equal(ExitCodes.NotFound, code);
@@ -533,7 +533,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
         var cmd = new AnalysesGetCommand(factory);
         var code = await cmd.ExecuteAsync(
             CreateContext(),
-            new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, AnalysisId = 15 },
+            new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", AnalysisId = 15 },
             CancellationToken.None);
 
         Assert.Equal(ExitCodes.ApiError, code);
@@ -550,7 +550,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
             var cmd = new AnalysesGetCommand(factory);
             return cmd.ExecuteAsync(
                 CreateContext(),
-                new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, AnalysisId = 15, OutputFormat = "json" },
+                new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", AnalysisId = 15, OutputFormat = "json" },
                 CancellationToken.None);
         });
 
@@ -569,7 +569,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
             var cmd = new AnalysesGetCommand(factory);
             return cmd.ExecuteAsync(
                 CreateContext(),
-                new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = 4, CommitId = 7, AnalysisId = 15, Full = true, OutputFormat = "table" },
+                new AnalysesGetCommandSettings { ApiUrl = _baseUrl, ProjectId = "4", CommitId = "7", AnalysisId = 15, Full = true, OutputFormat = "table" },
                 CancellationToken.None);
         });
 

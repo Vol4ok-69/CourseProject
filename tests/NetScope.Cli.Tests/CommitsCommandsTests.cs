@@ -104,7 +104,7 @@ public sealed class CommitsCommandsTests : IDisposable
         var code = await cmd.ExecuteAsync(CreateContext(), new CommitsListCommandSettings
         {
             ApiUrl = _baseUrl,
-            ProjectId = 4,
+            ProjectId = "4",
             Page = 2,
             PageSize = 50,
             OutputFormat = format
@@ -125,7 +125,7 @@ public sealed class CommitsCommandsTests : IDisposable
         _nextResponseBody = "{\"items\":[],\"page\":1,\"pageSize\":20,\"totalCount\":0}";
 
         var cmd = new CommitsListCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new CommitsListCommandSettings { ApiUrl = _baseUrl, ProjectId = 4 }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new CommitsListCommandSettings { ApiUrl = _baseUrl, ProjectId = "4" }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
     }
@@ -142,7 +142,7 @@ public sealed class CommitsCommandsTests : IDisposable
         _nextResponseBody = "{}";
 
         var cmd = new CommitsListCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new CommitsListCommandSettings { ApiUrl = _baseUrl, ProjectId = 4 }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new CommitsListCommandSettings { ApiUrl = _baseUrl, ProjectId = "4" }, CancellationToken.None);
 
         Assert.Equal(expectedExitCode, code);
     }
@@ -155,7 +155,7 @@ public sealed class CommitsCommandsTests : IDisposable
         _nextResponseBody = "{bad-json";
 
         var cmd = new CommitsListCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new CommitsListCommandSettings { ApiUrl = _baseUrl, ProjectId = 4 }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new CommitsListCommandSettings { ApiUrl = _baseUrl, ProjectId = "4" }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.ApiError, code);
     }
@@ -168,7 +168,7 @@ public sealed class CommitsCommandsTests : IDisposable
         _nextResponseBody = "{\"id\":15,\"projectId\":1,\"commitHash\":\"abcdef1234567\",\"commitDate\":\"2026-12-02T10:30:00Z\"}";
 
         var cmd = new CommitsGetCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new CommitsGetCommandSettings { ApiUrl = _baseUrl, ProjectId = 1, CommitId = 15 }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new CommitsGetCommandSettings { ApiUrl = _baseUrl, ProjectId = "1", CommitId = "15" }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         Assert.Equal("GET", _lastMethod);
@@ -186,7 +186,7 @@ public sealed class CommitsCommandsTests : IDisposable
         _nextResponseBody = "{}";
 
         var cmd = new CommitsGetCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new CommitsGetCommandSettings { ApiUrl = _baseUrl, ProjectId = 1, CommitId = 15 }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new CommitsGetCommandSettings { ApiUrl = _baseUrl, ProjectId = "1", CommitId = "15" }, CancellationToken.None);
 
         Assert.Equal(expectedExitCode, code);
     }
@@ -204,7 +204,7 @@ public sealed class CommitsCommandsTests : IDisposable
         var code = await cmd.ExecuteAsync(CreateContext(), new CommitsCreateCommandSettings
         {
             ApiUrl = _baseUrl,
-            ProjectId = 1,
+            ProjectId = "1",
             CommitUrl = "https://github.com/owner/repo/commit/abcdef1234567",
             OutputFormat = format
         }, CancellationToken.None);
@@ -231,7 +231,7 @@ public sealed class CommitsCommandsTests : IDisposable
         var code = await cmd.ExecuteAsync(CreateContext(), new CommitsCreateCommandSettings
         {
             ApiUrl = _baseUrl,
-            ProjectId = 1,
+            ProjectId = "1",
             CommitUrl = "https://github.com/owner/repo/commit/abcdef1"
         }, CancellationToken.None);
 
@@ -239,11 +239,11 @@ public sealed class CommitsCommandsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0, 1, 20)]
-    [InlineData(-1, 1, 20)]
-    [InlineData(1, 0, 20)]
-    [InlineData(1, 1, 0)]
-    public async Task ListCommand_InvalidArgs_RejectedBeforeHttp(int projectId, int page, int pageSize)
+    [InlineData("0", 1, 20)]
+    [InlineData("", 1, 20)]
+    [InlineData("1", 0, 20)]
+    [InlineData("1", 1, 0)]
+    public async Task ListCommand_InvalidArgs_RejectedBeforeHttp(string projectId, int page, int pageSize)
     {
         var before = _requestCount;
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
@@ -262,11 +262,11 @@ public sealed class CommitsCommandsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0, 1)]
-    [InlineData(-1, 1)]
-    [InlineData(1, 0)]
-    [InlineData(1, -1)]
-    public async Task GetCommand_InvalidIds_RejectedBeforeHttp(int projectId, int commitId)
+    [InlineData("0", "1")]
+    [InlineData("", "1")]
+    [InlineData("1", "0")]
+    [InlineData("1", "")]
+    public async Task GetCommand_InvalidIds_RejectedBeforeHttp(string projectId, string commitId)
     {
         var before = _requestCount;
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
@@ -284,20 +284,20 @@ public sealed class CommitsCommandsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0, "https://github.com/owner/repo/commit/abcdef1")]
-    [InlineData(-1, "https://github.com/owner/repo/commit/abcdef1")]
-    [InlineData(1, "")]
-    [InlineData(1, "   ")]
-    [InlineData(1, "not-a-url")]
-    [InlineData(1, "http://github.com/owner/repo/commit/abcdef1")]
-    [InlineData(1, "https://gitlab.com/owner/repo/commit/abcdef1")]
-    [InlineData(1, "https://github.com/owner/repo/pull/123")]
-    [InlineData(1, "https://github.com/owner/repo/commit/nothex!")]
-    [InlineData(1, "https://github.com:8443/owner/repo/commit/abcdef1")]
-    [InlineData(1, "https://user:pass@github.com/owner/repo/commit/abcdef1")]
-    [InlineData(1, "https://github.com/owner/repo/commit/abcdef1?w=1")]
-    [InlineData(1, "https://github.com/owner/repo/commit/abcdef1#diff")]
-    public async Task CreateCommand_InvalidArgs_RejectedBeforeHttp(int projectId, string commitUrl)
+    [InlineData("0", "https://github.com/owner/repo/commit/abcdef1")]
+    [InlineData("", "https://github.com/owner/repo/commit/abcdef1")]
+    [InlineData("1", "")]
+    [InlineData("1", "   ")]
+    [InlineData("1", "not-a-url")]
+    [InlineData("1", "http://github.com/owner/repo/commit/abcdef1")]
+    [InlineData("1", "https://gitlab.com/owner/repo/commit/abcdef1")]
+    [InlineData("1", "https://github.com/owner/repo/pull/123")]
+    [InlineData("1", "https://github.com/owner/repo/commit/nothex!")]
+    [InlineData("1", "https://github.com:8443/owner/repo/commit/abcdef1")]
+    [InlineData("1", "https://user:pass@github.com/owner/repo/commit/abcdef1")]
+    [InlineData("1", "https://github.com/owner/repo/commit/abcdef1?w=1")]
+    [InlineData("1", "https://github.com/owner/repo/commit/abcdef1#diff")]
+    public async Task CreateCommand_InvalidArgs_RejectedBeforeHttp(string projectId, string commitUrl)
     {
         var before = _requestCount;
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
@@ -325,7 +325,7 @@ public sealed class CommitsCommandsTests : IDisposable
         var code = await cmd.ExecuteAsync(CreateContext(), new CommitsCreateCommandSettings
         {
             ApiUrl = _baseUrl,
-            ProjectId = 1,
+            ProjectId = "1",
             CommitUrl = "https://github.com/owner/repo/commit/abcdef1"
         }, cts.Token);
 
@@ -345,7 +345,7 @@ public sealed class CommitsCommandsTests : IDisposable
         var code = await cmd.ExecuteAsync(CreateContext(), new CommitsCreateCommandSettings
         {
             ApiUrl = _baseUrl,
-            ProjectId = 1,
+            ProjectId = "1",
             CommitUrl = commitUrl
         }, CancellationToken.None);
 
@@ -363,7 +363,7 @@ public sealed class CommitsCommandsTests : IDisposable
         _nextResponseBody = "{bad-json";
 
         var cmd = new CommitsGetCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new CommitsGetCommandSettings { ApiUrl = _baseUrl, ProjectId = 1, CommitId = 15 }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new CommitsGetCommandSettings { ApiUrl = _baseUrl, ProjectId = "1", CommitId = "15" }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.ApiError, code);
     }
@@ -379,7 +379,7 @@ public sealed class CommitsCommandsTests : IDisposable
         var code = await cmd.ExecuteAsync(CreateContext(), new CommitsCreateCommandSettings
         {
             ApiUrl = _baseUrl,
-            ProjectId = 1,
+            ProjectId = "1",
             CommitUrl = "https://github.com/owner/repo/commit/abcdef1"
         }, CancellationToken.None);
 
@@ -399,7 +399,7 @@ public sealed class CommitsCommandsTests : IDisposable
         var task = cmd.ExecuteAsync(CreateContext(), new CommitsCreateCommandSettings
         {
             ApiUrl = _baseUrl,
-            ProjectId = 1,
+            ProjectId = "1",
             CommitUrl = "https://github.com/owner/repo/commit/abcdef1"
         }, cts.Token);
 

@@ -27,9 +27,9 @@ public sealed class CommitsListCommand : AsyncCommand<CommitsListCommandSettings
         CommitsListCommandSettings settings,
         CancellationToken cancellationToken)
     {
-        if (settings.ProjectId <= 0)
+        if (!SelectorPath.IsValid(settings.ProjectId))
         {
-            Console.Error.WriteLine("Project ID must be a positive integer.");
+            Console.Error.WriteLine("Project selector must not be empty and must be a positive ID when numeric.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -66,7 +66,7 @@ public sealed class CommitsListCommand : AsyncCommand<CommitsListCommandSettings
             using var scope = clientResult.Scope!;
             var requestUri = new Uri(
                 scope.BaseUri,
-                $"api/projects/{settings.ProjectId}/commits?page={settings.Page}&pageSize={settings.PageSize}").AbsoluteUri;
+                $"api/projects/{SelectorPath.Encode(settings.ProjectId)}/commits?page={settings.Page}&pageSize={settings.PageSize}").AbsoluteUri;
 
             var response = await scope.ApiClient.SendAsync<CommitDtoPagedResultDto>(
                 HttpMethod.Get,

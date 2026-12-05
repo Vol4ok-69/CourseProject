@@ -8,8 +8,8 @@ public class ProjectsCommandSettings : CliCommandSettings
 
 public class ProjectIdCommandSettings : ProjectsCommandSettings
 {
-    [CommandArgument(0, "<ID>")]
-    public int Id { get; set; }
+    [CommandArgument(0, "<PROJECT_SELECTOR>")]
+    public string Id { get; set; } = string.Empty;
 }
 
 public sealed class ProjectsCreateCommandSettings : ProjectsCommandSettings

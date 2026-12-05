@@ -27,15 +27,15 @@ public sealed class AnalysesListCommand : AsyncCommand<AnalysesListCommandSettin
         AnalysesListCommandSettings settings,
         CancellationToken cancellationToken)
     {
-        if (settings.ProjectId <= 0)
+        if (!SelectorPath.IsValid(settings.ProjectId))
         {
-            Console.Error.WriteLine("Project ID must be a positive integer.");
+            Console.Error.WriteLine("Project selector must not be empty and must be a positive ID when numeric.");
             return ExitCodes.InvalidArguments;
         }
 
-        if (settings.CommitId is <= 0)
+        if (settings.CommitId is not null && !SelectorPath.IsValid(settings.CommitId))
         {
-            Console.Error.WriteLine("Commit ID must be a positive integer.");
+            Console.Error.WriteLine("Commit selector must not be empty and must be a positive ID when numeric.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -71,11 +71,11 @@ public sealed class AnalysesListCommand : AsyncCommand<AnalysesListCommandSettin
 
             using var scope = clientResult.Scope!;
 
-            if (settings.CommitId.HasValue)
+            if (settings.CommitId is not null)
             {
                 var commitRequestUri = new Uri(
                     scope.BaseUri,
-                    $"api/projects/{settings.ProjectId}/commits/{settings.CommitId.Value}/analyses?page={settings.Page}&pageSize={settings.PageSize}").AbsoluteUri;
+                    $"api/projects/{SelectorPath.Encode(settings.ProjectId)}/commits/{SelectorPath.Encode(settings.CommitId)}/analyses?page={settings.Page}&pageSize={settings.PageSize}").AbsoluteUri;
 
                 var commitResponse = await scope.ApiClient.SendAsync<AnalysisDtoPagedResultDto>(
                     HttpMethod.Get,
@@ -102,7 +102,7 @@ public sealed class AnalysesListCommand : AsyncCommand<AnalysesListCommandSettin
 
             var requestUri = new Uri(
                 scope.BaseUri,
-                $"api/projects/{settings.ProjectId}/analyses?page={settings.Page}&pageSize={settings.PageSize}").AbsoluteUri;
+                $"api/projects/{SelectorPath.Encode(settings.ProjectId)}/analyses?page={settings.Page}&pageSize={settings.PageSize}").AbsoluteUri;
 
             var response = await scope.ApiClient.SendAsync<AnalysisSummaryDtoPagedResultDto>(
                 HttpMethod.Get,

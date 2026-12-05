@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -39,15 +40,15 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
         AnalysesRunCommandSettings settings,
         CancellationToken cancellationToken)
     {
-        if (settings.ProjectId <= 0)
+        if (!SelectorPath.IsValid(settings.ProjectId))
         {
-            Console.Error.WriteLine("Project ID must be a positive integer.");
+            Console.Error.WriteLine("Project selector must not be empty and must be a positive ID when numeric.");
             return ExitCodes.InvalidArguments;
         }
 
-        if (settings.CommitId is <= 0)
+        if (settings.CommitId is not null && !SelectorPath.IsValid(settings.CommitId))
         {
-            Console.Error.WriteLine("Commit ID must be a positive integer.");
+            Console.Error.WriteLine("Commit selector must not be empty and must be a positive ID when numeric.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -89,12 +90,12 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
                 return ExitCodes.InvalidArguments;
             }
 
-            if (settings.CommitId.HasValue)
+            if (settings.CommitId is not null)
             {
-                return await ExecuteCommitRunAsync(scope, settings, settings.CommitId.Value, cancellationToken);
+                return await ExecuteCommitRunAsync(scope, settings, settings.CommitId, cancellationToken);
             }
 
-            var requestUri = new Uri(scope.BaseUri, $"api/projects/{settings.ProjectId}/analyses").AbsoluteUri;
+            var requestUri = new Uri(scope.BaseUri, $"api/projects/{SelectorPath.Encode(settings.ProjectId)}/analyses").AbsoluteUri;
 
             using var content = JsonContent.Create(new CreateProjectAnalysisDto(), options: IgnoreNullJsonOptions);
             var response = await scope.ApiClient.SendAsync<AnalysisDto>(
@@ -131,7 +132,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
                 return ExitCodes.ApiError;
             }
 
-            var pollUri = new Uri(scope.BaseUri, $"api/projects/{settings.ProjectId}/analyses/{analysisId}").AbsoluteUri;
+            var pollUri = new Uri(scope.BaseUri, $"api/projects/{SelectorPath.Encode(settings.ProjectId)}/analyses/{analysisId}").AbsoluteUri;
 
             while (true)
             {
@@ -218,7 +219,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
         }
     }
 
-    private static bool TryValidateLocationUri(Uri baseUri, string? location, int projectId, int analysisId)
+    private static bool TryValidateLocationUri(Uri baseUri, string? location, string projectSelector, int analysisId)
     {
         if (string.IsNullOrWhiteSpace(location))
         {
@@ -247,20 +248,42 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
         }
 
         var basePath = baseUri.AbsolutePath.TrimEnd('/');
-        var expectedPath = $"{basePath}/api/projects/{projectId}/analyses/{analysisId}";
+        var prefix = $"{basePath}/api/projects/";
+        var suffix = $"/analyses/{analysisId}";
+        var path = resolved.AbsolutePath;
 
-        return string.Equals(resolved.AbsolutePath, expectedPath, StringComparison.Ordinal);
+        if (!path.StartsWith(prefix, StringComparison.Ordinal) ||
+            !path.EndsWith(suffix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var projectSegment = path[prefix.Length..^suffix.Length];
+        if (projectSegment.Length == 0 || projectSegment.Contains('/'))
+        {
+            return false;
+        }
+
+        if (int.TryParse(projectSelector.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var selectorId))
+        {
+            return int.TryParse(projectSegment, NumberStyles.None, CultureInfo.InvariantCulture, out var locationId)
+                && locationId == selectorId;
+        }
+
+        // Backend подставляет числовой ID проекта в Location даже для строкового селектора.
+        return int.TryParse(projectSegment, NumberStyles.None, CultureInfo.InvariantCulture, out var resolvedProjectId)
+            && resolvedProjectId > 0;
     }
 
     private async Task<int> ExecuteCommitRunAsync(
         CliApiClientScope scope,
         AnalysesRunCommandSettings settings,
-        int commitId,
+        string commitSelector,
         CancellationToken cancellationToken)
     {
         var requestUri = new Uri(
             scope.BaseUri,
-            $"api/projects/{settings.ProjectId}/commits/{commitId}/analyses").AbsoluteUri;
+            $"api/projects/{SelectorPath.Encode(settings.ProjectId)}/commits/{SelectorPath.Encode(commitSelector)}/analyses").AbsoluteUri;
 
         var response = await scope.ApiClient.SendAsync<AnalysisDto>(
             HttpMethod.Post,
@@ -297,7 +320,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
 
         var pollUri = new Uri(
             scope.BaseUri,
-            $"api/projects/{settings.ProjectId}/commits/{commitId}/analyses/{analysis.Id.Value}").AbsoluteUri;
+            $"api/projects/{SelectorPath.Encode(settings.ProjectId)}/commits/{SelectorPath.Encode(commitSelector)}/analyses/{analysis.Id.Value}").AbsoluteUri;
 
         var current = analysis;
 
