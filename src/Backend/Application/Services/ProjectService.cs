@@ -104,6 +104,21 @@ public class ProjectService(IProjectRepository projectRepository)
 
         var trimmed = projectSelector.Trim();
 
+        if (trimmed.StartsWith(SelectorHelper.SelPrefix, StringComparison.Ordinal))
+        {
+            if (!SelectorHelper.TryDecodeSelSelector(trimmed, out var decodedValue, out var decodeError))
+            {
+                return SelectorResolutionResult<Project>.Failure(
+                    400,
+                    "Ошибка валидации",
+                    decodeError ?? "Некорректный Base64Url-селектор значения.",
+                    "VALIDATION_FAILED");
+            }
+
+            // Декодированное значение — исходный селектор; повторная обработка url_-формата не выполняется.
+            return await ResolvePlainProjectAsync(decodedValue, currentUserId, isAdmin, cancellationToken);
+        }
+
         if (trimmed.StartsWith(SelectorHelper.UrlPrefix, StringComparison.Ordinal))
         {
             if (!SelectorHelper.TryDecodeUrlSelector(trimmed, out var decodedUrl, out var decodeError))
@@ -129,7 +144,16 @@ public class ProjectService(IProjectRepository projectRepository)
             return ValidateProjectMatch(byUrl, currentUserId, isAdmin);
         }
 
-        if (int.TryParse(trimmed, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0)
+        return await ResolvePlainProjectAsync(trimmed, currentUserId, isAdmin, cancellationToken);
+    }
+
+    private async Task<SelectorResolutionResult<Project>> ResolvePlainProjectAsync(
+        string value,
+        int currentUserId,
+        bool isAdmin,
+        CancellationToken cancellationToken)
+    {
+        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0)
         {
             var byId = await projectRepository.GetByIdAsync(id, cancellationToken);
             if (byId is null)
@@ -145,13 +169,13 @@ public class ProjectService(IProjectRepository projectRepository)
         }
 
         var ownerScope = isAdmin ? (int?)null : currentUserId;
-        var byName = await projectRepository.FindByExactNameAsync(trimmed, ownerScope, cancellationToken);
+        var byName = await projectRepository.FindByExactNameAsync(value, ownerScope, cancellationToken);
         if (byName.Count > 0)
         {
             return ValidateProjectMatch(byName, currentUserId, isAdmin);
         }
 
-        if (SelectorHelper.TryNormalizeGitHubRepoUrl(trimmed, out var directNormalizedUrl))
+        if (SelectorHelper.TryNormalizeGitHubRepoUrl(value, out var directNormalizedUrl))
         {
             var byDirectUrl = await projectRepository.FindByNormalizedRepoUrlAsync(directNormalizedUrl, ownerScope, cancellationToken);
             return ValidateProjectMatch(byDirectUrl, currentUserId, isAdmin);

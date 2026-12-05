@@ -5,21 +5,97 @@ namespace Application.Common;
 public static class SelectorHelper
 {
     public const string UrlPrefix = "url_";
+    public const string SelPrefix = "sel_";
+
+    private static readonly UTF8Encoding StrictUtf8Encoding = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
     public static bool TryDecodeUrlSelector(string selector, out string decodedUrl, out string? errorDetail)
     {
         decodedUrl = string.Empty;
         errorDetail = null;
 
-        if (!selector.StartsWith(UrlPrefix, StringComparison.Ordinal))
+        if (!TryDecodeBase64UrlPayload(selector, UrlPrefix, "URL", requireCanonicalBase64Url: false, out var payload, out errorDetail))
         {
             return false;
         }
 
-        var encoded = selector[UrlPrefix.Length..];
+        decodedUrl = Encoding.UTF8.GetString(payload);
+        if (string.IsNullOrWhiteSpace(decodedUrl))
+        {
+            errorDetail = "Декодированный URL не может быть пустым.";
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Декодирует селектор нового формата <c>sel_&lt;base64url&gt;</c>.
+    /// Результат является исходным значением и не должен интерпретироваться повторно
+    /// как служебный селектор (в том числе старый формат <c>url_</c>).
+    /// </summary>
+    public static bool TryDecodeSelSelector(string selector, out string decodedValue, out string? errorDetail)
+    {
+        decodedValue = string.Empty;
+        errorDetail = null;
+
+        if (!TryDecodeBase64UrlPayload(
+        selector,
+        SelPrefix,
+        "значения",
+        requireCanonicalBase64Url: true,
+        out var payload,
+        out errorDetail))
+        {
+            return false;
+        }
+
+        try
+        {
+            decodedValue = StrictUtf8Encoding.GetString(payload);
+        }
+        catch (DecoderFallbackException)
+        {
+            errorDetail = "Некорректная кодировка UTF-8 в Base64Url-селекторе значения.";
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(decodedValue))
+        {
+            errorDetail = "Декодированное значение селектора не может быть пустым.";
+            return false;
+        }
+
+        return true;
+    }
+
+    private static bool TryDecodeBase64UrlPayload(string selector, string prefix, string payloadName, bool requireCanonicalBase64Url,
+        out byte[] payload, out string? errorDetail)
+    {
+        payload = Array.Empty<byte>();
+        errorDetail = null;
+
+        if (!selector.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var encoded = selector[prefix.Length..];
         if (string.IsNullOrWhiteSpace(encoded))
         {
-            errorDetail = "Пустой Base64Url-селектор URL.";
+            errorDetail = $"Пустой Base64Url-селектор {payloadName}.";
+            return false;
+        }
+
+        if (requireCanonicalBase64Url &&
+            encoded.Any(c =>
+                !(c is >= 'A' and <= 'Z') &&
+                !(c is >= 'a' and <= 'z') &&
+                !(c is >= '0' and <= '9') &&
+                c != '-' &&
+                c != '_'))
+        {
+            errorDetail = $"Некорректный формат Base64Url-селектора {payloadName}: обнаружены недопустимые символы.";
             return false;
         }
 
@@ -27,7 +103,7 @@ public static class SelectorHelper
             encoded.Contains('/', StringComparison.Ordinal) ||
             encoded.Contains('=', StringComparison.Ordinal))
         {
-            errorDetail = "Некорректный формат Base64Url-селектора URL: символы '+', '/' и '=' не допускаются.";
+            errorDetail = $"Некорректный формат Base64Url-селектора {payloadName}: символы '+', '/' и '=' не допускаются.";
             return false;
         }
 
@@ -40,19 +116,28 @@ public static class SelectorHelper
 
         try
         {
-            var bytes = Convert.FromBase64String(base64);
-            decodedUrl = Encoding.UTF8.GetString(bytes);
-            if (string.IsNullOrWhiteSpace(decodedUrl))
+            payload = Convert.FromBase64String(base64);
+
+            if (requireCanonicalBase64Url)
             {
-                errorDetail = "Декодированный URL не может быть пустым.";
-                return false;
+                var canonicalBase64Url = Convert.ToBase64String(payload)
+                    .TrimEnd('=')
+                    .Replace('+', '-')
+                    .Replace('/', '_');
+
+                if (!string.Equals(encoded, canonicalBase64Url, StringComparison.Ordinal))
+                {
+                    payload = Array.Empty<byte>();
+                    errorDetail = $"Неканонический Base64Url-селектор {payloadName}.";
+                    return false;
+                }
             }
 
             return true;
         }
         catch (FormatException)
         {
-            errorDetail = "Некорректный Base64Url-селектор URL.";
+            errorDetail = $"Некорректный Base64Url-селектор {payloadName}.";
             return false;
         }
     }

@@ -7,9 +7,12 @@ namespace Application.DTOs;
 /// <param name="RepositoryId">Устойчивый идентификатор репозитория на GitHub.</param>
 /// <param name="DefaultBranch">Имя ветки по умолчанию (например, main или master).</param>
 /// <param name="DefaultBranchHeadSha">SHA актуального HEAD-коммита отслеживаемой ветки.</param>
-public record GitHubRepositoryInfoDto(
+/// <param name="FullName">Полное имя репозитория.</param>
+public record GitHubRepositoryInfoDto
+(
     string ApiHost,
     string RepositoryId,
     string DefaultBranch,
     string DefaultBranchHeadSha,
-    string? FullName = null);
+    string? FullName = null
+);

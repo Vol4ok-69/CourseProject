@@ -216,6 +216,21 @@ public class CommitService(
 
         var trimmed = commitSelector.Trim();
 
+        if (trimmed.StartsWith(SelectorHelper.SelPrefix, StringComparison.Ordinal))
+        {
+            if (!SelectorHelper.TryDecodeSelSelector(trimmed, out var decodedValue, out var decodeError))
+            {
+                return SelectorResolutionResult<Commit>.Failure(
+                    400,
+                    "Ошибка валидации",
+                    decodeError ?? "Некорректный Base64Url-селектор значения.",
+                    "VALIDATION_FAILED");
+            }
+
+            // Декодированное значение — исходный селектор; повторная обработка url_-формата не выполняется.
+            return await ResolvePlainCommitAsync(projectId, decodedValue, cancellationToken);
+        }
+
         if (trimmed.StartsWith(SelectorHelper.UrlPrefix, StringComparison.Ordinal))
         {
             if (!SelectorHelper.TryDecodeUrlSelector(trimmed, out var decodedUrl, out var decodeError))
@@ -249,7 +264,15 @@ public class CommitService(
             return ValidateCommitMatch(byUrl, "COMMIT_SELECTOR_AMBIGUOUS", "Указанный URL коммита соответствует нескольким коммитам проекта.");
         }
 
-        if (int.TryParse(trimmed, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0)
+        return await ResolvePlainCommitAsync(projectId, trimmed, cancellationToken);
+    }
+
+    private async Task<SelectorResolutionResult<Commit>> ResolvePlainCommitAsync(
+        int projectId,
+        string value,
+        CancellationToken cancellationToken)
+    {
+        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0)
         {
             var byId = await commitRepository.GetByIdForProjectAsync(projectId, id, cancellationToken);
             return byId is not null
@@ -261,11 +284,11 @@ public class CommitService(
                     "COMMIT_NOT_FOUND");
         }
 
-        if (SelectorHelper.IsHexString(trimmed))
+        if (SelectorHelper.IsHexString(value))
         {
-            if (trimmed.Length == 40 || trimmed.Length == 64)
+            if (value.Length == 40 || value.Length == 64)
             {
-                var byFullHash = await commitRepository.GetByHashAsync(projectId, trimmed.ToLowerInvariant(), cancellationToken);
+                var byFullHash = await commitRepository.GetByHashAsync(projectId, value.ToLowerInvariant(), cancellationToken);
                 return byFullHash is not null
                     ? SelectorResolutionResult<Commit>.Success(byFullHash)
                     : SelectorResolutionResult<Commit>.Failure(
@@ -275,7 +298,7 @@ public class CommitService(
                         "COMMIT_NOT_FOUND");
             }
 
-            if (trimmed.Length >= 4 && trimmed.Length < 7)
+            if (value.Length >= 4 && value.Length < 7)
             {
                 return SelectorResolutionResult<Commit>.Failure(
                     400,
@@ -284,9 +307,9 @@ public class CommitService(
                     "VALIDATION_FAILED");
             }
 
-            if (trimmed.Length >= 7 && trimmed.Length < 64)
+            if (value.Length >= 7 && value.Length < 64)
             {
-                var byPrefix = await commitRepository.FindByHashPrefixAsync(projectId, trimmed, 2, cancellationToken);
+                var byPrefix = await commitRepository.FindByHashPrefixAsync(projectId, value, 2, cancellationToken);
                 if (byPrefix.Count == 1)
                 {
                     return SelectorResolutionResult<Commit>.Success(byPrefix[0]);
@@ -309,13 +332,13 @@ public class CommitService(
             }
         }
 
-        var byMessage = await commitRepository.FindByExactMessageAsync(projectId, trimmed, cancellationToken);
+        var byMessage = await commitRepository.FindByExactMessageAsync(projectId, value, cancellationToken);
         if (byMessage.Count > 0)
         {
             return ValidateCommitMatch(byMessage, "COMMIT_SELECTOR_AMBIGUOUS", "Указанное сообщение коммита соответствует нескольким коммитам проекта.");
         }
 
-        if (SelectorHelper.TryNormalizeGitHubCommitUrl(trimmed, out var directNormalizedUrl, out var directOwner, out var directRepo, out _))
+        if (SelectorHelper.TryNormalizeGitHubCommitUrl(value, out var directNormalizedUrl, out var directOwner, out var directRepo, out _))
         {
             if (!await IsUrlMatchingProjectAsync(projectId, directOwner, directRepo, cancellationToken))
             {
