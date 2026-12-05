@@ -6,9 +6,9 @@
 **Интерфейс:** Spectre.Console  
 **Назначение документа:** зафиксировать назначение, пользовательский интерфейс, архитектурные ограничения, правила взаимодействия с REST API, безопасность, конфигурацию, вывод и распространение NetScope CLI.
 
-> CLI является планируемым клиентом. На момент подготовки документа каталог `clients/Cli` зарезервирован, проект CLI не создан и не подключён к `CourseProject.slnx`. Требования ниже описывают согласованное целевое поведение, а не утверждают, что оно уже реализовано. CLI должен иметь функциональный паритет с Desktop по всем операциям, которые предоставляет backend REST API; отдельные различия допускаются только в способе взаимодействия и отображения.
+> CLI реализован как отдельный проект в `clients/Cli` на .NET 10 и Spectre.Console. Документ описывает согласованное целевое поведение и фактические правила уже реализованных команд; наличие реализации не означает полного функционального паритета с REST API. По аудиту этапа 11 CLI покрывает 30 из 35 операций публичного API. Desktop и Telegram-бот остаются отдельными планируемыми клиентами.
 
----
+------------------------------------------------------------------------
 
 ## 1. Назначение и границы ответственности
 
@@ -46,17 +46,17 @@ CLI не должен:
 
 ## 2. Технологическая основа и размещение
 
-| Параметр | Решение |
-|---|---|
-| Имя приложения | `NetScope CLI` |
-| Имя исполняемой команды | `netscope` |
-| Исходный каталог | `clients/Cli` |
-| Платформа | .NET 10 |
-| Консольный интерфейс | Spectre.Console |
-| Транспорт | HTTP(S), REST API |
-| Формат обмена | JSON |
-| Аутентификация | JWT Bearer |
-| Целевые ОС | Windows, Linux, macOS |
+| Параметр                | Решение               |
+|-------------------------|-----------------------|
+| Имя приложения          | `NetScope CLI`        |
+| Имя исполняемой команды | `netscope`            |
+| Исходный каталог        | `clients/Cli`         |
+| Платформа               | .NET 10               |
+| Консольный интерфейс    | Spectre.Console       |
+| Транспорт               | HTTP(S), REST API     |
+| Формат обмена           | JSON                  |
+| Аутентификация          | JWT Bearer            |
+| Целевые ОС              | Windows, Linux, macOS |
 
 CLI должен собираться и публиковаться независимо от backend. Появление CLI не должно создавать обязательную зависимость серверных проектов от клиентского проекта.
 
@@ -100,7 +100,7 @@ CLI не принимает решений, принадлежащих backend. 
 
 Основная форма команды:
 
-```text
+``` text
 netscope [global-options] <command-group> <action> [resource] [arguments] [options]
 ```
 
@@ -122,7 +122,7 @@ CLI использует предметные группы команд. Гру�
 
 ### 4.2. Авторизация и текущий профиль
 
-```bash
+``` bash
 netscope auth register
 netscope auth login "User"
 netscope auth logout
@@ -136,7 +136,7 @@ netscope auth password change
 
 Для автоматизированного сценария:
 
-```bash
+``` bash
 netscope auth login Admin --password-stdin
 ```
 
@@ -144,8 +144,8 @@ netscope auth login Admin --password-stdin
 
 Единственные допустимые способы передачи пароля в CLI:
 
-1. скрытый интерактивный ввод;
-2. явный `--password-stdin`.
+1.  скрытый интерактивный ввод;
+2.  явный `--password-stdin`.
 
 Это правило применяется к входу, регистрации и смене пароля. Для `auth password change` пароль текущей учётной записи и новый пароль запрашиваются скрыто; в автоматизированном режиме значения читаются из stdin в документированном порядке. CLI не должен добавлять флаги `--password`, `--current-password` или `--new-password`.
 
@@ -155,9 +155,11 @@ netscope auth login Admin --password-stdin
 
 ### 4.3. Проекты
 
-```bash
+``` bash
 netscope projects list
 netscope projects get 4
+netscope projects get "CourseProject"
+netscope projects get "https://github.com/owner/repo"
 netscope projects create --name "CourseProject" --repo-url "https://github.com/owner/repo"
 netscope projects update 4 --name "CourseProject v2" --repo-url "https://github.com/owner/repo"
 netscope projects delete 4
@@ -171,7 +173,7 @@ netscope admin projects list --owner 12
 - `list` – список текущего пользователя;
 - `admin projects list` – все проекты для пользователя с ролью `Admin` (запрос `GET /api/projects?all=true`);
 - `admin projects list --owner <ownerId>` – проекты конкретного владельца через endpoint владельца;
-- `get` – получение проекта по числовому ID (`netscope projects get <ID>`). Поиск проекта по имени репозитория в текущей версии не поддерживается; в будущей версии планируется расширить API и CLI для поддержки получения проекта как по ID, так и по имени репозитория;
+- `get` – получение проекта по селектору `{projectSelector}`: числовой ID, точное имя или GitHub URL репозитория (`netscope projects get <projectSelector>`). Разрешение селектора, проверка однозначности и доступа выполняются на backend; CLI не выполняет локальный поиск;
 - `create` – создание проекта;
 - `update` – изменение имени и URL репозитория;
 - `delete` – удаление проекта.
@@ -182,74 +184,73 @@ netscope admin projects list --owner 12
 
 ### 4.4. Коммиты
 
-```bash
-netscope commits list --project 2
-netscope commits get 15 --project 2
-netscope commits create --project 2 --hash "a1b2c3d4" --date "2026-11-30T10:00:00Z"
+``` bash
+netscope commits list <projectSelector>
+netscope commits get <projectSelector> <commitSelector>
+netscope commits create <projectSelector> --url "https://github.com/owner/repo/commit/abcdef1"
 ```
 
-`--project` обязателен и принимает ID или имя проекта.
+`<projectSelector>` обязателен и принимает числовой ID, точное имя или GitHub URL репозитория. `<commitSelector>` принимает числовой ID, полный или короткий hash, точное сообщение (Message) или GitHub URL коммита. Селектор коммита всегда разрешается в контексте выбранного проекта. Разрешение селекторов, проверка однозначности и доступа выполняются на backend; CLI не выполняет локальный поиск и не выбирает первое совпадение.
 
 - `list` – пагинированная история коммитов проекта;
-- `get` – коммит по ID в контексте проекта;
-- `create` – ручная регистрация коммита через `CreateCommitDto`.
+- `get` – коммит по селектору в контексте проекта;
+- `create` – регистрация коммита по обязательной HTTPS-ссылке GitHub.
 
-Для `create` обязательны `--hash` и `--date`. Дата должна содержать часовой пояс (`Z` или явное смещение). CLI выполняет базовую проверку формата, но окончательная валидация остаётся на backend. Команды изменения и удаления коммита не добавляются, поскольку соответствующие операции отсутствуют в текущем API.
+Для `create` обязателен `--url` вида `https://github.com/{owner}/{repo}/commit/{sha}`. CLI передаёт URL, а остальные данные (hash, дата, сообщение) backend получает из GitHub. Команды изменения и удаления коммита не добавляются, поскольку соответствующие операции отсутствуют в текущем API.
 
 ### 4.5. Анализы
 
-```bash
-netscope analyses run --project 4
-netscope analyses run --project "CourseProject" --commit 5
-netscope analyses run --project 4 --commit "a1b2c3d4"
-netscope analyses run --project 4 --wait
+``` bash
+netscope analyses run <projectSelector>
+netscope analyses run <projectSelector> --commit <commitSelector>
+netscope analyses run <projectSelector> --wait
 
-netscope analyses list --project 4
-netscope analyses latest --project 4
-netscope analyses get 18 --project 4
+netscope analyses list <projectSelector>
+netscope analyses list <projectSelector> --commit <commitSelector>
+netscope analyses latest <projectSelector>
+netscope analyses get <projectSelector> <analysisId>
 ```
 
 - `run` – постановка анализа в очередь;
-- `list` – история анализов всех коммитов проекта;
+- `list` – история анализов проекта (при указании `--commit` – только выбранного коммита);
 - `latest` – последний анализ проекта с полными результатами;
 - `get` – конкретный анализ проекта с полными результатами.
 
-`--project` обязателен для операций с анализами и принимает ID или имя. `list` поддерживает пагинацию. Для `get` обязательны ID анализа и проект, чтобы использовать защищённый project-level endpoint.
+`<projectSelector>` обязателен для операций с анализами и принимает числовой ID, точное имя или GitHub URL репозитория. `<commitSelector>` принимает числовой ID, полный или короткий hash, точное сообщение (Message) или GitHub URL коммита. `list` поддерживает пагинацию. Для `get` обязательны `analysisId` и `<projectSelector>`.
 
 ### 4.6. Выбор коммита для анализа
 
-Параметр `--commit` необязателен.
+Параметр `--commit` необязателен и принимает единый `{commitSelector}`.
 
-- Если параметр отсутствует, CLI отправляет запрос без `commitId` и `commitHash`; backend выбирает последний коммит проекта по `CommitDate DESC, Id DESC`.
-- Если указан числовой идентификатор, CLI передаёт `commitId`.
-- Если указана строка хэша, CLI передаёт `commitHash`.
-- Одновременно передавать `commitId` и `commitHash` запрещено контрактом API.
+- Если параметр отсутствует, CLI отправляет `POST /api/projects/{projectSelector}/analyses` без селектора коммита; backend выбирает последний коммит проекта по `CommitDate DESC, Id DESC`.
+- Если параметр указан, CLI использует commit-scoped маршрут `POST /api/projects/{projectSelector}/commits/{commitSelector}/analyses` и передаёт селектор как есть.
+- Селектор коммита принимает числовой ID, полный или короткий hash, точное сообщение (Message) или GitHub URL коммита.
 
-Распознавание числового значения как ID и остальных значений как hash должно быть однозначным и покрыто тестами. Если формат значения нельзя безопасно определить, CLI должен сообщить об ошибке и запросить однозначный ввод, а не отправлять потенциально неверный запрос.
+Тип селектора, неоднозначность (например, короткий hash или сообщение, совпавшие с несколькими коммитами) и проверка доступа определяются исключительно на backend. При неоднозначности backend возвращает `409`; CLI не выполняет локальный поиск, не выбирает первое совпадение и не распознаёт тип селектора самостоятельно.
 
 ### 4.7. Анализы конкретного коммита
 
-Помимо project-level сценария CLI должен предоставлять доступ к существующим endpoint-ам уровня коммита:
+Помимо project-level сценария CLI предоставляет доступ к endpoint-ам уровня коммита через флаг `--commit`:
 
-```bash
-netscope analyses commits list --project 4 --commit 15
-netscope analyses commits get 18 --project 4 --commit 15
-netscope analyses commits run --project 4 --commit 15
+``` bash
+netscope analyses run <projectSelector> --commit <commitSelector>
+netscope analyses list <projectSelector> --commit <commitSelector>
+netscope analyses get <projectSelector> <analysisId> --commit <commitSelector>
 ```
 
 Эти команды используют:
 
-- `GET /api/projects/{projectId}/commits/{commitId}/analyses`;
-- `GET /api/projects/{projectId}/commits/{commitId}/analyses/{analysisId}`;
-- `POST /api/projects/{projectId}/commits/{commitId}/analyses`.
+- `POST /api/projects/{projectSelector}/commits/{commitSelector}/analyses`;
+- `GET /api/projects/{projectSelector}/commits/{commitSelector}/analyses`;
+- `GET /api/projects/{projectSelector}/commits/{commitSelector}/analyses/{analysisId}`.
 
-Они нужны для полного покрытия API и сценариев, где пользователь уже работает с конкретным коммитом. Для обычного запуска анализа проекта предпочтителен `analyses run`, использующий project-level endpoint.
+Они нужны для полного покрытия API и сценариев, где пользователь уже работает с конкретным коммитом. Для обычного запуска анализа проекта предпочтителен `analyses run` без `--commit`, использующий project-level endpoint.
 
 ### 4.8. Ожидание завершения анализа
 
-```bash
-netscope analyses run --project 4 --wait
-netscope analyses run --project "CourseProject" --wait --output result.json
+``` bash
+netscope analyses run 4 --wait
+netscope analyses run "CourseProject" --wait --output result.json
 ```
 
 Без `--wait` CLI выводит сведения о поставленной в очередь задаче и завершает команду после получения ответа API.
@@ -260,7 +261,7 @@ netscope analyses run --project "CourseProject" --wait --output result.json
 
 ### 4.9. GitHub-интеграция пользователя
 
-```bash
+``` bash
 netscope github status
 netscope github connect
 netscope github disconnect
@@ -274,12 +275,12 @@ GitHub PAT является секретом. CLI не должен приним
 
 ### 4.10. Синхронизация GitHub
 
-```bash
+``` bash
 netscope projects sync 4
-# Выполняет POST /api/projects/{projectId}/github/sync; использует PAT, сохранённый на backend (CLI не получает PAT).
+# Выполняет POST /api/projects/{projectSelector}/github/sync; использует PAT, сохранённый на backend (CLI не получает PAT).
 ```
 
-Команда вызывает `POST /api/projects/{projectId}/github/sync`. Используется GitHub PAT владельца проекта, уже сохранённый на backend. CLI не получает PAT владельца проекта и не реализует обход GitHub API самостоятельно.
+Команда вызывает `POST /api/projects/{projectSelector}/github/sync`. Используется GitHub PAT владельца проекта, уже сохранённый на backend. CLI не получает PAT владельца проекта и не реализует обход GitHub API самостоятельно.
 
 Команда выводит поля `GitHubSyncResultDto`: `added`, `skipped`, `alreadyCurrent`, `historyClassification`. Конфликты синхронизации, отсутствие/истечение PAT, ошибки доступа и ограничения GitHub API отображаются на основании `ProblemDetails`.
 
@@ -287,7 +288,7 @@ netscope projects sync 4
 
 Административные команды обязательно располагаются под пространством имён `netscope admin`. CLI не должен смешивать административные операции с пользовательскими командами верхнего уровня.
 
-```bash
+``` bash
 netscope admin users list
 netscope admin users get 12
 netscope admin users update 12 --username "new-name"
@@ -314,7 +315,7 @@ netscope admin projects list --owner 12
 
 ### 4.12. Проверка состояния API
 
-```bash
+``` bash
 netscope system health
 ```
 
@@ -322,7 +323,7 @@ netscope system health
 
 ### 4.13. Справка и глобальные параметры
 
-```bash
+``` bash
 netscope --help
 netscope projects --help
 netscope admin --help
@@ -345,33 +346,34 @@ netscope --version
 
 Для удаления проекта и пользователя интерактивный режим должен запрашивать подтверждение с указанием объекта. В автоматизированном режиме подтверждение задаётся явным `--yes`; без него операция завершается безопасной ошибкой. Удаление коммита, анализа и GitHub-репозитория не поддерживается, поскольку соответствующие endpoint-ы отсутствуют.
 
-## 5. Разрешение объектов по ID и имени
+## 5. Разрешение объектов по селекторам
 
-### Текущая реализация
+### Поддерживаемые значения
 
-В текущей версии CLI для идентификации проекта принимается **только числовой ID** (`netscope projects get <ID>`). Передача имени репозитория в CLI и соответствующем API-контракте пока не поддерживается.
+`projectSelector` принимает положительный числовой ID, точное имя проекта или GitHub URL репозитория.
 
-### Планируемое развитие
+`commitSelector` принимает положительный числовой ID, полный или короткий hash, точное сообщение (`Message`) либо GitHub URL конкретного коммита. Коммит всегда разрешается в контексте выбранного проекта. Глобальный поиск коммитов запрещён.
 
-В будущей версии планируется расширить API и CLI, чтобы разрешить получение проекта двумя способами — по числовому ID или по имени репозитория:
+### Передача селектора в одном сегменте пути
 
-```bash
-# Планируемый синтаксис (пока не реализован):
-netscope projects get 4
-netscope projects get "CourseProject"
-```
+CLI использует единый route-safe формат:
 
-После реализации этого расширения CLI не должен требовать от пользователя запоминать числовые идентификаторы.
+- положительные числовые ID передаются без кодирования;
+- все остальные значения кодируются как `sel_<base64url>`, где payload – UTF-8 исходной строки, закодированный в Base64URL без завершающих `=`;
+- Base64URL использует `-` вместо `+` и `_` вместо `/`;
+- кодируются имена, hash, сообщения коммитов и GitHub URL. Это позволяет передавать `/`, `%`, `?`, `#`, пробелы и кириллицу в рамках одного route-сегмента;
+- CLI выполняет кодирование централизованно через `SelectorPath`; команды не должны самостоятельно формировать или экранировать селекторы.
 
-При указании имени CLI получает доступный список проектов и ищет совпадение. Планируемые правила:
+Backend распознаёт `sel_`, декодирует значение ровно один раз и передаёт исходный селектор существующей логике разрешения. Декодированное значение не должно повторно интерпретироваться как служебный префикс. Старый формат `url_<base64url>` сохраняется на Backend для обратной совместимости с прежними клиентами; новый CLI его не формирует.
 
-1. Одно точное совпадение – использовать найденный проект.
-2. Несколько совпадений или неоднозначный результат – показать варианты и запросить выбор в интерактивном режиме.
-3. Если ввод неинтерактивный (stdin/stdout не являются терминалом либо включён режим автоматизации) и совпадение неоднозначно – завершить команду с кодом ошибки аргументов/неоднозначности. Нельзя выбирать первый результат автоматически.
-4. Если совпадений нет – сообщить, что проект не найден.
-5. После разрешения имени все последующие API-запросы используют ID проекта.
+### Правила разрешения
 
-Поиск по имени не должен подменять серверную авторизацию. Backend в любом случае проверяет право пользователя на доступ к проекту.
+1.  CLI не выполняет локальный поиск, fuzzy-сопоставление и не выбирает первое совпадение.
+2.  Тип селектора (ID, имя, hash, Message, URL), поиск кандидатов и неоднозначность определяет Backend.
+3.  При неоднозначности Backend возвращает `409`, а CLI отображает серверную ошибку.
+4.  Проверка доступа к проекту и коммиту выполняется Backend; кодирование селектора не предоставляет дополнительных прав.
+5.  Коммит разрешается только внутри выбранного проекта. Одинаковые сообщения в разных проектах не смешиваются.
+6.  Пустой селектор отклоняется до отправки запроса. Положительные десятичные ID передаются как числа без знака; остальные непустые значения рассматриваются как строковые селекторы.
 
 ## 6. REST API и контракты
 
@@ -388,25 +390,25 @@ netscope projects get "CourseProject"
 
 ### 6.2. Основные endpoint-ы
 
-| Назначение CLI | HTTP-метод и маршрут | Результат |
-|---|---|---|
-| Вход | `POST /api/auth/login` | `AuthResponseDto`, содержащий `accessToken` |
-| Текущий пользователь | `GET /api/auth/me` | `UserDto` |
-| Список проектов | `GET /api/projects` | `IReadOnlyList<ProjectDto>` |
-| Проект по ID | `GET /api/projects/{id}` | `ProjectDto` |
-| Список коммитов проекта | `GET /api/projects/{projectId}/commits` | `PagedResultDto<CommitDto>` |
-| Коммит проекта | `GET /api/projects/{projectId}/commits/{id}` | `CommitDto` |
-| История анализов проекта | `GET /api/projects/{projectId}/analyses` | `PagedResultDto<AnalysisSummaryDto>` |
-| Последний анализ проекта | `GET /api/projects/{projectId}/analyses/latest` | `AnalysisDto` |
-| Анализ проекта по ID | `GET /api/projects/{projectId}/analyses/{analysisId}` | `AnalysisDto` |
-| Запуск анализа проекта | `POST /api/projects/{projectId}/analyses` | `202 Accepted`, `AnalysisDto`, `Location` |
-| Проверка сервиса | `GET /health` | `200` или `503` |
+| Назначение CLI           | HTTP-метод и маршрут                                           | Результат                                   |
+|--------------------------|----------------------------------------------------------------|---------------------------------------------|
+| Вход                     | `POST /api/auth/login`                                         | `AuthResponseDto`, содержащий `accessToken` |
+| Текущий пользователь     | `GET /api/auth/me`                                             | `UserDto`                                   |
+| Список проектов          | `GET /api/projects`                                            | `IReadOnlyList<ProjectDto>`                 |
+| Проект по селектору      | `GET /api/projects/{projectSelector}`                          | `ProjectDto`                                |
+| Список коммитов проекта  | `GET /api/projects/{projectSelector}/commits`                  | `PagedResultDto<CommitDto>`                 |
+| Коммит проекта           | `GET /api/projects/{projectSelector}/commits/{commitSelector}` | `CommitDto`                                 |
+| История анализов проекта | `GET /api/projects/{projectSelector}/analyses`                 | `PagedResultDto<AnalysisSummaryDto>`        |
+| Последний анализ проекта | `GET /api/projects/{projectSelector}/analyses/latest`          | `AnalysisDto`                               |
+| Анализ проекта по ID     | `GET /api/projects/{projectSelector}/analyses/{analysisId}`    | `AnalysisDto`                               |
+| Запуск анализа проекта   | `POST /api/projects/{projectSelector}/analyses`                | `202 Accepted`, `AnalysisDto`, `Location`   |
+| Проверка сервиса         | `GET /health`                                                  | `200` или `503`                             |
 
 Существующие операции уровня коммита сохраняются как часть API:
 
-- `POST /api/projects/{projectId}/commits/{commitId}/analyses`;
-- `GET /api/projects/{projectId}/commits/{commitId}/analyses`;
-- `GET /api/projects/{projectId}/commits/{commitId}/analyses/{analysisId}`.
+- `POST /api/projects/{projectSelector}/commits/{commitSelector}/analyses`;
+- `GET /api/projects/{projectSelector}/commits/{commitSelector}/analyses`;
+- `GET /api/projects/{projectSelector}/commits/{commitSelector}/analyses/{analysisId}`.
 
 Для стандартного пользовательского сценария предпочтительны project-level endpoint-ы: они позволяют запускать анализ проекта без предварительного получения ID последнего коммита.
 
@@ -414,39 +416,39 @@ netscope projects get "CourseProject"
 
 CLI должен предоставлять команду для каждой доступной пользователю операции публичного REST API. Отсутствие команды для существующего endpoint-а считается функциональным пробелом. В таблице приведено обязательное соответствие.
 
-| HTTP | Endpoint | Команда CLI |
-|---|---|---|
-| `POST` | `/api/auth/register` | `netscope auth register` |
-| `POST` | `/api/auth/login` | `netscope auth login <username>` |
-| `GET` | `/api/auth/me` | `netscope auth me`, `netscope auth status` |
-| `PUT` | `/api/auth/me/username` | `netscope auth username update <username>` |
-| `PUT` | `/api/auth/me/password` | `netscope auth password change` |
-| `GET` | `/api/auth/me/github` | `netscope github status` |
-| `PUT` | `/api/auth/me/github` | `netscope github connect` |
-| `DELETE` | `/api/auth/me/github` | `netscope github disconnect` |
-| `GET` | `/api/admin/users` | `netscope admin users list` |
-| `GET` | `/api/admin/users/{id}` | `netscope admin users get <id>` |
-| `PUT` | `/api/admin/users/{id}` | `netscope admin users update <id>` |
-| `PUT` | `/api/admin/users/{id}/role` | `netscope admin users role set <id>` |
-| `DELETE` | `/api/admin/users/{id}` | `netscope admin users delete <id>` |
-| `GET` | `/api/projects` | `netscope projects list`; для Admin – `netscope admin projects list` |
-| `GET` | `/api/projects/{id}` | `netscope projects get <id>` |
-| `GET` | `/api/projects/owner/{ownerId}` | `netscope admin projects list --owner <ownerId>` |
-| `POST` | `/api/projects` | `netscope projects create` |
-| `PUT` | `/api/projects/{id}` | `netscope projects update <id>` |
-| `DELETE` | `/api/projects/{id}` | `netscope projects delete <id>` |
-| `POST` | `/api/projects/{projectId}/github/sync` | `netscope projects sync <id>` |
-| `GET` | `/api/projects/{projectId}/commits` | `netscope commits list --project <project>` |
-| `GET` | `/api/projects/{projectId}/commits/{id}` | `netscope commits get <id> --project <project>` |
-| `POST` | `/api/projects/{projectId}/commits` | `netscope commits create --project <project>` |
-| `POST` | `/api/projects/{projectId}/commits/{commitId}/analyses` | `netscope analyses commits run` |
-| `GET` | `/api/projects/{projectId}/commits/{commitId}/analyses` | `netscope analyses commits list` |
-| `GET` | `/api/projects/{projectId}/commits/{commitId}/analyses/{analysisId}` | `netscope analyses commits get` |
-| `GET` | `/api/projects/{projectId}/analyses` | `netscope analyses list --project <project>` |
-| `GET` | `/api/projects/{projectId}/analyses/latest` | `netscope analyses latest --project <project>` |
-| `GET` | `/api/projects/{projectId}/analyses/{analysisId}` | `netscope analyses get <analysisId> --project <project>` |
-| `POST` | `/api/projects/{projectId}/analyses` | `netscope analyses run --project <project>` |
-| `GET` | `/health` | `netscope system health` |
+| HTTP     | Endpoint                                                                         | Команда CLI                                                                      |
+|----------|----------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| `POST`   | `/api/auth/register`                                                             | `netscope auth register`                                                         |
+| `POST`   | `/api/auth/login`                                                                | `netscope auth login <username>`                                                 |
+| `GET`    | `/api/auth/me`                                                                   | `netscope auth me`, `netscope auth status`                                       |
+| `PUT`    | `/api/auth/me/username`                                                          | `netscope auth username update <username>`                                       |
+| `PUT`    | `/api/auth/me/password`                                                          | `netscope auth password change`                                                  |
+| `GET`    | `/api/auth/me/github`                                                            | `netscope github status`                                                         |
+| `PUT`    | `/api/auth/me/github`                                                            | `netscope github connect`                                                        |
+| `DELETE` | `/api/auth/me/github`                                                            | `netscope github disconnect`                                                     |
+| `GET`    | `/api/admin/users`                                                               | `netscope admin users list`                                                      |
+| `GET`    | `/api/admin/users/{id}`                                                          | `netscope admin users get <id>`                                                  |
+| `PUT`    | `/api/admin/users/{id}`                                                          | `netscope admin users update <id>`                                               |
+| `PUT`    | `/api/admin/users/{id}/role`                                                     | `netscope admin users role set <id>`                                             |
+| `DELETE` | `/api/admin/users/{id}`                                                          | `netscope admin users delete <id>`                                               |
+| `GET`    | `/api/projects`                                                                  | `netscope projects list`; для Admin – `netscope admin projects list`             |
+| `GET`    | `/api/projects/{projectSelector}`                                                | `netscope projects get <projectSelector>`                                        |
+| `GET`    | `/api/projects/owner/{ownerId}`                                                  | `netscope admin projects list --owner <ownerId>`                                 |
+| `POST`   | `/api/projects`                                                                  | `netscope projects create`                                                       |
+| `PUT`    | `/api/projects/{projectSelector}`                                                | `netscope projects update <projectSelector>`                                     |
+| `DELETE` | `/api/projects/{projectSelector}`                                                | `netscope projects delete <projectSelector>`                                     |
+| `POST`   | `/api/projects/{projectSelector}/github/sync`                                    | `netscope projects sync <projectSelector>`                                       |
+| `GET`    | `/api/projects/{projectSelector}/commits`                                        | `netscope commits list <projectSelector>`                                        |
+| `GET`    | `/api/projects/{projectSelector}/commits/{commitSelector}`                       | `netscope commits get <projectSelector> <commitSelector>`                        |
+| `POST`   | `/api/projects/{projectSelector}/commits`                                        | `netscope commits create <projectSelector>`                                      |
+| `POST`   | `/api/projects/{projectSelector}/commits/{commitSelector}/analyses`              | `netscope analyses run <projectSelector> --commit <commitSelector>`              |
+| `GET`    | `/api/projects/{projectSelector}/commits/{commitSelector}/analyses`              | `netscope analyses list <projectSelector> --commit <commitSelector>`             |
+| `GET`    | `/api/projects/{projectSelector}/commits/{commitSelector}/analyses/{analysisId}` | `netscope analyses get <projectSelector> <analysisId> --commit <commitSelector>` |
+| `GET`    | `/api/projects/{projectSelector}/analyses`                                       | `netscope analyses list <projectSelector>`                                       |
+| `GET`    | `/api/projects/{projectSelector}/analyses/latest`                                | `netscope analyses latest <projectSelector>`                                     |
+| `GET`    | `/api/projects/{projectSelector}/analyses/{analysisId}`                          | `netscope analyses get <projectSelector> <analysisId>`                           |
+| `POST`   | `/api/projects/{projectSelector}/analyses`                                       | `netscope analyses run <projectSelector>`                                        |
+| `GET`    | `/health`                                                                        | `netscope system health`                                                         |
 
 `GET /swagger` и `GET /swagger/v1/swagger.json` являются служебными маршрутами документации API. CLI использует OpenAPI для разработки и проверки контрактов, но не обязан предоставлять пользовательские команды для открытия Swagger UI или скачивания спецификации.
 
@@ -454,7 +456,7 @@ CLI должен предоставлять команду для каждой �
 
 ### 6.4. Контракт запуска анализа проекта
 
-`POST /api/projects/{projectId}/analyses` принимает `CreateProjectAnalysisDto`:
+`POST /api/projects/{projectSelector}/analyses` принимает `CreateProjectAnalysisDto`:
 
 - `commitId` – ID конкретного коммита;
 - `commitHash` – полный хэш или поддерживаемый API префикс хэша;
@@ -466,9 +468,9 @@ CLI должен предоставлять команду для каждой �
 
 ### 6.5. История и результаты анализа
 
-`GET /api/projects/{projectId}/analyses` возвращает пагинированный список кратких `AnalysisSummaryDto`, отсортированный сервером по `CreatedAt DESC, Id DESC`. Краткая запись содержит идентификатор анализа, сведения о коммите, статус, временные отметки и сообщение об ошибке; подробный массив `results` в ней отсутствует.
+`GET /api/projects/{projectSelector}/analyses` возвращает пагинированный список кратких `AnalysisSummaryDto`, отсортированный сервером по `CreatedAt DESC, Id DESC`. Краткая запись содержит идентификатор анализа, сведения о коммите, статус, временные отметки и сообщение об ошибке; подробный массив `results` в ней отсутствует.
 
-`GET /api/projects/{projectId}/analyses/latest` и `GET /api/projects/{projectId}/analyses/{analysisId}` возвращают полный `AnalysisDto` с результатами. Если анализов нет, latest endpoint возвращает `404` (`ANALYSIS_NOT_FOUND`). Если указанный анализ не принадлежит проекту, API также не раскрывает его и возвращает `404`.
+`GET /api/projects/{projectSelector}/analyses/latest` и `GET /api/projects/{projectSelector}/analyses/{analysisId}` возвращают полный `AnalysisDto` с результатами. Если анализов нет, latest endpoint возвращает `404` (`ANALYSIS_NOT_FOUND`). Если указанный анализ не принадлежит проекту, API также не раскрывает его и возвращает `404`.
 
 ### 6.6. Пагинация
 
@@ -508,11 +510,11 @@ CLI выполняет вход через `POST /api/auth/login`, отправ�
 
 Используется защищённое хранилище учётных данных ОС:
 
-| ОС | Целевой механизм |
-|---|---|
-| Windows | Windows Credential Manager |
-| Linux | Secret Service API через доступное системное хранилище секретов |
-| macOS | Keychain |
+| ОС      | Целевой механизм                                                |
+|---------|-----------------------------------------------------------------|
+| Windows | Windows Credential Manager                                      |
+| Linux   | Secret Service API через доступное системное хранилище секретов |
+| macOS   | Keychain                                                        |
 
 Токен не хранится в `appsettings.json`, пользовательском `config.json`, `.env`, обычном текстовом файле, аргументах процесса или переменных окружения.
 
@@ -530,24 +532,24 @@ CLI выполняет вход через `POST /api/auth/login`, отправ�
 
 Конфигурация поддерживает три источника со следующим приоритетом (от высшего к низшему):
 
-1. Аргументы командной строки.
-2. Переменные окружения.
-3. Пользовательский конфигурационный файл.
-4. Значения по умолчанию.
+1.  Аргументы командной строки.
+2.  Переменные окружения.
+3.  Пользовательский конфигурационный файл.
+4.  Значения по умолчанию.
 
 ### 8.1. Расположение конфигурационного файла
 
 Целевые пути:
 
-| ОС | Путь |
-|---|---|
-| Windows | `%APPDATA%/NetScope/config.json` |
-| Linux | `~/.config/netscope/config.json` |
-| macOS | `~/Library/Application Support/NetScope/config.json` |
+| ОС      | Путь                                                 |
+|---------|------------------------------------------------------|
+| Windows | `%APPDATA%/NetScope/config.json`                     |
+| Linux   | `~/.config/netscope/config.json`                     |
+| macOS   | `~/Library/Application Support/NetScope/config.json` |
 
 Пример:
 
-```json
+``` json
 {
   "Api": {
     "BaseUrl": "https://localhost:5001"
@@ -586,12 +588,12 @@ CLI выполняет вход через `POST /api/auth/login`, отправ�
 
 `--output` принимает либо имя формата, либо путь к файлу. Эти режимы различаются по значению аргумента:
 
-| Пример | Поведение |
-|---|---|
-| `--output table` | Вывести таблицу в консоль |
-| `--output json` | Вывести JSON в консоль |
-| `--output result.txt` | Записать табличное представление в файл |
-| `--output result.json` | Записать JSON в файл |
+| Пример                 | Поведение                               |
+|------------------------|-----------------------------------------|
+| `--output table`       | Вывести таблицу в консоль               |
+| `--output json`        | Вывести JSON в консоль                  |
+| `--output result.txt`  | Записать табличное представление в файл |
+| `--output result.json` | Записать JSON в файл                    |
 
 Без `--output` результат выводится в консоль в формате `table`.
 
@@ -640,18 +642,18 @@ CLI преобразует технические ошибки в понятны
 
 Стабильные коды завершения процесса:
 
-| Код | Значение |
-|---:|---|
-| `0` | Команда успешно выполнена |
-| `1` | Непредвиденная внутренняя ошибка CLI |
-| `2` | Некорректные аргументы, конфигурация или неоднозначный ввод |
-| `3` | Ошибка аутентификации (`401`) |
-| `4` | Недостаточно прав (`403`) |
-| `5` | Запрошенный ресурс не найден (`404`) |
-| `6` | Конфликт операции (`409`) |
-| `7` | Ошибка взаимодействия с API: сеть, недоступность сервера или неподдерживаемый ответ |
-| `8` | Анализ завершился со статусом `Failed` |
-| `130` | Выполнение прервано пользователем (`Ctrl+C`) |
+|   Код | Значение                                                                            |
+|------:|-------------------------------------------------------------------------------------|
+|   `0` | Команда успешно выполнена                                                           |
+|   `1` | Непредвиденная внутренняя ошибка CLI                                                |
+|   `2` | Некорректные аргументы, конфигурация или неоднозначный ввод                         |
+|   `3` | Ошибка аутентификации (`401`)                                                       |
+|   `4` | Недостаточно прав (`403`)                                                           |
+|   `5` | Запрошенный ресурс не найден (`404`)                                                |
+|   `6` | Конфликт операции (`409`)                                                           |
+|   `7` | Ошибка взаимодействия с API: сеть, недоступность сервера или неподдерживаемый ответ |
+|   `8` | Анализ завершился со статусом `Failed`                                              |
+| `130` | Выполнение прервано пользователем (`Ctrl+C`)                                        |
 
 Для прочих HTTP-ошибок CLI использует общий код `7`, если ошибка не относится к более конкретной категории. В сообщении сохраняются HTTP-статус и машиночитаемый API-код.
 
@@ -678,15 +680,15 @@ CLI преобразует технические ошибки в понятны
 
 Минимальные группы тестов:
 
-1. **Разбор команд:** грамматика `action object`, обязательные параметры, ID/имя проекта, `--commit`, `--wait`, `--output`.
-2. **Разрешение проекта:** точное совпадение, отсутствие совпадений, несколько совпадений, интерактивный выбор и отказ от произвольного выбора в автоматизированном режиме.
-3. **HTTP-клиент:** корректные маршруты, методы, query-параметры, JSON-тела, Bearer-токен, обработка отмены и тайм-аутов.
-4. **Контракты DTO:** сериализация и десериализация `ProjectDto`, `CommitDto`, `AnalysisDto`, `AnalysisSummaryDto`, `PagedResultDto<T>`, `CreateProjectAnalysisDto`, `AuthResponseDto`, `ProblemDetails`.
-5. **Анализ проекта:** запрос без селектора коммита, запрос с ID, запрос с hash, обработка `202`, `Location`, `409`, `404`.
-6. **Ожидание:** опрос каждые 10 секунд, переходы `Pending`/`Running`/`Completed`/`Failed`, прерывание через `Ctrl+C` без отмены серверной задачи.
-7. **Аутентификация и профиль:** регистрация, скрытый ввод, `--password-stdin`, отсутствие поддержки `--password`, обновление токена после смены имени/пароля, сохранение/чтение/удаление токена через абстракцию системного хранилища.
-8. **GitHub:** получение статуса интеграции, скрытый ввод PAT, подключение/отключение, синхронизация проекта и обработка ошибок GitHub API.
-9. **Администрирование:** все команды `admin users` и `admin projects`, проверка параметров, пагинации, подтверждения удаления и обработки `403`.
+1.  **Разбор команд:** грамматика `action object`, обязательные параметры, ID/имя проекта, `--commit`, `--wait`, `--output`.
+2.  **Разрешение проекта:** точное совпадение, отсутствие совпадений, несколько совпадений, интерактивный выбор и отказ от произвольного выбора в автоматизированном режиме.
+3.  **HTTP-клиент:** корректные маршруты, методы, query-параметры, JSON-тела, Bearer-токен, обработка отмены и тайм-аутов.
+4.  **Контракты DTO:** сериализация и десериализация `ProjectDto`, `CommitDto`, `AnalysisDto`, `AnalysisSummaryDto`, `PagedResultDto<T>`, `CreateProjectAnalysisDto`, `AuthResponseDto`, `ProblemDetails`.
+5.  **Анализ проекта:** запрос без селектора коммита, запрос с ID, запрос с hash, обработка `202`, `Location`, `409`, `404`.
+6.  **Ожидание:** опрос каждые 10 секунд, переходы `Pending`/`Running`/`Completed`/`Failed`, прерывание через `Ctrl+C` без отмены серверной задачи.
+7.  **Аутентификация и профиль:** регистрация, скрытый ввод, `--password-stdin`, отсутствие поддержки `--password`, обновление токена после смены имени/пароля, сохранение/чтение/удаление токена через абстракцию системного хранилища.
+8.  **GitHub:** получение статуса интеграции, скрытый ввод PAT, подключение/отключение, синхронизация проекта и обработка ошибок GitHub API.
+9.  **Администрирование:** все команды `admin users` и `admin projects`, проверка параметров, пагинации, подтверждения удаления и обработки `403`.
 10. **Полнота API:** контрактный тест/реестр соответствия, подтверждающий наличие CLI-команды для каждой поддерживаемой операции REST API.
 11. **Вывод:** таблица по умолчанию, JSON в stdout, JSON и table в файлы, ошибки расширения и файловой системы, чистый stdout в JSON-режиме.
 12. **Exit codes:** проверка соответствия всех основных классов ошибок документированным кодам.
@@ -702,7 +704,7 @@ CLI публикуется независимо от backend. Пользоват
 
 Целевой способ публикации – self-contained deployment для поддерживаемых RID Windows, Linux и macOS. При необходимости Native AOT может оцениваться отдельно, но не является требованием этого стандарта.
 
-Готовые сборки распространяются через GitHub Releases отдельного публичного репозитория CLI либо другого согласованного публичного канала. Репозиторий исходного кода остаётся в монорепозитории `CourseProject` в `src/Cli`; внешний репозиторий публикации не должен становиться вторым независимым источником реализации.
+Готовые сборки распространяются через GitHub Releases отдельного публичного репозитория CLI либо другого согласованного публичного канала. Репозиторий исходного кода остаётся в монорепозитории `CourseProject` в `clients/Cli`; внешний репозиторий публикации не должен становиться вторым независимым источником реализации.
 
 Конкретные RID, формат архивов/инсталляторов, подпись артефактов, автоматизация релизов и политика версионирования определяются в отдельном плане реализации и выпуска.
 
@@ -717,15 +719,15 @@ CLI публикуется независимо от backend. Пользоват
 
 ## 16. Текущее состояние и ограничения исходных материалов
 
-На момент подготовки стандарта:
+По состоянию на 5 декабря 2026 года:
 
-- `clients/Cli` является целевым каталогом CLI; реализация CLI отсутствует.
-- Исполнительное резюме фиксирует целевой стек CLI как .NET 10 / Spectre.Console и назначение как автоматизацию запуска анализов и CI-сценариев.
-- Технический регламент требует взаимодействия всех клиентов исключительно через REST API и запрещает прямой доступ к PostgreSQL.
-- Технический регламент описывает project-level endpoints для истории, последнего анализа, анализа по ID и постановки анализа в очередь.
-- Документ `Client-API-Project-Analysis-Endpoints.md` уточняет семантику `AnalysisSummaryDto`, `CreateProjectAnalysisDto`, `202 Accepted`, `Location` и конфликтов при запуске анализа.
+- CLI реализован в `clients/Cli` как отдельный проект .NET 10 / Spectre.Console; сборка выполняется командой `dotnet build clients\Cli\NetScope.Cli.csproj`.
+- По аудиту этапа 11 реализовано 30 из 35 операций публичного REST API. Не реализованы: GET/PUT правил проекта, получение глобального анализа по ID, получение отдельного результата анализа по ID и запрос результатов через HTTP QUERY.
+- Строковые селекторы проектов и коммитов поддерживаются через единый формат `sel_<base64url>`; коммиты всегда разрешаются в контексте проекта.
+- CLI остаётся тонким REST-клиентом и не подключается напрямую к PostgreSQL.
+- Корневой `swagger.json` следует сверять с динамической спецификацией работающего Backend (`/swagger/v1/swagger.json`) перед изменением клиентских контрактов.
 
-**Обнаруженное расхождение OpenAPI:** приложенный корневой `swagger.json` при фактической проверке содержит 26 операций и не содержит четырёх project-level endpoint-ов `/api/projects/{projectId}/analyses`, `/latest`, `/{analysisId}` и `POST .../analyses`. При этом технический регламент и документ по реализации endpoint-ов указывают, что динамическая спецификация работающего приложения содержит 30 операций и включает эти маршруты. Поэтому для реализации клиента источником истины является динамическая спецификация работающего backend и фактический контракт контроллеров/интеграционных тестов. Корневой `swagger.json` необходимо синхронизировать отдельно; данный стандарт не объявляет его актуальным.
+**Ограничение по тестам:** `NetScope.Cli.Tests` запускается отдельно от `CourseProject.slnx`. В плане Backend-First Improvement Plan запрещено добавлять новые постоянные CLI-тесты, тогда как раздел 13 настоящего стандарта требует тестового покрытия контрактов и поведения. Это документальное противоречие остаётся открытым и не должно разрешаться исполнителем самостоятельно.
 
 ## 17. Функциональный паритет Desktop и критерии полноты
 
@@ -733,18 +735,18 @@ CLI и Desktop являются разными клиентскими интер
 
 Критерии приёмки функционального паритета:
 
-1. Каждая операция из таблицы полного покрытия REST API имеет реализованную и документированную CLI-команду.
-2. Все операции управления профилем, GitHub-интеграцией, проектами, коммитами и анализами доступны обычному пользователю в пределах его прав.
-3. Все административные операции доступны в группе `netscope admin ...` и защищены серверной ролью `Admin`.
-4. `netscope --help` перечисляет все верхнеуровневые группы, а вложенная справка раскрывает полный набор команд и параметров.
-5. Не существует endpoint-ов из поддерживаемого API, для которых отсутствует пользовательский сценарий CLI, кроме явно перечисленных служебных маршрутов Swagger.
-6. Нельзя считать операцию реализованной только потому, что существует HTTP-клиент или DTO: должна существовать доступная команда, обработка ошибок и тесты её поведения.
-7. Добавление новой операции в REST API требует обновления матрицы покрытия, справки CLI и тестов полноты.
-8. Команды CLI не обходят backend и не дублируют серверные правила авторизации, валидации, синхронизации GitHub, выбора коммита, очереди и анализа.
+1.  Каждая операция из таблицы полного покрытия REST API имеет реализованную и документированную CLI-команду.
+2.  Все операции управления профилем, GitHub-интеграцией, проектами, коммитами и анализами доступны обычному пользователю в пределах его прав.
+3.  Все административные операции доступны в группе `netscope admin ...` и защищены серверной ролью `Admin`.
+4.  `netscope --help` перечисляет все верхнеуровневые группы, а вложенная справка раскрывает полный набор команд и параметров.
+5.  Не существует endpoint-ов из поддерживаемого API, для которых отсутствует пользовательский сценарий CLI, кроме явно перечисленных служебных маршрутов Swagger.
+6.  Нельзя считать операцию реализованной только потому, что существует HTTP-клиент или DTO: должна существовать доступная команда, обработка ошибок и тесты её поведения.
+7.  Добавление новой операции в REST API требует обновления матрицы покрытия, справки CLI и тестов полноты.
+8.  Команды CLI не обходят backend и не дублируют серверные правила авторизации, валидации, синхронизации GitHub, выбора коммита, очереди и анализа.
 
 Если Desktop в будущем получит пользовательскую функцию, которой нет в текущем REST API, сначала требуется расширить и согласовать backend API. CLI не должен реализовывать эту функцию прямым доступом к БД или внутренним сервисам backend.
 
----
+------------------------------------------------------------------------
 
 ## 18. Решения, оставленные на этап реализации
 
@@ -754,7 +756,7 @@ CLI и Desktop являются разными клиентскими интер
 - конкретные версии NuGet-пакетов в рамках совместимости с .NET 10;
 - короткие псевдонимы параметров и точный синтаксис дополнительных параметров пагинации;
 - точные форматы интерактивных форм регистрации, подключения GitHub PAT и изменения профиля;
-- точная политика разрешения числового значения `--commit`, если оно одновременно может быть похоже на hash;
+- дополнительные варианты селекторов и их совместимость при расширении REST API; текущая передача выполняется через `sel_<base64url>`.
 - точная реализация системного хранилища на Linux и поведение в headless-среде без Secret Service;
 - конкретные RID и форматы поставки;
 - схема логирования и диагностический уровень детализации без раскрытия секретов;
@@ -762,7 +764,7 @@ CLI и Desktop являются разными клиентскими интер
 
 Любое решение на этапе реализации, затрагивающее грамматику команд, безопасность, REST-контракт, прямой доступ к данным или границы ответственности, требует отдельного согласования.
 
----
+------------------------------------------------------------------------
 
 ## 19. Источники и связанные документы
 
