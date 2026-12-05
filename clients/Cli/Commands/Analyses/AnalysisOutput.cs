@@ -17,28 +17,20 @@ internal static class AnalysisOutput
 
         var results = analysis.Results?.ToList() ?? [];
 
-        var table = new Table()
-            .Border(TableBorder.Rounded)
-            .Title("Analysis")
-            .AddColumn("Field")
-            .AddColumn("Value");
-
-        table.AddRow("Id", analysis.Id?.ToString() ?? string.Empty);
-        table.AddRow("CommitId", analysis.CommitId?.ToString() ?? string.Empty);
-        table.AddRow("Status", analysis.Status?.ToString() ?? string.Empty);
-        table.AddRow("CreatedAt", FormatDate(analysis.CreatedAt));
-        table.AddRow("StartedAt", FormatDate(analysis.StartedAt));
-        table.AddRow("CompletedAt", FormatDate(analysis.CompletedAt));
+        Console.WriteLine($"Id: {analysis.Id?.ToString() ?? string.Empty}");
+        Console.WriteLine($"CommitId: {analysis.CommitId?.ToString() ?? string.Empty}");
+        Console.WriteLine($"Status: {analysis.Status?.ToString() ?? string.Empty}");
+        Console.WriteLine($"CreatedAt: {FormatDate(analysis.CreatedAt)}");
+        Console.WriteLine($"StartedAt: {FormatDate(analysis.StartedAt)}");
+        Console.WriteLine($"CompletedAt: {FormatDate(analysis.CompletedAt)}");
 
         if (!string.IsNullOrWhiteSpace(analysis.ErrorMessage))
         {
-            table.AddRow("ErrorMessage", analysis.ErrorMessage);
+            Console.WriteLine($"ErrorMessage: {analysis.ErrorMessage}");
         }
 
-        table.AddRow("Results", results.Count.ToString(CultureInfo.InvariantCulture));
-        table.AddRow("SeveritySummary", FormatSeveritySummary(results));
-
-        AnsiConsole.Write(table);
+        Console.WriteLine($"Results: {results.Count.ToString(CultureInfo.InvariantCulture)}");
+        Console.WriteLine($"SeveritySummary: {FormatSeveritySummary(results)}");
 
         if (results.Count == 0)
         {
@@ -60,26 +52,32 @@ internal static class AnalysisOutput
             return;
         }
 
-        for (var i = 0; i < results.Count; i++)
+        var table = new Table()
+            .Border(TableBorder.Rounded)
+            .Title($"Analysis Results ({results.Count})")
+            .AddColumn("Id")
+            .AddColumn("FilePath")
+            .AddColumn("LineNumber")
+            .AddColumn("Rule")
+            .AddColumn("Message")
+            .AddColumn("Severity")
+            .AddColumn("Recommendation")
+            .AddColumn("AnalyzerType");
+
+        foreach (var result in results)
         {
-            var result = results[i];
-            var resultTable = new Table()
-                .Border(TableBorder.Rounded)
-                .Title($"Result {i + 1} of {results.Count}")
-                .AddColumn("Field")
-                .AddColumn("Value");
-
-            resultTable.AddRow("Id", result.Id?.ToString() ?? string.Empty);
-            resultTable.AddRow("FilePath", result.FilePath ?? string.Empty);
-            resultTable.AddRow("LineNumber", result.LineNumber?.ToString() ?? string.Empty);
-            resultTable.AddRow("Rule", result.Rule ?? string.Empty);
-            resultTable.AddRow("Message", result.Message ?? string.Empty);
-            resultTable.AddRow("Severity", result.Severity?.ToString() ?? string.Empty);
-            resultTable.AddRow("Recommendation", result.Recommendation ?? string.Empty);
-            resultTable.AddRow("AnalyzerType", result.AnalyzerType?.ToString() ?? string.Empty);
-
-            AnsiConsole.Write(resultTable);
+            table.AddRow(
+                Markup.Escape(result.Id?.ToString() ?? string.Empty),
+                Markup.Escape(result.FilePath ?? string.Empty),
+                Markup.Escape(result.LineNumber?.ToString() ?? string.Empty),
+                Markup.Escape(result.Rule ?? string.Empty),
+                Markup.Escape(result.Message ?? string.Empty),
+                Markup.Escape(result.Severity?.ToString() ?? string.Empty),
+                Markup.Escape(result.Recommendation ?? string.Empty),
+                Markup.Escape(result.AnalyzerType?.ToString() ?? string.Empty));
         }
+
+        AnsiConsole.Write(table);
     }
 
     public static void WriteList(string outputFormat, AnalysisSummaryDtoPagedResultDto pageResult)
@@ -154,17 +152,48 @@ internal static class AnalysisOutput
 
     private static string FormatSeveritySummary(IReadOnlyList<AnalysisResultDto> results)
     {
-        if (results.Count == 0)
+        var critical = 0;
+        var error = 0;
+        var warning = 0;
+        var info = 0;
+        var unknown = 0;
+
+        foreach (var result in results)
         {
-            return "None";
+            switch (result.Severity)
+            {
+                case Severity.Critical:
+                    critical++;
+                    break;
+                case Severity.Error:
+                    error++;
+                    break;
+                case Severity.Warning:
+                    warning++;
+                    break;
+                case Severity.Info:
+                    info++;
+                    break;
+                default:
+                    unknown++;
+                    break;
+            }
         }
 
-        var groups = results
-            .GroupBy(r => r.Severity?.ToString() ?? "Unknown")
-            .OrderBy(g => g.Key, StringComparer.Ordinal)
-            .Select(g => $"{g.Key}: {g.Count()}");
+        var parts = new List<string>(5)
+        {
+            $"Critical: {critical}",
+            $"Error: {error}",
+            $"Warning: {warning}",
+            $"Info: {info}"
+        };
 
-        return string.Join(", ", groups);
+        if (unknown > 0)
+        {
+            parts.Add($"Unknown: {unknown}");
+        }
+
+        return string.Join(", ", parts);
     }
 
     private static string FormatDate(DateTimeOffset? date)

@@ -29,7 +29,9 @@ internal static class CommitOutput
                 .AddColumn("Id")
                 .AddColumn("ProjectId")
                 .AddColumn("CommitHash")
-                .AddColumn("CommitDate");
+                .AddColumn("CommitDate")
+                .AddColumn("Message")
+                .AddColumn("GitHubUrl");
 
             foreach (var commit in items)
             {
@@ -37,7 +39,9 @@ internal static class CommitOutput
                     commit.Id?.ToString() ?? string.Empty,
                     commit.ProjectId?.ToString() ?? string.Empty,
                     commit.CommitHash ?? string.Empty,
-                    FormatDate(commit.CommitDate));
+                    FormatDate(commit.CommitDate),
+                    Truncate(commit.Message, 50),
+                    commit.GitHubUrl ?? string.Empty);
             }
 
             AnsiConsole.Write(table);
@@ -55,18 +59,31 @@ internal static class CommitOutput
             return;
         }
 
-        var table = new Table()
-            .Border(TableBorder.Rounded)
-            .Title("Commit")
-            .AddColumn("Field")
-            .AddColumn("Value");
+        Console.WriteLine($"Id: {commit.Id?.ToString() ?? string.Empty}");
+        Console.WriteLine($"ProjectId: {commit.ProjectId?.ToString() ?? string.Empty}");
+        Console.WriteLine($"CommitHash: {commit.CommitHash ?? string.Empty}");
+        Console.WriteLine($"CommitDate: {FormatDate(commit.CommitDate)}");
+        if (!string.IsNullOrWhiteSpace(commit.Message))
+        {
+            Console.WriteLine($"Message: {commit.Message}");
+        }
+        if (!string.IsNullOrWhiteSpace(commit.GitHubUrl))
+        {
+            Console.WriteLine($"GitHubUrl: {commit.GitHubUrl}");
+        }
+    }
 
-        table.AddRow("Id", commit.Id?.ToString() ?? string.Empty);
-        table.AddRow("ProjectId", commit.ProjectId?.ToString() ?? string.Empty);
-        table.AddRow("CommitHash", commit.CommitHash ?? string.Empty);
-        table.AddRow("CommitDate", FormatDate(commit.CommitDate));
+    private static string Truncate(string? value, int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return string.Empty;
+        }
 
-        AnsiConsole.Write(table);
+        var singleLine = value.ReplaceLineEndings(" ").Trim();
+        return singleLine.Length <= maxLength
+            ? singleLine
+            : string.Concat(singleLine.AsSpan(0, maxLength - 3), "...");
     }
 
     private static string FormatDate(DateTimeOffset? date)

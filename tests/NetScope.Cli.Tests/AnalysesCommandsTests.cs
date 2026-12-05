@@ -591,6 +591,154 @@ public sealed class AnalysesCommandsTests : IDisposable
 
     private static CommandContext CreateContext() => new([], new FakeRemainingArguments(), "test", null);
 
+    [Fact]
+    public void AnalysisOutput_FullTable_RendersSingleCombinedTableForMultipleResults()
+    {
+        var originalOut = Console.Out;
+        var originalAnsiConsole = Spectre.Console.AnsiConsole.Console;
+        using var writer = new StringWriter();
+        Console.SetOut(writer);
+        Spectre.Console.AnsiConsole.Console = Spectre.Console.AnsiConsole.Create(
+            new Spectre.Console.AnsiConsoleSettings { Out = new Spectre.Console.AnsiConsoleOutput(writer) });
+
+        var analysis = new NetScope.Cli.Api.Contracts.AnalysisDto
+        {
+            Id = 5,
+            CommitId = 9,
+            Status = NetScope.Cli.Api.Contracts.AnalysisStatus.Completed,
+            Results =
+            [
+                new NetScope.Cli.Api.Contracts.AnalysisResultDto
+                {
+                    Id = 1,
+                    FilePath = "Program.cs",
+                    LineNumber = 10,
+                    Rule = "CS001",
+                    Message = "First issue",
+                    Severity = NetScope.Cli.Api.Contracts.Severity.Warning
+                },
+                new NetScope.Cli.Api.Contracts.AnalysisResultDto
+                {
+                    Id = 2,
+                    FilePath = "Service.cs",
+                    LineNumber = 25,
+                    Rule = "SEC001",
+                    Message = "Second issue",
+                    Severity = NetScope.Cli.Api.Contracts.Severity.Error
+                }
+            ]
+        };
+
+        try
+        {
+            NetScope.Cli.Commands.Analyses.AnalysisOutput.Write("table", analysis, full: true);
+            var output = writer.ToString();
+            Assert.Contains("Id: 5", output);
+            Assert.Contains("Analysis Results (2)", output);
+            Assert.Contains("CS001", output);
+            Assert.Contains("SEC001", output);
+            Assert.DoesNotContain("Result 1 of 2", output);
+            Assert.DoesNotContain("Field", output);
+            Assert.Contains("SeveritySummary: Critical: 0, Error: 1, Warning: 1, Info: 0", output);
+        }
+        finally
+        {
+            Spectre.Console.AnsiConsole.Console = originalAnsiConsole;
+            Console.SetOut(originalOut);
+        }
+    }
+
+    [Fact]
+    public void AnalysisOutput_SeveritySummary_ShowsAllLevelsWithZeros_AndHandlesEmptyAndUnknown()
+    {
+        var originalOut = Console.Out;
+        var originalAnsiConsole = Spectre.Console.AnsiConsole.Console;
+        using var writer = new StringWriter();
+        Console.SetOut(writer);
+        Spectre.Console.AnsiConsole.Console = Spectre.Console.AnsiConsole.Create(
+            new Spectre.Console.AnsiConsoleSettings { Out = new Spectre.Console.AnsiConsoleOutput(writer) });
+
+        try
+        {
+            NetScope.Cli.Commands.Analyses.AnalysisOutput.Write("table", new NetScope.Cli.Api.Contracts.AnalysisDto
+            {
+                Id = 1,
+                CommitId = 1,
+                Status = NetScope.Cli.Api.Contracts.AnalysisStatus.Completed,
+                Results = []
+            });
+            Assert.Contains("SeveritySummary: Critical: 0, Error: 0, Warning: 0, Info: 0", writer.ToString());
+
+            writer.GetStringBuilder().Clear();
+            NetScope.Cli.Commands.Analyses.AnalysisOutput.Write("table", new NetScope.Cli.Api.Contracts.AnalysisDto
+            {
+                Id = 2,
+                CommitId = 1,
+                Status = NetScope.Cli.Api.Contracts.AnalysisStatus.Completed,
+                Results =
+                [
+                    new() { Id = 1, Severity = NetScope.Cli.Api.Contracts.Severity.Critical },
+                    new() { Id = 2, Severity = NetScope.Cli.Api.Contracts.Severity.Warning },
+                    new() { Id = 3, Severity = (NetScope.Cli.Api.Contracts.Severity)999 }
+                ]
+            });
+            Assert.Contains("SeveritySummary: Critical: 1, Error: 0, Warning: 1, Info: 0, Unknown: 1", writer.ToString());
+        }
+        finally
+        {
+            Spectre.Console.AnsiConsole.Console = originalAnsiConsole;
+            Console.SetOut(originalOut);
+        }
+    }
+
+    [Fact]
+    public void AnalysisOutput_FullTable_Handles450ResultsWithMarkupCharactersAndLongStrings()
+    {
+        var originalOut = Console.Out;
+        var originalAnsiConsole = Spectre.Console.AnsiConsole.Console;
+        using var writer = new StringWriter();
+        Console.SetOut(writer);
+        Spectre.Console.AnsiConsole.Console = Spectre.Console.AnsiConsole.Create(
+            new Spectre.Console.AnsiConsoleSettings { Out = new Spectre.Console.AnsiConsoleOutput(writer) });
+        Spectre.Console.AnsiConsole.Console.Profile.Width = 240;
+
+        var results = Enumerable.Range(1, 450)
+            .Select(i => new NetScope.Cli.Api.Contracts.AnalysisResultDto
+            {
+                Id = i,
+                FilePath = $"src/Folder/[Module{i}]/File_{i}.cs",
+                LineNumber = i * 2,
+                Rule = $"R{i:D3}",
+                Message = $"Issue #{i} in [dbo].[Users] with [Authorize] tag: " + new string('a', 40),
+                Severity = i % 2 == 0 ? NetScope.Cli.Api.Contracts.Severity.Warning : NetScope.Cli.Api.Contracts.Severity.Critical,
+                Recommendation = $"Fix [item {i}]",
+                AnalyzerType = NetScope.Cli.Api.Contracts.AnalyzerType.CSharp
+            })
+            .ToList();
+
+        try
+        {
+            NetScope.Cli.Commands.Analyses.AnalysisOutput.Write("table", new NetScope.Cli.Api.Contracts.AnalysisDto
+            {
+                Id = 11,
+                CommitId = 156,
+                Status = NetScope.Cli.Api.Contracts.AnalysisStatus.Completed,
+                Results = results
+            }, full: true);
+
+            var output = writer.ToString();
+            Assert.Contains("Analysis Results (450)", output);
+            Assert.Contains("R001", output);
+            Assert.Contains("R450", output);
+            Assert.Contains("[dbo].[Users]", output);
+        }
+        finally
+        {
+            Spectre.Console.AnsiConsole.Console = originalAnsiConsole;
+            Console.SetOut(originalOut);
+        }
+    }
+
     private static int GetFreePort()
     {
         var listener = new TcpListener(IPAddress.Loopback, 0);

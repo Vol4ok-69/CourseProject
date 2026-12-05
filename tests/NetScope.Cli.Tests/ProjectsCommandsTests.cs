@@ -294,6 +294,58 @@ public sealed class ProjectsCommandsTests : IDisposable
         Assert.Null(dto!.HistoryClassification);
     }
 
+    [Fact]
+    public void ProjectOutput_Table_HidesOwnerIdInList_AndFormatsSingleAndSyncAsText()
+    {
+        var originalOut = Console.Out;
+        var originalAnsiConsole = Spectre.Console.AnsiConsole.Console;
+        using var writer = new StringWriter();
+        Console.SetOut(writer);
+        Spectre.Console.AnsiConsole.Console = Spectre.Console.AnsiConsole.Create(
+            new Spectre.Console.AnsiConsoleSettings { Out = new Spectre.Console.AnsiConsoleOutput(writer) });
+
+        try
+        {
+            ProjectOutput.WriteList("table", new List<ProjectDto>
+            {
+                new() { Id = 1, Name = "ProjA", RepoUrl = "https://github.com/a/b", OwnerId = 42 }
+            });
+            var listOutput = writer.ToString();
+            Assert.Contains("ProjA", listOutput);
+            Assert.DoesNotContain("OwnerId", listOutput);
+
+            writer.GetStringBuilder().Clear();
+            ProjectOutput.WriteList("table", Array.Empty<ProjectDto>());
+            Assert.Contains("No projects found.", writer.ToString());
+
+            writer.GetStringBuilder().Clear();
+            ProjectOutput.WriteProject("table", new ProjectDto { Id = 1, Name = "ProjA", RepoUrl = "https://github.com/a/b", OwnerId = 42 });
+            var singleOutput = writer.ToString();
+            Assert.DoesNotContain("Field", singleOutput);
+            Assert.Contains("Id: 1", singleOutput);
+            Assert.Contains("Name: ProjA", singleOutput);
+
+            writer.GetStringBuilder().Clear();
+            ProjectOutput.WriteSyncResult("table", new GitHubSyncResultDto
+            {
+                Added = 2,
+                Skipped = 1,
+                AlreadyCurrent = false,
+                HistoryClassification = new HistoryClassification2 { Value = HistoryClassification.FastForward }
+            });
+            var syncOutput = writer.ToString();
+            Assert.DoesNotContain("Field", syncOutput);
+            Assert.Contains("GitHub sync completed.", syncOutput);
+            Assert.Contains("Added: 2", syncOutput);
+            Assert.Contains("HistoryClassification: FastForward", syncOutput);
+        }
+        finally
+        {
+            Spectre.Console.AnsiConsole.Console = originalAnsiConsole;
+            Console.SetOut(originalOut);
+        }
+    }
+
     [Theory]
     [InlineData("0")]
     [InlineData("1")]

@@ -14,18 +14,10 @@ internal static class AdminUserOutput
             return;
         }
 
-        var table = new Table()
-            .Border(TableBorder.Rounded)
-            .Title("User")
-            .AddColumn("Field")
-            .AddColumn("Value");
-
-        table.AddRow("Id", user.Id?.ToString() ?? string.Empty);
-        table.AddRow("Username", user.Username ?? string.Empty);
-        table.AddRow("RoleId", user.RoleId?.ToString() ?? string.Empty);
-        table.AddRow("RoleName", user.RoleName ?? string.Empty);
-
-        AnsiConsole.Write(table);
+        Console.WriteLine($"Id: {user.Id?.ToString() ?? string.Empty}");
+        Console.WriteLine($"Username: {user.Username ?? string.Empty}");
+        Console.WriteLine($"RoleId: {user.RoleId?.ToString() ?? string.Empty}");
+        Console.WriteLine($"RoleName: {user.RoleName ?? string.Empty}");
     }
 
     public static void WriteList(string outputFormat, UserDtoPagedResultDto pageResult)

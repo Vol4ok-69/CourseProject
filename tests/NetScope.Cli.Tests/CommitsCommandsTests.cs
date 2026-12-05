@@ -435,4 +435,64 @@ public sealed class CommitsCommandsTests : IDisposable
         public ILookup<string, string?> Parsed => Enumerable.Empty<string>().ToLookup(x => x, x => (string?)null);
         public IReadOnlyList<string> Raw => Array.Empty<string>();
     }
+
+    [Fact]
+    public void CommitOutput_TableAndJson_FormatsListAndSingleCommitCorrectly()
+    {
+        var originalOut = Console.Out;
+        var originalAnsiConsole = Spectre.Console.AnsiConsole.Console;
+        using var writer = new StringWriter();
+        Console.SetOut(writer);
+        Spectre.Console.AnsiConsole.Console = Spectre.Console.AnsiConsole.Create(
+            new Spectre.Console.AnsiConsoleSettings { Out = new Spectre.Console.AnsiConsoleOutput(writer) });
+
+        var longMessage = new string('x', 80);
+        var commit = new NetScope.Cli.Api.Contracts.CommitDto
+        {
+            Id = 10,
+            ProjectId = 2,
+            CommitHash = "abcdef1",
+            CommitDate = new DateTimeOffset(2026, 12, 2, 10, 30, 0, TimeSpan.Zero),
+            Message = longMessage,
+            GitHubUrl = "https://github.com/a/b/commit/abcdef1"
+        };
+
+        try
+        {
+            CommitOutput.WriteList("table", new NetScope.Cli.Api.Contracts.CommitDtoPagedResultDto
+            {
+                Items = [commit],
+                Page = 1,
+                PageSize = 20,
+                TotalCount = 1
+            });
+            var listOutput = writer.ToString();
+            Assert.Contains("Message", listOutput);
+            Assert.Contains("GitHubUrl", listOutput);
+            Assert.DoesNotContain(longMessage, listOutput);
+
+            writer.GetStringBuilder().Clear();
+            CommitOutput.WriteList("json", new NetScope.Cli.Api.Contracts.CommitDtoPagedResultDto
+            {
+                Items = [commit],
+                Page = 1,
+                PageSize = 20,
+                TotalCount = 1
+            });
+            Assert.Contains(longMessage, writer.ToString());
+
+            writer.GetStringBuilder().Clear();
+            CommitOutput.WriteCommit("table", commit);
+            var singleOutput = writer.ToString();
+            Assert.DoesNotContain("Field", singleOutput);
+            Assert.Contains("Id: 10", singleOutput);
+            Assert.Contains($"Message: {longMessage}", singleOutput);
+            Assert.Contains("GitHubUrl: https://github.com/a/b/commit/abcdef1", singleOutput);
+        }
+        finally
+        {
+            Spectre.Console.AnsiConsole.Console = originalAnsiConsole;
+            Console.SetOut(originalOut);
+        }
+    }
 }

@@ -592,6 +592,7 @@ public sealed class AnalysesCommitCommandsTests : IAsyncLifetime
             {
                 Out = new Spectre.Console.AnsiConsoleOutput(writer)
             });
+        Spectre.Console.AnsiConsole.Console.Profile.Width = 200;
         try
         {
             var exitCode = await action();

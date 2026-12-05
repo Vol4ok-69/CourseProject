@@ -25,16 +25,14 @@ internal static class ProjectOutput
             .Title("Projects")
             .AddColumn("Id")
             .AddColumn("Name")
-            .AddColumn("RepoUrl")
-            .AddColumn("OwnerId");
+            .AddColumn("RepoUrl");
 
         foreach (var project in projects)
         {
             table.AddRow(
                 project.Id?.ToString() ?? string.Empty,
                 project.Name ?? string.Empty,
-                project.RepoUrl ?? string.Empty,
-                project.OwnerId?.ToString() ?? string.Empty);
+                project.RepoUrl ?? string.Empty);
         }
 
         AnsiConsole.Write(table);
@@ -48,18 +46,10 @@ internal static class ProjectOutput
             return;
         }
 
-        var table = new Table()
-            .Border(TableBorder.Rounded)
-            .Title("Project")
-            .AddColumn("Field")
-            .AddColumn("Value");
-
-        table.AddRow("Id", project.Id?.ToString() ?? string.Empty);
-        table.AddRow("Name", project.Name ?? string.Empty);
-        table.AddRow("RepoUrl", project.RepoUrl ?? string.Empty);
-        table.AddRow("OwnerId", project.OwnerId?.ToString() ?? string.Empty);
-
-        AnsiConsole.Write(table);
+        Console.WriteLine($"Id: {project.Id?.ToString() ?? string.Empty}");
+        Console.WriteLine($"Name: {project.Name ?? string.Empty}");
+        Console.WriteLine($"RepoUrl: {project.RepoUrl ?? string.Empty}");
+        Console.WriteLine($"OwnerId: {project.OwnerId?.ToString() ?? string.Empty}");
     }
 
     public static void WriteSyncResult(string outputFormat, GitHubSyncResultDto result)
@@ -70,17 +60,13 @@ internal static class ProjectOutput
             return;
         }
 
-        var table = new Table()
-            .Border(TableBorder.Rounded)
-            .Title("GitHub Sync Result")
-            .AddColumn("Field")
-            .AddColumn("Value");
-
-        table.AddRow("Added", result.Added?.ToString() ?? "0");
-        table.AddRow("Skipped", result.Skipped?.ToString() ?? "0");
-        table.AddRow("AlreadyCurrent", result.AlreadyCurrent?.ToString() ?? "false");
-        table.AddRow("HistoryClassification", result.HistoryClassification?.ToString() ?? string.Empty);
-
-        AnsiConsole.Write(table);
+        Console.WriteLine("GitHub sync completed.");
+        Console.WriteLine($"Added: {result.Added ?? 0}");
+        Console.WriteLine($"Skipped: {result.Skipped ?? 0}");
+        Console.WriteLine($"AlreadyCurrent: {result.AlreadyCurrent ?? false}");
+        if (result.HistoryClassification is not null)
+        {
+            Console.WriteLine($"HistoryClassification: {result.HistoryClassification}");
+        }
     }
 }
