@@ -19,10 +19,23 @@ public static class ConfigurationLoader
         out CliConfiguration configuration,
         out string? error)
     {
+        return TryLoad(
+            ConfigurationPathResolver.GetConfigurationFilePath(),
+            commandLineApiUrl,
+            commandLineOutputFormat,
+            out configuration,
+            out error);
+    }
+
+    internal static bool TryLoad(
+        string configurationPath,
+        string? commandLineApiUrl,
+        string? commandLineOutputFormat,
+        out CliConfiguration configuration,
+        out string? error)
+    {
         configuration = new CliConfiguration();
         error = null;
-
-        var configurationPath = ConfigurationPathResolver.GetConfigurationFilePath();
 
         if (File.Exists(configurationPath))
         {

@@ -4,6 +4,7 @@ using NetScope.Cli.Commands.Commits;
 using NetScope.Cli.Commands.GitHub;
 using NetScope.Cli.Commands.Projects;
 using NetScope.Cli.Commands.System;
+using NetScope.Cli.Commands.System.Config;
 using Spectre.Console.Cli;
 
 var app = new CommandApp();
@@ -20,6 +21,26 @@ app.Configure(config =>
 
         branch.AddCommand<HealthCommand>("health")
             .WithDescription("Checks API availability and health.");
+
+        branch.AddBranch("config", configBranch =>
+        {
+            configBranch.SetDescription("Manages user CLI configuration.");
+
+            configBranch.AddCommand<ConfigPathCommand>("path")
+                .WithDescription("Displays the path to the user configuration file.");
+
+            configBranch.AddCommand<ConfigListCommand>("list")
+                .WithDescription("Lists settings stored in the configuration file.");
+
+            configBranch.AddCommand<ConfigGetCommand>("get")
+                .WithDescription("Gets a stored setting value by key.");
+
+            configBranch.AddCommand<ConfigSetCommand>("set")
+                .WithDescription("Sets a configuration setting value.");
+
+            configBranch.AddCommand<ConfigUnsetCommand>("unset")
+                .WithDescription("Removes a configuration setting.");
+        });
     });
 
     config.AddBranch("auth", branch =>
