@@ -21,21 +21,32 @@ public class ProjectService(IProjectRepository projectRepository)
         return await projectRepository.GetByIdAsync(id, cancellationToken);
     }
 
-    /// <summary>Возвращает список всех проектов.</summary>
+    /// <summary>Возвращает постраничный список всех проектов.</summary>
+    /// <param name="page">Номер страницы (начиная с 1).</param>
+    /// <param name="pageSize">Размер страницы.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
-    /// <returns>Список всех проектов.</returns>
-    public async Task<IReadOnlyList<Project>> GetAllAsync(CancellationToken cancellationToken = default)
+    /// <returns>Кортеж из списка проектов текущей страницы и их общего количества.</returns>
+    public async Task<(IReadOnlyList<Project> Items, int TotalCount)> GetAllAsync(
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
     {
-        return await projectRepository.GetAllAsync(cancellationToken);
+        return await projectRepository.GetAllAsync(page, pageSize, cancellationToken);
     }
 
-    /// <summary>Возвращает список проектов указанного владельца.</summary>
+    /// <summary>Возвращает постраничный список проектов указанного владельца.</summary>
     /// <param name="ownerId">Идентификатор владельца.</param>
+    /// <param name="page">Номер страницы (начиная с 1).</param>
+    /// <param name="pageSize">Размер страницы.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
-    /// <returns>Список проектов владельца.</returns>
-    public async Task<IReadOnlyList<Project>> GetByOwnerIdAsync(int ownerId, CancellationToken cancellationToken = default)
+    /// <returns>Кортеж из списка проектов текущей страницы и их общего количества.</returns>
+    public async Task<(IReadOnlyList<Project> Items, int TotalCount)> GetByOwnerIdAsync(
+        int ownerId,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
     {
-        return await projectRepository.GetByOwnerIdAsync(ownerId, cancellationToken);
+        return await projectRepository.GetByOwnerIdAsync(ownerId, page, pageSize, cancellationToken);
     }
 
     /// <summary>Возвращает количество проектов указанного владельца.</summary>

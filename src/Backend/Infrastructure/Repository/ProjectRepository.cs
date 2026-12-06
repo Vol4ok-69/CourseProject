@@ -56,12 +56,21 @@ public class ProjectRepository(AppDbContext context) : IProjectRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Project>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<(IReadOnlyList<Project> Items, int TotalCount)> GetAllAsync(
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
     {
-        return await context.Projects
-            .AsNoTracking()
+        var query = context.Projects.AsNoTracking();
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
             .OrderBy(project => project.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
     }
 
     public async Task<IReadOnlyList<Project>> GetByOwnerIdAsync(int ownerId, CancellationToken cancellationToken = default)
@@ -69,7 +78,29 @@ public class ProjectRepository(AppDbContext context) : IProjectRepository
         return await context.Projects
             .AsNoTracking()
             .Where(project => project.OwnerId == ownerId)
+            .OrderBy(project => project.Id)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<(IReadOnlyList<Project> Items, int TotalCount)> GetByOwnerIdAsync(
+        int ownerId,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        var query = context.Projects
+            .AsNoTracking()
+            .Where(project => project.OwnerId == ownerId);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderBy(project => project.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
     }
 
     public async Task<int> CountByOwnerIdAsync(int ownerId, CancellationToken cancellationToken = default)

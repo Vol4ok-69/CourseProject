@@ -28,13 +28,19 @@ public interface IProjectRepository
     /// <summary>Возвращает список всех проектов в системе.</summary>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Список всех проектов.</returns>
-    Task<IReadOnlyList<Project>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<(IReadOnlyList<Project> Items, int TotalCount)> GetAllAsync(int page, int pageSize, CancellationToken cancellationToken = default);
 
     /// <summary>Возвращает список проектов, принадлежащих указанному владельцу.</summary>
     /// <param name="ownerId">Идентификатор владельца.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Список проектов владельца.</returns>
+    /// <summary>Возвращает список проектов, принадлежащих указанному владельцу.</summary>
+    /// <param name="ownerId">Идентификатор владельца.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Список проектов владельца.</returns>
     Task<IReadOnlyList<Project>> GetByOwnerIdAsync(int ownerId, CancellationToken cancellationToken = default);
+
+    Task<(IReadOnlyList<Project> Items, int TotalCount)> GetByOwnerIdAsync(int ownerId, int page, int pageSize, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Возвращает количество проектов, принадлежащих указанному пользователю.

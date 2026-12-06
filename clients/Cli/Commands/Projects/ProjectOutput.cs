@@ -52,6 +52,20 @@ internal static class ProjectOutput
         Console.WriteLine($"OwnerId: {project.OwnerId?.ToString() ?? string.Empty}");
     }
 
+    public static void WritePagedList(string outputFormat, ProjectDtoPagedResultDto pageResult)
+    {
+        if (outputFormat == "json")
+        {
+            Console.WriteLine(CliJson.Serialize(pageResult));
+            return;
+        }
+
+        var items = (pageResult.Items ?? []).ToList();
+        WriteList("table", items);
+        Console.WriteLine(
+            $"Страница: {pageResult.Page ?? 1}, Размер страницы: {pageResult.PageSize ?? items.Count}, Всего: {pageResult.TotalCount ?? items.Count}");
+    }
+
     public static void WriteSyncResult(string outputFormat, GitHubSyncResultDto result)
     {
         if (outputFormat == "json")

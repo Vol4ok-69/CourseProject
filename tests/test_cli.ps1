@@ -369,6 +369,10 @@ Assert-Command -Name "Analyses results get rejects ResultId <= 0" -Arguments @("
 Assert-Command -Name "Analyses results query rejects AnalysisId <= 0" -Arguments @("analyses", "results", "query", "0", "--api-url", $ApiUrl) -ExpectedExitCode 2
 Assert-Command -Name "Analyses results query rejects unknown Severity" -Arguments @("analyses", "results", "query", "1", "--severity", "UnknownValue", "--api-url", $ApiUrl) -ExpectedExitCode 2 -ExpectedText "Значение --severity должно быть одним из: Info, Warning, Error, Critical."
 Assert-Command -Name "Analyses results query rejects numeric Severity 999" -Arguments @("analyses", "results", "query", "1", "--severity", "999", "--api-url", $ApiUrl) -ExpectedExitCode 2 -ExpectedText "Значение --severity должно быть одним из: Info, Warning, Error, Critical."
+Assert-Command -Name "Projects list rejects Page <= 0" -Arguments @("projects", "list", "--page", "0", "--api-url", $ApiUrl) -ExpectedExitCode 2 -ExpectedText "Номер страницы должен быть больше или равен 1."
+Assert-Command -Name "Projects list rejects PageSize <= 0" -Arguments @("projects", "list", "--page-size", "0", "--api-url", $ApiUrl) -ExpectedExitCode 2 -ExpectedText "Размер страницы должен быть больше или равен 1."
+Assert-Command -Name "Admin projects list rejects Page <= 0" -Arguments @("admin", "projects", "list", "--page", "0", "--api-url", $ApiUrl) -ExpectedExitCode 2 -ExpectedText "Номер страницы должен быть больше или равен 1."
+Assert-Command -Name "Admin projects list rejects PageSize <= 0" -Arguments @("admin", "projects", "list", "--page-size", "0", "--api-url", $ApiUrl) -ExpectedExitCode 2 -ExpectedText "Размер страницы должен быть больше или равен 1."
 $analysesCommitRemoved = Invoke-Netscope -Arguments @("analyses", "commit", "--help")
 Write-TestResult -Name "Analyses commit branch removed" -Success ($analysesCommitRemoved.ExitCode -ne 0) -Details "ExitCode: $($analysesCommitRemoved.ExitCode)"
 

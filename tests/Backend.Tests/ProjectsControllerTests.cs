@@ -74,17 +74,21 @@ public sealed class ProjectsControllerTests
             new() { Id = 11, Name = "UserProject2", RepoUrl = "https://github.com/u/p2", OwnerId = 1 }
         };
 
-        projectRepo.Setup(x => x.GetByOwnerIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(userProjects);
+        projectRepo.Setup(x => x.GetByOwnerIdAsync(1, 1, 20, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((userProjects, 2));
 
-        var actionResult = await controller.GetAll(all: false, CancellationToken.None);
+        var actionResult = await controller.GetAll(all: false, cancellationToken: CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
-        var dtos = Assert.IsAssignableFrom<IReadOnlyList<ProjectDto>>(okResult.Value);
+        var paged = Assert.IsType<PagedResultDto<ProjectDto>>(okResult.Value);
 
-        Assert.Equal(2, dtos.Count);
-        Assert.All(dtos, p => Assert.Equal(1, p.OwnerId));
-        projectRepo.Verify(x => x.GetByOwnerIdAsync(1, It.IsAny<CancellationToken>()), Times.Once);
-        projectRepo.Verify(x => x.GetAllAsync(It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Equal(2, paged.Items.Count);
+        Assert.Equal(2, paged.TotalCount);
+        Assert.Equal(1, paged.Page);
+        Assert.Equal(20, paged.PageSize);
+        Assert.All(paged.Items, p => Assert.Equal(1, p.OwnerId));
+        projectRepo.Verify(x => x.GetByOwnerIdAsync(1, 1, 20, It.IsAny<CancellationToken>()), Times.Once);
+        projectRepo.Verify(x => x.GetAllAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -97,17 +101,18 @@ public sealed class ProjectsControllerTests
             new() { Id = 10, Name = "UserProject1", RepoUrl = "https://github.com/u/p1", OwnerId = 1 }
         };
 
-        projectRepo.Setup(x => x.GetByOwnerIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(userProjects);
+        projectRepo.Setup(x => x.GetByOwnerIdAsync(1, 1, 20, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((userProjects, 1));
 
-        var actionResult = await controller.GetAll(all: true, CancellationToken.None);
+        var actionResult = await controller.GetAll(all: true, cancellationToken: CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
-        var dtos = Assert.IsAssignableFrom<IReadOnlyList<ProjectDto>>(okResult.Value);
+        var paged = Assert.IsType<PagedResultDto<ProjectDto>>(okResult.Value);
 
-        Assert.Single(dtos);
-        Assert.Equal(1, dtos[0].OwnerId);
-        projectRepo.Verify(x => x.GetByOwnerIdAsync(1, It.IsAny<CancellationToken>()), Times.Once);
-        projectRepo.Verify(x => x.GetAllAsync(It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Single(paged.Items);
+        Assert.Equal(1, paged.Items[0].OwnerId);
+        projectRepo.Verify(x => x.GetByOwnerIdAsync(1, 1, 20, It.IsAny<CancellationToken>()), Times.Once);
+        projectRepo.Verify(x => x.GetAllAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -120,17 +125,18 @@ public sealed class ProjectsControllerTests
             new() { Id = 50, Name = "AdminProject", RepoUrl = "https://github.com/a/p", OwnerId = 99 }
         };
 
-        projectRepo.Setup(x => x.GetByOwnerIdAsync(99, It.IsAny<CancellationToken>())).ReturnsAsync(adminProjects);
+        projectRepo.Setup(x => x.GetByOwnerIdAsync(99, 1, 20, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((adminProjects, 1));
 
-        var actionResult = await controller.GetAll(all: false, CancellationToken.None);
+        var actionResult = await controller.GetAll(all: false, cancellationToken: CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
-        var dtos = Assert.IsAssignableFrom<IReadOnlyList<ProjectDto>>(okResult.Value);
+        var paged = Assert.IsType<PagedResultDto<ProjectDto>>(okResult.Value);
 
-        Assert.Single(dtos);
-        Assert.Equal(99, dtos[0].OwnerId);
-        projectRepo.Verify(x => x.GetByOwnerIdAsync(99, It.IsAny<CancellationToken>()), Times.Once);
-        projectRepo.Verify(x => x.GetAllAsync(It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Single(paged.Items);
+        Assert.Equal(99, paged.Items[0].OwnerId);
+        projectRepo.Verify(x => x.GetByOwnerIdAsync(99, 1, 20, It.IsAny<CancellationToken>()), Times.Once);
+        projectRepo.Verify(x => x.GetAllAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -143,17 +149,18 @@ public sealed class ProjectsControllerTests
             new() { Id = 50, Name = "AdminProject", RepoUrl = "https://github.com/a/p", OwnerId = 99 }
         };
 
-        projectRepo.Setup(x => x.GetByOwnerIdAsync(99, It.IsAny<CancellationToken>())).ReturnsAsync(adminProjects);
+        projectRepo.Setup(x => x.GetByOwnerIdAsync(99, 1, 20, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((adminProjects, 1));
 
-        var actionResult = await controller.GetAll(all: false, CancellationToken.None);
+        var actionResult = await controller.GetAll(all: false, cancellationToken: CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
-        var dtos = Assert.IsAssignableFrom<IReadOnlyList<ProjectDto>>(okResult.Value);
+        var paged = Assert.IsType<PagedResultDto<ProjectDto>>(okResult.Value);
 
-        Assert.Single(dtos);
-        Assert.Equal(99, dtos[0].OwnerId);
-        projectRepo.Verify(x => x.GetByOwnerIdAsync(99, It.IsAny<CancellationToken>()), Times.Once);
-        projectRepo.Verify(x => x.GetAllAsync(It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Single(paged.Items);
+        Assert.Equal(99, paged.Items[0].OwnerId);
+        projectRepo.Verify(x => x.GetByOwnerIdAsync(99, 1, 20, It.IsAny<CancellationToken>()), Times.Once);
+        projectRepo.Verify(x => x.GetAllAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -168,16 +175,18 @@ public sealed class ProjectsControllerTests
             new() { Id = 50, Name = "AdminProject", RepoUrl = "https://github.com/a/p", OwnerId = 99 }
         };
 
-        projectRepo.Setup(x => x.GetAllAsync(It.IsAny<CancellationToken>())).ReturnsAsync(allProjects);
+        projectRepo.Setup(x => x.GetAllAsync(1, 20, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((allProjects, 3));
 
-        var actionResult = await controller.GetAll(all: true, CancellationToken.None);
+        var actionResult = await controller.GetAll(all: true, cancellationToken: CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
-        var dtos = Assert.IsAssignableFrom<IReadOnlyList<ProjectDto>>(okResult.Value);
+        var paged = Assert.IsType<PagedResultDto<ProjectDto>>(okResult.Value);
 
-        Assert.Equal(3, dtos.Count);
-        projectRepo.Verify(x => x.GetAllAsync(It.IsAny<CancellationToken>()), Times.Once);
-        projectRepo.Verify(x => x.GetByOwnerIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Equal(3, paged.Items.Count);
+        Assert.Equal(3, paged.TotalCount);
+        projectRepo.Verify(x => x.GetAllAsync(1, 20, It.IsAny<CancellationToken>()), Times.Once);
+        projectRepo.Verify(x => x.GetByOwnerIdAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -185,11 +194,11 @@ public sealed class ProjectsControllerTests
     {
         var (controller, projectRepo, _) = CreateController(userIdClaim: null);
 
-        var actionResult = await controller.GetAll(all: false, CancellationToken.None);
+        var actionResult = await controller.GetAll(all: false, cancellationToken: CancellationToken.None);
 
         Assert.IsType<UnauthorizedResult>(actionResult.Result);
-        projectRepo.Verify(x => x.GetByOwnerIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
-        projectRepo.Verify(x => x.GetAllAsync(It.IsAny<CancellationToken>()), Times.Never);
+        projectRepo.Verify(x => x.GetByOwnerIdAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+        projectRepo.Verify(x => x.GetAllAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -197,11 +206,11 @@ public sealed class ProjectsControllerTests
     {
         var (controller, projectRepo, _) = CreateController(userIdClaim: "invalid_id_format");
 
-        var actionResult = await controller.GetAll(all: false, CancellationToken.None);
+        var actionResult = await controller.GetAll(all: false, cancellationToken: CancellationToken.None);
 
         Assert.IsType<UnauthorizedResult>(actionResult.Result);
-        projectRepo.Verify(x => x.GetByOwnerIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
-        projectRepo.Verify(x => x.GetAllAsync(It.IsAny<CancellationToken>()), Times.Never);
+        projectRepo.Verify(x => x.GetByOwnerIdAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+        projectRepo.Verify(x => x.GetAllAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -270,13 +279,15 @@ public sealed class ProjectsControllerTests
         {
             new() { Id = 1, Name = "P1", RepoUrl = "https://github.com/u/p1", OwnerId = 1 }
         };
-        projectRepo.Setup(x => x.GetByOwnerIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(projects);
+        projectRepo.Setup(x => x.GetByOwnerIdAsync(1, 1, 20, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((projects, 1));
 
-        var actionResult = await controller.GetByOwnerId(1, CancellationToken.None);
+        var actionResult = await controller.GetByOwnerId(1, cancellationToken: CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
-        var dtos = Assert.IsAssignableFrom<IReadOnlyList<ProjectDto>>(okResult.Value);
-        Assert.Single(dtos);
+        var paged = Assert.IsType<PagedResultDto<ProjectDto>>(okResult.Value);
+        Assert.Single(paged.Items);
+        Assert.Equal(1, paged.TotalCount);
     }
 
     [Fact]
@@ -284,9 +295,48 @@ public sealed class ProjectsControllerTests
     {
         var (controller, _, _) = CreateController(userIdClaim: "2", isAdmin: false);
 
-        var actionResult = await controller.GetByOwnerId(1, CancellationToken.None);
+        var actionResult = await controller.GetByOwnerId(1, cancellationToken: CancellationToken.None);
 
         Assert.IsType<ForbidResult>(actionResult.Result);
+    }
+
+    [Theory]
+    [InlineData(0, 20)]
+    [InlineData(1, 0)]
+    public async Task GetAll_InvalidPagination_Returns400BadRequest(int page, int pageSize)
+    {
+        var (controller, _, _) = CreateController(userIdClaim: "1", isAdmin: false);
+
+        var actionResult = await controller.GetAll(all: false, page: page, pageSize: pageSize, cancellationToken: CancellationToken.None);
+
+        var objectResult = Assert.IsType<ObjectResult>(actionResult.Result);
+        Assert.Equal(400, objectResult.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetAll_PageSizeGreaterThan100_NormalizesTo100()
+    {
+        var (controller, projectRepo, _) = CreateController(userIdClaim: "1", isAdmin: false);
+        projectRepo.Setup(x => x.GetByOwnerIdAsync(1, 2, 100, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((new List<Project>(), 0));
+
+        var actionResult = await controller.GetAll(all: false, page: 2, pageSize: 250, cancellationToken: CancellationToken.None);
+
+        var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
+        var paged = Assert.IsType<PagedResultDto<ProjectDto>>(okResult.Value);
+        Assert.Equal(100, paged.PageSize);
+        projectRepo.Verify(x => x.GetByOwnerIdAsync(1, 2, 100, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetAll_PageOffsetOverflow_Returns400BadRequest()
+    {
+        var (controller, _, _) = CreateController(userIdClaim: "1", isAdmin: false);
+
+        var actionResult = await controller.GetAll(all: false, page: int.MaxValue, pageSize: 100, cancellationToken: CancellationToken.None);
+
+        var objectResult = Assert.IsType<ObjectResult>(actionResult.Result);
+        Assert.Equal(400, objectResult.StatusCode);
     }
 
     [Fact]

@@ -19,15 +19,22 @@ namespace Api.Controllers;
 public class ProjectsController(ProjectService projectService, GitHubSyncService gitHubSyncService) : ControllerBase
 {
     /// <summary>
-    /// Получает список проектов текущего пользователя или всех проектов (для администратора).
+    /// Получает постраничный список проектов текущего пользователя или всех проектов (для администратора).
     /// </summary>
     /// <param name="all">Признак запроса всех проектов (учитывается только для роли Admin).</param>
+    /// <param name="page">Номер страницы (начиная с 1).</param>
+    /// <param name="pageSize">Размер страницы (от 1 до 100).</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
-    /// <returns>Список проектов.</returns>
+    /// <returns>Постраничный список проектов.</returns>
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<ProjectDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PagedResultDto<ProjectDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<IReadOnlyList<ProjectDto>>> GetAll([FromQuery] bool all = false, CancellationToken cancellationToken = default)
+    public async Task<ActionResult<PagedResultDto<ProjectDto>>> GetAll(
+        [FromQuery] bool all = false,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
     {
         var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -36,11 +43,31 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
             return Unauthorized();
         }
 
+        if (page < 1 || pageSize < 1)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Некорректные параметры пагинации",
+                "Номер страницы и размер страницы должны быть больше 0.",
+                ApiErrorCodes.ValidationFailed);
+        }
+
+        var actualPageSize = Math.Min(pageSize, 100);
+        if ((long)(page - 1) * actualPageSize > int.MaxValue)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Некорректные параметры пагинации",
+                "Смещение страницы превышает допустимый диапазон.",
+                ApiErrorCodes.ValidationFailed);
+        }
         var isAdmin = User.IsInRole("Admin");
 
-        var projects = (isAdmin && all)
-            ? await projectService.GetAllAsync(cancellationToken)
-            : await projectService.GetByOwnerIdAsync(userId, cancellationToken);
+        var (projects, totalCount) = (isAdmin && all)
+            ? await projectService.GetAllAsync(page, actualPageSize, cancellationToken)
+            : await projectService.GetByOwnerIdAsync(userId, page, actualPageSize, cancellationToken);
 
         var projectDtos = projects.Select
         (
@@ -53,7 +80,7 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
             }
         ).ToList();
 
-        return Ok(projectDtos);
+        return Ok(new PagedResultDto<ProjectDto>(projectDtos, totalCount, page, actualPageSize));
     }
 
     /// <summary>
@@ -99,16 +126,23 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
     }
 
     /// <summary>
-    /// Получает список проектов указанного владельца.
+    /// Получает постраничный список проектов указанного владельца.
     /// </summary>
     /// <param name="ownerId">Идентификатор владельца проектов.</param>
+    /// <param name="page">Номер страницы (начиная с 1).</param>
+    /// <param name="pageSize">Размер страницы (от 1 до 100).</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
-    /// <returns>Список проектов владельца.</returns>
+    /// <returns>Постраничный список проектов владельца.</returns>
     [HttpGet("owner/{ownerId:int}")]
-    [ProducesResponseType(typeof(IReadOnlyList<ProjectDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PagedResultDto<ProjectDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<IReadOnlyList<ProjectDto>>> GetByOwnerId(int ownerId, CancellationToken cancellationToken)
+    public async Task<ActionResult<PagedResultDto<ProjectDto>>> GetByOwnerId(
+        int ownerId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
     {
         var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -124,7 +158,27 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
             return Forbid();
         }
 
-        var projects = await projectService.GetByOwnerIdAsync(ownerId, cancellationToken);
+        if (page < 1 || pageSize < 1)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Некорректные параметры пагинации",
+                "Номер страницы и размер страницы должны быть больше 0.",
+                ApiErrorCodes.ValidationFailed);
+        }
+
+        var actualPageSize = Math.Min(pageSize, 100);
+        if ((long)(page - 1) * actualPageSize > int.MaxValue)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Некорректные параметры пагинации",
+                "Смещение страницы превышает допустимый диапазон.",
+                ApiErrorCodes.ValidationFailed);
+        }
+        var (projects, totalCount) = await projectService.GetByOwnerIdAsync(ownerId, page, actualPageSize, cancellationToken);
 
         var projectDtos = projects.Select
         (
@@ -137,7 +191,7 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
             }
         ).ToList();
 
-        return Ok(projectDtos);
+        return Ok(new PagedResultDto<ProjectDto>(projectDtos, totalCount, page, actualPageSize));
     }
 
     /// <summary>

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Net;
 using System.Text.Json;
 using NetScope.Cli.Api.Contracts;
@@ -8,7 +9,18 @@ using Spectre.Console.Cli;
 
 namespace NetScope.Cli.Commands.Projects;
 
-public sealed class ProjectsListCommand : AsyncCommand<ProjectsCommandSettings>
+public sealed class ProjectsListCommandSettings : CliCommandSettings
+{
+    [CommandOption("--page <PAGE>")]
+    [Description("Номер страницы (по умолчанию 1).")]
+    public int Page { get; init; } = 1;
+
+    [CommandOption("--page-size <PAGE_SIZE>")]
+    [Description("Размер страницы (по умолчанию 20, максимум 100).")]
+    public int PageSize { get; init; } = 20;
+}
+
+public sealed class ProjectsListCommand : AsyncCommand<ProjectsListCommandSettings>
 {
     private readonly CliApiClientFactory _clientFactory;
 
@@ -24,9 +36,21 @@ public sealed class ProjectsListCommand : AsyncCommand<ProjectsCommandSettings>
 
     public override async Task<int> ExecuteAsync(
         CommandContext context,
-        ProjectsCommandSettings settings,
+        ProjectsListCommandSettings settings,
         CancellationToken cancellationToken)
     {
+        if (settings.Page < 1)
+        {
+            Console.Error.WriteLine("Номер страницы должен быть больше или равен 1.");
+            return ExitCodes.InvalidArguments;
+        }
+
+        if (settings.PageSize < 1)
+        {
+            Console.Error.WriteLine("Размер страницы должен быть больше или равен 1.");
+            return ExitCodes.InvalidArguments;
+        }
+
         try
         {
             var clientResult = await _clientFactory.CreateAuthenticatedAsync(settings, cancellationToken: cancellationToken);
@@ -46,9 +70,9 @@ public sealed class ProjectsListCommand : AsyncCommand<ProjectsCommandSettings>
             }
 
             using var scope = clientResult.Scope!;
-            var requestUri = new Uri(scope.BaseUri, "api/projects").AbsoluteUri;
+            var requestUri = new Uri(scope.BaseUri, $"api/projects?page={settings.Page}&pageSize={settings.PageSize}").AbsoluteUri;
 
-            var response = await scope.ApiClient.SendAsync<List<ProjectDto>>(
+            var response = await scope.ApiClient.SendAsync<ProjectDtoPagedResultDto>(
                 HttpMethod.Get,
                 requestUri,
                 cancellationToken: cancellationToken);
@@ -67,7 +91,7 @@ public sealed class ProjectsListCommand : AsyncCommand<ProjectsCommandSettings>
                 return ExitCodes.ApiError;
             }
 
-            ProjectOutput.WriteList(scope.Configuration.Output.Format, response.Data);
+            ProjectOutput.WritePagedList(scope.Configuration.Output.Format, response.Data);
             return ExitCodes.Success;
         }
         catch (HttpRequestException)

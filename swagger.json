@@ -2724,7 +2724,7 @@
         "tags": [
           "Projects"
         ],
-        "summary": "Получает список проектов текущего пользователя или всех проектов (для администратора).",
+        "summary": "Получает постраничный список проектов текущего пользователя или всех проектов (для администратора).",
         "operationId": "Projects_GetAll",
         "parameters": [
           {
@@ -2735,6 +2735,28 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Номер страницы (1-based index). По умолчанию: 1.",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Размер страницы. По умолчанию: 20. Значения больше 100 автоматически ограничиваются сервером до 100 (clamp).",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
           }
         ],
         "responses": {
@@ -2743,11 +2765,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "description": "Данные проекта.",
-                    "$ref": "#/components/schemas/ProjectDto"
-                  }
+                  "description": "Обобщенный результат постраничной выборки данных.",
+                  "$ref": "#/components/schemas/ProjectDtoPagedResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -3133,7 +3162,7 @@
         "tags": [
           "Projects"
         ],
-        "summary": "Получает список проектов указанного владельца.",
+        "summary": "Получает постраничный список проектов указанного владельца.",
         "operationId": "Projects_GetByOwnerId",
         "parameters": [
           {
@@ -3145,6 +3174,28 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Номер страницы (1-based index). По умолчанию: 1.",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Размер страницы. По умолчанию: 20. Значения больше 100 автоматически ограничиваются сервером до 100 (clamp).",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
           }
         ],
         "responses": {
@@ -3153,11 +3204,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "description": "Данные проекта.",
-                    "$ref": "#/components/schemas/ProjectDto"
-                  }
+                  "description": "Обобщенный результат постраничной выборки данных.",
+                  "$ref": "#/components/schemas/ProjectDtoPagedResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -4009,6 +4067,36 @@
         },
         "additionalProperties": false,
         "description": "Данные проекта."
+      },
+      "ProjectDtoPagedResultDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "description": "Данные проекта.",
+              "$ref": "#/components/schemas/ProjectDto"
+            },
+            "description": "Элементы запрошенной страницы."
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Общее количество записей, удовлетворяющих условиям выборки (до применения пагинации).",
+            "format": "int32"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Фактически примененный номер страницы.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Фактически примененный размер страницы.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Обобщенный результат постраничной выборки данных."
       },
       "ProjectRuleDto": {
         "type": "object",

@@ -34,6 +34,18 @@ public sealed class AdminProjectsListCommand : AsyncCommand<AdminProjectsListCom
             return ExitCodes.InvalidArguments;
         }
 
+        if (settings.Page < 1)
+        {
+            Console.Error.WriteLine("Номер страницы должен быть больше или равен 1.");
+            return ExitCodes.InvalidArguments;
+        }
+
+        if (settings.PageSize < 1)
+        {
+            Console.Error.WriteLine("Размер страницы должен быть больше или равен 1.");
+            return ExitCodes.InvalidArguments;
+        }
+
         try
         {
             var clientResult = await _clientFactory.CreateAuthenticatedAsync(settings, cancellationToken: cancellationToken);
@@ -54,12 +66,12 @@ public sealed class AdminProjectsListCommand : AsyncCommand<AdminProjectsListCom
 
             using var scope = clientResult.Scope!;
             var relativePath = settings.OwnerId.HasValue
-                ? $"api/projects/owner/{settings.OwnerId.Value}"
-                : "api/projects?all=true";
+                ? $"api/projects/owner/{settings.OwnerId.Value}?page={settings.Page}&pageSize={settings.PageSize}"
+                : $"api/projects?all=true&page={settings.Page}&pageSize={settings.PageSize}";
 
             var requestUri = new Uri(scope.BaseUri, relativePath).AbsoluteUri;
 
-            var response = await scope.ApiClient.SendAsync<List<ProjectDto>>(
+            var response = await scope.ApiClient.SendAsync<ProjectDtoPagedResultDto>(
                 HttpMethod.Get,
                 requestUri,
                 cancellationToken: cancellationToken);
@@ -78,7 +90,7 @@ public sealed class AdminProjectsListCommand : AsyncCommand<AdminProjectsListCom
                 return ExitCodes.ApiError;
             }
 
-            ProjectOutput.WriteList(scope.Configuration.Output.Format, response.Data);
+            ProjectOutput.WritePagedList(scope.Configuration.Output.Format, response.Data);
             return ExitCodes.Success;
         }
         catch (HttpRequestException)

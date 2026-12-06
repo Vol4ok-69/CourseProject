@@ -145,8 +145,13 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var projects = await response.Content.ReadFromJsonAsync<IReadOnlyList<ProjectDto>>();
+        var projects = await response.Content.ReadFromJsonAsync<PagedResultDto<ProjectDto>>();
         Assert.NotNull(projects);
+        Assert.NotNull(projects.Items);
+        Assert.Empty(projects.Items);
+        Assert.Equal(0, projects.TotalCount);
+        Assert.Equal(1, projects.Page);
+        Assert.Equal(20, projects.PageSize);
     }
 
     #endregion
@@ -590,38 +595,56 @@ public sealed class ApiPipelineIntegrationTests(ApiWebApplicationFactory factory
         // Act & Assert: user1 получает только свои проекты
         var respUser1 = await clientUser1.GetAsync("/api/projects");
         Assert.Equal(HttpStatusCode.OK, respUser1.StatusCode);
-        var listUser1 = await respUser1.Content.ReadFromJsonAsync<List<ProjectDto>>();
+        var listUser1 = await respUser1.Content.ReadFromJsonAsync<PagedResultDto<ProjectDto>>();
         Assert.NotNull(listUser1);
-        Assert.Single(listUser1);
-        Assert.Equal(p1.Id, listUser1[0].Id);
+        Assert.Single(listUser1.Items);
+        Assert.Equal(p1.Id, listUser1.Items[0].Id);
+        Assert.Equal(1, listUser1.TotalCount);
+        Assert.Equal(1, listUser1.Page);
+        Assert.Equal(20, listUser1.PageSize);
 
         // Act & Assert: user2 получает только свои проекты
         var respUser2 = await clientUser2.GetAsync("/api/projects");
         Assert.Equal(HttpStatusCode.OK, respUser2.StatusCode);
-        var listUser2 = await respUser2.Content.ReadFromJsonAsync<List<ProjectDto>>();
+        var listUser2 = await respUser2.Content.ReadFromJsonAsync<PagedResultDto<ProjectDto>>();
         Assert.NotNull(listUser2);
-        Assert.Single(listUser2);
-        Assert.Equal(p2.Id, listUser2[0].Id);
+        Assert.Single(listUser2.Items);
+        Assert.Equal(p2.Id, listUser2.Items[0].Id);
+        Assert.Equal(1, listUser2.TotalCount);
+        Assert.Equal(1, listUser2.Page);
+        Assert.Equal(20, listUser2.PageSize);
 
         // Act & Assert: user1 с all=true все равно видит только свои проекты (не админ)
         var respUser1All = await clientUser1.GetAsync("/api/projects?all=true");
-        var listUser1All = await respUser1All.Content.ReadFromJsonAsync<List<ProjectDto>>();
+        Assert.Equal(HttpStatusCode.OK, respUser1All.StatusCode);
+        var listUser1All = await respUser1All.Content.ReadFromJsonAsync<PagedResultDto<ProjectDto>>();
         Assert.NotNull(listUser1All);
-        Assert.Single(listUser1All);
+        Assert.Single(listUser1All.Items);
+        Assert.Equal(p1.Id, listUser1All.Items[0].Id);
+        Assert.Equal(1, listUser1All.TotalCount);
+        Assert.Equal(1, listUser1All.Page);
+        Assert.Equal(20, listUser1All.PageSize);
 
         // Act & Assert: Admin без all=true видит только проекты где он владелец (0)
         var respAdminDefault = await clientAdmin.GetAsync("/api/projects");
-        var listAdminDefault = await respAdminDefault.Content.ReadFromJsonAsync<List<ProjectDto>>();
+        Assert.Equal(HttpStatusCode.OK, respAdminDefault.StatusCode);
+        var listAdminDefault = await respAdminDefault.Content.ReadFromJsonAsync<PagedResultDto<ProjectDto>>();
         Assert.NotNull(listAdminDefault);
-        Assert.Empty(listAdminDefault);
+        Assert.Empty(listAdminDefault.Items);
+        Assert.Equal(0, listAdminDefault.TotalCount);
+        Assert.Equal(1, listAdminDefault.Page);
+        Assert.Equal(20, listAdminDefault.PageSize);
 
         // Act & Assert: Admin с all=true видит проекты всех пользователей
         var respAdminAll = await clientAdmin.GetAsync("/api/projects?all=true");
         Assert.Equal(HttpStatusCode.OK, respAdminAll.StatusCode);
-        var listAdminAll = await respAdminAll.Content.ReadFromJsonAsync<List<ProjectDto>>();
+        var listAdminAll = await respAdminAll.Content.ReadFromJsonAsync<PagedResultDto<ProjectDto>>();
         Assert.NotNull(listAdminAll);
-        Assert.Contains(listAdminAll, p => p.Id == p1.Id);
-        Assert.Contains(listAdminAll, p => p.Id == p2.Id);
+        Assert.Contains(listAdminAll.Items, p => p.Id == p1.Id);
+        Assert.Contains(listAdminAll.Items, p => p.Id == p2.Id);
+        Assert.Equal(2, listAdminAll.TotalCount);
+        Assert.Equal(1, listAdminAll.Page);
+        Assert.Equal(20, listAdminAll.PageSize);
     }
 
     [Fact]
