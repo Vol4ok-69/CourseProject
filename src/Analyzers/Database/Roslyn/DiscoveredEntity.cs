@@ -161,17 +161,17 @@ public sealed class DiscoveredEntity
             HasIncompleteIndexes = HasIncompleteIndexes,
             HasIncompleteNavigations = HasIncompleteNavigations,
             HasIncompleteSkipNavigations = HasIncompleteSkipNavigations,
-            UnsupportedFeatures = UnsupportedFeatures.ToList(),
-            AlternateKeys = _keys.Where(k => !k.IsPrimaryKey).ToList(),
+            UnsupportedFeatures = [.. UnsupportedFeatures],
+            AlternateKeys = [.. _keys.Where(k => !k.IsPrimaryKey)],
             PrimaryLocation = PrimaryLocation,
-            Declarations = Declarations.ToList(),
-            Configurations = Configurations.ToList(),
-            Properties = _properties.ToList(),
-            Keys = _keys.ToList(),
-            ForeignKeys = _foreignKeys.ToList(),
-            Indexes = _indexes.ToList(),
-            Relationships = _relationships.ToList(),
-            SkipNavigations = _skipNavigations.ToList()
+            Declarations = [.. Declarations],
+            Configurations = [.. Configurations],
+            Properties = [.. _properties],
+            Keys = [.. _keys],
+            ForeignKeys = [.. _foreignKeys],
+            Indexes = [.. _indexes],
+            Relationships = [.. _relationships],
+            SkipNavigations = [.. _skipNavigations]
         };
     }
 }

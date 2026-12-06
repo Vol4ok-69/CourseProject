@@ -140,7 +140,7 @@ public sealed class EfCoreMetadataMapper
             SchemaName = entityType.GetSchema(),
             Properties = properties,
             Keys = keys,
-            AlternateKeys = keys.Where(k => !k.IsPrimaryKey).ToList(),
+            AlternateKeys = [.. keys.Where(k => !k.IsPrimaryKey)],
             ForeignKeys = foreignKeys,
             Indexes = indexes,
             Relationships = relationships,

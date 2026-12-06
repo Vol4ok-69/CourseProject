@@ -347,7 +347,7 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
             AnalysisId = analysisId,
             ExecutionToken = executionToken,
             CreatedAtUtc = DateTimeOffset.UtcNow,
-            MetadataCapabilities = extraction.MetadataCapabilities.ToList(),
+            MetadataCapabilities = [.. extraction.MetadataCapabilities],
             Configuration = new DatabaseAnalyzerConfigurationDto
             {
                 EnabledRules = ["DB01", "DB02", "DB03", "DB04", "DB05"],
@@ -364,7 +364,7 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
                 Name = ctx.Name,
                 ContextId = contextId,
                 PrimaryLocation = MapLocation(ctx.Location),
-                UnsupportedFeatures = ctx.UnsupportedFeatures.ToList()
+                UnsupportedFeatures = [.. ctx.UnsupportedFeatures]
             };
 
             foreach (var discoveredEntity in ctx.Entities)
@@ -393,8 +393,8 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
                     HasIncompleteNavigations = entity.HasIncompleteNavigations,
                     HasIncompleteSkipNavigations = entity.HasIncompleteSkipNavigations,
                     PrimaryLocation = MapLocation(entity.PrimaryLocation),
-                    UnsupportedFeatures = entity.UnsupportedFeatures.ToList(),
-                    Properties = entity.Properties.Select(p => new DatabaseAnalyzerPropertyDto
+                    UnsupportedFeatures = [.. entity.UnsupportedFeatures],
+                    Properties = [.. entity.Properties.Select(p => new DatabaseAnalyzerPropertyDto
                     {
                         Name = p.PropertyName,
                         ColumnName = p.ColumnName,
@@ -405,19 +405,19 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
                         IsConcurrencyToken = p.IsConcurrencyToken,
                         IsRequired = !p.IsNullable,
                         Location = MapLocation(p.Location)
-                    }).ToList(),
-                    Keys = entity.Keys.Select(k => new DatabaseAnalyzerKeyDto
+                    })],
+                    Keys = [.. entity.Keys.Select(k => new DatabaseAnalyzerKeyDto
                     {
-                        Properties = k.PropertyNames.ToList(),
+                        Properties = [.. k.PropertyNames],
                         IsPrimaryKey = k.IsPrimaryKey,
                         IsExplicitName = k.IsExplicitName,
                         Location = MapLocation(k.Location)
-                    }).ToList(),
-                    ForeignKeys = entity.ForeignKeys.Select(fk => new DatabaseAnalyzerForeignKeyDto
+                    })],
+                    ForeignKeys = [.. entity.ForeignKeys.Select(fk => new DatabaseAnalyzerForeignKeyDto
                     {
                         PrincipalEntityName = fk.PrincipalEntityName,
-                        Properties = fk.PropertyNames.ToList(),
-                        PrincipalProperties = fk.PrincipalPropertyNames.ToList(),
+                        Properties = [.. fk.PropertyNames],
+                        PrincipalProperties = [.. fk.PrincipalPropertyNames],
                         NavigationPropertyName = fk.NavigationToPrincipal,
                         NavigationToPrincipal = fk.NavigationToPrincipal,
                         NavigationToDependent = fk.NavigationToDependent,
@@ -425,17 +425,17 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
                         IsExplicitName = fk.IsExplicitName,
                         IsNavigationResolved = fk.IsNavigationResolved,
                         Location = MapLocation(fk.Location)
-                    }).ToList(),
-                    Indexes = entity.Indexes.Select(idx => new DatabaseAnalyzerIndexDto
+                    })],
+                    Indexes = [.. entity.Indexes.Select(idx => new DatabaseAnalyzerIndexDto
                     {
                         Name = idx.Name,
-                        Properties = idx.PropertyNames.ToList(),
+                        Properties = [.. idx.PropertyNames],
                         IsUnique = idx.IsUnique,
                         Filter = idx.Filter,
                         IsExplicitName = idx.IsExplicitName,
                         Location = MapLocation(idx.Location)
-                    }).ToList(),
-                    SkipNavigations = entity.SkipNavigations.Select(sn => new DatabaseAnalyzerSkipNavigationDto
+                    })],
+                    SkipNavigations = [.. entity.SkipNavigations.Select(sn => new DatabaseAnalyzerSkipNavigationDto
                     {
                         NavigationPropertyName = sn.NavigationName,
                         TargetEntityName = sn.TargetEntityName,
@@ -444,7 +444,7 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
                         JoinEntityId = sn.JoinEntityId,
                         InverseNavigationPropertyName = sn.InverseNavigationName,
                         Location = MapLocation(sn.Location)
-                    }).ToList()
+                    })]
                 };
 
                 ctxDto.Entities.Add(entityDto);

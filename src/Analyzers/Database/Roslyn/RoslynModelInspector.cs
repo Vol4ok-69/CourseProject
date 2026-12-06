@@ -394,7 +394,7 @@ public sealed class RoslynModelInspector
                 Name = className,
                 Namespace = string.IsNullOrEmpty(ns) ? null : ns,
                 FilePath = primaryFilePath,
-                Entities = entityMap.Values.ToList()
+                Entities = [.. entityMap.Values]
             });
         }
 
@@ -425,7 +425,7 @@ public sealed class RoslynModelInspector
         {
             Contexts = discoveredContexts,
             Warnings = warnings,
-            MetadataCapabilities = capabilities.ToList()
+            MetadataCapabilities = [.. capabilities]
         };
     }
 
@@ -594,7 +594,7 @@ public sealed class RoslynModelInspector
             if (aliasMatches.Count > 0)
             {
                 var matchedNamespace = aliasMatches[0].Namespace ?? string.Empty;
-                return candidates.Where(c => string.Equals(c.Namespace ?? string.Empty, matchedNamespace, StringComparison.Ordinal)).ToList();
+                return [.. candidates.Where(c => string.Equals(c.Namespace ?? string.Empty, matchedNamespace, StringComparison.Ordinal))];
             }
 
             warnings.Add($"Псевдоним сущности '{entityName}' указывает на тип '{aliasTarget}', который не найден среди исходных файлов проекта.");

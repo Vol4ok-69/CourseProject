@@ -23,7 +23,7 @@ public sealed class DiscoveredDbContext
         return new DatabaseMetadata
         {
             ContextName = Name,
-            Entities = Entities.Select(entity => entity.ToDatabaseEntityMetadata()).ToList()
+            Entities = [.. Entities.Select(entity => entity.ToDatabaseEntityMetadata())]
         };
     }
 }

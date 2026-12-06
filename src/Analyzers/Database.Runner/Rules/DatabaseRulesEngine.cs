@@ -438,7 +438,7 @@ public sealed class DatabaseRulesEngine
 
             // Check if Primary Key covers FK
             var pk = entity.Keys.FirstOrDefault(k => k.IsPrimaryKey);
-            var pkProps = pk != null ? pk.Properties : entity.Properties.Where(p => p.IsPrimaryKey).Select(p => p.Name).ToList();
+            var pkProps = pk != null ? pk.Properties : [.. entity.Properties.Where(p => p.IsPrimaryKey).Select(p => p.Name)];
             if (pkProps.Count >= fkProps.Count &&
                 pkProps.Take(fkProps.Count).SequenceEqual(fkProps, StringComparer.OrdinalIgnoreCase))
             {

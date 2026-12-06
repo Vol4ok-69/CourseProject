@@ -16,5 +16,5 @@ public sealed class RoslynModelExtractionResult
         Contexts.Count == 1 ? Contexts[0].ToDatabaseMetadata() : null;
 
     public IReadOnlyList<DatabaseMetadata> ToAllDatabaseMetadata() =>
-        Contexts.Select(context => context.ToDatabaseMetadata()).ToList();
+        [.. Contexts.Select(context => context.ToDatabaseMetadata())];
 }
