@@ -106,7 +106,7 @@ public sealed class PostgreSqlWorkspaceCleanupIntegrationTests(PostgreSqlFixture
     {
         private readonly ConcurrentQueue<(LogLevel Level, string Message)> _entries = new();
 
-        public IReadOnlyList<(LogLevel Level, string Message)> Entries => _entries.ToArray();
+        public IReadOnlyList<(LogLevel Level, string Message)> Entries => [.. _entries];
 
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 

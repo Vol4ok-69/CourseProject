@@ -1,10 +1,10 @@
-using DatabaseAnalyzer.Runner;
 using Api.Common;
 using Api.Controllers;
 using Application.DTOs;
 using Application.Interfaces;
 using Application.Interfaces.Repositories;
 using Application.Services;
+using DatabaseAnalyzer.Runner;
 using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Data;
@@ -39,7 +39,12 @@ public sealed class DtoValidationAndAnalysisErrorTests
         context.Projects.Add(new Project { Id = 1, Name = "Repo", RepoUrl = "https://github.com/test/repo", OwnerId = 1 });
         context.Commits.Add(new Commit
         {
-            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 1, ProjectId = 1, CommitHash = "hash123", CommitDate = DateTime.UtcNow });
+            GitHubUrl = "https://github.com/org/repo/commit/test",
+            Id = 1,
+            ProjectId = 1,
+            CommitHash = "hash123",
+            CommitDate = DateTime.UtcNow
+        });
         context.SaveChanges();
     }
 
@@ -140,21 +145,21 @@ public sealed class DtoValidationAndAnalysisErrorTests
     }
 
     [Theory]
-    [InlineData(null, "Хэш коммита обязателен для заполнения.")]
-    [InlineData("", "Хэш коммита обязателен для заполнения.")]
-    [InlineData("123456", "Хэш коммита должен содержать от 7 до 64 символов.")]
-    [InlineData("12345678901234567890123456789012345678901234567890123456789012345", "Хэш коммита должен содержать от 7 до 64 символов.")]
-    [InlineData("e9ef5e43b99da445bb548b049d52e0e7cbf2a5ec ", "Хэш коммита должен содержать только шестнадцатеричные символы.")]
-    [InlineData(" e9ef5e43b99da445bb548b049d52e0e7cbf2a5ec", "Хэш коммита должен содержать только шестнадцатеричные символы.")]
-    [InlineData("e9ef5e43b99da445bb548b049d52e0e7cbf2a5ec\n", "Хэш коммита должен содержать только шестнадцатеричные символы.")]
-    [InlineData("e9ef5e43b99da445bb548b049d52e0e7cbf2a5ec\r\n", "Хэш коммита должен содержать только шестнадцатеричные символы.")]
-    [InlineData("\ne9ef5e43b99da445bb548b049d52e0e7cbf2a5ec", "Хэш коммита должен содержать только шестнадцатеричные символы.")]
-    [InlineData("e9ef5e4 45bb5", "Хэш коммита должен содержать только шестнадцатеричные символы.")]
-    [InlineData("e9ef5e43-b99da445-bb548b049d52e0e7cbf2a5", "Хэш коммита должен содержать только шестнадцатеричные символы.")]
-    [InlineData("e9ef5e4#commit", "Хэш коммита должен содержать только шестнадцатеричные символы.")]
-    [InlineData("not_a_valid_hex_hash_value", "Хэш коммита должен содержать только шестнадцатеричные символы.")]
-    [InlineData("e9ef5e43g99da445zb548b049d52e0e7cbf2a5ec", "Хэш коммита должен содержать только шестнадцатеричные символы.")]
-    public void CreateCommitDto_InvalidHash_FailsValidation(string? hash, string expectedMessage)
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("123456")]
+    [InlineData("12345678901234567890123456789012345678901234567890123456789012345")]
+    [InlineData("e9ef5e43b99da445bb548b049d52e0e7cbf2a5ec ")]
+    [InlineData(" e9ef5e43b99da445bb548b049d52e0e7cbf2a5ec")]
+    [InlineData("e9ef5e43b99da445bb548b049d52e0e7cbf2a5ec\n")]
+    [InlineData("e9ef5e43b99da445bb548b049d52e0e7cbf2a5ec\r\n")]
+    [InlineData("\ne9ef5e43b99da445bb548b049d52e0e7cbf2a5ec")]
+    [InlineData("e9ef5e4 45bb5")]
+    [InlineData("e9ef5e43-b99da445-bb548b049d52e0e7cbf2a5")]
+    [InlineData("e9ef5e4#commit")]
+    [InlineData("not_a_valid_hex_hash_value")]
+    [InlineData("e9ef5e43g99da445zb548b049d52e0e7cbf2a5ec")]
+    public void CreateCommitDto_InvalidHash_FailsValidation(string? hash)
     {
         var dto = new CreateCommitDto { CommitUrl = string.IsNullOrWhiteSpace(hash) ? hash! : $"https://github.com/org/repo/commit/{hash}" };
         var results = ValidateModel(dto);
@@ -410,7 +415,11 @@ public sealed class DtoValidationAndAnalysisErrorTests
         var project = new Project { Id = 10, Name = "P", OwnerId = 1 };
         var commit = new Commit
         {
-            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "hash123" };
+            GitHubUrl = "https://github.com/org/repo/commit/test",
+            Id = 20,
+            ProjectId = 10,
+            CommitHash = "hash123"
+        };
         var analysis = new Analysis
         {
             Id = 30,

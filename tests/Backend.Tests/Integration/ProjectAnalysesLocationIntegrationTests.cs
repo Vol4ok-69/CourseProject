@@ -1,13 +1,13 @@
-using System.Net;
-using System.Net.Http.Json;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Application.DTOs;
 using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Xunit;
 
 namespace Backend.Tests.Integration;
@@ -41,7 +41,12 @@ public class ProjectAnalysesLocationIntegrationTests : IClassFixture<ApiWebAppli
         db.Projects.Add(project);
         var commit = new Commit
         {
-            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 20, ProjectId = 10, CommitHash = "abcdef0123456789", CommitDate = DateTime.UtcNow };
+            GitHubUrl = "https://github.com/org/repo/commit/test",
+            Id = 20,
+            ProjectId = 10,
+            CommitHash = "abcdef0123456789",
+            CommitDate = DateTime.UtcNow
+        };
         db.Commits.Add(commit);
         await db.SaveChangesAsync();
 
@@ -63,7 +68,7 @@ public class ProjectAnalysesLocationIntegrationTests : IClassFixture<ApiWebAppli
 
         var segments = location.TrimEnd('/').Split('/');
         var analysisId = int.Parse(segments[^1]);
-        Assert.True(location.Contains($"/api/projects/{project.Id}/analyses/{analysisId}"));
+        Assert.Contains($"/api/projects/{project.Id}/analyses/{analysisId}", location);
 
         var getResp = await client.GetAsync(location);
         Assert.Equal(HttpStatusCode.OK, getResp.StatusCode);
@@ -95,13 +100,28 @@ public class ProjectAnalysesLocationIntegrationTests : IClassFixture<ApiWebAppli
         var sameDate = DateTime.UtcNow;
         var older = new Commit
         {
-            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 1, ProjectId = 10, CommitHash = "1111111111111111", CommitDate = sameDate.AddDays(-1) };
+            GitHubUrl = "https://github.com/org/repo/commit/test",
+            Id = 1,
+            ProjectId = 10,
+            CommitHash = "1111111111111111",
+            CommitDate = sameDate.AddDays(-1)
+        };
         var first = new Commit
         {
-            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 2, ProjectId = 10, CommitHash = "2222222222222222", CommitDate = sameDate };
+            GitHubUrl = "https://github.com/org/repo/commit/test",
+            Id = 2,
+            ProjectId = 10,
+            CommitHash = "2222222222222222",
+            CommitDate = sameDate
+        };
         var second = new Commit
         {
-            GitHubUrl = "https://github.com/org/repo/commit/test", Id = 3, ProjectId = 10, CommitHash = "3333333333333333", CommitDate = sameDate };
+            GitHubUrl = "https://github.com/org/repo/commit/test",
+            Id = 3,
+            ProjectId = 10,
+            CommitHash = "3333333333333333",
+            CommitDate = sameDate
+        };
         db.Commits.AddRange(older, first, second);
         await db.SaveChangesAsync();
 

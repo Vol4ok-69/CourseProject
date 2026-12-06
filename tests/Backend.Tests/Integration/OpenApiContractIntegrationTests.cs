@@ -46,7 +46,9 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         ("GlobalAnalyses_GetResultById", "get", "/api/analysis-results/{resultId}"),
         ("GlobalAnalyses_QueryResults", "query", "/api/analyses/{analysisId}/results"),
         ("ProjectRules_GetRules", "get", "/api/projects/{projectSelector}/rules"),
-        ("ProjectRules_UpdateRule", "put", "/api/projects/{projectSelector}/rules/{ruleId}")
+        ("ProjectRules_GetRuleById", "get", "/api/projects/{projectSelector}/rules/{ruleId}"),
+        ("ProjectRules_UpdateRule", "put", "/api/projects/{projectSelector}/rules/{ruleId}"),
+        ("ProjectRules_GetRuleByIdGlobal", "get", "/api/rules/{ruleId}")
     ];
 
     public OpenApiContractIntegrationTests(ApiWebApplicationFactory factory)
@@ -85,7 +87,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
     }
 
     [Fact]
-    public async Task Operations_All35OperationsPresent_AndHaveUniqueOperationIds_MatchingMethodsAndRoutes()
+    public async Task Operations_All37OperationsPresent_AndHaveUniqueOperationIds_MatchingMethodsAndRoutes()
     {
         using var doc = await GetOpenApiDocumentAsync();
         var paths = doc.RootElement.GetProperty("paths");
@@ -115,11 +117,11 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         }
 
         // Проверка общего количества операций
-        Assert.Equal(35, actualOperations.Count);
+        Assert.Equal(37, actualOperations.Count);
 
         // Проверка 100% уникальности operationId
         var operationIds = actualOperations.Select(o => o.OperationId).ToList();
-        Assert.Equal(35, operationIds.Distinct().Count());
+        Assert.Equal(37, operationIds.Distinct().Count());
 
         // Проверка соответствия каждого ожидаемого operationId своему методу и маршруту
         foreach (var expected in ExpectedOperations)
@@ -177,12 +179,12 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         Assert.Equal(JsonValueKind.Array, globalSec.ValueKind);
         Assert.Contains(globalSec.EnumerateArray(), s => s.TryGetProperty("Bearer", out _));
 
-        // Все 24 защищённые операции
+        // Все 35 защищённых операции
         var protectedOperations = ExpectedOperations
             .Where(o => o.OperationId is not ("Auth_Register" or "Auth_Login"))
             .ToList();
 
-        Assert.Equal(33, protectedOperations.Count);
+        Assert.Equal(35, protectedOperations.Count);
 
         foreach (var (_, method, path) in protectedOperations)
         {
