@@ -29,25 +29,25 @@ public sealed class AnalysesGetCommand : AsyncCommand<AnalysesGetCommandSettings
     {
         if (!SelectorPath.IsValid(settings.ProjectId))
         {
-            Console.Error.WriteLine("Project selector must not be empty and must be a positive ID when numeric.");
+            Console.Error.WriteLine("Селектор проекта не должен быть пустым; если указано число, оно должно быть положительным.");
             return ExitCodes.InvalidArguments;
         }
 
         if (settings.CommitId is not null && !SelectorPath.IsValid(settings.CommitId))
         {
-            Console.Error.WriteLine("Commit selector must not be empty and must be a positive ID when numeric.");
+            Console.Error.WriteLine("Селектор коммита не должен быть пустым; если указано число, оно должно быть положительным.");
             return ExitCodes.InvalidArguments;
         }
 
         if (settings.AnalysisId <= 0)
         {
-            Console.Error.WriteLine("Analysis ID must be a positive integer.");
+            Console.Error.WriteLine("ID анализа должен быть положительным целым числом.");
             return ExitCodes.InvalidArguments;
         }
 
         if (settings.Short && settings.Full)
         {
-            Console.Error.WriteLine("Options --short and --full cannot be used together.");
+            Console.Error.WriteLine("Опции --short и --full нельзя использовать вместе.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -59,7 +59,7 @@ public sealed class AnalysesGetCommand : AsyncCommand<AnalysesGetCommandSettings
             {
                 if (clientResult.ExitCode == ExitCodes.AuthenticationFailed)
                 {
-                    Console.Error.WriteLine("Not signed in. Run 'netscope auth login <USERNAME>' first.");
+                    Console.Error.WriteLine("Вы не вошли в систему. Сначала выполните 'netscope auth login <USERNAME>'.");
                 }
                 else
                 {
@@ -73,7 +73,7 @@ public sealed class AnalysesGetCommand : AsyncCommand<AnalysesGetCommandSettings
 
             if ((settings.Short || settings.Full) && scope.Configuration.Output.Format == "json")
             {
-                Console.Error.WriteLine("Options --short and --full cannot be used with --output json.");
+                Console.Error.WriteLine("Опции --short и --full нельзя использовать с --output json.");
                 return ExitCodes.InvalidArguments;
             }
 
@@ -90,7 +90,7 @@ public sealed class AnalysesGetCommand : AsyncCommand<AnalysesGetCommandSettings
 
             if (!response.IsSuccess)
             {
-                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Failed to retrieve analysis.");
+                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Не удалось получить анализ.");
                 return response.Error is not null
                     ? ApiErrorMapper.Map(response.Error)
                     : ExitCodes.ApiError;
@@ -98,7 +98,7 @@ public sealed class AnalysesGetCommand : AsyncCommand<AnalysesGetCommandSettings
 
             if (response.StatusCode != HttpStatusCode.OK || response.Data is null)
             {
-                Console.Error.WriteLine("Failed to retrieve analysis: unexpected API response.");
+                Console.Error.WriteLine("Не удалось получить анализ: неожиданный ответ API.");
                 return ExitCodes.ApiError;
             }
 
@@ -107,12 +107,12 @@ public sealed class AnalysesGetCommand : AsyncCommand<AnalysesGetCommandSettings
         }
         catch (HttpRequestException)
         {
-            Console.Error.WriteLine("Unable to connect to the API. Check the API URL and network connection.");
+            Console.Error.WriteLine("Не удалось подключиться к API. Проверьте URL API и сетевое подключение.");
             return ExitCodes.ApiError;
         }
         catch (JsonException)
         {
-            Console.Error.WriteLine("API returned an invalid response format.");
+            Console.Error.WriteLine("API вернул недопустимый формат ответа.");
             return ExitCodes.ApiError;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -121,12 +121,12 @@ public sealed class AnalysesGetCommand : AsyncCommand<AnalysesGetCommandSettings
         }
         catch (OperationCanceledException)
         {
-            Console.Error.WriteLine("API request timed out.");
+            Console.Error.WriteLine("Истекло время ожидания запроса к API.");
             return ExitCodes.ApiError;
         }
         catch (Exception)
         {
-            Console.Error.WriteLine("An unexpected error occurred while executing the command.");
+            Console.Error.WriteLine("При выполнении команды произошла непредвиденная ошибка.");
             return ExitCodes.UnexpectedError;
         }
     }

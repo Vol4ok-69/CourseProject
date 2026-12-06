@@ -29,8 +29,8 @@ public sealed class ApiError
     {
         var statusCode = (int)StatusCode;
         var baseMessage = IsSafeApiCode(Code)
-            ? $"API request failed (HTTP {statusCode}, code {Code})."
-            : $"API request failed (HTTP {statusCode}).";
+            ? $"Запрос к API завершился ошибкой (HTTP {statusCode}, код {Code})."
+            : $"Запрос к API завершился ошибкой (HTTP {statusCode}).";
 
         if (StatusCode == HttpStatusCode.TooManyRequests &&
             TryFormatRetryAfter(RetryAfter, out var retryHint))
@@ -55,14 +55,14 @@ public sealed class ApiError
         if (int.TryParse(trimmed, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds) && seconds >= 0)
         {
             retryHint = seconds == 1
-                ? "Retry after 1 second."
-                : $"Retry after {seconds} seconds.";
+                ? "Повторите запрос через 1 секунду."
+                : $"Повторите запрос через {seconds} секунд.";
             return true;
         }
 
         if (DateTimeOffset.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var retryAt))
         {
-            retryHint = $"Retry after {retryAt:yyyy-MM-dd HH:mm:ss} UTC.";
+            retryHint = $"Повторите запрос после {retryAt:yyyy-MM-dd HH:mm:ss} UTC.";
             return true;
         }
 

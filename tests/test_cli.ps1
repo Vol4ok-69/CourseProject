@@ -274,7 +274,7 @@ Assert-Command `
     -Name "Health check succeeds" `
     -Arguments @("system", "health", "--api-url", $ApiUrl, "--output", "table") `
     -ExpectedExitCode 0 `
-    -ExpectedText "API is healthy"
+    -ExpectedText "API работает штатно"
 
 Assert-Command `
     -Name "Health check returns JSON" `
@@ -329,24 +329,46 @@ Assert-Command -Name "GitHub disconnect help" -Arguments @("github", "disconnect
 # Projects help checks.
 Assert-Command -Name "Projects help" -Arguments @("projects", "--help") -ExpectedExitCode 0 -ExpectedText "list"
 Assert-Command -Name "Projects list help" -Arguments @("projects", "list", "--help") -ExpectedExitCode 0 -ExpectedText "--output"
-Assert-Command -Name "Projects get help" -Arguments @("projects", "get", "--help") -ExpectedExitCode 0 -ExpectedText "<ID>"
+Assert-Command -Name "Projects get help" -Arguments @("projects", "get", "--help") -ExpectedExitCode 0 -ExpectedText "<PROJECT_SELECTOR>"
 Assert-Command -Name "Projects create help" -Arguments @("projects", "create", "--help") -ExpectedExitCode 0 -ExpectedText "--repo-url"
 Assert-Command -Name "Projects update help" -Arguments @("projects", "update", "--help") -ExpectedExitCode 0 -ExpectedText "--repo-url"
 Assert-Command -Name "Projects delete help" -Arguments @("projects", "delete", "--help") -ExpectedExitCode 0 -ExpectedText "--yes"
-Assert-Command -Name "Projects sync help" -Arguments @("projects", "sync", "--help") -ExpectedExitCode 0 -ExpectedText "<ID>"
+Assert-Command -Name "Projects sync help" -Arguments @("projects", "sync", "--help") -ExpectedExitCode 0 -ExpectedText "<PROJECT_SELECTOR>"
 
 # Commits help checks.
 Assert-Command -Name "Commits help" -Arguments @("commits", "--help") -ExpectedExitCode 0 -ExpectedText "list"
 Assert-Command -Name "Commits list help" -Arguments @("commits", "list", "--help") -ExpectedExitCode 0 -ExpectedText "--page-size"
-Assert-Command -Name "Commits get help" -Arguments @("commits", "get", "--help") -ExpectedExitCode 0 -ExpectedText "<COMMIT_ID>"
-Assert-Command -Name "Commits create help" -Arguments @("commits", "create", "--help") -ExpectedExitCode 0 -ExpectedText "--hash"
+Assert-Command -Name "Commits get help (project selector)" -Arguments @("commits", "get", "--help") -ExpectedExitCode 0 -ExpectedText "<PROJECT_SELECTOR>"
+Assert-Command -Name "Commits get help (commit selector)" -Arguments @("commits", "get", "--help") -ExpectedExitCode 0 -ExpectedText "<COMMIT_SELECTOR>"
+Assert-Command -Name "Commits create help" -Arguments @("commits", "create", "--help") -ExpectedExitCode 0 -ExpectedText "--url"
 
 # Analyses help checks.
 Assert-Command -Name "Analyses help" -Arguments @("analyses", "--help") -ExpectedExitCode 0 -ExpectedText "run"
 Assert-Command -Name "Analyses run help" -Arguments @("analyses", "run", "--help") -ExpectedExitCode 0 -ExpectedText "--commit"
 Assert-Command -Name "Analyses list help" -Arguments @("analyses", "list", "--help") -ExpectedExitCode 0 -ExpectedText "--commit"
 Assert-Command -Name "Analyses get help" -Arguments @("analyses", "get", "--help") -ExpectedExitCode 0 -ExpectedText "--commit"
-Assert-Command -Name "Analyses latest help" -Arguments @("analyses", "latest", "--help") -ExpectedExitCode 0 -ExpectedText "<PROJECT_ID>"
+Assert-Command -Name "Analyses latest help" -Arguments @("analyses", "latest", "--help") -ExpectedExitCode 0 -ExpectedText "<PROJECT_SELECTOR>"
+Assert-Command -Name "Analyses get-by-id help" -Arguments @("analyses", "get-by-id", "--help") -ExpectedExitCode 0 -ExpectedText "<ANALYSIS_ID>"
+Assert-Command -Name "Analyses results help" -Arguments @("analyses", "results", "--help") -ExpectedExitCode 0 -ExpectedText "query"
+Assert-Command -Name "Analyses results get help" -Arguments @("analyses", "results", "get", "--help") -ExpectedExitCode 0 -ExpectedText "<RESULT_ID>"
+Assert-Command -Name "Analyses results query help" -Arguments @("analyses", "results", "query", "--help") -ExpectedExitCode 0 -ExpectedText "--severity"
+Assert-Command -Name "Projects rules help" -Arguments @("projects", "rules", "--help") -ExpectedExitCode 0 -ExpectedText "enable"
+Assert-Command -Name "Projects rules list help" -Arguments @("projects", "rules", "list", "--help") -ExpectedExitCode 0 -ExpectedText "<PROJECT_SELECTOR>"
+Assert-Command -Name "Projects rules get help" -Arguments @("projects", "rules", "get", "--help") -ExpectedExitCode 0 -ExpectedText "<RULE_ID>"
+Assert-Command -Name "Projects rules enable help" -Arguments @("projects", "rules", "enable", "--help") -ExpectedExitCode 0 -ExpectedText "<RULE_ID>"
+Assert-Command -Name "Projects rules disable help" -Arguments @("projects", "rules", "disable", "--help") -ExpectedExitCode 0 -ExpectedText "<RULE_ID>"
+Assert-Command -Name "Rules help" -Arguments @("rules", "--help") -ExpectedExitCode 0 -ExpectedText "get"
+Assert-Command -Name "Rules get help" -Arguments @("rules", "get", "--help") -ExpectedExitCode 0 -ExpectedText "<RULE_ID>"
+
+# Local validation checks for new commands (exit code 2)
+Assert-Command -Name "Rules get rejects RuleId <= 0" -Arguments @("rules", "get", "0", "--api-url", $ApiUrl) -ExpectedExitCode 2 -ExpectedText "ID правила должен быть положительным целым числом."
+Assert-Command -Name "Projects rules get rejects RuleId <= 0" -Arguments @("projects", "rules", "get", "1", "0", "--api-url", $ApiUrl) -ExpectedExitCode 2 -ExpectedText "ID правила должен быть положительным целым числом."
+Assert-Command -Name "Projects rules enable rejects RuleId <= 0" -Arguments @("projects", "rules", "enable", "1", "0", "--api-url", $ApiUrl) -ExpectedExitCode 2 -ExpectedText "ID правила должен быть положительным целым числом."
+Assert-Command -Name "Projects rules disable rejects RuleId <= 0" -Arguments @("projects", "rules", "disable", "1", "0", "--api-url", $ApiUrl) -ExpectedExitCode 2 -ExpectedText "ID правила должен быть положительным целым числом."
+Assert-Command -Name "Analyses results get rejects ResultId <= 0" -Arguments @("analyses", "results", "get", "0", "--api-url", $ApiUrl) -ExpectedExitCode 2
+Assert-Command -Name "Analyses results query rejects AnalysisId <= 0" -Arguments @("analyses", "results", "query", "0", "--api-url", $ApiUrl) -ExpectedExitCode 2
+Assert-Command -Name "Analyses results query rejects unknown Severity" -Arguments @("analyses", "results", "query", "1", "--severity", "UnknownValue", "--api-url", $ApiUrl) -ExpectedExitCode 2 -ExpectedText "Значение --severity должно быть одним из: Info, Warning, Error, Critical."
+Assert-Command -Name "Analyses results query rejects numeric Severity 999" -Arguments @("analyses", "results", "query", "1", "--severity", "999", "--api-url", $ApiUrl) -ExpectedExitCode 2 -ExpectedText "Значение --severity должно быть одним из: Info, Warning, Error, Critical."
 $analysesCommitRemoved = Invoke-Netscope -Arguments @("analyses", "commit", "--help")
 Write-TestResult -Name "Analyses commit branch removed" -Success ($analysesCommitRemoved.ExitCode -ne 0) -Details "ExitCode: $($analysesCommitRemoved.ExitCode)"
 
@@ -406,10 +428,10 @@ else {
     Write-TestResult -Name "Auth login rejects invalid credentials" -Success ($badLoginExit -eq 3 -and -not ($badLoginOut | Out-String).Contains("invalid-password-marker")) -Details "ExitCode: $badLoginExit"
 
     if ($authSucceeded) {
-        Assert-Command -Name "Auth status succeeds" -Arguments @("auth", "status", "--api-url", $ApiUrl) -ExpectedExitCode 0 -ExpectedText "Authenticated as"
+        Assert-Command -Name "Auth status succeeds" -Arguments @("auth", "status", "--api-url", $ApiUrl) -ExpectedExitCode 0 -ExpectedText "Вы авторизованы как"
         Assert-Command -Name "Auth me returns JSON" -Arguments @("auth", "me", "--api-url", $ApiUrl, "--output", "json") -ExpectedExitCode 0 -ExpectedText $adminUser
 
-        Assert-Command -Name "GitHub status table succeeds" -Arguments @("github", "status", "--api-url", $ApiUrl, "--output", "table") -ExpectedExitCode 0 -ExpectedText "GitHub integration"
+        Assert-Command -Name "GitHub status table succeeds" -Arguments @("github", "status", "--api-url", $ApiUrl, "--output", "table") -ExpectedExitCode 0 -ExpectedText "Интеграция с GitHub"
 
         $ghJsonRes = Invoke-Netscope -Arguments @("github", "status", "--api-url", $ApiUrl, "--output", "json")
         $ghJsonOk = $false
@@ -446,7 +468,28 @@ else {
                 $updatedName = "${uniqueName}_v2"
                 Assert-Command -Name "Projects update created" -Arguments @("projects", "update", "$createdProjectId", "--name", $updatedName, "--repo-url", $repoUrl, "--api-url", $ApiUrl, "--output", "json") -ExpectedExitCode 0 -ExpectedText $updatedName
                 Assert-Command -Name "Projects get updated" -Arguments @("projects", "get", "$createdProjectId", "--api-url", $ApiUrl, "--output", "json") -ExpectedExitCode 0 -ExpectedText $updatedName
-                Assert-Command -Name "Projects delete --yes" -Arguments @("projects", "delete", "$createdProjectId", "--yes", "--api-url", $ApiUrl) -ExpectedExitCode 0 -ExpectedText "deleted"
+                $rulesListInitialRes = Invoke-Netscope -Arguments @("projects", "rules", "list", "$createdProjectId", "--api-url", $ApiUrl)
+                $rulesListInitialOk = ($rulesListInitialRes.ExitCode -eq 0) -and ($rulesListInitialRes.Output -match "Включено") -and ($rulesListInitialRes.Output -notmatch "\b(True|False)\b")
+                Write-TestResult -Name "Projects rules list (localized table without True/False)" -Success $rulesListInitialOk -Details "ExitCode: $($rulesListInitialRes.ExitCode)"
+
+                Assert-Command -Name "Projects rules get (localized card)" -Arguments @("projects", "rules", "get", "$createdProjectId", "1", "--api-url", $ApiUrl) -ExpectedExitCode 0 -ExpectedText "Включено в проекте:"
+
+                Assert-Command -Name "Projects rules disable" -Arguments @("projects", "rules", "disable", "$createdProjectId", "1", "--api-url", $ApiUrl) -ExpectedExitCode 0 -ExpectedText "Включено в проекте: Нет"
+                $rulesListDisabledRes = Invoke-Netscope -Arguments @("projects", "rules", "list", "$createdProjectId", "--api-url", $ApiUrl)
+                $rulesListDisabledOk = ($rulesListDisabledRes.ExitCode -eq 0) -and ($rulesListDisabledRes.Output -match "(?m)\b1\b.*\bНет\b")
+                Write-TestResult -Name "Projects rules list shows Нет for disabled rule 1" -Success $rulesListDisabledOk -Details "ExitCode: $($rulesListDisabledRes.ExitCode)"
+                Assert-Command -Name "Projects rules get shows Нет after disable" -Arguments @("projects", "rules", "get", "$createdProjectId", "1", "--api-url", $ApiUrl) -ExpectedExitCode 0 -ExpectedText "Включено в проекте: Нет"
+
+                Assert-Command -Name "Projects rules enable" -Arguments @("projects", "rules", "enable", "$createdProjectId", "1", "--api-url", $ApiUrl) -ExpectedExitCode 0 -ExpectedText "Включено в проекте: Да"
+                $rulesListEnabledRes = Invoke-Netscope -Arguments @("projects", "rules", "list", "$createdProjectId", "--api-url", $ApiUrl)
+                $rulesListEnabledOk = ($rulesListEnabledRes.ExitCode -eq 0) -and ($rulesListEnabledRes.Output -match "(?m)\b1\b.*\bДа\b")
+                Write-TestResult -Name "Projects rules list shows Да for enabled rule 1" -Success $rulesListEnabledOk -Details "ExitCode: $($rulesListEnabledRes.ExitCode)"
+                Assert-Command -Name "Projects rules get shows Да after enable" -Arguments @("projects", "rules", "get", "$createdProjectId", "1", "--api-url", $ApiUrl) -ExpectedExitCode 0 -ExpectedText "Включено в проекте: Да"
+
+                $globalRuleRes = Invoke-Netscope -Arguments @("rules", "get", "1", "--api-url", $ApiUrl)
+                $globalRuleOk = ($globalRuleRes.ExitCode -eq 0) -and ($globalRuleRes.Output -match "Активно глобально:") -and ($globalRuleRes.Output -notmatch "Включено в проекте:")
+                Write-TestResult -Name "Global rules get (localized card without IsEnabled)" -Success $globalRuleOk -Details "ExitCode: $($globalRuleRes.ExitCode)"
+                Assert-Command -Name "Projects delete --yes" -Arguments @("projects", "delete", "$createdProjectId", "--yes", "--api-url", $ApiUrl) -ExpectedExitCode 0 -ExpectedText "удалён"
                 $deletedId = $createdProjectId
                 $createdProjectId = $null
                 Assert-Command -Name "Projects get deleted returns 404 (exit 5)" -Arguments @("projects", "get", "$deletedId", "--api-url", $ApiUrl) -ExpectedExitCode 5

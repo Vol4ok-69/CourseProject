@@ -1,8 +1,10 @@
 ﻿using NetScope.Cli.Commands.Analyses;
+using NetScope.Cli.Commands.Analyses.Results;
 using NetScope.Cli.Commands.Auth;
 using NetScope.Cli.Commands.Commits;
 using NetScope.Cli.Commands.GitHub;
 using NetScope.Cli.Commands.Projects;
+using NetScope.Cli.Commands.Projects.Rules;
 using NetScope.Cli.Commands.System;
 using NetScope.Cli.Commands.System.Config;
 using Spectre.Console.Cli;
@@ -17,176 +19,218 @@ app.Configure(config =>
 
     config.AddBranch("system", branch =>
     {
-        branch.SetDescription("System information and diagnostics.");
+        branch.SetDescription("Системная информация и диагностика.");
 
         branch.AddCommand<HealthCommand>("health")
-            .WithDescription("Checks API availability and health.");
+            .WithDescription("Проверяет доступность и состояние API.");
 
         branch.AddBranch("config", configBranch =>
         {
-            configBranch.SetDescription("Manages user CLI configuration.");
+            configBranch.SetDescription("Управление конфигурацией CLI пользователя.");
 
             configBranch.AddCommand<ConfigPathCommand>("path")
-                .WithDescription("Displays the path to the user configuration file.");
+                .WithDescription("Показывает путь к файлу конфигурации пользователя.");
 
             configBranch.AddCommand<ConfigListCommand>("list")
-                .WithDescription("Lists settings stored in the configuration file.");
+                .WithDescription("Выводит список настроек, сохранённых в файле конфигурации.");
 
             configBranch.AddCommand<ConfigGetCommand>("get")
-                .WithDescription("Gets a stored setting value by key.");
+                .WithDescription("Получает значение сохранённой настройки по ключу.");
 
             configBranch.AddCommand<ConfigSetCommand>("set")
-                .WithDescription("Sets a configuration setting value.");
+                .WithDescription("Устанавливает значение настройки конфигурации.");
 
             configBranch.AddCommand<ConfigUnsetCommand>("unset")
-                .WithDescription("Removes a configuration setting.");
+                .WithDescription("Удаляет настройку из конфигурации.");
         });
     });
 
     config.AddBranch("auth", branch =>
     {
-        branch.SetDescription("Authentication and session management.");
+        branch.SetDescription("Аутентификация и управление сессией.");
 
         branch.AddCommand<RegisterCommand>("register")
-            .WithDescription("Registers a new user account and signs in.");
+            .WithDescription("Регистрирует новую учётную запись и выполняет вход.");
 
         branch.AddCommand<LoginCommand>("login")
-            .WithDescription("Signs in with username and password.");
+            .WithDescription("Выполняет вход по имени пользователя и паролю.");
 
         branch.AddCommand<LogoutCommand>("logout")
-            .WithDescription("Signs out and clears the local session.");
+            .WithDescription("Выполняет выход и очищает локальную сессию.");
 
         branch.AddCommand<StatusCommand>("status")
-            .WithDescription("Checks current authentication status.");
+            .WithDescription("Проверяет текущий статус аутентификации.");
 
         branch.AddCommand<MeCommand>("me")
-            .WithDescription("Displays the current authenticated user.");
+            .WithDescription("Показывает текущего аутентифицированного пользователя.");
 
         branch.AddBranch("username", usernameBranch =>
         {
-            usernameBranch.SetDescription("Manage username.");
+            usernameBranch.SetDescription("Управление именем пользователя.");
 
             usernameBranch.AddCommand<UsernameUpdateCommand>("update")
-                .WithDescription("Updates the current user's username.");
+                .WithDescription("Изменяет имя текущего пользователя.");
         });
 
         branch.AddBranch("password", passwordBranch =>
         {
-            passwordBranch.SetDescription("Manage password.");
+            passwordBranch.SetDescription("Управление паролем.");
 
             passwordBranch.AddCommand<PasswordChangeCommand>("change")
-                .WithDescription("Changes the current user's password.");
+                .WithDescription("Изменяет пароль текущего пользователя.");
         });
     });
 
     config.AddBranch("github", branch =>
     {
-        branch.SetDescription("Manage GitHub integration.");
+        branch.SetDescription("Управление интеграцией с GitHub.");
 
         branch.AddCommand<GitHubStatusCommand>("status")
-            .WithDescription("Displays current GitHub integration status.");
+            .WithDescription("Показывает текущий статус интеграции с GitHub.");
 
         branch.AddCommand<GitHubConnectCommand>("connect")
             .WithDescription(
-                "Connects a GitHub Fine-grained PAT (entered hidden interactively).\n" +
-                "Create at: https://github.com/settings/personal-access-tokens/new\n" +
-                "Select Resource owner and 'Only select repositories'.\n" +
-                "Required permissions: Contents (Read-only), Metadata (Read-only). Other permissions are not needed.");
+                "Подключает Fine-grained PAT GitHub (вводится скрыто, в интерактивном режиме).\n" +
+                "Создайте токен: https://github.com/settings/personal-access-tokens/new\n" +
+                "Выберите Resource owner и 'Only select repositories'.\n" +
+                "Необходимые разрешения: Contents (Read-only), Metadata (Read-only). Остальные разрешения не требуются.");
 
         branch.AddCommand<GitHubDisconnectCommand>("disconnect")
-            .WithDescription("Disconnects the GitHub integration.");
+            .WithDescription("Отключает интеграцию с GitHub.");
     });
 
     config.AddBranch("projects", branch =>
     {
-        branch.SetDescription("Manage user projects and GitHub commit synchronization.");
+        branch.SetDescription("Управление проектами пользователя и синхронизацией коммитов GitHub.");
 
         branch.AddCommand<ProjectsListCommand>("list")
-            .WithDescription("Lists projects accessible to the current user.");
+            .WithDescription("Выводит список проектов, доступных текущему пользователю.");
 
         branch.AddCommand<ProjectsGetCommand>("get")
-            .WithDescription("Displays details of a project by ID, exact name, or GitHub repository URL.");
+            .WithDescription("Показывает сведения о проекте по ID, точному имени или URL репозитория GitHub.");
 
         branch.AddCommand<ProjectsCreateCommand>("create")
-            .WithDescription("Creates a new project.");
+            .WithDescription("Создаёт новый проект.");
 
         branch.AddCommand<ProjectsUpdateCommand>("update")
-            .WithDescription("Updates an existing project.");
+            .WithDescription("Обновляет существующий проект.");
 
         branch.AddCommand<ProjectsDeleteCommand>("delete")
-            .WithDescription("Deletes a project by ID, exact name, or GitHub repository URL.");
+            .WithDescription("Удаляет проект по ID, точному имени или URL репозитория GitHub.");
 
         branch.AddCommand<ProjectsSyncCommand>("sync")
-            .WithDescription("Synchronizes project commit history with GitHub using the backend-stored PAT.");
+            .WithDescription("Синхронизирует историю коммитов проекта с GitHub, используя PAT, сохранённый на сервере.");
+
+        branch.AddBranch("rules", rulesBranch =>
+        {
+            rulesBranch.SetDescription("Управление правилами анализа проекта.");
+
+            rulesBranch.AddCommand<ProjectRulesListCommand>("list")
+                .WithDescription("Выводит список правил анализа проекта.");
+
+            rulesBranch.AddCommand<ProjectRulesGetCommand>("get")
+                .WithDescription("Показывает правило анализа по селектору проекта и ID правила.");
+
+            rulesBranch.AddCommand<ProjectRulesEnableCommand>("enable")
+                .WithDescription("Включает правило анализа.");
+
+            rulesBranch.AddCommand<ProjectRulesDisableCommand>("disable")
+                .WithDescription("Отключает правило анализа.");
+        });
     });
 
     config.AddBranch("commits", branch =>
     {
-        branch.SetDescription("Manage project commits.");
+        branch.SetDescription("Управление коммитами проекта.");
 
         branch.AddCommand<CommitsListCommand>("list")
-            .WithDescription("Lists commits for a project.");
+            .WithDescription("Выводит список коммитов проекта.");
 
         branch.AddCommand<CommitsGetCommand>("get")
-            .WithDescription("Displays details of a commit by project and commit selectors.");
+            .WithDescription("Показывает сведения о коммите по селектору проекта и коммита.");
 
         branch.AddCommand<CommitsCreateCommand>("create")
-            .WithDescription("Creates a new commit record for a project.");
+            .WithDescription("Создаёт запись нового коммита для проекта.");
     });
 
     config.AddBranch("analyses", branch =>
     {
-        branch.SetDescription("Manage project analyses.");
+        branch.SetDescription("Управление анализами проекта.");
 
         branch.AddCommand<AnalysesRunCommand>("run")
-            .WithDescription("Starts a project analysis and optionally waits for completion.");
+            .WithDescription("Запускает анализ проекта и при необходимости ожидает его завершения.");
 
         branch.AddCommand<AnalysesListCommand>("list")
-            .WithDescription("Lists analysis history for a project.");
+            .WithDescription("Выводит историю анализов проекта.");
 
         branch.AddCommand<AnalysesLatestCommand>("latest")
-            .WithDescription("Displays the latest analysis for a project.");
+            .WithDescription("Показывает последний анализ проекта.");
 
         branch.AddCommand<AnalysesGetCommand>("get")
-            .WithDescription("Displays details of an analysis by project selector and analysis ID.");
+            .WithDescription("Показывает сведения об анализе по селектору проекта и ID анализа.");
+
+        branch.AddCommand<AnalysesGetByIdCommand>("get-by-id")
+            .WithDescription("Показывает любой анализ по его ID без указания проекта.");
+
+        branch.AddBranch("results", resultsBranch =>
+        {
+            resultsBranch.SetDescription("Управление результатами анализа.");
+
+            resultsBranch.AddCommand<AnalysesResultsGetCommand>("get")
+                .WithDescription("Показывает результат анализа по его ID.");
+
+            resultsBranch.AddCommand<AnalysesResultsQueryCommand>("query")
+                .WithDescription(
+                    "Получает результаты анализа с фильтрацией, сортировкой и пагинацией на стороне сервера.\n" +
+                    "Фильтры, сортировка и пагинация передаются в теле запроса: --severity, --sort-by, --sort-order, --page, --page-size.");
+        });
     });
 
     config.AddBranch("admin", adminBranch =>
     {
-        adminBranch.SetDescription("Administrative operations.");
+        adminBranch.SetDescription("Административные операции.");
 
         adminBranch.AddBranch("users", usersBranch =>
         {
-            usersBranch.SetDescription("Manage users.");
+            usersBranch.SetDescription("Управление пользователями.");
 
             usersBranch.AddCommand<NetScope.Cli.Commands.Admin.Users.AdminUsersListCommand>("list")
-                .WithDescription("Lists users with pagination.");
+                .WithDescription("Выводит список пользователей с пагинацией.");
 
             usersBranch.AddCommand<NetScope.Cli.Commands.Admin.Users.AdminUsersGetCommand>("get")
-                .WithDescription("Displays details of a user by ID.");
+                .WithDescription("Показывает сведения о пользователе по ID.");
 
             usersBranch.AddCommand<NetScope.Cli.Commands.Admin.Users.AdminUsersUpdateCommand>("update")
-                .WithDescription("Updates a user's username.");
+                .WithDescription("Изменяет имя пользователя.");
 
             usersBranch.AddCommand<NetScope.Cli.Commands.Admin.Users.AdminUsersDeleteCommand>("delete")
-                .WithDescription("Deletes a user by ID.");
+                .WithDescription("Удаляет пользователя по ID.");
 
             usersBranch.AddBranch("role", roleBranch =>
             {
-                roleBranch.SetDescription("Manage user roles.");
+                roleBranch.SetDescription("Управление ролями пользователей.");
 
                 roleBranch.AddCommand<NetScope.Cli.Commands.Admin.Users.AdminUsersRoleSetCommand>("set")
-                    .WithDescription("Assigns a role to a user.");
+                    .WithDescription("Назначает роль пользователю.");
             });
         });
 
         adminBranch.AddBranch("projects", projectsBranch =>
         {
-            projectsBranch.SetDescription("Administrative project operations.");
+            projectsBranch.SetDescription("Административные операции с проектами.");
 
             projectsBranch.AddCommand<NetScope.Cli.Commands.Admin.Projects.AdminProjectsListCommand>("list")
-                .WithDescription("Lists all projects or projects owned by a specific user.");
+                .WithDescription("Выводит все проекты или проекты конкретного пользователя.");
         });
+    });
+
+    config.AddBranch("rules", rulesBranch =>
+    {
+        rulesBranch.SetDescription("Просмотр глобального каталога правил анализа.");
+
+        rulesBranch.AddCommand<NetScope.Cli.Commands.Rules.RulesGetCommand>("get")
+            .WithDescription("Возвращает глобальное правило анализа по ID.")
+            .WithExample("rules", "get", "1");
     });
 });
 

@@ -30,13 +30,13 @@ public sealed class ProjectsCreateCommand : AsyncCommand<ProjectsCreateCommandSe
     {
         if (string.IsNullOrWhiteSpace(settings.Name))
         {
-            Console.Error.WriteLine("Project name is required (--name).");
+            Console.Error.WriteLine("Требуется имя проекта (--name).");
             return ExitCodes.InvalidArguments;
         }
 
         if (string.IsNullOrWhiteSpace(settings.RepoUrl))
         {
-            Console.Error.WriteLine("Repository URL is required (--repo-url).");
+            Console.Error.WriteLine("Требуется URL репозитория (--repo-url).");
             return ExitCodes.InvalidArguments;
         }
 
@@ -48,7 +48,7 @@ public sealed class ProjectsCreateCommand : AsyncCommand<ProjectsCreateCommandSe
             {
                 if (clientResult.ExitCode == ExitCodes.AuthenticationFailed)
                 {
-                    Console.Error.WriteLine("Not signed in. Run 'netscope auth login <USERNAME>' first.");
+                    Console.Error.WriteLine("Вы не вошли в систему. Сначала выполните 'netscope auth login <USERNAME>'.");
                 }
                 else
                 {
@@ -75,7 +75,7 @@ public sealed class ProjectsCreateCommand : AsyncCommand<ProjectsCreateCommandSe
 
             if (!response.IsSuccess)
             {
-                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Failed to create project.");
+                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Не удалось создать проект.");
                 return response.Error is not null
                     ? ApiErrorMapper.Map(response.Error)
                     : ExitCodes.ApiError;
@@ -83,7 +83,7 @@ public sealed class ProjectsCreateCommand : AsyncCommand<ProjectsCreateCommandSe
 
             if (response.StatusCode != HttpStatusCode.Created || response.Data is null)
             {
-                Console.Error.WriteLine("Failed to create project: unexpected API response.");
+                Console.Error.WriteLine("Не удалось создать проект: неожиданный ответ API.");
                 return ExitCodes.ApiError;
             }
 
@@ -92,12 +92,12 @@ public sealed class ProjectsCreateCommand : AsyncCommand<ProjectsCreateCommandSe
         }
         catch (HttpRequestException)
         {
-            Console.Error.WriteLine("Unable to connect to the API. Check the API URL and network connection.");
+            Console.Error.WriteLine("Не удалось подключиться к API. Проверьте URL API и сетевое подключение.");
             return ExitCodes.ApiError;
         }
         catch (JsonException)
         {
-            Console.Error.WriteLine("API returned an invalid response format.");
+            Console.Error.WriteLine("API вернул недопустимый формат ответа.");
             return ExitCodes.ApiError;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -106,12 +106,12 @@ public sealed class ProjectsCreateCommand : AsyncCommand<ProjectsCreateCommandSe
         }
         catch (OperationCanceledException)
         {
-            Console.Error.WriteLine("API request timed out.");
+            Console.Error.WriteLine("Истекло время ожидания запроса к API.");
             return ExitCodes.ApiError;
         }
         catch (Exception)
         {
-            Console.Error.WriteLine("An unexpected error occurred while executing the command.");
+            Console.Error.WriteLine("При выполнении команды произошла непредвиденная ошибка.");
             return ExitCodes.UnexpectedError;
         }
     }

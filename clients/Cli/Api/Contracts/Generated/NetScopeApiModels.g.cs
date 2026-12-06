@@ -251,6 +251,59 @@ namespace NetScope.Cli.Api.Contracts
 
     }
 
+    /// <summary>
+    /// Представляет глобальное правило анализа без привязки к проекту.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AnalysisRuleDto
+    {
+
+        /// <summary>
+        /// Уникальный идентификатор правила.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int? Id { get; set; } = default!;
+
+        /// <summary>
+        /// Уникальный код правила.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public string? Code { get; set; } = default!;
+
+        /// <summary>
+        /// Название правила.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Описание правила.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("description")]
+        public string? Description { get; set; } = default!;
+
+        /// <summary>
+        /// Тип анализатора, к которому относится правило.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("analyzerType")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<AnalyzerType>))]
+        public AnalyzerType? AnalyzerType { get; set; } = default!;
+
+        /// <summary>
+        /// Уровень критичности по умолчанию.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("defaultSeverity")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Severity>))]
+        public Severity? DefaultSeverity { get; set; } = default!;
+
+        /// <summary>
+        /// Глобальный признак активности правила.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("isActive")]
+        public bool? IsActive { get; set; } = default!;
+
+    }
+
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum AnalysisStatus
     {

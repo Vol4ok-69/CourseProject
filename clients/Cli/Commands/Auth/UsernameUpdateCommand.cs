@@ -39,7 +39,7 @@ public sealed class UsernameUpdateCommand : AsyncCommand<UsernameUpdateCommandSe
     {
         if (string.IsNullOrWhiteSpace(settings.Username))
         {
-            Console.Error.WriteLine("Username is required.");
+            Console.Error.WriteLine("Имя пользователя обязательно.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -53,7 +53,7 @@ public sealed class UsernameUpdateCommand : AsyncCommand<UsernameUpdateCommandSe
             {
                 if (clientResult.ExitCode == ExitCodes.AuthenticationFailed)
                 {
-                    Console.Error.WriteLine("Not signed in. Run 'netscope auth login <USERNAME>' first.");
+                    Console.Error.WriteLine("Вы не вошли в систему. Сначала выполните 'netscope auth login <USERNAME>'.");
                 }
                 else
                 {
@@ -79,7 +79,7 @@ public sealed class UsernameUpdateCommand : AsyncCommand<UsernameUpdateCommandSe
 
             if (!response.IsSuccess)
             {
-                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Failed to update username.");
+                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Не удалось обновить имя пользователя.");
                 return response.Error is not null
                     ? ApiErrorMapper.Map(response.Error)
                     : ExitCodes.ApiError;
@@ -87,13 +87,13 @@ public sealed class UsernameUpdateCommand : AsyncCommand<UsernameUpdateCommandSe
 
             if (response.StatusCode != HttpStatusCode.OK)
             {
-                Console.Error.WriteLine("Username update failed: unexpected API response status.");
+                Console.Error.WriteLine("Не удалось обновить имя пользователя: неожиданный статус ответа API.");
                 return ExitCodes.ApiError;
             }
 
             if (string.IsNullOrWhiteSpace(response.Data?.AccessToken))
             {
-                Console.Error.WriteLine("Username update failed: server did not return an access token.");
+                Console.Error.WriteLine("Не удалось обновить имя пользователя: сервер не вернул токен доступа.");
                 return ExitCodes.ApiError;
             }
 
@@ -107,7 +107,7 @@ public sealed class UsernameUpdateCommand : AsyncCommand<UsernameUpdateCommandSe
             }
             catch (Exception)
             {
-                Console.Error.WriteLine("Username updated, but failed to save local session in secure token storage.");
+                Console.Error.WriteLine("Имя пользователя обновлено, но не удалось сохранить локальный сеанс в защищённом хранилище токенов.");
                 return ExitCodes.UnexpectedError;
             }
 
@@ -116,12 +116,12 @@ public sealed class UsernameUpdateCommand : AsyncCommand<UsernameUpdateCommandSe
         }
         catch (HttpRequestException)
         {
-            Console.Error.WriteLine("Unable to connect to the API. Check the API URL and network connection.");
+            Console.Error.WriteLine("Не удалось подключиться к API. Проверьте URL API и сетевое подключение.");
             return ExitCodes.ApiError;
         }
         catch (JsonException)
         {
-            Console.Error.WriteLine("API returned an invalid response format.");
+            Console.Error.WriteLine("API вернул недопустимый формат ответа.");
             return ExitCodes.ApiError;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -130,12 +130,12 @@ public sealed class UsernameUpdateCommand : AsyncCommand<UsernameUpdateCommandSe
         }
         catch (OperationCanceledException)
         {
-            Console.Error.WriteLine("API request timed out.");
+            Console.Error.WriteLine("Истекло время ожидания запроса к API.");
             return ExitCodes.ApiError;
         }
         catch (Exception)
         {
-            Console.Error.WriteLine("An unexpected error occurred while executing the command.");
+            Console.Error.WriteLine("При выполнении команды произошла непредвиденная ошибка.");
             return ExitCodes.UnexpectedError;
         }
     }
@@ -152,6 +152,6 @@ public sealed class UsernameUpdateCommand : AsyncCommand<UsernameUpdateCommandSe
             return;
         }
 
-        Console.WriteLine($"Username updated to {username}.");
+        Console.WriteLine($"Имя пользователя обновлено: {username}.");
     }
 }

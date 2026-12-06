@@ -29,13 +29,13 @@ public sealed class AdminUsersListCommand : AsyncCommand<AdminUsersListCommandSe
     {
         if (settings.Page < 1)
         {
-            Console.Error.WriteLine("Page must be greater than or equal to 1.");
+            Console.Error.WriteLine("Номер страницы должен быть больше или равен 1.");
             return ExitCodes.InvalidArguments;
         }
 
         if (settings.PageSize < 1)
         {
-            Console.Error.WriteLine("Page size must be greater than or equal to 1.");
+            Console.Error.WriteLine("Размер страницы должен быть больше или равен 1.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -47,7 +47,7 @@ public sealed class AdminUsersListCommand : AsyncCommand<AdminUsersListCommandSe
             {
                 if (clientResult.ExitCode == ExitCodes.AuthenticationFailed)
                 {
-                    Console.Error.WriteLine("Not signed in. Run 'netscope auth login <USERNAME>' first.");
+                    Console.Error.WriteLine("Вы не вошли в систему. Сначала выполните 'netscope auth login <USERNAME>'.");
                 }
                 else
                 {
@@ -69,7 +69,7 @@ public sealed class AdminUsersListCommand : AsyncCommand<AdminUsersListCommandSe
 
             if (!response.IsSuccess)
             {
-                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Failed to retrieve users.");
+                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Не удалось получить пользователей.");
                 return response.Error is not null
                     ? ApiErrorMapper.Map(response.Error)
                     : ExitCodes.ApiError;
@@ -77,7 +77,7 @@ public sealed class AdminUsersListCommand : AsyncCommand<AdminUsersListCommandSe
 
             if (response.StatusCode != HttpStatusCode.OK || response.Data is null)
             {
-                Console.Error.WriteLine("Failed to retrieve users: unexpected API response.");
+                Console.Error.WriteLine("Не удалось получить пользователей: неожиданный ответ API.");
                 return ExitCodes.ApiError;
             }
 
@@ -86,12 +86,12 @@ public sealed class AdminUsersListCommand : AsyncCommand<AdminUsersListCommandSe
         }
         catch (HttpRequestException)
         {
-            Console.Error.WriteLine("Unable to connect to the API. Check the API URL and network connection.");
+            Console.Error.WriteLine("Не удалось подключиться к API. Проверьте URL API и сетевое подключение.");
             return ExitCodes.ApiError;
         }
         catch (JsonException)
         {
-            Console.Error.WriteLine("API returned an invalid response format.");
+            Console.Error.WriteLine("API вернул недопустимый формат ответа.");
             return ExitCodes.ApiError;
         }
     }

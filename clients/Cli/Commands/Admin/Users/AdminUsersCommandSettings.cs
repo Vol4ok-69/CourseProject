@@ -7,12 +7,12 @@ namespace NetScope.Cli.Commands.Admin.Users;
 public sealed class AdminUsersListCommandSettings : CliCommandSettings
 {
     [CommandOption("--page <NUMBER>")]
-    [Description("Page number (starts at 1).")]
+    [Description("Номер страницы (начиная с 1).")]
     [DefaultValue(1)]
     public int Page { get; init; } = 1;
 
     [CommandOption("--page-size <NUMBER>")]
-    [Description("Number of items per page.")]
+    [Description("Количество элементов на странице.")]
     [DefaultValue(20)]
     public int PageSize { get; init; } = 20;
 }
@@ -20,39 +20,39 @@ public sealed class AdminUsersListCommandSettings : CliCommandSettings
 public sealed class AdminUsersGetCommandSettings : CliCommandSettings
 {
     [CommandArgument(0, "<ID>")]
-    [Description("User ID.")]
+    [Description("ID пользователя.")]
     public int Id { get; init; }
 }
 
 public sealed class AdminUsersUpdateCommandSettings : CliCommandSettings
 {
     [CommandArgument(0, "<ID>")]
-    [Description("User ID.")]
+    [Description("ID пользователя.")]
     public int Id { get; init; }
 
     [CommandOption("--username <USERNAME>")]
-    [Description("New username (3 to 50 characters).")]
+    [Description("Новое имя пользователя (от 3 до 50 символов).")]
     public string? Username { get; init; }
 }
 
 public sealed class AdminUsersRoleSetCommandSettings : CliCommandSettings
 {
     [CommandArgument(0, "<ID>")]
-    [Description("User ID.")]
+    [Description("ID пользователя.")]
     public int Id { get; init; }
 
     [CommandOption("--role-id <ROLE_ID>")]
-    [Description("New role ID.")]
+    [Description("ID новой роли.")]
     public int RoleId { get; init; }
 }
 
 public sealed class AdminUsersDeleteCommandSettings : CliCommandSettings
 {
     [CommandArgument(0, "<ID>")]
-    [Description("User ID.")]
+    [Description("ID пользователя.")]
     public int Id { get; init; }
 
     [CommandOption("--yes")]
-    [Description("Confirm user deletion without interactive prompt.")]
+    [Description("Подтвердить удаление пользователя без интерактивного запроса.")]
     public bool Confirm { get; init; }
 }

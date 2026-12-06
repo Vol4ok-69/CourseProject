@@ -31,7 +31,7 @@ public sealed class AdminUsersDeleteCommand : AsyncCommand<AdminUsersDeleteComma
     {
         if (settings.Id <= 0)
         {
-            Console.Error.WriteLine("User ID must be a positive integer.");
+            Console.Error.WriteLine("ID пользователя должен быть положительным целым числом.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -43,7 +43,7 @@ public sealed class AdminUsersDeleteCommand : AsyncCommand<AdminUsersDeleteComma
             {
                 if (clientResult.ExitCode == ExitCodes.AuthenticationFailed)
                 {
-                    Console.Error.WriteLine("Not signed in. Run 'netscope auth login <USERNAME>' first.");
+                    Console.Error.WriteLine("Вы не вошли в систему. Сначала выполните 'netscope auth login <USERNAME>'.");
                 }
                 else
                 {
@@ -59,14 +59,14 @@ public sealed class AdminUsersDeleteCommand : AsyncCommand<AdminUsersDeleteComma
             {
                 if (_console is null && (Console.IsInputRedirected || Console.IsOutputRedirected || !Environment.UserInteractive))
                 {
-                    Console.Error.WriteLine("Confirmation is required in non-interactive mode. Pass --yes to confirm.");
+                    Console.Error.WriteLine("В неинтерактивном режиме требуется подтверждение. Укажите --yes для подтверждения.");
                     return ExitCodes.InvalidArguments;
                 }
 
                 var targetConsole = _console ?? AnsiConsole.Console;
-                if (!targetConsole.Confirm($"Delete user {settings.Id}?", defaultValue: false))
+                if (!targetConsole.Confirm($"Удалить пользователя {settings.Id}?", defaultValue: false))
                 {
-                    Console.WriteLine("Operation cancelled.");
+                    Console.WriteLine("Операция отменена.");
                     return ExitCodes.Success;
                 }
             }
@@ -80,7 +80,7 @@ public sealed class AdminUsersDeleteCommand : AsyncCommand<AdminUsersDeleteComma
 
             if (!response.IsSuccess)
             {
-                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Failed to delete user.");
+                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Не удалось удалить пользователя.");
                 return response.Error is not null
                     ? ApiErrorMapper.Map(response.Error)
                     : ExitCodes.ApiError;
@@ -88,7 +88,7 @@ public sealed class AdminUsersDeleteCommand : AsyncCommand<AdminUsersDeleteComma
 
             if (response.StatusCode != HttpStatusCode.NoContent)
             {
-                Console.Error.WriteLine("Failed to delete user: unexpected API response.");
+                Console.Error.WriteLine("Не удалось удалить пользователя: неожиданный ответ API.");
                 return ExitCodes.ApiError;
             }
 
@@ -102,19 +102,19 @@ public sealed class AdminUsersDeleteCommand : AsyncCommand<AdminUsersDeleteComma
             }
             else
             {
-                Console.WriteLine($"User {settings.Id} deleted.");
+                Console.WriteLine($"Пользователь {settings.Id} удалён.");
             }
 
             return ExitCodes.Success;
         }
         catch (HttpRequestException)
         {
-            Console.Error.WriteLine("Unable to connect to the API. Check the API URL and network connection.");
+            Console.Error.WriteLine("Не удалось подключиться к API. Проверьте URL API и сетевое подключение.");
             return ExitCodes.ApiError;
         }
         catch (JsonException)
         {
-            Console.Error.WriteLine("API returned an invalid response format.");
+            Console.Error.WriteLine("API вернул недопустимый формат ответа.");
             return ExitCodes.ApiError;
         }
     }

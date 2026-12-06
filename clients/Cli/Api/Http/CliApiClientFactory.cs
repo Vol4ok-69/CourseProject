@@ -48,12 +48,12 @@ public sealed class CliApiClientFactory
 
         if (!ConfigurationLoader.TryLoad(settings.ApiUrl, settings.OutputFormat, out var configuration, out var configurationError))
         {
-            return CliApiClientCreationResult.Failure(ExitCodes.InvalidArguments, configurationError ?? "Invalid CLI configuration.");
+            return CliApiClientCreationResult.Failure(ExitCodes.InvalidArguments, configurationError ?? "Некорректная конфигурация CLI.");
         }
 
         if (!ApiUrlResolver.TryResolve(configuration.Api.BaseUrl, out var baseUri, out var urlError))
         {
-            return CliApiClientCreationResult.Failure(ExitCodes.InvalidArguments, urlError ?? "Invalid API URL.");
+            return CliApiClientCreationResult.Failure(ExitCodes.InvalidArguments, urlError ?? "Некорректный API URL.");
         }
 
         string? accessToken = null;
@@ -73,14 +73,14 @@ public sealed class CliApiClientFactory
             {
                 return CliApiClientCreationResult.Failure(
                     ExitCodes.UnexpectedError,
-                    "Secure token storage is unavailable. Unable to access stored credentials.");
+                    "Защищённое хранилище токенов недоступно. Не удалось получить сохранённые учётные данные.");
             }
 
             if (authMode == AuthMode.Required && accessToken is null)
             {
                 return CliApiClientCreationResult.Failure(
                     ExitCodes.AuthenticationFailed,
-                    "Authentication is required. Please sign in first.");
+                    "Требуется аутентификация. Сначала выполните вход.");
             }
         }
 

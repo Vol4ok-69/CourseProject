@@ -42,25 +42,25 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
     {
         if (!SelectorPath.IsValid(settings.ProjectId))
         {
-            Console.Error.WriteLine("Project selector must not be empty and must be a positive ID when numeric.");
+            Console.Error.WriteLine("Селектор проекта не должен быть пустым; если указано число, оно должно быть положительным.");
             return ExitCodes.InvalidArguments;
         }
 
         if (settings.CommitId is not null && !SelectorPath.IsValid(settings.CommitId))
         {
-            Console.Error.WriteLine("Commit selector must not be empty and must be a positive ID when numeric.");
+            Console.Error.WriteLine("Селектор коммита не должен быть пустым; если указано число, оно должно быть положительным.");
             return ExitCodes.InvalidArguments;
         }
 
         if (settings.Short && settings.Full)
         {
-            Console.Error.WriteLine("Options --short and --full cannot be used together.");
+            Console.Error.WriteLine("Опции --short и --full нельзя использовать вместе.");
             return ExitCodes.InvalidArguments;
         }
 
         if (!settings.Wait && (settings.Short || settings.Full))
         {
-            Console.Error.WriteLine("Options --short and --full can only be used with --wait.");
+            Console.Error.WriteLine("Опции --short и --full можно использовать только с --wait.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -72,7 +72,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
             {
                 if (clientResult.ExitCode == ExitCodes.AuthenticationFailed)
                 {
-                    Console.Error.WriteLine("Not signed in. Run 'netscope auth login <USERNAME>' first.");
+                    Console.Error.WriteLine("Вы не вошли в систему. Сначала выполните 'netscope auth login <USERNAME>'.");
                 }
                 else
                 {
@@ -86,7 +86,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
 
             if ((settings.Short || settings.Full) && scope.Configuration.Output.Format == "json")
             {
-                Console.Error.WriteLine("Options --short and --full cannot be used with --output json.");
+                Console.Error.WriteLine("Опции --short и --full нельзя использовать с --output json.");
                 return ExitCodes.InvalidArguments;
             }
 
@@ -106,7 +106,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
 
             if (!response.IsSuccess)
             {
-                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Failed to start analysis.");
+                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Не удалось запустить анализ.");
                 return response.Error is not null
                     ? ApiErrorMapper.Map(response.Error)
                     : ExitCodes.ApiError;
@@ -114,7 +114,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
 
             if (response.StatusCode != HttpStatusCode.Accepted || response.Data?.Id is null or <= 0)
             {
-                Console.Error.WriteLine("Failed to start analysis: unexpected API response.");
+                Console.Error.WriteLine("Не удалось запустить анализ: неожиданный ответ API.");
                 return ExitCodes.ApiError;
             }
 
@@ -128,7 +128,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
 
             if (!TryValidateLocationUri(scope.BaseUri, response.Location, settings.ProjectId, analysisId))
             {
-                Console.Error.WriteLine("Failed to poll analysis status: missing or invalid Location header.");
+                Console.Error.WriteLine("Не удалось получить статус анализа: отсутствует или недопустимый заголовок Location.");
                 return ExitCodes.ApiError;
             }
 
@@ -145,7 +145,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
 
                 if (!pollResponse.IsSuccess)
                 {
-                    Console.Error.WriteLine(pollResponse.Error?.GetMessage() ?? "Failed to retrieve analysis status.");
+                    Console.Error.WriteLine(pollResponse.Error?.GetMessage() ?? "Не удалось получить статус анализа.");
                     return pollResponse.Error is not null
                         ? ApiErrorMapper.Map(pollResponse.Error)
                         : ExitCodes.ApiError;
@@ -153,7 +153,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
 
                 if (pollResponse.StatusCode != HttpStatusCode.OK || pollResponse.Data is null)
                 {
-                    Console.Error.WriteLine("Failed to retrieve analysis status: unexpected API response.");
+                    Console.Error.WriteLine("Не удалось получить статус анализа: неожиданный ответ API.");
                     return ExitCodes.ApiError;
                 }
 
@@ -161,7 +161,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
 
                 if (current.Id != analysisId)
                 {
-                    Console.Error.WriteLine("Failed to retrieve analysis status: response analysis ID mismatch.");
+                    Console.Error.WriteLine("Не удалось получить статус анализа: ID анализа в ответе не совпадает.");
                     return ExitCodes.ApiError;
                 }
 
@@ -175,7 +175,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
                 {
                     if (!string.IsNullOrWhiteSpace(current.ErrorMessage))
                     {
-                        Console.Error.WriteLine($"Analysis failed: {current.ErrorMessage}");
+                        Console.Error.WriteLine($"Анализ завершился ошибкой: {current.ErrorMessage}");
                     }
                     else
                     {
@@ -188,19 +188,19 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
 
                 if (current.Status is not (AnalysisStatus.Pending or AnalysisStatus.Running))
                 {
-                    Console.Error.WriteLine("Analysis returned an unknown status.");
+                    Console.Error.WriteLine("Анализ вернул неизвестный статус.");
                     return ExitCodes.ApiError;
                 }
             }
         }
         catch (HttpRequestException)
         {
-            Console.Error.WriteLine("Unable to connect to the API. Check the API URL and network connection.");
+            Console.Error.WriteLine("Не удалось подключиться к API. Проверьте URL API и сетевое подключение.");
             return ExitCodes.ApiError;
         }
         catch (JsonException)
         {
-            Console.Error.WriteLine("API returned an invalid response format.");
+            Console.Error.WriteLine("API вернул недопустимый формат ответа.");
             return ExitCodes.ApiError;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -209,12 +209,12 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
         }
         catch (OperationCanceledException)
         {
-            Console.Error.WriteLine("API request timed out.");
+            Console.Error.WriteLine("Истекло время ожидания запроса к API.");
             return ExitCodes.ApiError;
         }
         catch (Exception)
         {
-            Console.Error.WriteLine("An unexpected error occurred while executing the command.");
+            Console.Error.WriteLine("При выполнении команды произошла непредвиденная ошибка.");
             return ExitCodes.UnexpectedError;
         }
     }
@@ -292,7 +292,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
 
         if (!response.IsSuccess)
         {
-            Console.Error.WriteLine(response.Error?.GetMessage() ?? "Failed to start commit analysis.");
+            Console.Error.WriteLine(response.Error?.GetMessage() ?? "Не удалось запустить анализ коммита.");
             return response.Error is not null
                 ? ApiErrorMapper.Map(response.Error)
                 : ExitCodes.ApiError;
@@ -300,7 +300,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
 
         if (response.StatusCode != HttpStatusCode.Accepted || response.Data is null)
         {
-            Console.Error.WriteLine("Failed to start commit analysis: unexpected API response.");
+            Console.Error.WriteLine("Не удалось запустить анализ коммита: неожиданный ответ API.");
             return ExitCodes.ApiError;
         }
 
@@ -308,7 +308,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
 
         if (analysis.Id is null or <= 0)
         {
-            Console.Error.WriteLine("Failed to start commit analysis: API returned an invalid analysis ID.");
+            Console.Error.WriteLine("Не удалось запустить анализ коммита: API вернул недопустимый ID анализа.");
             return ExitCodes.ApiError;
         }
 
@@ -342,7 +342,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
                     break;
 
                 default:
-                    Console.Error.WriteLine($"API returned an unknown analysis status: '{current.Status}'.");
+                    Console.Error.WriteLine($"API вернул неизвестный статус анализа: '{current.Status}'.");
                     return ExitCodes.ApiError;
             }
 
@@ -353,7 +353,7 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
 
             if (!pollResponse.IsSuccess)
             {
-                Console.Error.WriteLine(pollResponse.Error?.GetMessage() ?? "Failed to retrieve analysis status.");
+                Console.Error.WriteLine(pollResponse.Error?.GetMessage() ?? "Не удалось получить статус анализа.");
                 return pollResponse.Error is not null
                     ? ApiErrorMapper.Map(pollResponse.Error)
                     : ExitCodes.ApiError;
@@ -361,13 +361,13 @@ public sealed class AnalysesRunCommand : AsyncCommand<AnalysesRunCommandSettings
 
             if (pollResponse.StatusCode != HttpStatusCode.OK || pollResponse.Data is null)
             {
-                Console.Error.WriteLine("Failed to retrieve analysis status: unexpected API response.");
+                Console.Error.WriteLine("Не удалось получить статус анализа: неожиданный ответ API.");
                 return ExitCodes.ApiError;
             }
 
             if (pollResponse.Data.Id != analysis.Id)
             {
-                Console.Error.WriteLine($"API returned mismatched analysis ID: expected {analysis.Id}, got {pollResponse.Data.Id?.ToString() ?? "null"}.");
+                Console.Error.WriteLine($"API вернул несовпадающий ID анализа: ожидался {analysis.Id}, получен {pollResponse.Data.Id?.ToString() ?? "null"}.");
                 return ExitCodes.ApiError;
             }
 

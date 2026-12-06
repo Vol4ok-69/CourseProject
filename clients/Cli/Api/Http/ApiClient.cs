@@ -22,7 +22,7 @@ public sealed class ApiClient
 
         if (accessToken is not null && string.IsNullOrWhiteSpace(accessToken))
         {
-            throw new ArgumentException("Access token cannot be empty.", nameof(accessToken));
+            throw new ArgumentException("Токен доступа не может быть пустым.", nameof(accessToken));
         }
 
         _httpClient = httpClient;

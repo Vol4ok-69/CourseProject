@@ -18,7 +18,7 @@ public class AnalysesDetailCommandSettings : CliCommandSettings
 public sealed class AnalysesRunCommandSettings : AnalysesDetailCommandSettings
 {
     [CommandOption("--commit <COMMIT_SELECTOR>")]
-    [Description("Commit selector.")]
+    [Description("Селектор коммита.")]
     public string? CommitId { get; set; }
 
     [CommandOption("--wait")]
@@ -31,7 +31,7 @@ public sealed class AnalysesListCommandSettings : CliCommandSettings
     public string ProjectId { get; set; } = string.Empty;
 
     [CommandOption("--commit <COMMIT_SELECTOR>")]
-    [Description("Commit selector.")]
+    [Description("Селектор коммита.")]
     public string? CommitId { get; set; }
 
     [CommandOption("--page <NUMBER>")]
@@ -47,6 +47,18 @@ public sealed class AnalysesGetCommandSettings : AnalysesDetailCommandSettings
     public int AnalysisId { get; set; }
 
     [CommandOption("--commit <COMMIT_SELECTOR>")]
-    [Description("Commit selector.")]
+    [Description("Селектор коммита.")]
     public string? CommitId { get; set; }
+}
+
+public sealed class AnalysesGetByIdCommandSettings : CliCommandSettings
+{
+    [CommandArgument(0, "<ANALYSIS_ID>")]
+    public int AnalysisId { get; set; }
+
+    [CommandOption("--short")]
+    public bool Short { get; set; }
+
+    [CommandOption("--full")]
+    public bool Full { get; set; }
 }

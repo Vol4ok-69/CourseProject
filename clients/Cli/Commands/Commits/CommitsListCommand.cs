@@ -29,19 +29,19 @@ public sealed class CommitsListCommand : AsyncCommand<CommitsListCommandSettings
     {
         if (!SelectorPath.IsValid(settings.ProjectId))
         {
-            Console.Error.WriteLine("Project selector must not be empty and must be a positive ID when numeric.");
+            Console.Error.WriteLine("Селектор проекта не должен быть пустым; если указано число, оно должно быть положительным.");
             return ExitCodes.InvalidArguments;
         }
 
         if (settings.Page < 1)
         {
-            Console.Error.WriteLine("Page must be greater than or equal to 1.");
+            Console.Error.WriteLine("Номер страницы должен быть больше или равен 1.");
             return ExitCodes.InvalidArguments;
         }
 
         if (settings.PageSize < 1)
         {
-            Console.Error.WriteLine("Page size must be greater than or equal to 1.");
+            Console.Error.WriteLine("Размер страницы должен быть больше или равен 1.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -53,7 +53,7 @@ public sealed class CommitsListCommand : AsyncCommand<CommitsListCommandSettings
             {
                 if (clientResult.ExitCode == ExitCodes.AuthenticationFailed)
                 {
-                    Console.Error.WriteLine("Not signed in. Run 'netscope auth login <USERNAME>' first.");
+                    Console.Error.WriteLine("Вы не вошли в систему. Сначала выполните 'netscope auth login <USERNAME>'.");
                 }
                 else
                 {
@@ -75,7 +75,7 @@ public sealed class CommitsListCommand : AsyncCommand<CommitsListCommandSettings
 
             if (!response.IsSuccess)
             {
-                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Failed to retrieve commits.");
+                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Не удалось получить коммиты.");
                 return response.Error is not null
                     ? ApiErrorMapper.Map(response.Error)
                     : ExitCodes.ApiError;
@@ -83,7 +83,7 @@ public sealed class CommitsListCommand : AsyncCommand<CommitsListCommandSettings
 
             if (response.StatusCode != HttpStatusCode.OK || response.Data is null)
             {
-                Console.Error.WriteLine("Failed to retrieve commits: unexpected API response.");
+                Console.Error.WriteLine("Не удалось получить коммиты: неожиданный ответ API.");
                 return ExitCodes.ApiError;
             }
 
@@ -92,12 +92,12 @@ public sealed class CommitsListCommand : AsyncCommand<CommitsListCommandSettings
         }
         catch (HttpRequestException)
         {
-            Console.Error.WriteLine("Unable to connect to the API. Check the API URL and network connection.");
+            Console.Error.WriteLine("Не удалось подключиться к API. Проверьте URL API и сетевое подключение.");
             return ExitCodes.ApiError;
         }
         catch (JsonException)
         {
-            Console.Error.WriteLine("API returned an invalid response format.");
+            Console.Error.WriteLine("API вернул недопустимый формат ответа.");
             return ExitCodes.ApiError;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -106,12 +106,12 @@ public sealed class CommitsListCommand : AsyncCommand<CommitsListCommandSettings
         }
         catch (OperationCanceledException)
         {
-            Console.Error.WriteLine("API request timed out.");
+            Console.Error.WriteLine("Истекло время ожидания запроса к API.");
             return ExitCodes.ApiError;
         }
         catch (Exception)
         {
-            Console.Error.WriteLine("An unexpected error occurred while executing the command.");
+            Console.Error.WriteLine("При выполнении команды произошла непредвиденная ошибка.");
             return ExitCodes.UnexpectedError;
         }
     }

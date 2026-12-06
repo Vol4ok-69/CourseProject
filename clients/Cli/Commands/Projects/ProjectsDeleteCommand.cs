@@ -31,7 +31,7 @@ public sealed class ProjectsDeleteCommand : AsyncCommand<ProjectsDeleteCommandSe
     {
         if (!SelectorPath.IsValid(settings.Id))
         {
-            Console.Error.WriteLine("Project selector must not be empty and must be a positive ID when numeric.");
+            Console.Error.WriteLine("Селектор проекта не должен быть пустым; если указано число, оно должно быть положительным.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -43,7 +43,7 @@ public sealed class ProjectsDeleteCommand : AsyncCommand<ProjectsDeleteCommandSe
             {
                 if (clientResult.ExitCode == ExitCodes.AuthenticationFailed)
                 {
-                    Console.Error.WriteLine("Not signed in. Run 'netscope auth login <USERNAME>' first.");
+                    Console.Error.WriteLine("Вы не вошли в систему. Сначала выполните 'netscope auth login <USERNAME>'.");
                 }
                 else
                 {
@@ -59,14 +59,14 @@ public sealed class ProjectsDeleteCommand : AsyncCommand<ProjectsDeleteCommandSe
             {
                 if (_console is null && (Console.IsInputRedirected || Console.IsOutputRedirected || !Environment.UserInteractive))
                 {
-                    Console.Error.WriteLine("Confirmation is required in non-interactive mode. Pass --yes to confirm.");
+                    Console.Error.WriteLine("В неинтерактивном режиме требуется подтверждение. Укажите --yes для подтверждения.");
                     return ExitCodes.InvalidArguments;
                 }
 
                 var targetConsole = _console ?? AnsiConsole.Console;
-                if (!targetConsole.Confirm($"Delete project {settings.Id}?", defaultValue: false))
+                if (!targetConsole.Confirm($"Удалить проект {settings.Id}?", defaultValue: false))
                 {
-                    Console.WriteLine("Operation cancelled.");
+                    Console.WriteLine("Операция отменена.");
                     return ExitCodes.Success;
                 }
             }
@@ -80,7 +80,7 @@ public sealed class ProjectsDeleteCommand : AsyncCommand<ProjectsDeleteCommandSe
 
             if (!response.IsSuccess)
             {
-                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Failed to delete project.");
+                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Не удалось удалить проект.");
                 return response.Error is not null
                     ? ApiErrorMapper.Map(response.Error)
                     : ExitCodes.ApiError;
@@ -88,7 +88,7 @@ public sealed class ProjectsDeleteCommand : AsyncCommand<ProjectsDeleteCommandSe
 
             if (response.StatusCode != HttpStatusCode.NoContent)
             {
-                Console.Error.WriteLine("Failed to delete project: unexpected API response.");
+                Console.Error.WriteLine("Не удалось удалить проект: неожиданный ответ API.");
                 return ExitCodes.ApiError;
             }
 
@@ -102,19 +102,19 @@ public sealed class ProjectsDeleteCommand : AsyncCommand<ProjectsDeleteCommandSe
             }
             else
             {
-                Console.WriteLine($"Project {settings.Id} deleted.");
+                Console.WriteLine($"Проект {settings.Id} удалён.");
             }
 
             return ExitCodes.Success;
         }
         catch (HttpRequestException)
         {
-            Console.Error.WriteLine("Unable to connect to the API. Check the API URL and network connection.");
+            Console.Error.WriteLine("Не удалось подключиться к API. Проверьте URL API и сетевое подключение.");
             return ExitCodes.ApiError;
         }
         catch (JsonException)
         {
-            Console.Error.WriteLine("API returned an invalid response format.");
+            Console.Error.WriteLine("API вернул недопустимый формат ответа.");
             return ExitCodes.ApiError;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -123,12 +123,12 @@ public sealed class ProjectsDeleteCommand : AsyncCommand<ProjectsDeleteCommandSe
         }
         catch (OperationCanceledException)
         {
-            Console.Error.WriteLine("API request timed out.");
+            Console.Error.WriteLine("Истекло время ожидания запроса к API.");
             return ExitCodes.ApiError;
         }
         catch (Exception)
         {
-            Console.Error.WriteLine("An unexpected error occurred while executing the command.");
+            Console.Error.WriteLine("При выполнении команды произошла непредвиденная ошибка.");
             return ExitCodes.UnexpectedError;
         }
     }

@@ -29,7 +29,7 @@ public sealed class AdminUsersGetCommand : AsyncCommand<AdminUsersGetCommandSett
     {
         if (settings.Id <= 0)
         {
-            Console.Error.WriteLine("User ID must be a positive integer.");
+            Console.Error.WriteLine("ID пользователя должен быть положительным целым числом.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -41,7 +41,7 @@ public sealed class AdminUsersGetCommand : AsyncCommand<AdminUsersGetCommandSett
             {
                 if (clientResult.ExitCode == ExitCodes.AuthenticationFailed)
                 {
-                    Console.Error.WriteLine("Not signed in. Run 'netscope auth login <USERNAME>' first.");
+                    Console.Error.WriteLine("Вы не вошли в систему. Сначала выполните 'netscope auth login <USERNAME>'.");
                 }
                 else
                 {
@@ -61,7 +61,7 @@ public sealed class AdminUsersGetCommand : AsyncCommand<AdminUsersGetCommandSett
 
             if (!response.IsSuccess)
             {
-                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Failed to retrieve user.");
+                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Не удалось получить пользователя.");
                 return response.Error is not null
                     ? ApiErrorMapper.Map(response.Error)
                     : ExitCodes.ApiError;
@@ -69,7 +69,7 @@ public sealed class AdminUsersGetCommand : AsyncCommand<AdminUsersGetCommandSett
 
             if (response.StatusCode != HttpStatusCode.OK || response.Data is null)
             {
-                Console.Error.WriteLine("Failed to retrieve user: unexpected API response.");
+                Console.Error.WriteLine("Не удалось получить пользователя: неожиданный ответ API.");
                 return ExitCodes.ApiError;
             }
 
@@ -78,12 +78,12 @@ public sealed class AdminUsersGetCommand : AsyncCommand<AdminUsersGetCommandSett
         }
         catch (HttpRequestException)
         {
-            Console.Error.WriteLine("Unable to connect to the API. Check the API URL and network connection.");
+            Console.Error.WriteLine("Не удалось подключиться к API. Проверьте URL API и сетевое подключение.");
             return ExitCodes.ApiError;
         }
         catch (JsonException)
         {
-            Console.Error.WriteLine("API returned an invalid response format.");
+            Console.Error.WriteLine("API вернул недопустимый формат ответа.");
             return ExitCodes.ApiError;
         }
     }

@@ -26,7 +26,7 @@ public sealed class LogoutCommand : AsyncCommand<AuthCommandSettings>
         try
         {
             await _tokenStore.DeleteAsync(cancellationToken);
-            Console.WriteLine("Signed out. Local session has been cleared.");
+            Console.WriteLine("Выход выполнен. Локальный сеанс очищен.");
             return ExitCodes.Success;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -35,7 +35,7 @@ public sealed class LogoutCommand : AsyncCommand<AuthCommandSettings>
         }
         catch (Exception)
         {
-            Console.Error.WriteLine("Secure token storage is unavailable. Unable to clear local session.");
+            Console.Error.WriteLine("Защищённое хранилище токенов недоступно. Не удалось очистить локальный сеанс.");
             return ExitCodes.UnexpectedError;
         }
     }

@@ -30,7 +30,7 @@ public sealed class AdminUsersUpdateCommand : AsyncCommand<AdminUsersUpdateComma
     {
         if (settings.Id <= 0)
         {
-            Console.Error.WriteLine("User ID must be a positive integer.");
+            Console.Error.WriteLine("ID пользователя должен быть положительным целым числом.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -38,13 +38,13 @@ public sealed class AdminUsersUpdateCommand : AsyncCommand<AdminUsersUpdateComma
 
         if (string.IsNullOrWhiteSpace(username))
         {
-            Console.Error.WriteLine("Username is required.");
+            Console.Error.WriteLine("Имя пользователя обязательно.");
             return ExitCodes.InvalidArguments;
         }
 
         if (username.Length < 3 || username.Length > 50)
         {
-            Console.Error.WriteLine("Username must be between 3 and 50 characters.");
+            Console.Error.WriteLine("Имя пользователя должно содержать от 3 до 50 символов.");
             return ExitCodes.InvalidArguments;
         }
 
@@ -56,7 +56,7 @@ public sealed class AdminUsersUpdateCommand : AsyncCommand<AdminUsersUpdateComma
             {
                 if (clientResult.ExitCode == ExitCodes.AuthenticationFailed)
                 {
-                    Console.Error.WriteLine("Not signed in. Run 'netscope auth login <USERNAME>' first.");
+                    Console.Error.WriteLine("Вы не вошли в систему. Сначала выполните 'netscope auth login <USERNAME>'.");
                 }
                 else
                 {
@@ -79,7 +79,7 @@ public sealed class AdminUsersUpdateCommand : AsyncCommand<AdminUsersUpdateComma
 
             if (!response.IsSuccess)
             {
-                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Failed to update user.");
+                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Не удалось обновить пользователя.");
                 return response.Error is not null
                     ? ApiErrorMapper.Map(response.Error)
                     : ExitCodes.ApiError;
@@ -87,7 +87,7 @@ public sealed class AdminUsersUpdateCommand : AsyncCommand<AdminUsersUpdateComma
 
             if (response.StatusCode != HttpStatusCode.OK || response.Data is null)
             {
-                Console.Error.WriteLine("Failed to update user: unexpected API response.");
+                Console.Error.WriteLine("Не удалось обновить пользователя: неожиданный ответ API.");
                 return ExitCodes.ApiError;
             }
 
@@ -96,12 +96,12 @@ public sealed class AdminUsersUpdateCommand : AsyncCommand<AdminUsersUpdateComma
         }
         catch (HttpRequestException)
         {
-            Console.Error.WriteLine("Unable to connect to the API. Check the API URL and network connection.");
+            Console.Error.WriteLine("Не удалось подключиться к API. Проверьте URL API и сетевое подключение.");
             return ExitCodes.ApiError;
         }
         catch (JsonException)
         {
-            Console.Error.WriteLine("API returned an invalid response format.");
+            Console.Error.WriteLine("API вернул недопустимый формат ответа.");
             return ExitCodes.ApiError;
         }
     }

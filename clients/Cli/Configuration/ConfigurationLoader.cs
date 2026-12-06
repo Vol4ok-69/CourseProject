@@ -53,12 +53,12 @@ public static class ConfigurationLoader
             }
             catch (IOException exception)
             {
-                error = $"Could not read configuration file: {exception.Message}";
+                error = $"Не удалось прочитать конфигурационный файл: {exception.Message}";
                 return false;
             }
             catch (UnauthorizedAccessException exception)
             {
-                error = $"Could not access configuration file: {exception.Message}";
+                error = $"Нет доступа к конфигурационному файлу: {exception.Message}";
                 return false;
             }
         }
@@ -84,7 +84,7 @@ public static class ConfigurationLoader
 
         if (configuration.Output.Format is not ("table" or "json"))
         {
-            error = "Output format must be either 'table' or 'json'.";
+            error = "Формат вывода должен быть 'table' или 'json'.";
             return false;
         }
 

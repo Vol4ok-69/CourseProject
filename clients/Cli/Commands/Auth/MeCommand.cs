@@ -36,7 +36,7 @@ public sealed class MeCommand : AsyncCommand<AuthCommandSettings>
             {
                 if (clientResult.ExitCode == ExitCodes.AuthenticationFailed)
                 {
-                    Console.Error.WriteLine("Not signed in. Run 'netscope auth login <USERNAME>' first.");
+                    Console.Error.WriteLine("Вы не вошли в систему. Сначала выполните 'netscope auth login <USERNAME>'.");
                 }
                 else
                 {
@@ -56,7 +56,7 @@ public sealed class MeCommand : AsyncCommand<AuthCommandSettings>
 
             if (!response.IsSuccess || response.StatusCode != HttpStatusCode.OK || response.Data is null)
             {
-                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Failed to retrieve user profile.");
+                Console.Error.WriteLine(response.Error?.GetMessage() ?? "Не удалось получить профиль пользователя.");
                 return response.Error is not null
                     ? ApiErrorMapper.Map(response.Error)
                     : ExitCodes.ApiError;
@@ -67,12 +67,12 @@ public sealed class MeCommand : AsyncCommand<AuthCommandSettings>
         }
         catch (HttpRequestException)
         {
-            Console.Error.WriteLine("Unable to connect to the API. Check the API URL and network connection.");
+            Console.Error.WriteLine("Не удалось подключиться к API. Проверьте URL API и сетевое подключение.");
             return ExitCodes.ApiError;
         }
         catch (JsonException)
         {
-            Console.Error.WriteLine("API returned an invalid response format.");
+            Console.Error.WriteLine("API вернул недопустимый формат ответа.");
             return ExitCodes.ApiError;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -81,12 +81,12 @@ public sealed class MeCommand : AsyncCommand<AuthCommandSettings>
         }
         catch (OperationCanceledException)
         {
-            Console.Error.WriteLine("API request timed out.");
+            Console.Error.WriteLine("Истекло время ожидания запроса к API.");
             return ExitCodes.ApiError;
         }
         catch (Exception)
         {
-            Console.Error.WriteLine("An unexpected error occurred while executing the command.");
+            Console.Error.WriteLine("При выполнении команды произошла непредвиденная ошибка.");
             return ExitCodes.UnexpectedError;
         }
     }

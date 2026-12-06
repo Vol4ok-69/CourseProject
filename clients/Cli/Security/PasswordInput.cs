@@ -6,9 +6,9 @@ public static class PasswordInput
 {
     public static PasswordInputResult ReadPassword(
         bool fromStdin,
-        string prompt = "Password:",
+        string prompt = "Пароль:",
         bool confirm = false,
-        string confirmPrompt = "Confirm password:",
+        string confirmPrompt = "Подтвердите пароль:",
         TextReader? stdinReader = null,
         IAnsiConsole? console = null)
     {
@@ -19,7 +19,7 @@ public static class PasswordInput
 
             if (string.IsNullOrEmpty(password))
             {
-                return PasswordInputResult.Failure("Password was not provided on standard input.");
+                return PasswordInputResult.Failure("Пароль не был передан через стандартный ввод.");
             }
 
             return PasswordInputResult.Success(password);
@@ -28,7 +28,7 @@ public static class PasswordInput
         if (console is null && Console.IsInputRedirected)
         {
             return PasswordInputResult.Failure(
-                "Interactive password input is not available when standard input is redirected. Use --password-stdin.");
+                "Интерактивный ввод пароля недоступен при перенаправленном стандартном вводе. Используйте --password-stdin.");
         }
 
         var targetConsole = console ?? AnsiConsole.Console;
@@ -36,7 +36,7 @@ public static class PasswordInput
 
         if (string.IsNullOrEmpty(enteredPassword))
         {
-            return PasswordInputResult.Failure("Password cannot be empty.");
+            return PasswordInputResult.Failure("Пароль не может быть пустым.");
         }
 
         if (confirm)
@@ -45,7 +45,7 @@ public static class PasswordInput
 
             if (!string.Equals(enteredPassword, confirmedPassword, StringComparison.Ordinal))
             {
-                return PasswordInputResult.Failure("Passwords do not match.");
+                return PasswordInputResult.Failure("Пароли не совпадают.");
             }
         }
 
@@ -66,13 +66,13 @@ public static class PasswordInput
             if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword))
             {
                 return PasswordChangeInputResult.Failure(
-                    "Standard input must contain two non-empty lines: current password followed by new password.");
+                    "Стандартный ввод должен содержать две непустые строки: текущий пароль, затем новый пароль.");
             }
 
             if (reader.ReadLine() is not null)
             {
                 return PasswordChangeInputResult.Failure(
-                    "Standard input must contain exactly two lines: current password followed by new password.");
+                    "Стандартный ввод должен содержать ровно две строки: текущий пароль, затем новый пароль.");
             }
 
             return PasswordChangeInputResult.Success(currentPassword, newPassword);
@@ -81,29 +81,29 @@ public static class PasswordInput
         if (console is null && Console.IsInputRedirected)
         {
             return PasswordChangeInputResult.Failure(
-                "Interactive password input is not available when standard input is redirected. Use --password-stdin.");
+                "Интерактивный ввод пароля недоступен при перенаправленном стандартном вводе. Используйте --password-stdin.");
         }
 
         var targetConsole = console ?? AnsiConsole.Console;
-        var current = PromptSecret(targetConsole, "Current password:");
+        var current = PromptSecret(targetConsole, "Текущий пароль:");
 
         if (string.IsNullOrEmpty(current))
         {
-            return PasswordChangeInputResult.Failure("Current password cannot be empty.");
+            return PasswordChangeInputResult.Failure("Текущий пароль не может быть пустым.");
         }
 
-        var next = PromptSecret(targetConsole, "New password:");
+        var next = PromptSecret(targetConsole, "Новый пароль:");
 
         if (string.IsNullOrEmpty(next))
         {
-            return PasswordChangeInputResult.Failure("New password cannot be empty.");
+            return PasswordChangeInputResult.Failure("Новый пароль не может быть пустым.");
         }
 
-        var confirmed = PromptSecret(targetConsole, "Confirm new password:");
+        var confirmed = PromptSecret(targetConsole, "Подтвердите новый пароль:");
 
         if (!string.Equals(next, confirmed, StringComparison.Ordinal))
         {
-            return PasswordChangeInputResult.Failure("New passwords do not match.");
+            return PasswordChangeInputResult.Failure("Новые пароли не совпадают.");
         }
 
         return PasswordChangeInputResult.Success(current, next);

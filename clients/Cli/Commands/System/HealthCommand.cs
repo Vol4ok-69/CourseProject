@@ -65,7 +65,7 @@ public sealed class HealthCommand : AsyncCommand<HealthCommandSettings>
         }
         catch (OperationCanceledException)
         {
-            WriteResult(configuration.Output.Format, false, null, $"API request timed out after {RequestTimeout.TotalSeconds} seconds.");
+            WriteResult(configuration.Output.Format, false, null, $"Истекло время ожидания запроса к API ({RequestTimeout.TotalSeconds} секунд).");
 
             return ExitCodes.ApiError;
         }
@@ -88,12 +88,12 @@ public sealed class HealthCommand : AsyncCommand<HealthCommandSettings>
 
         if (isHealthy)
         {
-            Console.WriteLine($"API is healthy (HTTP {statusCode}).");
+            Console.WriteLine($"API работает штатно (HTTP {statusCode}).");
             return;
         }
 
         Console.Error.WriteLine(statusCode is null
-            ? $"API request failed: {message}"
-            : $"API health check failed: HTTP {statusCode} ({message}).");
+            ? $"Ошибка запроса к API: {message}"
+            : $"Проверка работоспособности API завершилась ошибкой: HTTP {statusCode} ({message}).");
     }
 }

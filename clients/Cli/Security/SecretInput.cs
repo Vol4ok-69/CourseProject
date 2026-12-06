@@ -13,7 +13,7 @@ public static class SecretInput
         if (console is null && Console.IsInputRedirected)
         {
             return SecretInputResult.Failure(
-                "Interactive secret input is not available when standard input is redirected.");
+                "Интерактивный ввод секрета недоступен при перенаправленном стандартном вводе.");
         }
 
         var targetConsole = console ?? AnsiConsole.Console;
@@ -24,7 +24,7 @@ public static class SecretInput
 
         if (string.IsNullOrWhiteSpace(value))
         {
-            return SecretInputResult.Failure("Value cannot be empty.");
+            return SecretInputResult.Failure("Значение не может быть пустым.");
         }
 
         return SecretInputResult.Success(value);

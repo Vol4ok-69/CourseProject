@@ -19,17 +19,17 @@ internal static class GitHubStatusPrinter
 
         var table = new Table()
             .Border(TableBorder.Rounded)
-            .Title("GitHub integration")
-            .AddColumn("Field")
-            .AddColumn("Value");
+            .Title("Интеграция с GitHub")
+            .AddColumn("Поле")
+            .AddColumn("Значение");
 
-        table.AddRow("Status", isConnected ? "Connected" : "Not connected");
+        table.AddRow("Состояние", isConnected ? "Подключено" : "Не подключено");
 
         if (isConnected)
         {
-            table.AddRow("GitHub user", status.GitHubUsername ?? string.Empty);
+            table.AddRow("Пользователь GitHub", status.GitHubUsername ?? string.Empty);
             table.AddRow(
-                "Connected at",
+                "Дата подключения",
                 status.ConnectedAt?.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture) ?? string.Empty);
         }
 

@@ -10,7 +10,7 @@ public static class ApiUrlResolver
 
         if (string.IsNullOrWhiteSpace(value))
         {
-            error = "API URL is not configured. Specify --api-url or configure NETSCOPE_API_BASE_URL.";
+            error = "API URL не настроен. Укажите --api-url или настройте NETSCOPE_API_BASE_URL.";
             return false;
         }
 
@@ -18,25 +18,25 @@ public static class ApiUrlResolver
 
         if (!Uri.TryCreate(value, UriKind.Absolute, out var uri))
         {
-            error = "API URL must be an absolute URL.";
+            error = "API URL должен быть абсолютным URL.";
             return false;
         }
 
         if (uri.Scheme is not ("http" or "https") || string.IsNullOrWhiteSpace(uri.Host))
         {
-            error = "API URL must be a valid HTTP or HTTPS URL.";
+            error = "API URL должен быть корректным HTTP или HTTPS URL.";
             return false;
         }
 
         if (!string.IsNullOrEmpty(uri.UserInfo))
         {
-            error = "API URL must not contain credentials.";
+            error = "API URL не должен содержать учётные данные.";
             return false;
         }
 
         if (!string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
         {
-            error = "API base URL must not contain a query string or fragment.";
+            error = "Базовый URL API не должен содержать строку запроса или фрагмент.";
             return false;
         }
 
