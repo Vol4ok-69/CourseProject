@@ -19,7 +19,7 @@ public class ProjectRuleService(IProjectRuleRepository projectRuleRepository)
 
         var settingsMap = settings.ToDictionary(s => s.RuleId, s => s.IsEnabled);
 
-        return rules.Select(rule => new ProjectRuleDto
+        return [.. rules.Select(rule => new ProjectRuleDto
         {
             Id = rule.Id,
             Code = rule.Code,
@@ -28,8 +28,57 @@ public class ProjectRuleService(IProjectRuleRepository projectRuleRepository)
             AnalyzerType = rule.AnalyzerType,
             DefaultSeverity = rule.DefaultSeverity,
             IsActive = rule.IsActive,
-            IsEnabled = settingsMap.TryGetValue(rule.Id, out var isEnabled) ? isEnabled : true
-        }).ToList();
+            IsEnabled = !settingsMap.TryGetValue(rule.Id, out var isEnabled) || isEnabled
+        })];
+    }
+
+    /// <summary>
+    /// Возвращает отдельное правило анализа по его идентификатору для конкретного проекта.
+    /// </summary>
+    public async Task<ProjectRuleDto?> GetProjectRuleByIdAsync(int projectId, int ruleId, CancellationToken cancellationToken = default)
+    {
+        var rule = await projectRuleRepository.GetRuleByIdAsync(ruleId, cancellationToken);
+        if (rule is null)
+        {
+            return null;
+        }
+
+        var setting = await projectRuleRepository.GetSettingAsync(projectId, ruleId, cancellationToken);
+
+        return new ProjectRuleDto
+        {
+            Id = rule.Id,
+            Code = rule.Code,
+            Name = rule.Name,
+            Description = rule.Description,
+            AnalyzerType = rule.AnalyzerType,
+            DefaultSeverity = rule.DefaultSeverity,
+            IsActive = rule.IsActive,
+            IsEnabled = setting?.IsEnabled ?? true
+        };
+    }
+
+    /// <summary>
+    /// Возвращает глобальное правило анализа по его идентификатору.
+    /// </summary>
+    public async Task<AnalysisRuleDto?> GetAnalysisRuleByIdAsync(int ruleId, CancellationToken cancellationToken = default)
+    {
+        var rule = await projectRuleRepository.GetRuleByIdAsync(ruleId, cancellationToken);
+        if (rule is null)
+        {
+            return null;
+        }
+
+        return new AnalysisRuleDto
+        {
+            Id = rule.Id,
+            Code = rule.Code,
+            Name = rule.Name,
+            Description = rule.Description,
+            AnalyzerType = rule.AnalyzerType,
+            DefaultSeverity = rule.DefaultSeverity,
+            IsActive = rule.IsActive
+        };
     }
 
     /// <summary>

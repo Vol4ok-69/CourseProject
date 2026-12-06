@@ -59,7 +59,7 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
     /// <summary>
     /// Получает проект по его идентификатору.
     /// </summary>
-    /// <param name="id">Идентификатор проекта.</param>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Данные проекта.</returns>
     [HttpGet("{projectSelector}")]
@@ -197,7 +197,7 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
     /// <summary>
     /// Обновляет данные проекта.
     /// </summary>
-    /// <param name="id">Идентификатор проекта.</param>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
     /// <param name="dto">Новые данные проекта.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Обновленный проект.</returns>
@@ -268,7 +268,7 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
     /// <summary>
     /// Удаляет проект.
     /// </summary>
-    /// <param name="id">Идентификатор проекта.</param>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     [HttpDelete("{projectSelector}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -308,7 +308,7 @@ public class ProjectsController(ProjectService projectService, GitHubSyncService
     /// <summary>
     /// Синхронизирует проект с GitHub.
     /// </summary>
-    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Результат синхронизации.</returns>
     [HttpPost("{projectSelector}/github/sync")]

@@ -10,6 +10,9 @@ namespace Application.Services;
 /// <summary>
 /// Сервис синхронизации коммитов проекта с GitHub с инкрементальным обходом графа (Streaming DAG).
 /// </summary>
+/// <summary>
+/// Сервис синхронизации истории коммитов проекта с удалённым репозиторием GitHub.
+/// </summary>
 public class GitHubSyncService
 {
     private readonly IGitHubService _gitHubService;
@@ -18,6 +21,14 @@ public class GitHubSyncService
     private readonly IGitHubCredentialService _gitHubCredentialService;
     private readonly IGitHubSyncCoordinator _syncCoordinator;
 
+    /// <summary>
+    /// Инициализирует сервис синхронизации с GitHub.
+    /// </summary>
+    /// <param name="gitHubService">Сервис взаимодействия с GitHub API.</param>
+    /// <param name="projectRepository">Репозиторий проектов.</param>
+    /// <param name="commitRepository">Репозиторий коммитов.</param>
+    /// <param name="gitHubCredentialService">Сервис получения учётных данных GitHub.</param>
+    /// <param name="syncCoordinator">Координатор блокировок параллельной синхронизации.</param>
     public GitHubSyncService(
         IGitHubService gitHubService,
         IProjectRepository projectRepository,
@@ -159,7 +170,7 @@ public class GitHubSyncService
                         ProjectId = projectId,
                         CommitHash = normalizedHash,
                         CommitDate = commit.Date ?? DateTime.UtcNow,
-                        ParentHashes = parents.ToArray(),
+                        ParentHashes = [.. parents],
                         IsVerified = true,
                         Message = string.IsNullOrWhiteSpace(commit.Message) ? null : commit.Message,
                         GitHubUrl = $"{repoBaseUrl}/commit/{normalizedHash}"
@@ -246,8 +257,8 @@ public class GitHubSyncService
 
         var syncResult = await _commitRepository.SaveSyncBatchAsync(
             projectId,
-            newCandidates.Values.ToList(),
-            existingUnverifiedUpdates.Values.ToList(),
+            [.. newCandidates.Values],
+            [.. existingUnverifiedUpdates.Values],
             checkpoint,
             projectSnapshot,
             cancellationToken);

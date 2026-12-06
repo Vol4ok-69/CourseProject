@@ -6,28 +6,52 @@ using Domain.Entities;
 
 namespace Application.Services;
 
+/// <summary>
+/// Сервис управления проектами и разрешения строковых селекторов проектов с проверкой прав доступа.
+/// </summary>
+/// <param name="projectRepository">Репозиторий проектов.</param>
 public class ProjectService(IProjectRepository projectRepository)
 {
+    /// <summary>Возвращает проект по его идентификатору.</summary>
+    /// <param name="id">Идентификатор проекта.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Найденный проект или <c>null</c>.</returns>
     public async Task<Project?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await projectRepository.GetByIdAsync(id, cancellationToken);
     }
 
+    /// <summary>Возвращает список всех проектов.</summary>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Список всех проектов.</returns>
     public async Task<IReadOnlyList<Project>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await projectRepository.GetAllAsync(cancellationToken);
     }
 
+    /// <summary>Возвращает список проектов указанного владельца.</summary>
+    /// <param name="ownerId">Идентификатор владельца.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Список проектов владельца.</returns>
     public async Task<IReadOnlyList<Project>> GetByOwnerIdAsync(int ownerId, CancellationToken cancellationToken = default)
     {
         return await projectRepository.GetByOwnerIdAsync(ownerId, cancellationToken);
     }
 
+    /// <summary>Возвращает количество проектов указанного владельца.</summary>
+    /// <param name="ownerId">Идентификатор владельца.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Число проектов владельца.</returns>
     public async Task<int> CountByOwnerIdAsync(int ownerId, CancellationToken cancellationToken = default)
     {
         return await projectRepository.CountByOwnerIdAsync(ownerId, cancellationToken);
     }
 
+    /// <summary>Создаёт новый проект для указанного владельца.</summary>
+    /// <param name="dto">Данные создаваемого проекта.</param>
+    /// <param name="ownerId">Идентификатор владельца проекта.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Созданная сущность проекта.</returns>
     public async Task<Project> CreateAsync(CreateProjectDto dto, int ownerId, CancellationToken cancellationToken = default)
     {
         var existingProjects = await projectRepository.GetByOwnerIdAsync(ownerId, cancellationToken);
@@ -49,6 +73,11 @@ public class ProjectService(IProjectRepository projectRepository)
         return project;
     }
 
+    /// <summary>Обновляет параметры существующего проекта.</summary>
+    /// <param name="id">Идентификатор проекта.</param>
+    /// <param name="dto">Новые данные проекта.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Обновлённый проект или <c>null</c>, если проект не найден.</returns>
     public async Task<Project?> UpdateAsync(int id, UpdateProjectDto dto, CancellationToken cancellationToken = default)
     {
         var project = await projectRepository.GetByIdAsync(id, cancellationToken);
@@ -73,6 +102,10 @@ public class ProjectService(IProjectRepository projectRepository)
         return project;
     }
 
+    /// <summary>Удаляет проект по его идентификатору.</summary>
+    /// <param name="id">Идентификатор проекта.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns><c>true</c>, если проект удалён; <c>false</c>, если проект не найден.</returns>
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         var project = await projectRepository.GetByIdAsync(id, cancellationToken);
@@ -87,6 +120,14 @@ public class ProjectService(IProjectRepository projectRepository)
         return true;
     }
 
+    /// <summary>
+    /// Разрешает строковый селектор проекта (числовой ID, имя, URL или <c>sel_</c>) с проверкой прав доступа пользователя.
+    /// </summary>
+    /// <param name="projectSelector">Строковый селектор проекта.</param>
+    /// <param name="currentUserId">Идентификатор текущего пользователя.</param>
+    /// <param name="isAdmin">Признак наличия роли администратора у текущего пользователя.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Результат разрешения селектора с найденным проектом либо описанием ошибки доступа/поиска.</returns>
     public async Task<SelectorResolutionResult<Project>> ResolveProjectAsync(
         string projectSelector,
         int currentUserId,

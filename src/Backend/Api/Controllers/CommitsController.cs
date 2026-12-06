@@ -21,7 +21,7 @@ public class CommitsController(CommitService commitService, ProjectService proje
     /// <summary>
     /// Возвращает список коммитов проекта с постраничной пагинацией.
     /// </summary>
-    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="projectSelector">Селектор проекта.</param>
     /// <param name="page">Номер страницы (по умолчанию 1).</param>
     /// <param name="pageSize">Размер страницы (по умолчанию 20, максимум 100).</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
@@ -97,8 +97,8 @@ public class CommitsController(CommitService commitService, ProjectService proje
     /// <summary>
     /// Возвращает конкретный коммит проекта.
     /// </summary>
-    /// <param name="projectId">Идентификатор проекта.</param>
-    /// <param name="id">Идентификатор коммита.</param>
+    /// <param name="projectSelector">Селектор проекта.</param>
+    /// <param name="commitSelector">Селектор коммита.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Конкретный коммит проекта.</returns>
     [HttpGet("{commitSelector}")]
@@ -151,7 +151,7 @@ public class CommitsController(CommitService commitService, ProjectService proje
     /// <summary>
     /// Создаёт коммит в проекте.
     /// </summary>
-    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="projectSelector">Селектор проекта.</param>
     /// <param name="dto">Данные для создания коммита.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Созданный коммит.</returns>

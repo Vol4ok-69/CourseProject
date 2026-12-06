@@ -39,7 +39,7 @@ public sealed class AesGcmTokenEncryptionService : ITokenEncryptionService
                 nameof(key));
         }
 
-        _key = key.ToArray();
+        _key = [.. key];
     }
 
     /// <inheritdoc />

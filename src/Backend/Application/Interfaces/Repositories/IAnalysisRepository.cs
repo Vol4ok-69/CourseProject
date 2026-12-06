@@ -3,8 +3,15 @@ using Domain.Enums;
 
 namespace Application.Interfaces.Repositories;
 
+/// <summary>
+/// Репозиторий для управления задачами анализа и их результатами.
+/// </summary>
 public interface IAnalysisRepository
 {
+    /// <summary>Возвращает задачу анализа по её идентификатору.</summary>
+    /// <param name="id">Идентификатор анализа.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Найденный анализ или <c>null</c>.</returns>
     Task<Analysis?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -12,6 +19,12 @@ public interface IAnalysisRepository
     /// </summary>
     Task<int?> GetProjectIdByAnalysisIdAsync(int analysisId, CancellationToken cancellationToken = default);
 
+    /// <summary>Возвращает постраничный список анализов для указанного коммита.</summary>
+    /// <param name="commitId">Идентификатор коммита.</param>
+    /// <param name="page">Номер страницы.</param>
+    /// <param name="pageSize">Размер страницы.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Кортеж из списка анализов текущей страницы и их общего количества.</returns>
     Task<(IReadOnlyList<Analysis> Items, int TotalCount)> GetByCommitIdAsync(int commitId, int page, int pageSize, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -46,8 +59,14 @@ public interface IAnalysisRepository
         int pageSize,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Добавляет новую задачу анализа в репозиторий.</summary>
+    /// <param name="analysis">Сущность анализа.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
     Task AddAsync(Analysis analysis, CancellationToken cancellationToken = default);
 
+    /// <summary>Сохраняет изменения существующей задачи анализа.</summary>
+    /// <param name="analysis">Сущность анализа.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
     Task UpdateAsync(Analysis analysis, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -138,9 +157,16 @@ public interface IAnalysisRepository
     /// </summary>
     int? GetConnectionProcessId() => null;
 
+    /// <summary>Возвращает полный каталог правил анализа.</summary>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Список всех правил анализа.</returns>
     Task<IReadOnlyList<AnalysisRule>> GetAllRulesAsync(CancellationToken cancellationToken = default)
         => Task.FromResult<IReadOnlyList<AnalysisRule>>([]);
 
+    /// <summary>Возвращает настройки правил анализа для указанного проекта.</summary>
+    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Список настроек правил проекта.</returns>
     Task<IReadOnlyList<ProjectRuleSetting>> GetProjectRuleSettingsAsync(int projectId, CancellationToken cancellationToken = default)
         => Task.FromResult<IReadOnlyList<ProjectRuleSetting>>([]);
 

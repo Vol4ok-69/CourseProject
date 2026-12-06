@@ -5,8 +5,14 @@ using Application.Interfaces.Repositories;
 
 namespace Application.Services;
 
+/// <summary>
+/// Классификатор истории коммитов GitHub для определения необходимости полной или инкрементальной синхронизации.
+/// </summary>
 public static class GitHubHistoryClassifier
 {
+    /// <summary>
+    /// Ограничение на максимальное число обходимых узлов графа коммитов по умолчанию.
+    /// </summary>
     public const int DefaultMaxTraversalNodes = 10_000;
 
     private enum AncestorResult
@@ -23,6 +29,19 @@ public static class GitHubHistoryClassifier
         IncompleteGraph
     }
 
+    /// <summary>
+    /// Классифицирует состояние локальной истории коммитов относительно удалённой ветки GitHub.
+    /// </summary>
+    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="projectSnapshot">Снимок контрольной точки синхронизации проекта.</param>
+    /// <param name="repoInfo">Метаданные репозитория GitHub.</param>
+    /// <param name="headSha">Хэш головного коммита удалённой ветки.</param>
+    /// <param name="fetchedHashes">Множество хэшей коммитов, полученных в текущей сессии.</param>
+    /// <param name="verifiedBoundaries">Множество верифицированных граничных хэшей.</param>
+    /// <param name="commitRepository">Репозиторий коммитов.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <param name="maxTraversalNodes">Максимальное число узлов для обхода графа.</param>
+    /// <returns>Результат классификации истории коммитов.</returns>
     public static async Task<HistoryClassification> ClassifyAsync(
         int projectId,
         ProjectCheckpointSnapshotDto projectSnapshot,

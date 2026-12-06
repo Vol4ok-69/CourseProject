@@ -5,8 +5,20 @@ using Domain.Entities;
 
 namespace Application.Services;
 
+/// <summary>
+/// Сервис аутентификации, регистрации и управления учётными данными пользователей.
+/// </summary>
+/// <param name="userRepository">Репозиторий пользователей.</param>
+/// <param name="passwordHasher">Сервис хэширования паролей.</param>
+/// <param name="tokenService">Сервис генерации JWT-токенов.</param>
 public class AuthService(IUserRepository userRepository, IPasswordHasher passwordHasher, ITokenService tokenService)
 {
+    /// <summary>
+    /// Регистрирует нового пользователя с ролью по умолчанию и возвращает токен доступа.
+    /// </summary>
+    /// <param name="dto">Данные для регистрации (имя пользователя и пароль).</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Данные аутентифицированного пользователя и JWT-токен.</returns>
     public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto, CancellationToken cancellationToken = default)
     {
         var existingUser = await userRepository.GetByUsernameAsync(dto.Username, cancellationToken);
@@ -34,6 +46,12 @@ public class AuthService(IUserRepository userRepository, IPasswordHasher passwor
         };
     }
 
+    /// <summary>
+    /// Выполняет вход пользователя по имени и паролю.
+    /// </summary>
+    /// <param name="dto">Учётные данные пользователя.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Данные аутентификации и JWT-токен либо <c>null</c> при неверных учётных данных.</returns>
     public async Task<AuthResponseDto?> LoginAsync(LoginDto dto, CancellationToken cancellationToken = default)
     {
         var user = await userRepository.GetByUsernameAsync(dto.Username, cancellationToken);
@@ -48,6 +66,13 @@ public class AuthService(IUserRepository userRepository, IPasswordHasher passwor
             AccessToken = tokenService.GenerateToken(user)
         };
     }
+    /// <summary>
+    /// Изменяет имя (логин) текущего пользователя и выпускает обновлённый JWT-токен.
+    /// </summary>
+    /// <param name="userId">Идентификатор пользователя.</param>
+    /// <param name="dto">Новое имя пользователя и текущий пароль для подтверждения.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Обновлённые данные аутентификации либо <c>null</c>, если пользователь не найден или пароль неверен.</returns>
     public async Task<AuthResponseDto?> ChangeUsernameAsync(int userId, ChangeUsernameDto dto, CancellationToken cancellationToken = default)
     {
         var user = await userRepository.GetByIdAsync(userId, cancellationToken);
@@ -77,6 +102,13 @@ public class AuthService(IUserRepository userRepository, IPasswordHasher passwor
         };
     }
 
+    /// <summary>
+    /// Изменяет пароль пользователя после проверки текущего пароля.
+    /// </summary>
+    /// <param name="userId">Идентификатор пользователя.</param>
+    /// <param name="dto">Текущий и новый пароли.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Обновлённые данные аутентификации либо <c>null</c>, если пользователь не найден или текущий пароль неверен.</returns>
     public async Task<AuthResponseDto?> ChangePasswordAsync(int userId, ChangePasswordDto dto, CancellationToken cancellationToken = default)
     {
         var user = await userRepository.GetByIdAsync(userId, cancellationToken);

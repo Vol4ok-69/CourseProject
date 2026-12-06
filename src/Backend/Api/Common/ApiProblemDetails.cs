@@ -10,6 +10,13 @@ namespace Api.Common;
 /// </summary>
 public static class ApiProblemDetails
 {
+    /// <summary>
+    /// Создает результат ObjectResult на основе результата разрешения селектора, извлекая статус код, заголовок, детали и код ошибки.
+    /// </summary>
+    /// <typeparam name="T">Тип значения в результате разрешения.</typeparam>
+    /// <param name="controller">Контроллер, формирующий ответ.</param>
+    /// <param name="resolution">Результат разрешения селектора, содержащий информацию об ошибке.</param>
+    /// <returns>Экземпляр ActionResult содержащий ObjectResult с объектом ProblemDetails.</returns>
     public static ActionResult FromResolution<T>(ControllerBase controller, SelectorResolutionResult<T> resolution)
     {
         return Create(controller, resolution.StatusCode, resolution.Title, resolution.Detail, resolution.ErrorCode);

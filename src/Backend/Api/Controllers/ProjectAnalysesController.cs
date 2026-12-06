@@ -27,7 +27,7 @@ public class ProjectAnalysesController(
     /// <summary>
     /// Возвращает историю анализов проекта с постраничной пагинацией.
     /// </summary>
-    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
     /// <param name="page">Номер страницы.</param>
     /// <param name="pageSize">Размер страницы.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
@@ -84,7 +84,7 @@ public class ProjectAnalysesController(
     /// <summary>
     /// Возвращает последний анализ проекта, включая результаты.
     /// </summary>
-    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     /// <returns>Полные сведения об анализе.</returns>
     [HttpGet("latest")]
@@ -119,7 +119,7 @@ public class ProjectAnalysesController(
     /// <summary>
     /// Возвращает анализ проекта по идентификатору, включая результаты.
     /// </summary>
-    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
     /// <param name="analysisId">Идентификатор анализа.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     /// <returns>Полные сведения об анализе.</returns>
@@ -156,7 +156,7 @@ public class ProjectAnalysesController(
     /// <summary>
     /// Создаёт задачу анализа на уровне проекта.
     /// </summary>
-    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
     /// <param name="dto">Параметры выбора коммита.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
     /// <returns>Созданная задача анализа.</returns>

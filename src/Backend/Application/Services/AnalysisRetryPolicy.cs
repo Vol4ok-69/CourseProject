@@ -9,6 +9,9 @@ namespace Application.Services;
 /// Реализация политики классификации ошибок анализа и расчёта задержки повтора.
 /// Поддерживает RFC 9110, GitHub Rate Limit, Transient Network / SQL ошибки и Poison Pill.
 /// </summary>
+/// <summary>
+/// Политика повторных попыток выполнения анализа при временных сбоях и ограничениях GitHub API.
+/// </summary>
 public sealed class AnalysisRetryPolicy : IAnalysisRetryPolicy
 {
     private readonly TimeSpan _baseDelay;
@@ -26,8 +29,18 @@ public sealed class AnalysisRetryPolicy : IAnalysisRetryPolicy
         "40P01", // deadlock_detected
     };
 
+    /// <summary>
+    /// Максимальная длительность ожидания при срабатывании ограничения частоты запросов (Rate Limit).
+    /// </summary>
     public TimeSpan MaxRateLimitWait => _maxRateLimitWait;
 
+    /// <summary>
+    /// Инициализирует политику повторных попыток с заданными порогами задержек.
+    /// </summary>
+    /// <param name="baseDelay">Базовая задержка перед первой повторной попыткой.</param>
+    /// <param name="maxDelay">Максимальная задержка при экспоненциальном росте.</param>
+    /// <param name="maxRateLimitWait">Максимальное допустимое время ожидания сброса Rate Limit.</param>
+    /// <param name="jitterProvider">Функция добавления случайного разброса к задержке.</param>
     public AnalysisRetryPolicy(
         TimeSpan? baseDelay = null,
         TimeSpan? maxDelay = null,
@@ -40,6 +53,14 @@ public sealed class AnalysisRetryPolicy : IAnalysisRetryPolicy
         _jitterProvider = jitterProvider;
     }
 
+    /// <summary>
+    /// Оценивает необходимость и задержку повторной попытки на основе исключения и номера текущей попытки.
+    /// </summary>
+    /// <param name="exception">Исключение, возникшее при выполнении анализа.</param>
+    /// <param name="currentAttemptCount">Номер текущей попытки (начиная с 1).</param>
+    /// <param name="maxAttempts">Максимальное допустимое число попыток.</param>
+    /// <param name="utcNow">Текущее время UTC для расчёта задержки до сброса квоты.</param>
+    /// <returns>Решение о повторной попытке или окончательном завершении задачи с ошибкой.</returns>
     public AnalysisRetryDecision Evaluate(
         Exception exception,
         int currentAttemptCount,

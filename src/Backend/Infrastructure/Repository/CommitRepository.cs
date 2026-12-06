@@ -292,7 +292,7 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
                     }
                     else
                     {
-                        existingRow.ParentHashes = update.ParentHashes.ToArray();
+                        existingRow.ParentHashes = [.. update.ParentHashes];
                         existingRow.IsVerified = true;
                         if (!string.IsNullOrWhiteSpace(update.Message))
                         {
@@ -308,7 +308,7 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
                     {
                         ProjectId = projectId,
                         CommitHash = normalizedHash,
-                        ParentHashes = update.ParentHashes.ToArray(),
+                        ParentHashes = [.. update.ParentHashes],
                         IsVerified = true,
                         CommitDate = DateTime.UtcNow,
                         Message = string.IsNullOrWhiteSpace(update.Message) ? null : update.Message,
@@ -410,7 +410,7 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
                         }
                         else
                         {
-                            existingRow.ParentHashes = update.ParentHashes.ToArray();
+                            existingRow.ParentHashes = [.. update.ParentHashes];
                             existingRow.IsVerified = true;
                             if (!string.IsNullOrWhiteSpace(update.Message))
                             {
@@ -426,7 +426,7 @@ public class CommitRepository(AppDbContext context) : ICommitRepository
                         {
                             ProjectId = projectId,
                             CommitHash = normalizedHash,
-                            ParentHashes = update.ParentHashes.ToArray(),
+                            ParentHashes = [.. update.ParentHashes],
                             IsVerified = true,
                             CommitDate = DateTime.UtcNow,
                             Message = string.IsNullOrWhiteSpace(update.Message) ? null : update.Message,

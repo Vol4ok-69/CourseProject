@@ -20,6 +20,11 @@ public class CreateProjectAnalysisDto : IValidatableObject
     [RegularExpression(@"\A[0-9a-fA-F]{7,64}\z", ErrorMessage = "Хэш коммита (commitHash) должен содержать только шестнадцатеричные символы.")]
     public string? CommitHash { get; set; }
 
+    /// <summary>
+    /// Проверяет взаимную исключительность параметров выбора коммита.
+    /// </summary>
+    /// <param name="validationContext">Контекст валидации объекта.</param>
+    /// <returns>Перечисление ошибок валидации, если одновременно заданы и идентификатор, и хэш коммита.</returns>
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (CommitId.HasValue && !string.IsNullOrWhiteSpace(CommitHash))

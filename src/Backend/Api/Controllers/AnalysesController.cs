@@ -23,8 +23,8 @@ public class AnalysesController(
     /// <summary>
     /// Создаёт задачу на анализ коммита проекта и ставит её в очередь.
     /// </summary>
-    /// <param name="projectId">Идентификатор проекта.</param>
-    /// <param name="commitId">Идентификатор коммита.</param>
+    /// <param name="projectSelector">Селектор проекта.</param>
+    /// <param name="commitSelector">Селектор коммита.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Созданная задача анализа.</returns>
     [HttpPost]
@@ -96,8 +96,8 @@ public class AnalysesController(
     /// <summary>
     /// Возвращает список анализов коммита с постраничной пагинацией.
     /// </summary>
-    /// <param name="projectId">Идентификатор проекта.</param>
-    /// <param name="commitId">Идентификатор коммита.</param>
+    /// <param name="projectSelector">Селектор проекта.</param>
+    /// <param name="commitSelector">Селектор коммита.</param>
     /// <param name="page">Номер страницы (по умолчанию 1).</param>
     /// <param name="pageSize">Размер страницы (по умолчанию 20, максимум 100).</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
@@ -171,8 +171,8 @@ public class AnalysesController(
     /// <summary>
     /// Возвращает конкретный анализ коммита.
     /// </summary>
-    /// <param name="projectId">Идентификатор проекта.</param>
-    /// <param name="commitId">Идентификатор коммита.</param>
+    /// <param name="projectSelector">Селектор проекта.</param>
+    /// <param name="commitSelector">Селектор коммита.</param>
     /// <param name="analysisId">Идентификатор анализа.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Результат анализа.</returns>

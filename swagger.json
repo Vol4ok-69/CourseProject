@@ -472,6 +472,7 @@
           {
             "name": "projectSelector",
             "in": "path",
+            "description": "Селектор проекта.",
             "required": true,
             "schema": {
               "type": "string"
@@ -480,6 +481,7 @@
           {
             "name": "commitSelector",
             "in": "path",
+            "description": "Селектор коммита.",
             "required": true,
             "schema": {
               "type": "string"
@@ -560,6 +562,7 @@
           {
             "name": "projectSelector",
             "in": "path",
+            "description": "Селектор проекта.",
             "required": true,
             "schema": {
               "type": "string"
@@ -568,6 +571,7 @@
           {
             "name": "commitSelector",
             "in": "path",
+            "description": "Селектор коммита.",
             "required": true,
             "schema": {
               "type": "string"
@@ -672,6 +676,7 @@
           {
             "name": "projectSelector",
             "in": "path",
+            "description": "Селектор проекта.",
             "required": true,
             "schema": {
               "type": "string"
@@ -680,6 +685,7 @@
           {
             "name": "commitSelector",
             "in": "path",
+            "description": "Селектор коммита.",
             "required": true,
             "schema": {
               "type": "string"
@@ -1416,6 +1422,7 @@
           {
             "name": "projectSelector",
             "in": "path",
+            "description": "Селектор проекта.",
             "required": true,
             "schema": {
               "type": "string"
@@ -1518,6 +1525,7 @@
           {
             "name": "projectSelector",
             "in": "path",
+            "description": "Селектор проекта.",
             "required": true,
             "schema": {
               "type": "string"
@@ -1638,6 +1646,7 @@
           {
             "name": "projectSelector",
             "in": "path",
+            "description": "Селектор проекта.",
             "required": true,
             "schema": {
               "type": "string"
@@ -1646,6 +1655,7 @@
           {
             "name": "commitSelector",
             "in": "path",
+            "description": "Селектор коммита.",
             "required": true,
             "schema": {
               "type": "string"
@@ -1968,6 +1978,7 @@
           {
             "name": "projectSelector",
             "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
             "required": true,
             "schema": {
               "type": "string"
@@ -2070,6 +2081,7 @@
           {
             "name": "projectSelector",
             "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
             "required": true,
             "schema": {
               "type": "string"
@@ -2190,6 +2202,7 @@
           {
             "name": "projectSelector",
             "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
             "required": true,
             "schema": {
               "type": "string"
@@ -2272,6 +2285,7 @@
           {
             "name": "projectSelector",
             "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
             "required": true,
             "schema": {
               "type": "string"
@@ -2440,6 +2454,87 @@
       }
     },
     "/api/projects/{projectSelector}/rules/{ruleId}": {
+      "get": {
+        "tags": [
+          "ProjectRules"
+        ],
+        "summary": "Возвращает отдельное правило анализа по его идентификатору с проверкой прав доступа к проекту.",
+        "operationId": "ProjectRules_GetRuleById",
+        "parameters": [
+          {
+            "name": "projectSelector",
+            "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ruleId",
+            "in": "path",
+            "description": "Идентификатор правила анализа.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Представляет правило анализа вместе с его текущей настройкой для проекта.",
+                  "$ref": "#/components/schemas/ProjectRuleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "tags": [
           "ProjectRules"
@@ -2559,6 +2654,60 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rules/{ruleId}": {
+      "get": {
+        "tags": [
+          "ProjectRules"
+        ],
+        "summary": "Возвращает правило анализа по его идентификатору.",
+        "operationId": "ProjectRules_GetRuleByIdGlobal",
+        "parameters": [
+          {
+            "name": "ruleId",
+            "in": "path",
+            "description": "Идентификатор правила анализа.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Представляет глобальное правило анализа без привязки к проекту.",
+                  "$ref": "#/components/schemas/AnalysisRuleDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2715,6 +2864,7 @@
           {
             "name": "projectSelector",
             "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
             "required": true,
             "schema": {
               "type": "string"
@@ -2795,6 +2945,7 @@
           {
             "name": "projectSelector",
             "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
             "required": true,
             "schema": {
               "type": "string"
@@ -2913,6 +3064,7 @@
           {
             "name": "projectSelector",
             "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
             "required": true,
             "schema": {
               "type": "string"
@@ -3044,6 +3196,7 @@
           {
             "name": "projectSelector",
             "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
             "required": true,
             "schema": {
               "type": "string"
@@ -3341,6 +3494,53 @@
         },
         "additionalProperties": false,
         "description": "Параметры серверной фильтрации, сортировки и пагинации результатов анализа."
+      },
+      "AnalysisRuleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Уникальный идентификатор правила.",
+            "format": "int32"
+          },
+          "code": {
+            "type": "string",
+            "description": "Уникальный код правила."
+          },
+          "name": {
+            "type": "string",
+            "description": "Название правила."
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Описание правила."
+          },
+          "analyzerType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnalyzerType"
+              }
+            ],
+            "description": "Тип анализатора, к которому относится правило."
+          },
+          "defaultSeverity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              }
+            ],
+            "description": "Уровень критичности по умолчанию."
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Глобальный признак активности правила."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Представляет глобальное правило анализа без привязки к проекту."
       },
       "AnalysisStatus": {
         "enum": [

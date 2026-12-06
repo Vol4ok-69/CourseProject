@@ -8,32 +8,64 @@ using Domain.Entities;
 
 namespace Application.Services;
 
+/// <summary>
+/// Сервис управления коммитами проектов и разрешения строковых селекторов коммитов.
+/// </summary>
+/// <param name="commitRepository">Репозиторий коммитов.</param>
+/// <param name="projectRepository">Репозиторий проектов.</param>
+/// <param name="gitHubService">Сервис взаимодействия с GitHub API.</param>
+/// <param name="gitHubCredentialService">Сервис получения учётных данных GitHub для владельца проекта.</param>
 public class CommitService(
     ICommitRepository commitRepository,
     IProjectRepository projectRepository,
     IGitHubService? gitHubService = null,
     IGitHubCredentialService? gitHubCredentialService = null)
 {
+    /// <summary>Возвращает коммит по его идентификатору.</summary>
+    /// <param name="id">Идентификатор коммита.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Найденный коммит или <c>null</c>.</returns>
     public async Task<Commit?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await commitRepository.GetByIdAsync(id, cancellationToken);
     }
 
+    /// <summary>Возвращает коммит проекта по точному хэшу.</summary>
+    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="commitHash">Хэш (SHA) коммита.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Найденный коммит или <c>null</c>.</returns>
     public async Task<Commit?> GetByHashAsync(int projectId, string commitHash, CancellationToken cancellationToken = default)
     {
         return await commitRepository.GetByHashAsync(projectId, commitHash.ToLowerInvariant(), cancellationToken);
     }
 
+    /// <summary>Выполняет поиск коммитов проекта по префиксу хэша.</summary>
+    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="hashPrefix">Префикс хэша коммита.</param>
+    /// <param name="maxResults">Максимальное количество возвращаемых совпадений.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Список найденных коммитов.</returns>
     public async Task<IReadOnlyList<Commit>> FindByHashPrefixAsync(int projectId, string hashPrefix, int maxResults = 2, CancellationToken cancellationToken = default)
     {
         return await commitRepository.FindByHashPrefixAsync(projectId, hashPrefix, maxResults, cancellationToken);
     }
 
+    /// <summary>Возвращает последний коммит указанного проекта.</summary>
+    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Последний коммит проекта или <c>null</c>.</returns>
     public async Task<Commit?> GetLatestByProjectIdAsync(int projectId, CancellationToken cancellationToken = default)
     {
         return await commitRepository.GetLatestByProjectIdAsync(projectId, cancellationToken);
     }
 
+    /// <summary>Возвращает постраничный список коммитов проекта.</summary>
+    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="page">Номер страницы.</param>
+    /// <param name="pageSize">Размер страницы.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Кортеж из списка коммитов текущей страницы и их общего количества.</returns>
     public async Task<(IReadOnlyList<Commit> Items, int TotalCount)> GetByProjectIdAsync(
         int projectId,
         int page,
@@ -46,6 +78,11 @@ public class CommitService(
         return await commitRepository.GetByProjectIdAsync(projectId, page, pageSize, cancellationToken);
     }
 
+    /// <summary>Регистрирует новый коммит для проекта.</summary>
+    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="dto">Данные создаваемого коммита.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Созданный коммит или <c>null</c>, если проект не найден.</returns>
     public async Task<Commit?> CreateAsync(
         int projectId,
         CreateCommitDto dto,
@@ -200,6 +237,13 @@ public class CommitService(
         return commit;
     }
 
+    /// <summary>
+    /// Разрешает строковый селектор коммита (ID, хэш, префикс хэша, сообщение, URL или <c>sel_</c>) в рамках проекта.
+    /// </summary>
+    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="commitSelector">Строковый селектор коммита.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Результат разрешения селектора с найденным коммитом либо описанием ошибки.</returns>
     public async Task<SelectorResolutionResult<Commit>> ResolveCommitAsync(
         int projectId,
         string commitSelector,

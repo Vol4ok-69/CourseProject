@@ -163,7 +163,7 @@ public class GlobalAnalysesController(
             var (items, totalCount) = await analysisService.QueryResultsAsync(analysisId, effectiveQuery, cancellationToken);
             return Ok(new PagedResultDto<AnalysisResultDto>
             {
-                Items = items.Select(MapResultToDto).ToList(),
+                Items = [.. items.Select(MapResultToDto)],
                 Page = effectiveQuery.Page,
                 PageSize = effectiveQuery.PageSize,
                 TotalCount = totalCount
@@ -189,7 +189,7 @@ public class GlobalAnalysesController(
         StartedAt = analysis.StartedAt,
         CompletedAt = analysis.CompletedAt,
         ErrorMessage = analysis.ErrorMessage,
-        Results = analysis.Results.Select(MapResultToDto).ToList()
+        Results = [.. analysis.Results.Select(MapResultToDto)]
     };
 
     private static AnalysisResultDto MapResultToDto(AnalysisResult result) => new()

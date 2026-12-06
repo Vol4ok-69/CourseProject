@@ -9,6 +9,9 @@ using System.Text.RegularExpressions;
 
 namespace Application.Services;
 
+/// <summary>
+/// Сервис постановки в очередь, выполнения и чтения результатов анализа коммитов.
+/// </summary>
 public class AnalysisService(
     IAnalysisRepository analysisRepository,
     ICommitRepository commitRepository,
@@ -29,6 +32,12 @@ public class AnalysisService(
     /// Создаёт задачу анализа коммита со статусом Pending и сохраняет её в очередь задач.
     /// Не выполняет запуск анализаторов и не скачивает исходный код.
     /// </summary>
+    /// <summary>
+    /// Ставит задачу анализа коммита в очередь с защитой от дублирующихся активных запусков.
+    /// </summary>
+    /// <param name="commitId">Идентификатор коммита.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Созданная задача анализа в статусе <see cref="AnalysisStatus.Pending"/>.</returns>
     public async Task<Analysis> EnqueueAsync(int commitId, CancellationToken cancellationToken = default)
     {
         var commit = await commitRepository.GetByIdAsync(commitId, cancellationToken)
@@ -1348,6 +1357,12 @@ public class AnalysisService(
     /// <summary>
     /// Синхронное выполнение анализа для сохранения обратной совместимости.
     /// </summary>
+    /// <summary>
+    /// Синхронно ставит задачу анализа в очередь и немедленно выполняет её.
+    /// </summary>
+    /// <param name="commitId">Идентификатор коммита.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Завершённая или прерванная сущность анализа.</returns>
     public async Task<Analysis> AnalyzeAsync(int commitId, CancellationToken cancellationToken = default)
     {
         var commit = await commitRepository.GetByIdAsync(commitId, cancellationToken)
@@ -1481,21 +1496,40 @@ public class AnalysisService(
         }
     }
 
+    /// <summary>Возвращает задачу анализа по её идентификатору.</summary>
+    /// <param name="analysisId">Идентификатор анализа.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Найденный анализ или <c>null</c>.</returns>
     public async Task<Analysis?> GetByIdAsync(int analysisId, CancellationToken cancellationToken = default)
     {
         return await analysisRepository.GetByIdAsync(analysisId, cancellationToken);
     }
 
+    /// <summary>Возвращает идентификатор проекта, к которому относится анализ.</summary>
+    /// <param name="analysisId">Идентификатор анализа.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Идентификатор проекта или <c>null</c>, если анализ не найден.</returns>
     public async Task<int?> GetProjectIdByAnalysisIdAsync(int analysisId, CancellationToken cancellationToken = default)
     {
         return await analysisRepository.GetProjectIdByAnalysisIdAsync(analysisId, cancellationToken);
     }
 
+    /// <summary>Возвращает отдельный результат анализа по его идентификатору.</summary>
+    /// <param name="resultId">Идентификатор результата анализа.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Найденный результат или <c>null</c>.</returns>
     public async Task<AnalysisResult?> GetResultByIdAsync(int resultId, CancellationToken cancellationToken = default)
     {
         return await analysisRepository.GetResultByIdAsync(resultId, cancellationToken);
     }
 
+    /// <summary>
+    /// Выполняет поиск, фильтрацию, сортировку и пагинацию результатов анализа.
+    /// </summary>
+    /// <param name="analysisId">Идентификатор анализа.</param>
+    /// <param name="query">Параметры фильтрации, сортировки и пагинации.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Кортеж из списка результатов текущей страницы и их общего количества.</returns>
     public async Task<(IReadOnlyList<AnalysisResult> Items, int TotalCount)> QueryResultsAsync(
         int analysisId,
         Application.DTOs.AnalysisResultsQueryDto query,
@@ -1552,6 +1586,12 @@ public class AnalysisService(
             cancellationToken);
     }
 
+    /// <summary>Возвращает постраничный список анализов указанного коммита.</summary>
+    /// <param name="commitId">Идентификатор коммита.</param>
+    /// <param name="page">Номер страницы.</param>
+    /// <param name="pageSize">Размер страницы.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Кортеж из списка анализов текущей страницы и их общего количества.</returns>
     public async Task<(IReadOnlyList<Analysis> Items, int TotalCount)> GetByCommitIdAsync(
         int commitId,
         int page,
@@ -1564,6 +1604,12 @@ public class AnalysisService(
         return await analysisRepository.GetByCommitIdAsync(commitId, page, pageSize, cancellationToken);
     }
 
+    /// <summary>Возвращает постраничный список анализов указанного проекта.</summary>
+    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="page">Номер страницы.</param>
+    /// <param name="pageSize">Размер страницы.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Кортеж из списка анализов текущей страницы и их общего количества.</returns>
     public async Task<(IReadOnlyList<Analysis> Items, int TotalCount)> GetByProjectIdAsync(
         int projectId,
         int page,
@@ -1576,16 +1622,30 @@ public class AnalysisService(
         return await analysisRepository.GetByProjectIdAsync(projectId, page, pageSize, cancellationToken);
     }
 
+    /// <summary>Возвращает последний анализ указанного проекта.</summary>
+    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Последний анализ проекта или <c>null</c>.</returns>
     public async Task<Analysis?> GetLatestByProjectIdAsync(int projectId, CancellationToken cancellationToken = default)
     {
         return await analysisRepository.GetLatestByProjectIdAsync(projectId, cancellationToken);
     }
 
+    /// <summary>Возвращает анализ по идентификатору с проверкой принадлежности указанному проекту.</summary>
+    /// <param name="analysisId">Идентификатор анализа.</param>
+    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Найденный анализ или <c>null</c>.</returns>
     public async Task<Analysis?> GetByIdForProjectAsync(int analysisId, int projectId, CancellationToken cancellationToken = default)
     {
         return await analysisRepository.GetByIdForProjectAsync(analysisId, projectId, cancellationToken);
     }
 
+    /// <summary>
+    /// Формирует безопасное и усечённое описание ошибки выполнения анализа для сохранения в БД.
+    /// </summary>
+    /// <param name="exception">Исключение, возникшее при анализе.</param>
+    /// <returns>Санитизированное сообщение об ошибке.</returns>
     public static string SanitizeErrorMessage(Exception exception)
     {
         if (exception is null)

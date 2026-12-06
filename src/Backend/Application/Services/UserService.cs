@@ -5,8 +5,20 @@ using Domain.Entities;
 
 namespace Application.Services;
 
+/// <summary>
+/// Сервис управления учётными записями пользователей и их ролями.
+/// </summary>
+/// <param name="userRepository">Репозиторий пользователей.</param>
+/// <param name="roleRepository">Репозиторий ролей.</param>
 public class UserService(IUserRepository userRepository, IRoleRepository roleRepository)
 {
+    /// <summary>
+    /// Возвращает постраничный список пользователей.
+    /// </summary>
+    /// <param name="page">Номер страницы.</param>
+    /// <param name="pageSize">Размер страницы.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Кортеж из списка пользователей текущей страницы и их общего количества.</returns>
     public async Task<(IReadOnlyList<User> Items, int TotalCount)> GetAllAsync(
         int page,
         int pageSize,
@@ -18,11 +30,24 @@ public class UserService(IUserRepository userRepository, IRoleRepository roleRep
         return await userRepository.GetAllAsync(page, pageSize, cancellationToken);
     }
 
+    /// <summary>
+    /// Возвращает пользователя по его идентификатору.
+    /// </summary>
+    /// <param name="id">Идентификатор пользователя.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Найденный пользователь или <c>null</c>.</returns>
     public async Task<User?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await userRepository.GetByIdAsync(id, cancellationToken);
     }
 
+    /// <summary>
+    /// Обновляет данные профиля пользователя.
+    /// </summary>
+    /// <param name="id">Идентификатор пользователя.</param>
+    /// <param name="dto">Новые данные пользователя.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Обновлённый пользователь или <c>null</c>, если пользователь не найден.</returns>
     public async Task<User?> UpdateAsync(int id, UpdateUserDto dto, CancellationToken cancellationToken = default)
     {
         var user = await userRepository.GetByIdAsync(id, cancellationToken);
@@ -46,6 +71,13 @@ public class UserService(IUserRepository userRepository, IRoleRepository roleRep
         return await userRepository.GetByIdAsync(user.Id, cancellationToken);
     }
 
+    /// <summary>
+    /// Изменяет роль пользователя с проверкой защиты последнего администратора.
+    /// </summary>
+    /// <param name="id">Идентификатор пользователя.</param>
+    /// <param name="dto">Целевой идентификатор роли.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Обновлённый пользователь или <c>null</c>, если пользователь не найден.</returns>
     public async Task<User?> UpdateRoleAsync(int id, UpdateUserRoleDto dto, CancellationToken cancellationToken = default)
     {
         var user = await userRepository.GetByIdAsync(id, cancellationToken);
@@ -104,6 +136,12 @@ public class UserService(IUserRepository userRepository, IRoleRepository roleRep
         return await userRepository.GetByIdAsync(currentUser.Id, cancellationToken);
     }
 
+    /// <summary>
+    /// Удаляет пользователя с проверкой отсутствия проектов и защиты последнего администратора.
+    /// </summary>
+    /// <param name="id">Идентификатор пользователя.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns><c>true</c>, если пользователь удалён; <c>false</c>, если пользователь не найден.</returns>
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         var user = await userRepository.GetByIdAsync(id, cancellationToken);

@@ -2,13 +2,26 @@ using System.Text;
 
 namespace Application.Common;
 
+/// <summary>
+/// Вспомогательные методы для декодирования и нормализации селекторов проектов, коммитов и URL GitHub.
+/// </summary>
 public static class SelectorHelper
 {
+    /// <summary>Префикс устаревшего формата селектора URL (<c>url_</c>).</summary>
     public const string UrlPrefix = "url_";
+
+    /// <summary>Префикс канонического Base64Url-селектора значения (<c>sel_</c>).</summary>
     public const string SelPrefix = "sel_";
 
     private static readonly UTF8Encoding StrictUtf8Encoding = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
+    /// <summary>
+    /// Декодирует селектор формата <c>url_&lt;base64url&gt;</c>.
+    /// </summary>
+    /// <param name="selector">Строка селектора.</param>
+    /// <param name="decodedUrl">Декодированный URL при успешном разборе.</param>
+    /// <param name="errorDetail">Описание ошибки при некорректном формате селектора.</param>
+    /// <returns><c>true</c>, если селектор успешно декодирован; иначе <c>false</c>.</returns>
     public static bool TryDecodeUrlSelector(string selector, out string decodedUrl, out string? errorDetail)
     {
         decodedUrl = string.Empty;
@@ -142,11 +155,25 @@ public static class SelectorHelper
         }
     }
 
+    /// <summary>
+    /// Нормализует URL репозитория GitHub к каноническому виду <c>https://github.com/owner/repo</c>.
+    /// </summary>
+    /// <param name="rawUrl">Исходный URL репозитория.</param>
+    /// <param name="normalizedUrl">Нормализованный URL при успешном разборе.</param>
+    /// <returns><c>true</c>, если URL является корректным адресом репозитория GitHub.</returns>
     public static bool TryNormalizeGitHubRepoUrl(string rawUrl, out string normalizedUrl)
     {
         return TryNormalizeGitHubRepoUrl(rawUrl, out normalizedUrl, out _, out _);
     }
 
+    /// <summary>
+    /// Нормализует URL репозитория GitHub и извлекает имя владельца и репозитория.
+    /// </summary>
+    /// <param name="rawUrl">Исходный URL репозитория.</param>
+    /// <param name="normalizedUrl">Нормализованный URL при успешном разборе.</param>
+    /// <param name="owner">Имя владельца репозитория на GitHub.</param>
+    /// <param name="repo">Имя репозитория на GitHub.</param>
+    /// <returns><c>true</c>, если URL является корректным адресом репозитория GitHub.</returns>
     public static bool TryNormalizeGitHubRepoUrl(string rawUrl, out string normalizedUrl, out string owner, out string repo)
     {
         normalizedUrl = string.Empty;
@@ -184,11 +211,26 @@ public static class SelectorHelper
         return true;
     }
 
+    /// <summary>
+    /// Нормализует URL коммита GitHub к каноническому виду.
+    /// </summary>
+    /// <param name="rawUrl">Исходный URL коммита.</param>
+    /// <param name="normalizedUrl">Нормализованный URL при успешном разборе.</param>
+    /// <returns><c>true</c>, если URL является корректным адресом коммита GitHub.</returns>
     public static bool TryNormalizeGitHubCommitUrl(string rawUrl, out string normalizedUrl)
     {
         return TryNormalizeGitHubCommitUrl(rawUrl, out normalizedUrl, out _, out _, out _);
     }
 
+    /// <summary>
+    /// Нормализует URL коммита GitHub и извлекает владельца, репозиторий и SHA коммита.
+    /// </summary>
+    /// <param name="rawUrl">Исходный URL коммита.</param>
+    /// <param name="normalizedUrl">Нормализованный URL при успешном разборе.</param>
+    /// <param name="owner">Имя владельца репозитория на GitHub.</param>
+    /// <param name="repo">Имя репозитория на GitHub.</param>
+    /// <param name="sha">Хэш коммита.</param>
+    /// <returns><c>true</c>, если URL является корректным адресом коммита GitHub.</returns>
     public static bool TryNormalizeGitHubCommitUrl(
         string rawUrl,
         out string normalizedUrl,
@@ -231,6 +273,11 @@ public static class SelectorHelper
         return true;
     }
 
+    /// <summary>
+    /// Проверяет, состоит ли непустая строка исключительно из шестнадцатеричных символов.
+    /// </summary>
+    /// <param name="value">Проверяемая строка.</param>
+    /// <returns><c>true</c>, если строка непуста и содержит только символы <c>0-9</c>, <c>a-f</c>, <c>A-F</c>.</returns>
     public static bool IsHexString(string value)
     {
         if (string.IsNullOrEmpty(value))
