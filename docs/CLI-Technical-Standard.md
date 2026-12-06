@@ -6,7 +6,7 @@
 **Интерфейс:** Spectre.Console  
 **Назначение документа:** зафиксировать назначение, пользовательский интерфейс, архитектурные ограничения, правила взаимодействия с REST API, безопасность, конфигурацию, вывод и распространение NetScope CLI.
 
-> CLI реализован как отдельный проект в `clients/Cli` на .NET 10 и Spectre.Console. Документ описывает согласованное целевое поведение и фактические правила уже реализованных команд; наличие реализации не означает полного функционального паритета с REST API. По аудиту этапа 11 CLI покрывает 30 из 35 операций публичного API. Desktop и Telegram-бот остаются отдельными планируемыми клиентами.
+> CLI реализован как отдельный проект в `clients/Cli` на .NET 10 и Spectre.Console. По комплексному аудиту от 6 декабря 2026 года для всех 37 операций актуального статического `swagger.json` сопоставлены CLI-команды. Это подтверждает статическое покрытие API-контракта, но не заменяет runtime-проверку всех сценариев против работающего Backend. Desktop и Telegram-бот остаются отдельными планируемыми клиентами.
 
 ------------------------------------------------------------------------
 
@@ -414,45 +414,56 @@ Backend распознаёт `sel_`, декодирует значение ро�
 
 ### 6.3. Полное покрытие REST API командами CLI
 
-CLI должен предоставлять команду для каждой доступной пользователю операции публичного REST API. Отсутствие команды для существующего endpoint-а считается функциональным пробелом. В таблице приведено обязательное соответствие.
+По результатам комплексного аудита от 6 декабря 2026 года актуальный статический `swagger.json` содержит **37 операций** (уникальных пар HTTP-метод + маршрут). Для каждой операции в CLI сопоставлена пользовательская команда. Это подтверждает статическое покрытие контракта, но само по себе не заменяет runtime-проверку всех операций против работающего Backend.
 
-| HTTP     | Endpoint                                                                         | Команда CLI                                                                      |
-|----------|----------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
-| `POST`   | `/api/auth/register`                                                             | `netscope auth register`                                                         |
-| `POST`   | `/api/auth/login`                                                                | `netscope auth login <username>`                                                 |
-| `GET`    | `/api/auth/me`                                                                   | `netscope auth me`, `netscope auth status`                                       |
-| `PUT`    | `/api/auth/me/username`                                                          | `netscope auth username update <username>`                                       |
-| `PUT`    | `/api/auth/me/password`                                                          | `netscope auth password change`                                                  |
-| `GET`    | `/api/auth/me/github`                                                            | `netscope github status`                                                         |
-| `PUT`    | `/api/auth/me/github`                                                            | `netscope github connect`                                                        |
-| `DELETE` | `/api/auth/me/github`                                                            | `netscope github disconnect`                                                     |
-| `GET`    | `/api/admin/users`                                                               | `netscope admin users list`                                                      |
-| `GET`    | `/api/admin/users/{id}`                                                          | `netscope admin users get <id>`                                                  |
-| `PUT`    | `/api/admin/users/{id}`                                                          | `netscope admin users update <id>`                                               |
-| `PUT`    | `/api/admin/users/{id}/role`                                                     | `netscope admin users role set <id>`                                             |
-| `DELETE` | `/api/admin/users/{id}`                                                          | `netscope admin users delete <id>`                                               |
-| `GET`    | `/api/projects`                                                                  | `netscope projects list`; для Admin – `netscope admin projects list`             |
-| `GET`    | `/api/projects/{projectSelector}`                                                | `netscope projects get <projectSelector>`                                        |
-| `GET`    | `/api/projects/owner/{ownerId}`                                                  | `netscope admin projects list --owner <ownerId>`                                 |
-| `POST`   | `/api/projects`                                                                  | `netscope projects create`                                                       |
-| `PUT`    | `/api/projects/{projectSelector}`                                                | `netscope projects update <projectSelector>`                                     |
-| `DELETE` | `/api/projects/{projectSelector}`                                                | `netscope projects delete <projectSelector>`                                     |
-| `POST`   | `/api/projects/{projectSelector}/github/sync`                                    | `netscope projects sync <projectSelector>`                                       |
-| `GET`    | `/api/projects/{projectSelector}/commits`                                        | `netscope commits list <projectSelector>`                                        |
-| `GET`    | `/api/projects/{projectSelector}/commits/{commitSelector}`                       | `netscope commits get <projectSelector> <commitSelector>`                        |
-| `POST`   | `/api/projects/{projectSelector}/commits`                                        | `netscope commits create <projectSelector>`                                      |
-| `POST`   | `/api/projects/{projectSelector}/commits/{commitSelector}/analyses`              | `netscope analyses run <projectSelector> --commit <commitSelector>`              |
-| `GET`    | `/api/projects/{projectSelector}/commits/{commitSelector}/analyses`              | `netscope analyses list <projectSelector> --commit <commitSelector>`             |
-| `GET`    | `/api/projects/{projectSelector}/commits/{commitSelector}/analyses/{analysisId}` | `netscope analyses get <projectSelector> <analysisId> --commit <commitSelector>` |
-| `GET`    | `/api/projects/{projectSelector}/analyses`                                       | `netscope analyses list <projectSelector>`                                       |
-| `GET`    | `/api/projects/{projectSelector}/analyses/latest`                                | `netscope analyses latest <projectSelector>`                                     |
-| `GET`    | `/api/projects/{projectSelector}/analyses/{analysisId}`                          | `netscope analyses get <projectSelector> <analysisId>`                           |
-| `POST`   | `/api/projects/{projectSelector}/analyses`                                       | `netscope analyses run <projectSelector>`                                        |
-| `GET`    | `/health`                                                                        | `netscope system health`                                                         |
+| HTTP | Endpoint | Команда CLI |
+|------|----------|-------------|
+| `POST` | `/api/auth/register` | `netscope auth register` |
+| `POST` | `/api/auth/login` | `netscope auth login <username>` |
+| `GET` | `/api/auth/me` | `netscope auth me; netscope auth status` |
+| `PUT` | `/api/auth/me/username` | `netscope auth username update <username>` |
+| `PUT` | `/api/auth/me/password` | `netscope auth password change` |
+| `GET` | `/api/auth/me/github` | `netscope github status` |
+| `PUT` | `/api/auth/me/github` | `netscope github connect` |
+| `DELETE` | `/api/auth/me/github` | `netscope github disconnect` |
+| `GET` | `/api/admin/users` | `netscope admin users list` |
+| `GET` | `/api/admin/users/{id}` | `netscope admin users get <id>` |
+| `PUT` | `/api/admin/users/{id}` | `netscope admin users update <id>` |
+| `PUT` | `/api/admin/users/{id}/role` | `netscope admin users role set <id>` |
+| `DELETE` | `/api/admin/users/{id}` | `netscope admin users delete <id>` |
+| `GET` | `/api/projects` | `netscope projects list; netscope admin projects list` |
+| `GET` | `/api/projects/{projectSelector}` | `netscope projects get <projectSelector>` |
+| `GET` | `/api/projects/owner/{ownerId}` | `netscope admin projects list --owner <ownerId>` |
+| `POST` | `/api/projects` | `netscope projects create` |
+| `PUT` | `/api/projects/{projectSelector}` | `netscope projects update <projectSelector>` |
+| `DELETE` | `/api/projects/{projectSelector}` | `netscope projects delete <projectSelector>` |
+| `POST` | `/api/projects/{projectSelector}/github/sync` | `netscope projects sync <projectSelector>` |
+| `GET` | `/api/projects/{projectSelector}/commits` | `netscope commits list <projectSelector>` |
+| `GET` | `/api/projects/{projectSelector}/commits/{commitSelector}` | `netscope commits get <projectSelector> <commitSelector>` |
+| `POST` | `/api/projects/{projectSelector}/commits` | `netscope commits create <projectSelector>` |
+| `POST` | `/api/projects/{projectSelector}/commits/{commitSelector}/analyses` | `netscope analyses run <projectSelector> --commit <commitSelector>` |
+| `GET` | `/api/projects/{projectSelector}/commits/{commitSelector}/analyses` | `netscope analyses list <projectSelector> --commit <commitSelector>` |
+| `GET` | `/api/projects/{projectSelector}/commits/{commitSelector}/analyses/{analysisId}` | `netscope analyses get <projectSelector> <analysisId> --commit <commitSelector>` |
+| `GET` | `/api/projects/{projectSelector}/analyses` | `netscope analyses list <projectSelector>` |
+| `GET` | `/api/projects/{projectSelector}/analyses/latest` | `netscope analyses latest <projectSelector>` |
+| `GET` | `/api/projects/{projectSelector}/analyses/{analysisId}` | `netscope analyses get <projectSelector> <analysisId>` |
+| `POST` | `/api/projects/{projectSelector}/analyses` | `netscope analyses run <projectSelector>` |
+| `GET` | `/api/projects/{projectSelector}/rules` | `netscope projects rules list <PROJECT_SELECTOR>` |
+| `GET` | `/api/projects/{projectSelector}/rules/{ruleId}` | `netscope projects rules get <PROJECT_SELECTOR> <RULE_ID>` |
+| `PUT` | `/api/projects/{projectSelector}/rules/{ruleId}` | `netscope projects rules enable/disable <PROJECT_SELECTOR> <RULE_ID>` |
+| `GET` | `/api/rules/{ruleId}` | `netscope rules get <RULE_ID>` |
+| `GET` | `/api/analyses/{analysisId}` | `netscope analyses get-by-id <ANALYSIS_ID>` |
+| `GET` | `/api/analysis-results/{resultId}` | `netscope analyses results get <RESULT_ID>` |
+| `QUERY` | `/api/analyses/{analysisId}/results` | `netscope analyses results query <ANALYSIS_ID>` |
 
-`GET /swagger` и `GET /swagger/v1/swagger.json` являются служебными маршрутами документации API. CLI использует OpenAPI для разработки и проверки контрактов, но не обязан предоставлять пользовательские команды для открытия Swagger UI или скачивания спецификации.
+`GET /health` доступен дополнительно через `netscope system health`, но не входит в число 37 операций Swagger. `GET /swagger` и `GET /swagger/v1/swagger.json` являются служебными маршрутами документации API и не требуют пользовательских CLI-команд.
 
-`GET /api/projects` используется общей командой `projects list`; параметр `all=true` включается только в административной команде. `GET /api/projects/owner/{ownerId}` имеет отдельное отображение `admin projects list --owner`, чтобы endpoint не оставался недоступным из CLI.
+Глобальный каталог правил отдельным endpoint-ом `GET /api/rules` не предоставляется. CLI поддерживает получение глобального правила по ID (`GET /api/rules/{ruleId}`), а также список и настройки правил в контексте проекта. Не следует трактовать наличие `rules get` как наличие глобального списка правил.
+
+**Пробелы API, зафиксированные аудитом:**
+- `GET /api/projects` и `GET /api/projects/owner/{ownerId}` возвращают списки без серверной пагинации. Это ограничение Backend, а не повод загружать данные и пагинировать их на CLI.
+- `GET /api/rules` отсутствует. Добавление каталога глобальных правил требует подтверждённого сценария просмотра правил вне проекта и согласования API-контракта.
+- Операция отмены анализа не входит в текущий API. Её нельзя добавлять до определения корректной семантики отмены фоновой задачи и поддержки отмены самими анализаторами.
 
 ### 6.4. Контракт запуска анализа проекта
 
@@ -474,15 +485,18 @@ CLI должен предоставлять команду для каждой �
 
 ### 6.6. Пагинация
 
-Для пагинируемых endpoint-ов используются `page` и `pageSize`:
+Для пагинируемых коллекций Backend использует:
+- `page` – по умолчанию `1`;
+- `pageSize` – по умолчанию `20`;
+- минимальное значение каждого параметра – `1`;
+- фактический максимум `pageSize` – `100`;
+- ответ `PagedResultDto<T>` с `items`, `totalCount`, `page`, `pageSize`.
 
-- `page` по умолчанию `1`;
-- `pageSize` по умолчанию `20`;
-- минимальное значение обоих параметров – `1`;
-- фактический `pageSize` ограничивается `100`;
-- ответ `PagedResultDto<T>` содержит `items`, `totalCount`, `page`, `pageSize`.
+CLI обязан сохранять метаданные пагинации и предоставлять пользователю возможность получить последующие страницы. Нельзя молча выдавать первую страницу за полный список. Поиск, фильтрация, сортировка и ограничение выборки выполняются Backend.
 
-Команда `list` должна предоставлять доступ к последующим страницам через параметры CLI. Конкретные короткие псевдонимы параметров могут быть выбраны при реализации, но семантика должна соответствовать API. CLI не должен молча трактовать первую страницу как полный список, если сервер сообщил о наличии следующих записей.
+**Endpoint-specific исключение:** `AnalysisResultsQueryDto` использует `pageSize` по умолчанию `50` (допустимый диапазон `1..100`). CLI передаёт `pageSize`, только если пользователь явно задал его; значение по умолчанию применяет Backend.
+
+**Известное ограничение:** `GET /api/projects` и `GET /api/projects/owner/{ownerId}` на дату аудита возвращают `IReadOnlyList<ProjectDto>` без `page`/`pageSize`. Это отмечено как задача Backend. CLI не должен имитировать серверную пагинацию после получения полного списка. До изменения API команды отображают полученную коллекцию целиком; при росте объёма данных требуется серверный контракт с `PagedResultDto<ProjectDto>`.
 
 ### 6.7. Повторные запросы и устойчивость
 
@@ -708,6 +722,9 @@ CLI публикуется независимо от backend. Пользоват
 
 Конкретные RID, формат архивов/инсталляторов, подпись артефактов, автоматизация релизов и политика версионирования определяются в отдельном плане реализации и выпуска.
 
+
+**Итог аудита 6 декабря 2026 года:** в проверенных файлах репозитория не обнаружены готовые профили `.pubxml` и CI/CD workflow для публикации self-contained артефактов. Это требование остаётся невыполненным до появления воспроизводимых publish-команд/профилей и проверки готовых артефактов на целевых ОС. Рекомендуемые целевые RID (`win-x64`, `linux-x64`, `osx-arm64`) должны быть подтверждены как фактически поддерживаемые перед фиксацией матрицы релиза.
+
 ## 15. Совместимость и эволюция
 
 - CLI следует актуальному REST/OpenAPI-контракту backend.
@@ -719,15 +736,24 @@ CLI публикуется независимо от backend. Пользоват
 
 ## 16. Текущее состояние и ограничения исходных материалов
 
-По состоянию на 5 декабря 2026 года:
+По результатам комплексного аудита от **6 декабря 2026 года**:
 
-- CLI реализован в `clients/Cli` как отдельный проект .NET 10 / Spectre.Console; сборка выполняется командой `dotnet build clients\Cli\NetScope.Cli.csproj`.
-- По аудиту этапа 11 реализовано 30 из 35 операций публичного REST API. Не реализованы: GET/PUT правил проекта, получение глобального анализа по ID, получение отдельного результата анализа по ID и запрос результатов через HTTP QUERY.
-- Строковые селекторы проектов и коммитов поддерживаются через единый формат `sel_<base64url>`; коммиты всегда разрешаются в контексте проекта.
+- CLI реализован в `clients/Cli` как отдельный проект .NET 10 / Spectre.Console; Release-сборка в проверенном окружении выполнялась без предупреждений и ошибок.
+- Актуальный предоставленный `swagger.json` содержит **37 операций**. По статическому сопоставлению все 37 имеют соответствующие команды CLI. Дополнительно реализована команда `netscope system health` для `GET /health`.
+- Реализованы команды Stage 12 для проектных правил, глобального получения правила по ID, получения анализа по ID и получения/запроса результатов анализа. Глобальный список правил (`GET /api/rules`) отсутствует.
+- Строковые селекторы проектов и коммитов поддерживаются через единый формат `sel_<base64url>`; коммиты разрешаются в контексте проекта.
 - CLI остаётся тонким REST-клиентом и не подключается напрямую к PostgreSQL.
-- Корневой `swagger.json` следует сверять с динамической спецификацией работающего Backend (`/swagger/v1/swagger.json`) перед изменением клиентских контрактов.
+- `GET /api/projects` и `GET /api/projects/owner/{ownerId}` не имеют серверной пагинации. Это известное ограничение API.
+- `CredentialCacheTokenStore` использует `ktsu.CredentialCache` через `CredentialStoreFactory.CreateDefault("NetScope")`; в просмотренной реализации plaintext-файловый fallback не обнаружен. Runtime-проверка поведения системного хранилища на Linux/macOS не проводилась, поэтому полное соответствие кроссплатформенным требованиям безопасности не подтверждено.
+- В проверенной конфигурации репозитория не обнаружены профили `.pubxml`, CI/CD workflow публикации или явные настройки self-contained публикации. Требуется настроить и проверить поставку для целевых RID; проверка только `.csproj` не является достаточным критерием.
+- Backend не запускался в среде финального аудита. Интеграционное выполнение всех 37 операций и runtime-поведение системного хранилища не подтверждены.
 
-**Ограничение по тестам:** `NetScope.Cli.Tests` запускается отдельно от `CourseProject.slnx`. В плане Backend-First Improvement Plan запрещено добавлять новые постоянные CLI-тесты, тогда как раздел 13 настоящего стандарта требует тестового покрытия контрактов и поведения. Это документальное противоречие остаётся открытым и не должно разрешаться исполнителем самостоятельно.
+**Результаты тестирования CLI не следует смешивать между разными средами и состояниями Backend:**
+- В одном из предыдущих запусков пользователя Stage 12: `Passed: 94`, `Failed: 0`, `Skipped: 1`.
+- В среде финального read-only аудита без Backend: `Passed: 71`, `Failed: 2` (проверки Health), `Skipped: 3` (интеграционные блоки). Локальные проверки справки и валидации аргументов прошли.
+- Эти результаты не являются единым актуальным интеграционным прогоном. Для подтверждения полного поведения требуется повторный запуск против подготовленного Backend.
+
+**Документальные ограничения:** статическое покрытие 37/37 означает наличие сопоставленных CLI-команд, а не доказанную успешность каждого runtime-сценария. При изменении OpenAPI необходимо повторно обновлять матрицу покрытия и генерируемые API DTO.
 
 ## 17. Функциональный паритет Desktop и критерии полноты
 
@@ -772,7 +798,7 @@ CLI и Desktop являются разными клиентскими интер
 
 - `docs/Технический регламент.md` – общая архитектура, ограничения клиентов, REST API, авторизация, проекты, коммиты, анализы и клиентские сценарии;
 - `docs/Исполнительное резюме.md` – целевой статус CLI, стек .NET 10 / Spectre.Console, расположение и дистрибуция клиентов;
-- `swagger.json` – предоставленный статический снимок OpenAPI; при проверке выявлено отсутствие четырёх project-level endpoint-ов;
+- `swagger.json` – статический снимок OpenAPI; аудит 6 декабря 2026 года насчитал 37 операций и сопоставил их с командами CLI;
 - `Client-API-Project-Analysis-Endpoints.md` – контракт project-level операций анализа и результаты их реализации;
 - `README.md` реестра технических аудитов – статус и назначение действующих спецификаций;
 
