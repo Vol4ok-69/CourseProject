@@ -20,6 +20,7 @@
 - [12. Просмотр логов и мониторинг](#12-просмотр-логов-и-мониторинг)
 - [13. Устранение распространённых проблем](#13-устранение-распространённых-проблем)
 - [14. Ограничения и известные технические риски](#14-ограничения-и-известные-технические-риски)
+- [15. Установка, обновление и удаление NetScope CLI](#15-установка-обновление-и-удаление-netscope-cli)
 
 ---
 
@@ -440,3 +441,55 @@ docker compose exec postgres pg_isready -U courseproject -d courseproject
    Сессионные блокировки `pg_try_advisory_lock` удерживаются сервером СУБД. При тихом разрыве связи без отправки пакетов закрытия сокета (FIN/RST) блокировка остаётся активной до истечения таймаутов TCP keepalive PostgreSQL, что может временно откладывать повторный захват упавшей задачи воркером очереди.
 4. **Валидация конфигурации JWT в `Program.cs`:**
    Проверка `Jwt:Key` в коде выполняется оператором `?? throw` (проверка на `null`), который не отклоняет пустые строки `""` или строки из пробелов и не валидирует минимальную длину ключа. Качество защиты полностью опирается на корректность генерации секрета при настройке `.env`.
+
+---
+
+## 15. Установка, обновление и удаление NetScope CLI
+
+Скрипты установки и удаления находятся в каталоге [`installers/`](installers/) и устанавливают self-contained сборки из [GitHub Releases](https://github.com/Vol4ok-69/CourseProject/releases) без необходимости предварительной установки .NET Runtime или SDK.
+
+### Поддерживаемые платформы
+
+- **Windows x64** (`NetScope-win-x64.zip`) — установка в `%LOCALAPPDATA%\Programs\NetScope`
+- **Linux x64** (`NetScope-linux-x64.tar.gz`) — установка в `~/.local/opt/netscope` и ссылка `~/.local/bin/netscope`
+- **macOS Apple Silicon (ARM64)** (`NetScope-osx-arm64.tar.gz`) — установка в `~/.local/opt/netscope` и ссылка `~/.local/bin/netscope`
+
+### Установка и обновление
+
+**Windows (PowerShell):**
+
+```powershell
+# Установка последнего релиза
+.\installers\cli_installer.ps1
+
+# Установка конкретной версии или принудительная переустановка
+.\installers\cli_installer.ps1 -Version 1.0.0
+.\installers\cli_installer.ps1 -InstallDir "D:\Apps\NetScope" -Force
+```
+
+**Linux / macOS (Bash):**
+
+```bash
+# Установка последнего релиза
+./installers/cli_installer.sh
+
+# Установка конкретной версии или принудительная переустановка
+./installers/cli_installer.sh --version 1.0.0
+./installers/cli_installer.sh --install-dir "$HOME/apps/netscope" --force
+```
+
+### Удаление
+
+Удаление убирает только файлы приложения, ссылки и запись в пользовательском `PATH`. Пользовательская конфигурация (`%APPDATA%\netscope` / `~/.config/netscope`) и учётные данные в системном хранилище сохраняются.
+
+**Windows (PowerShell):**
+
+```powershell
+.\installers\cli_uninstaller.ps1
+```
+
+**Linux / macOS (Bash):**
+
+```bash
+./installers/cli_uninstaller.sh
+```
