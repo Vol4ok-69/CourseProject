@@ -21,6 +21,7 @@
 - [13. Устранение распространённых проблем](#13-устранение-распространённых-проблем)
 - [14. Ограничения и известные технические риски](#14-ограничения-и-известные-технические-риски)
 - [15. Установка, обновление и удаление NetScope CLI](#15-установка-обновление-и-удаление-netscope-cli)
+- [16. Использование CLI и техническая документация](#16-использование-cli-и-техническая-документация)
 
 ---
 
@@ -493,3 +494,26 @@ docker compose exec postgres pg_isready -U courseproject -d courseproject
 ```bash
 ./installers/cli_uninstaller.sh
 ```
+
+---
+
+## 16. Использование CLI и техническая документация
+
+### Основные группы команд CLI
+
+- `netscope system` — проверка состояния API (`health`) и управление конфигурацией (`config path|list|get|set|unset`).
+- `netscope auth` — регистрация, вход/выход, профиль (`me`), смена имени и пароля.
+- `netscope github` — подключение, статус и отключение GitHub PAT.
+- `netscope projects` — управление проектами (`list`, `get`, `create`, `update`, `delete`), синхронизация коммитов (`sync`) и правила проекта (`rules`).
+- `netscope commits` — просмотр и регистрация коммитов (`list`, `get`, `create`).
+- `netscope analyses` — запуск анализа (`run`), история (`list`, `latest`, `get`, `get-by-id`) и результаты (`results get|query`).
+- `netscope admin` — административное управление пользователями (`users`) и проектами (`projects`).
+- `netscope rules` — получение отдельного правила анализа по ID (`get`).
+
+### Документация проекта
+
+- Подробное руководство по архитектуре и реализации Backend + CLI: [`NetScope-Backend-CLI-Architecture.md`](NetScope-Backend-CLI-Architecture.md)
+- Исполнительное резюме проекта: [`docs/Исполнительное резюме.md`](docs/Исполнительное%20резюме.md)
+- Технический стандарт CLI: [`docs/CLI-Technical-Standard.md`](docs/CLI-Technical-Standard.md)
+- План улучшений Database → API → CLI: [`docs/NetScope-Backend-First-Improvement-Plan-v2.md`](docs/NetScope-Backend-First-Improvement-Plan-v2.md)
+- План устранения технического долга: [`docs/plans/Technical-Debt-Plan.md`](docs/plans/Technical-Debt-Plan.md)
