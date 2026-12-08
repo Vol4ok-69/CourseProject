@@ -1,0 +1,399 @@
+<mxfile host="Electron" pages="4">
+  <diagram id="arch_tab" name="Архитектура">
+    <mxGraphModel dx="1720" dy="1000" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1030" pageHeight="450" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="a_user" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Helvetica;fontSize=12;" value="&lt;b&gt;Пользователь / CI&lt;/b&gt;&lt;br/&gt;Терминал, скрипты" vertex="1">
+          <mxGeometry height="65" width="170" x="2" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="a_cli" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=12;" value="&lt;b&gt;NetScope CLI&lt;/b&gt;&lt;br/&gt;Spectre.Console,&lt;br/&gt;REST HTTP-клиент" vertex="1">
+          <mxGeometry height="75" width="170" x="2" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="a_bg_be" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=12;dashed=1;" value="" vertex="1">
+          <mxGeometry height="449" width="470" x="260" y="21" as="geometry" />
+        </mxCell>
+        <mxCell id="a_be_lbl" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;" value="&lt;b&gt;Backend (ASP.NET Core Web API, .NET 10)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="28" width="430" x="280" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="a_api" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=12;" value="&lt;b&gt;Слой Api&lt;/b&gt;&lt;br&gt;8 контроллеров REST API, JWT Auth, OpenAPI" vertex="1">
+          <mxGeometry height="62" width="410" x="290" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="a_app" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=12;" value="&lt;b&gt;Слой Application (Services &amp;amp; DTOs)&lt;/b&gt;&lt;br/&gt;ProjectService, GitHubSyncService, AnalysisService, ProjectRuleService" vertex="1">
+          <mxGeometry height="68" width="410" x="290" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="a_inf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=12;" value="&lt;b&gt;Слой Infrastructure&lt;/b&gt;&lt;br/&gt;AppDbContext, Репозитории,&lt;br/&gt;GitHubService, AES-256-GCM" vertex="1">
+          <mxGeometry height="76" width="195" x="290" y="267" as="geometry" />
+        </mxCell>
+        <mxCell id="a_anl" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Helvetica;fontSize=12;" value="&lt;b&gt;Анализаторы (Roslyn)&lt;/b&gt;&lt;br/&gt;CSharp, Sql, Security,&lt;br/&gt;Database (AST Extractor)" vertex="1">
+          <mxGeometry height="76" width="195" x="505" y="267" as="geometry" />
+        </mxCell>
+        <mxCell id="a_dom" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=12;" value="&lt;b&gt;Слой Domain&lt;/b&gt;&lt;br/&gt;Сущности и перечисления" vertex="1">
+          <mxGeometry height="62" width="195" x="290" y="363" as="geometry" />
+        </mxCell>
+        <mxCell id="a_bgs" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontFamily=Helvetica;fontSize=12;" value="&lt;b&gt;Фоновые службы&lt;/b&gt;&lt;br/&gt;AnalysisBackgroundService" vertex="1">
+          <mxGeometry height="62" width="195" x="505" y="363" as="geometry" />
+        </mxCell>
+        <mxCell id="a_gh" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontFamily=Helvetica;fontSize=12;" value="&lt;b&gt;GitHub REST API&lt;/b&gt;&lt;br/&gt;Репозитории, коммиты,&lt;br/&gt;архивы кода (HTTPS)" vertex="1">
+          <mxGeometry height="76" width="200" x="-20" y="267" as="geometry" />
+        </mxCell>
+        <mxCell id="a_pg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontFamily=Helvetica;fontSize=12;" value="&lt;b&gt;PostgreSQL 17&lt;/b&gt;&lt;br&gt;12 таблиц (3НФ),&lt;br&gt;Advisory Locks, очередь" vertex="1">
+          <mxGeometry height="82" width="200" x="-20" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="a_run" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Helvetica;fontSize=12;" value="&lt;b&gt;DatabaseAnalyzer.Runner&lt;/b&gt;&lt;br&gt;Изолированный Docker контейнер" vertex="1">
+          <mxGeometry height="86" width="200" x="783" y="262" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_1" edge="1" parent="1" source="a_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontSize=11;" target="a_cli" value="Команды">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_2" edge="1" parent="1" source="a_cli" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontSize=11;" target="a_bg_be" value="HTTP">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_3" edge="1" parent="1" source="a_api" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontSize=11;" target="a_app" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_4" edge="1" parent="1" source="a_app" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontSize=11;" target="a_inf" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_5" edge="1" parent="1" source="a_app" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontSize=11;" target="a_anl" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_6" edge="1" parent="1" source="a_inf" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontSize=11;" target="a_dom" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_7" edge="1" parent="1" source="a_bgs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontSize=11;" target="a_anl" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_8" edge="1" parent="1" source="a_inf" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontSize=11;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="a_gh" value="HTTP+PAT">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_9" edge="1" parent="1" source="a_dom" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontSize=11;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="a_pg" value="EF Core">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_10" edge="1" parent="1" source="a_anl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontSize=11;" target="a_run" value="JSON">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="seq_gh" name="Синхронизация GitHub">
+    <mxGraphModel dx="1251" dy="948" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1185" pageHeight="682" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="act_0" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;" value="&lt;b&gt;NetScope CLI&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="195" x="25" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_0" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=14;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="122" y="78" as="sourcePoint" />
+            <mxPoint x="122" y="642" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;" value="&lt;b&gt;ProjectsController&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="195" x="250" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_1" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=14;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="347" y="78" as="sourcePoint" />
+            <mxPoint x="347" y="642" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;" value="&lt;b&gt;GitHubSyncService&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="195" x="475" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_2" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=14;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="572" y="78" as="sourcePoint" />
+            <mxPoint x="572" y="642" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;" value="&lt;b&gt;GitHub REST API&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="195" x="700" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_3" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=14;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="797" y="78" as="sourcePoint" />
+            <mxPoint x="797" y="642" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;" value="&lt;b&gt;PostgreSQL&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="195" x="925" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_4" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=14;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1022" y="78" as="sourcePoint" />
+            <mxPoint x="1022" y="642" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_0" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="&lt;font style=&quot;font-size: 15px;&quot;&gt;POST /api/projects/{sel}/github/sync&lt;/font&gt;">
+          <mxGeometry relative="1" x="-0.0324" y="4" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="122" y="115" as="sourcePoint" />
+            <mxPoint x="347" y="115" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_1" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="&lt;font&gt;SyncAsync(projectId)&lt;/font&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="347" y="173" as="sourcePoint" />
+            <mxPoint x="572" y="173" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_2" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="Чтение проекта, контрольной точки и PAT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="572" y="231" as="sourcePoint" />
+            <mxPoint x="1022" y="231" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_3" edge="1" parent="1" style="endArrow=classic;html=1;dashed=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="Project + расшифрованный PAT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1022" y="289" as="sourcePoint" />
+            <mxPoint x="572" y="289" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_4" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="GET /repos/{owner}/{repo}/commits">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="572" y="347" as="sourcePoint" />
+            <mxPoint x="797" y="347" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_5" edge="1" parent="1" style="endArrow=classic;html=1;dashed=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="Страницы коммитов (SHA, дата, родители)">
+          <mxGeometry relative="1" x="-0.0548" y="-5" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="797" y="405" as="sourcePoint" />
+            <mxPoint x="572" y="405" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_6" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="Сохранение Commits и обновление контрольной точки">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="572" y="463" as="sourcePoint" />
+            <mxPoint x="1022" y="463" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_7" edge="1" parent="1" style="endArrow=classic;html=1;dashed=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="GitHubSyncResultDto">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="572" y="521" as="sourcePoint" />
+            <mxPoint x="347" y="521" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_8" edge="1" parent="1" style="endArrow=classic;html=1;dashed=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="200 OK (JSON) -&amp;gt; сводка синхронизации">
+          <mxGeometry relative="1" x="-0.0228" y="-7" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="347" y="579" as="sourcePoint" />
+            <mxPoint x="122" y="579" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="seq_an" name="Запуск анализа">
+    <mxGraphModel dx="1365" dy="1034" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1410" pageHeight="798" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="act_0" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=15;" value="&lt;b&gt;NetScope CLI&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="195" x="25" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_0" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=15;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="122" y="78" as="sourcePoint" />
+            <mxPoint x="122" y="758" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=15;" value="&lt;b&gt;ProjectAnalysesController&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="195" x="250" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_1" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=15;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="347" y="78" as="sourcePoint" />
+            <mxPoint x="347" y="758" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=15;" value="&lt;b&gt;AnalysisService&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="195" x="475" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_2" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=15;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="572" y="78" as="sourcePoint" />
+            <mxPoint x="572" y="758" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=15;" value="&lt;b&gt;AnalysisBackgroundService&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="209" x="693" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_3" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=15;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="797" y="78" as="sourcePoint" />
+            <mxPoint x="797" y="758" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=15;" value="&lt;b&gt;Analyzers / Runner&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="195" x="925" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_4" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=15;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1022" y="78" as="sourcePoint" />
+            <mxPoint x="1022" y="758" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=15;" value="&lt;b&gt;PostgreSQL&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="195" x="1150" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_5" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=15;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1247" y="78" as="sourcePoint" />
+            <mxPoint x="1247" y="758" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_0" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=15;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="POST /api/projects/{sel}/analyses">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="122" y="115" as="sourcePoint" />
+            <mxPoint x="347" y="115" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_1" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=15;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="EnqueueAsync(commitId)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="347" y="173" as="sourcePoint" />
+            <mxPoint x="572" y="173" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_2" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=15;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="INSERT Analyses (Pending)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="572" y="231" as="sourcePoint" />
+            <mxPoint x="1247" y="231" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_3" edge="1" parent="1" style="endArrow=classic;html=1;dashed=1;strokeColor=#1e293b;fontSize=15;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="202 Accepted (AnalysisDto)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="347" y="289" as="sourcePoint" />
+            <mxPoint x="122" y="289" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_4" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=15;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="Захват задачи (Advisory Lock + Lease)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="797" y="347" as="sourcePoint" />
+            <mxPoint x="1247" y="347" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_5" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=15;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="ExecuteAnalysisAsync(id, token)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="797" y="405" as="sourcePoint" />
+            <mxPoint x="572" y="405" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_6" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=15;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="CSharp, Sql, Security, Database + Docker">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="572" y="463" as="sourcePoint" />
+            <mxPoint x="1022" y="463" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_7" edge="1" parent="1" style="endArrow=classic;html=1;dashed=1;strokeColor=#1e293b;fontSize=15;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="Список AnalyzerFinding">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1022" y="521" as="sourcePoint" />
+            <mxPoint x="572" y="521" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_8" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=15;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="Сохранение AnalysisResults + Completed">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="572" y="579" as="sourcePoint" />
+            <mxPoint x="1247" y="579" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_9" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=15;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="GET /api/analyses/{id} (--wait)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="122" y="637" as="sourcePoint" />
+            <mxPoint x="347" y="637" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_10" edge="1" parent="1" style="endArrow=classic;html=1;dashed=1;strokeColor=#1e293b;fontSize=15;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="200 OK (Status = Completed)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="347" y="695" as="sourcePoint" />
+            <mxPoint x="122" y="695" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="seq_qr" name="Запрос результатов">
+    <mxGraphModel dx="1201" dy="910" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="960" pageHeight="508" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="act_0" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;" value="&lt;b&gt;NetScope CLI&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="195" x="25" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_0" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=14;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="122" y="78" as="sourcePoint" />
+            <mxPoint x="122" y="468" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;" value="&lt;b&gt;GlobalAnalysesController&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="195" x="250" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_1" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=14;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="347" y="78" as="sourcePoint" />
+            <mxPoint x="347" y="468" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;" value="&lt;b&gt;AnalysisService&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="195" x="475" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_2" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=14;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="572" y="78" as="sourcePoint" />
+            <mxPoint x="572" y="468" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;" value="&lt;b&gt;PostgreSQL&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="195" x="700" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_3" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;fontSize=14;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="797" y="78" as="sourcePoint" />
+            <mxPoint x="797" y="468" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_0" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="QUERY /api/analyses/{id}/results&amp;nbsp;">
+          <mxGeometry relative="1" x="0.0104" y="4" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="122" y="115" as="sourcePoint" />
+            <mxPoint x="347" y="115" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_1" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="QueryResultsAsync">
+          <mxGeometry relative="1" x="0.0104" y="6" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="347" y="173" as="sourcePoint" />
+            <mxPoint x="572" y="173" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_2" edge="1" parent="1" style="endArrow=classic;html=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="Проверка прав + WHERE Severity +&lt;div&gt;+ ORDER BY + LIMIT/OFFSET&lt;/div&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="572" y="231" as="sourcePoint" />
+            <mxPoint x="797" y="231" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_3" edge="1" parent="1" style="endArrow=classic;html=1;dashed=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="Страница AnalysisResults + TotalCount">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="797" y="289" as="sourcePoint" />
+            <mxPoint x="572" y="289" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_4" edge="1" parent="1" style="endArrow=classic;html=1;dashed=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="PagedResultDto">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="572" y="347" as="sourcePoint" />
+            <mxPoint x="347" y="347" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m_5" edge="1" parent="1" style="endArrow=classic;html=1;dashed=1;strokeColor=#1e293b;fontSize=14;verticalAlign=bottom;labelBackgroundColor=#ffffff;" value="200 OK -&amp;gt; таблица Spectre.Console / JSON">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="347" y="405" as="sourcePoint" />
+            <mxPoint x="122" y="405" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
