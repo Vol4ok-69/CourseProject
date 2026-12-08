@@ -2,6 +2,8 @@
 .vs/
 bin/
 obj/
+.vscode/
+.idea/
 
 # User-specific files
 *.user
@@ -18,15 +20,10 @@ coverage/
 *.coverage
 *.coveragexml
 
-# JetBrains Rider
-.idea/
-
-# Visual Studio Code
-.vscode/
-
 # OS
 .DS_Store
 Thumbs.db
+Desktop.ini
 
 # Local configuration / secrets
 appsettings.Local.json
@@ -35,6 +32,23 @@ appsettings.*.Local.json
 .env
 .env.*
 !.env.example
+
+# Node.js / JavaScript / TypeScript
+**/node_modules/
+**/.npm/
+**/.yarn/
+**/.pnpm-store/
+**/.vite/
+**/dist/
+**/build/
+**/*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Tauri
+**/src-tauri/target/
+**/src-tauri/.tauri/
 
 # Generated project dumps and dev files
 dump*.md
