@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-labelledby="title">
+  <title id="title">NetScope Hex Code</title>
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M80 10 140 45v70l-60 35-60-35V45L80 10Z" stroke-width="9"/>
+    <path d="m60 65-19 15 19 15M100 65l19 15-19 15M88 55 72 105" stroke-width="8"/>
+  </g>
+  <text x="174" y="106" fill="currentColor"
+        font-family="'MedeoSansDisplay', 'MedeoSans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+        font-size="76" font-weight="650" letter-spacing="-2.5">NetScope</text>
+</svg>
