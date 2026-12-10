@@ -512,29 +512,6 @@ else {
     }
 }
 
-# GitHub mutation checks.
-if (-not $apiAvailable -or -not $authSucceeded) {
-    Write-TestSkipped -Name "GitHub mutation checks (connect/disconnect)" -Reason "API is unavailable or authentication did not succeed."
-}
-else {
-    $preStatus = Invoke-Netscope -Arguments @("github", "status", "--api-url", $ApiUrl, "--output", "json")
-    if ($preStatus.ExitCode -ne 0) {
-        Write-TestSkipped -Name "GitHub mutation checks (connect/disconnect)" -Reason "Unable to query current GitHub status (ExitCode: $($preStatus.ExitCode))."
-    }
-    else {
-        $preObj = $preStatus.StdOut | ConvertFrom-Json -ErrorAction SilentlyContinue
-        if ($null -ne $preObj -and $preObj.isConnected -eq $true) {
-            Write-TestSkipped -Name "GitHub mutation checks (connect/disconnect)" -Reason "GitHub integration is already connected; refusing to overwrite or disconnect existing user integration."
-        }
-        elseif ([string]::IsNullOrWhiteSpace($gitHubPat)) {
-            Write-TestSkipped -Name "GitHub mutation checks (connect/disconnect)" -Reason "GITHUB_TEST_PAT is not set in .env."
-        }
-        else {
-            Write-TestSkipped -Name "GitHub mutation checks (connect/disconnect)" -Reason "github connect requires interactive hidden input (Spectre.Console Secret prompt); cannot automate safely without changing CLI contract."
-        }
-    }
-}
-
 Write-Host ""
 Write-Host "----------------------------------------"
 Write-Host "Passed:  $script:Passed" -ForegroundColor Green
