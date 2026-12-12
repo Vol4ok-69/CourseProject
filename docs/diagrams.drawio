@@ -1,4 +1,4 @@
-<mxfile host="Electron" pages="2">
+<mxfile host="Electron" pages="3">
   <diagram id="use-case-netscope" name="Диаграмма прецедентов">
     <mxGraphModel dx="1848" dy="1400" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1240" pageHeight="1520" math="0" shadow="0">
       <root>
@@ -1994,6 +1994,840 @@
         </mxCell>
         <mxCell id="LSGcpJO6Pn2BiZSlTRTf-46" edge="1" parent="1" source="alg_62_clean" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="alg_62_end">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="dfd-netscope" name="Диаграмма потоков данных (DFD)">
+    <mxGraphModel dx="1251" dy="1348" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2800" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="dfd_0_t" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#000000;" value="Уровень 0. Контекстная диаграмма системы NetScope" vertex="1">
+          <mxGeometry height="28" width="620" x="62" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_0_user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="Пользователь" vertex="1">
+          <mxGeometry height="62" width="120" x="60" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_0_admin" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="Администратор" vertex="1">
+          <mxGeometry height="74" width="120" x="60" y="408" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_0_sys" parent="1" style="swimlane;rounded=1;arcSize=12;startSize=24;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="0" vertex="1">
+          <mxGeometry height="152" width="175" x="380" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_0_sys_lbl" connectable="0" parent="dfd_0_sys" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=13;fontColor=#000000;strokeColor=none;fillColor=none;" value="Система статического анализа" vertex="1">
+          <mxGeometry height="125" width="165" x="5" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_0_gh" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="GitHub API" vertex="1">
+          <mxGeometry height="56" width="120" x="724" y="222" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_e0_1" edge="1" parent="1" source="dfd_0_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="dfd_0_sys" value="Учётные данные, профиль, PAT">
+          <mxGeometry relative="1" x="-0.0398" y="14" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="120" y="88" />
+              <mxPoint x="467" y="88" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e0_2" edge="1" parent="1" source="dfd_0_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.22;entryY=0.0;entryDx=0;entryDy=0;" target="dfd_0_sys" value="Данные проектов,&lt;br&gt;коммитов, правил&lt;br&gt;и запросы">
+          <mxGeometry relative="1" x="-0.2087" y="27" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="418" y="149" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e0_3" edge="1" parent="1" source="dfd_0_sys" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.24;exitDx=0;exitDy=0;entryX=0.72;entryY=1.0;entryDx=0;entryDy=0;" target="dfd_0_user" value="JWT-токен, профиль,&lt;br&gt;статус GitHub">
+          <mxGeometry relative="1" x="-0.1247" y="-23" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="146" y="236" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e0_4" edge="1" parent="1" source="dfd_0_sys" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.72;exitDx=0;exitDy=0;entryX=0.28;entryY=1.0;entryDx=0;entryDy=0;" target="dfd_0_user" value="Списки, сводки, статусы&lt;br&gt;и отчёты анализа">
+          <mxGeometry relative="1" x="-0.1173" y="-20" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="94" y="309" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e0_5" edge="1" parent="1" source="dfd_0_admin" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.14;exitDx=0;exitDy=0;entryX=0.24;entryY=1.0;entryDx=0;entryDy=0;" target="dfd_0_sys" value="Запросы управления&lt;br&gt;пользователями,&lt;br&gt;ролями и проектами">
+          <mxGeometry relative="1" x="-0.2103" y="26" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="422" y="418" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e0_6" edge="1" parent="1" source="dfd_0_sys" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.68;exitY=1.0;exitDx=0;exitDy=0;entryX=1.0;entryY=0.88;entryDx=0;entryDy=0;" target="dfd_0_admin" value="Списки пользователей/&lt;br&gt;проектов, статусы">
+          <mxGeometry relative="1" x="0.1497" y="26" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="499" y="473" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e0_7" edge="1" parent="1" source="dfd_0_sys" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="dfd_0_gh" value="Запросы PAT,&lt;br&gt;истории коммитов&lt;br&gt;и ZIP-архивов">
+          <mxGeometry relative="1" x="-0.2047" y="25" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="555" y="236" />
+            </Array>
+            <mxPoint x="533" y="233.43999999999994" as="sourcePoint" />
+            <mxPoint x="702" y="233.20000000000005" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e0_8" edge="1" parent="1" source="dfd_0_gh" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.8;exitDx=0;exitDy=0;" value="Профиль GitHub,&lt;br&gt;граф коммитов&lt;br&gt;и ZIP-архив">
+          <mxGeometry relative="1" x="-0.04" y="30" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="724" y="270.4" />
+              <mxPoint x="555" y="270.4" />
+            </Array>
+            <mxPoint x="555.41" y="271.15" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_1_t" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#000000;" value="Уровень 1. Декомпозиция системы NetScope" vertex="1">
+          <mxGeometry height="28" width="680" x="1000" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_p1" parent="1" style="swimlane;rounded=1;arcSize=12;startSize=24;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="1.0" vertex="1">
+          <mxGeometry height="132" width="155" x="1285" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_p1_lbl" connectable="0" parent="dfd_1_p1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=13;fontColor=#000000;strokeColor=none;fillColor=none;" value="Аутентификация, профиль, GitHub и конфиг CLI" vertex="1">
+          <mxGeometry height="105" width="145" x="5" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_p2" parent="1" style="swimlane;rounded=1;arcSize=12;startSize=24;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="2.0" vertex="1">
+          <mxGeometry height="98" width="155" x="1285" y="226" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_p2_lbl" connectable="0" parent="dfd_1_p2" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=13;fontColor=#000000;strokeColor=none;fillColor=none;" value="Администрирование пользователей и проектов" vertex="1">
+          <mxGeometry height="71" width="145" x="5" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_p3" parent="1" style="swimlane;rounded=1;arcSize=12;startSize=24;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="3.0" vertex="1">
+          <mxGeometry height="114" width="155" x="1285" y="344" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_p3_lbl" connectable="0" parent="dfd_1_p3" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=13;fontColor=#000000;strokeColor=none;fillColor=none;" value="Управление проектами, правилами и просмотр коммитов" vertex="1">
+          <mxGeometry height="87" width="145" x="5" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_p4" parent="1" style="swimlane;rounded=1;arcSize=12;startSize=24;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="4.0" vertex="1">
+          <mxGeometry height="126" width="155" x="1285" y="478" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_p4_lbl" connectable="0" parent="dfd_1_p4" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=13;fontColor=#000000;strokeColor=none;fillColor=none;" value="Синхронизация и регистрация коммитов с GitHub" vertex="1">
+          <mxGeometry height="99" width="145" x="5" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_p5" parent="1" style="swimlane;rounded=1;arcSize=12;startSize=24;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="5.0" vertex="1">
+          <mxGeometry height="198" width="155" x="1285" y="626" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_p5_lbl" connectable="0" parent="dfd_1_p5" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=13;fontColor=#000000;strokeColor=none;fillColor=none;" value="Постановка и выполнение анализа" vertex="1">
+          <mxGeometry height="171" width="145" x="5" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_p6" parent="1" style="swimlane;rounded=1;arcSize=12;startSize=24;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="6.0" vertex="1">
+          <mxGeometry height="136" width="155" x="1285" y="852" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_p6_lbl" connectable="0" parent="dfd_1_p6" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=13;fontColor=#000000;strokeColor=none;fillColor=none;" value="Получение и фильтрация результатов" vertex="1">
+          <mxGeometry height="109" width="145" x="5" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_u1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="Пользователь" vertex="1">
+          <mxGeometry height="66" width="115" x="1000" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_u1_tick" edge="1" parent="dfd_1_u1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.5;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="13" as="sourcePoint" />
+            <mxPoint x="13" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_1_gh1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="GitHub API" vertex="1">
+          <mxGeometry height="56" width="115" x="1000" y="154" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_gh1_tick" edge="1" parent="dfd_1_gh1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.5;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="13" as="sourcePoint" />
+            <mxPoint x="13" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_1_adm" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="Администратор" vertex="1">
+          <mxGeometry height="66" width="115" x="1000" y="242" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_u3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="Пользователь" vertex="1">
+          <mxGeometry height="66" width="115" x="1000" y="368" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_u3_tick" edge="1" parent="dfd_1_u3" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.5;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="13" as="sourcePoint" />
+            <mxPoint x="13" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_1_u4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="Пользователь" vertex="1">
+          <mxGeometry height="62" width="115" x="1000" y="476" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_u4_tick" edge="1" parent="dfd_1_u4" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.5;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="13" as="sourcePoint" />
+            <mxPoint x="13" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_1_gh4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="GitHub API" vertex="1">
+          <mxGeometry height="58" width="115" x="1000" y="554" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_gh4_tick" edge="1" parent="dfd_1_gh4" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.5;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="13" as="sourcePoint" />
+            <mxPoint x="13" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_1_u5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="Пользователь" vertex="1">
+          <mxGeometry height="64" width="115" x="1000" y="642" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_u5_tick" edge="1" parent="dfd_1_u5" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.5;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="13" as="sourcePoint" />
+            <mxPoint x="13" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_1_gh5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="GitHub API" vertex="1">
+          <mxGeometry height="64" width="115" x="1000" y="734" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_gh5_tick" edge="1" parent="dfd_1_gh5" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.5;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="13" as="sourcePoint" />
+            <mxPoint x="13" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_1_u6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="Пользователь" vertex="1">
+          <mxGeometry height="68" width="115" x="1000" y="886" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_u6_tick" edge="1" parent="dfd_1_u6" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.5;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="13" as="sourcePoint" />
+            <mxPoint x="13" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_1_d5" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="52" width="155" x="1600" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d5_code" connectable="0" parent="dfd_1_d5" style="shape=partialRectangle;top=0;bottom=0;left=0;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D5" vertex="1">
+          <mxGeometry height="52" width="30" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d5_lbl" connectable="0" parent="dfd_1_d5" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Локальное хранилище CLI (config, JWT)" vertex="1">
+          <mxGeometry height="48" width="120" x="33" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d1_1" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="64" width="155" x="1600" y="144" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d1_1_code" connectable="0" parent="dfd_1_d1_1" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D1" vertex="1">
+          <mxGeometry height="64" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d1_1_lbl" connectable="0" parent="dfd_1_d1_1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Пользователи и роли (PostgreSQL)" vertex="1">
+          <mxGeometry height="60" width="115" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d1_2" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="58" width="155" x="1600" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d1_2_code" connectable="0" parent="dfd_1_d1_2" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D1" vertex="1">
+          <mxGeometry height="58" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d1_2_lbl" connectable="0" parent="dfd_1_d1_2" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Пользователи и роли" vertex="1">
+          <mxGeometry height="54" width="115" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_2" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="42" width="155" x="1600" y="288" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_2_code" connectable="0" parent="dfd_1_d2_2" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D2" vertex="1">
+          <mxGeometry height="42" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_2_lbl" connectable="0" parent="dfd_1_d2_2" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Проекты и коммиты (PostgreSQL)" vertex="1">
+          <mxGeometry height="38" width="115" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_3" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="58" width="155" x="1600" y="342" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_3_code" connectable="0" parent="dfd_1_d2_3" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D2" vertex="1">
+          <mxGeometry height="58" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_3_lbl" connectable="0" parent="dfd_1_d2_3" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Проекты и коммиты" vertex="1">
+          <mxGeometry height="54" width="115" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d3_3" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="58" width="155" x="1600" y="412" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d3_3_code" connectable="0" parent="dfd_1_d3_3" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D3" vertex="1">
+          <mxGeometry height="58" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d3_3_lbl" connectable="0" parent="dfd_1_d3_3" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Правила и настройки (PostgreSQL)" vertex="1">
+          <mxGeometry height="54" width="115" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d1_4" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="38" width="155" x="1600" y="484" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d1_4_code" connectable="0" parent="dfd_1_d1_4" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D1" vertex="1">
+          <mxGeometry height="38" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d1_4_lbl" connectable="0" parent="dfd_1_d1_4" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Пользователи и роли" vertex="1">
+          <mxGeometry height="34" width="115" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_4" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="68" width="155" x="1600" y="538" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_4_code" connectable="0" parent="dfd_1_d2_4" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D2" vertex="1">
+          <mxGeometry height="68" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_4_lbl" connectable="0" parent="dfd_1_d2_4" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Проекты и коммиты" vertex="1">
+          <mxGeometry height="64" width="115" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d1_5" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="36" width="155" x="1600" y="624" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d1_5_code" connectable="0" parent="dfd_1_d1_5" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D1" vertex="1">
+          <mxGeometry height="36" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d1_5_lbl" connectable="0" parent="dfd_1_d1_5" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Пользователи и роли" vertex="1">
+          <mxGeometry height="32" width="115" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_5" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="36" width="155" x="1600" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_5_code" connectable="0" parent="dfd_1_d2_5" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D2" vertex="1">
+          <mxGeometry height="36" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_5_lbl" connectable="0" parent="dfd_1_d2_5" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Проекты и коммиты" vertex="1">
+          <mxGeometry height="32" width="115" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d3_5" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="40" width="155" x="1600" y="712" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d3_5_code" connectable="0" parent="dfd_1_d3_5" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D3" vertex="1">
+          <mxGeometry height="40" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d3_5_lbl" connectable="0" parent="dfd_1_d3_5" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Правила и настройки" vertex="1">
+          <mxGeometry height="36" width="115" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d4_5" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="68" width="155" x="1600" y="764" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d4_5_code" connectable="0" parent="dfd_1_d4_5" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D4" vertex="1">
+          <mxGeometry height="68" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d4_5_lbl" connectable="0" parent="dfd_1_d4_5" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Очередь и результаты анализа (PostgreSQL)" vertex="1">
+          <mxGeometry height="64" width="115" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d4_6" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="42" width="155" x="1600" y="850" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d4_6_code" connectable="0" parent="dfd_1_d4_6" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D4" vertex="1">
+          <mxGeometry height="42" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d4_6_lbl" connectable="0" parent="dfd_1_d4_6" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Очередь и результаты" vertex="1">
+          <mxGeometry height="38" width="115" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_6" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="46" width="155" x="1600" y="902" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_6_code" connectable="0" parent="dfd_1_d2_6" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D2" vertex="1">
+          <mxGeometry height="46" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d2_6_lbl" connectable="0" parent="dfd_1_d2_6" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Проекты и коммиты" vertex="1">
+          <mxGeometry height="42" width="115" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d3_6" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="40" width="155" x="1600" y="958" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d3_6_code" connectable="0" parent="dfd_1_d3_6" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D3" vertex="1">
+          <mxGeometry height="40" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_1_d3_6_lbl" connectable="0" parent="dfd_1_d3_6" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Правила и настройки" vertex="1">
+          <mxGeometry height="36" width="115" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_e1_1" edge="1" parent="1" source="dfd_1_u1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.18;exitDx=0;exitDy=0;entryX=0.0;entryY=0.08;entryDx=0;entryDy=0;" target="dfd_1_p1" value="Учётные данные,&lt;br&gt;профиль, PAT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_2" edge="1" parent="1" source="dfd_1_p1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.41;exitDx=0;exitDy=0;entryX=1.0;entryY=0.88;entryDx=0;entryDy=0;" target="dfd_1_u1" value="JWT, профиль,&lt;br&gt;статус GitHub">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_3" edge="1" parent="1" source="dfd_1_p1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.72;exitDx=0;exitDy=0;entryX=1.0;entryY=0.28;entryDx=0;entryDy=0;" target="dfd_1_gh1" value="Запрос валидации PAT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_4" edge="1" parent="1" source="dfd_1_gh1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.8;exitDx=0;exitDy=0;entryX=0.0;entryY=0.92;entryDx=0;entryDy=0;" target="dfd_1_p1" value="Профиль GitHub">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_5" edge="1" parent="1" source="dfd_1_d5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.22;exitDx=0;exitDy=0;entryX=1.0;entryY=0.06;entryDx=0;entryDy=0;" target="dfd_1_p1" value="Конфигурация и JWT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_6" edge="1" parent="1" source="dfd_1_p1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.32;exitDx=0;exitDy=0;entryX=0.0;entryY=0.84;entryDx=0;entryDy=0;" target="dfd_1_d5" value="JWT-токен&lt;br&gt;и настройки">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_7" edge="1" parent="1" source="dfd_1_d1_1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.22;exitDx=0;exitDy=0;entryX=1.0;entryY=0.61;entryDx=0;entryDy=0;" target="dfd_1_p1" value="Данные аккаунта">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_8" edge="1" parent="1" source="dfd_1_p1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.92;exitDx=0;exitDy=0;entryX=0.0;entryY=0.86;entryDx=0;entryDy=0;" target="dfd_1_d1_1" value="Хэш пароля,&lt;br&gt;шифр. PAT, профиль">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_9" edge="1" parent="1" source="dfd_1_adm" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.18;exitDx=0;exitDy=0;entryX=0.0;entryY=0.29;entryDx=0;entryDy=0;" target="dfd_1_p2" value="Команды и данные&lt;br&gt;управления">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_10" edge="1" parent="1" source="dfd_1_p2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.73;exitDx=0;exitDy=0;entryX=1.0;entryY=0.85;entryDx=0;entryDy=0;" target="dfd_1_adm" value="Списки и статусы&lt;br&gt;операций">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_11" edge="1" parent="1" source="dfd_1_d1_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.17;exitDx=0;exitDy=0;entryX=1.0;entryY=0.04;entryDx=0;entryDy=0;" target="dfd_1_p2" value="Учётные записи и роли">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_12" edge="1" parent="1" source="dfd_1_p2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.39;exitDx=0;exitDy=0;entryX=0.0;entryY=0.76;entryDx=0;entryDy=0;" target="dfd_1_d1_2" value="Изменения аккаунтов&lt;br&gt;и ролей">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_13" edge="1" parent="1" source="dfd_1_d2_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.85;entryDx=0;entryDy=0;" target="dfd_1_p2" value="Сведения о проектах">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_14" edge="1" parent="1" source="dfd_1_u3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.18;exitDx=0;exitDy=0;entryX=0.0;entryY=0.32;entryDx=0;entryDy=0;" target="dfd_1_p3" value="Данные проектов,&lt;br&gt;коммитов, правил">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_15" edge="1" parent="1" source="dfd_1_p3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.72;exitDx=0;exitDy=0;entryX=1.0;entryY=0.88;entryDx=0;entryDy=0;" target="dfd_1_u3" value="Списки и карточки&lt;br&gt;сущностей">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_16" edge="1" parent="1" source="dfd_1_d2_3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.21;exitDx=0;exitDy=0;entryX=1.0;entryY=0.09;entryDx=0;entryDy=0;" target="dfd_1_p3" value="Данные проектов&lt;br&gt;и коммитов">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_17" edge="1" parent="1" source="dfd_1_p3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.41;exitDx=0;exitDy=0;entryX=0.0;entryY=0.84;entryDx=0;entryDy=0;" target="dfd_1_d2_3" value="Изменения проектов">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_18" edge="1" parent="1" source="dfd_1_d3_3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.22;exitDx=0;exitDy=0;entryX=1.0;entryY=0.71;entryDx=0;entryDy=0;" target="dfd_1_p3" value="Каталог и настройки&lt;br&gt;правил">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_19" edge="1" parent="1" source="dfd_1_p3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.98;exitDx=0;exitDy=0;entryX=0.0;entryY=0.76;entryDx=0;entryDy=0;" target="dfd_1_d3_3" value="Настройки правил">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_20" edge="1" parent="1" source="dfd_1_u4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.18;exitDx=0;exitDy=0;entryX=0.0;entryY=0.07;entryDx=0;entryDy=0;" target="dfd_1_p4" value="Запрос синхронизации&lt;br&gt;/ URL коммита">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_21" edge="1" parent="1" source="dfd_1_p4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.38;exitDx=0;exitDy=0;entryX=1.0;entryY=0.82;entryDx=0;entryDy=0;" target="dfd_1_u4" value="Сводка / коммит">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_22" edge="1" parent="1" source="dfd_1_p4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.67;exitDx=0;exitDy=0;entryX=1.0;entryY=0.19;entryDx=0;entryDy=0;" target="dfd_1_gh4" value="Запрос истории /&lt;br&gt;коммита (PAT)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_23" edge="1" parent="1" source="dfd_1_gh4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.88;exitDx=0;exitDy=0;entryX=0.0;entryY=0.99;entryDx=0;entryDy=0;" target="dfd_1_p4" value="Граф и метаданные&lt;br&gt;коммитов">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_24" edge="1" parent="1" source="dfd_1_d1_4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.2;entryDx=0;entryDy=0;" target="dfd_1_p4" value="Зашифрованный PAT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_25" edge="1" parent="1" source="dfd_1_d2_4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.22;exitDx=0;exitDy=0;entryX=1.0;entryY=0.6;entryDx=0;entryDy=0;" target="dfd_1_p4" value="URL и чекпоинт&lt;br&gt;проекта">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_26" edge="1" parent="1" source="dfd_1_p4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.95;exitDx=0;exitDy=0;entryX=0.0;entryY=0.88;entryDx=0;entryDy=0;" target="dfd_1_d2_4" value="Новые коммиты&lt;br&gt;и чекпоинт">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_27" edge="1" parent="1" source="dfd_1_u5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.19;exitDx=0;exitDy=0;entryX=0.0;entryY=0.14;entryDx=0;entryDy=0;" target="dfd_1_p5" value="Запрос запуска&lt;br&gt;анализа">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_28" edge="1" parent="1" source="dfd_1_p5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.36;exitDx=0;exitDy=0;entryX=1.0;entryY=0.88;entryDx=0;entryDy=0;" target="dfd_1_u5" value="Ответ 202 и ID задачи">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_29" edge="1" parent="1" source="dfd_1_p5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.62;exitDx=0;exitDy=0;entryX=1.0;entryY=0.22;entryDx=0;entryDy=0;" target="dfd_1_gh5" value="Запрос ZIP-архива&lt;br&gt;(PAT)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_30" edge="1" parent="1" source="dfd_1_gh5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.86;exitDx=0;exitDy=0;entryX=0.0;entryY=0.82;entryDx=0;entryDy=0;" target="dfd_1_p5" value="ZIP-архив кода">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_31" edge="1" parent="1" source="dfd_1_d1_5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.08;entryDx=0;entryDy=0;" target="dfd_1_p5" value="Зашифрованный PAT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_32" edge="1" parent="1" source="dfd_1_d2_5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.3;entryDx=0;entryDy=0;" target="dfd_1_p5" value="URL и SHA коммита">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_33" edge="1" parent="1" source="dfd_1_d3_5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.54;entryDx=0;entryDy=0;" target="dfd_1_p5" value="Активные правила">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_34" edge="1" parent="1" source="dfd_1_d4_5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.2;exitDx=0;exitDy=0;entryX=1.0;entryY=0.77;entryDx=0;entryDy=0;" target="dfd_1_p5" value="Задачи очереди&lt;br&gt;и Lease">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_35" edge="1" parent="1" source="dfd_1_p5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.98;exitDx=0;exitDy=0;entryX=0.0;entryY=0.82;entryDx=0;entryDy=0;" target="dfd_1_d4_5" value="Pending, Lease,&lt;br&gt;результаты">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_36" edge="1" parent="1" source="dfd_1_u6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.18;exitDx=0;exitDy=0;entryX=0.0;entryY=0.34;entryDx=0;entryDy=0;" target="dfd_1_p6" value="Запросы истории,&lt;br&gt;статуса, фильтры">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_37" edge="1" parent="1" source="dfd_1_p6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.7;exitDx=0;exitDy=0;entryX=1.0;entryY=0.86;entryDx=0;entryDy=0;" target="dfd_1_u6" value="Статусы, история&lt;br&gt;и отчёт анализа">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_38" edge="1" parent="1" source="dfd_1_d4_6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.14;entryDx=0;entryDy=0;" target="dfd_1_p6" value="Статусы и&lt;br&gt;AnalysisResults">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_40" edge="1" parent="1" source="dfd_1_d2_6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.54;entryDx=0;entryDy=0;" target="dfd_1_p6" value="Данные проекта,&lt;br&gt;коммита и владельца">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e1_39" edge="1" parent="1" source="dfd_1_d3_6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.92;entryDx=0;entryDy=0;" target="dfd_1_p6" value="Описания правил">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_2_t" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#000000;" value="Уровень 2. Декомпозиция процесса 5.0" vertex="1">
+          <mxGeometry height="28" width="700" x="1940" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_p1" parent="1" style="swimlane;rounded=1;arcSize=12;startSize=24;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="5.1" vertex="1">
+          <mxGeometry height="102" width="170" x="2215" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_p1_lbl" connectable="0" parent="dfd_2_p1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=13;fontColor=#000000;strokeColor=none;fillColor=none;" value="Постановка задачи в очередь и дедупликация" vertex="1">
+          <mxGeometry height="75" width="160" x="5" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_p2" parent="1" style="swimlane;rounded=1;arcSize=12;startSize=24;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="5.2" vertex="1">
+          <mxGeometry height="134" width="170" x="2215" y="208" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_p2_lbl" connectable="0" parent="dfd_2_p2" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=13;fontColor=#000000;strokeColor=none;fillColor=none;" value="Захват задачи и подготовка исходников" vertex="1">
+          <mxGeometry height="107" width="160" x="5" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_p3" parent="1" style="swimlane;rounded=1;arcSize=12;startSize=24;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="5.3" vertex="1">
+          <mxGeometry height="96" width="170" x="2215" y="372" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_p3_lbl" connectable="0" parent="dfd_2_p3" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=13;fontColor=#000000;strokeColor=none;fillColor=none;" value="Анализ Roslyn и извлечение EF Core" vertex="1">
+          <mxGeometry height="69" width="160" x="5" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_p4" parent="1" style="swimlane;rounded=1;arcSize=12;startSize=24;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="5.4" vertex="1">
+          <mxGeometry height="88" width="165" x="2530" y="544" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_p4_lbl" connectable="0" parent="dfd_2_p4" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=13;fontColor=#000000;strokeColor=none;fillColor=none;" value="Изолированный анализ БД (Docker Runner)" vertex="1">
+          <mxGeometry height="61" width="155" x="5" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_p5" parent="1" style="swimlane;rounded=1;arcSize=12;startSize=24;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="5.5" vertex="1">
+          <mxGeometry height="148" width="170" x="2215" y="612" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_p5_lbl" connectable="0" parent="dfd_2_p5" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=13;fontColor=#000000;strokeColor=none;fillColor=none;" value="Агрегация, фильтрация по правилам и Lease" vertex="1">
+          <mxGeometry height="121" width="160" x="5" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_p6" parent="1" style="swimlane;rounded=1;arcSize=12;startSize=24;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="5.6" vertex="1">
+          <mxGeometry height="102" width="170" x="2215" y="822" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_p6_lbl" connectable="0" parent="dfd_2_p6" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=13;fontColor=#000000;strokeColor=none;fillColor=none;" value="Безопасная очистка рабочих пространств" vertex="1">
+          <mxGeometry height="75" width="160" x="5" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_u" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="Пользователь" vertex="1">
+          <mxGeometry height="62" width="125" x="1940" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d2_1" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="42" width="135" x="1940" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d2_1_code" connectable="0" parent="dfd_2_d2_1" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D2" vertex="1">
+          <mxGeometry height="42" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d2_1_lbl" connectable="0" parent="dfd_2_d2_1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Проекты и коммиты (PostgreSQL)" vertex="1">
+          <mxGeometry height="38" width="95" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d1" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="38" width="135" x="1940" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d1_code" connectable="0" parent="dfd_2_d1" style="shape=partialRectangle;top=0;bottom=0;left=0;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D1" vertex="1">
+          <mxGeometry height="38" width="30" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d1_lbl" connectable="0" parent="dfd_2_d1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Пользователи и роли" vertex="1">
+          <mxGeometry height="34" width="100" x="33" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d2_2" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="38" width="135" x="1940" y="246" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d2_2_code" connectable="0" parent="dfd_2_d2_2" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D2" vertex="1">
+          <mxGeometry height="38" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d2_2_lbl" connectable="0" parent="dfd_2_d2_2" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Проекты и коммиты" vertex="1">
+          <mxGeometry height="34" width="95" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_gh" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="GitHub API" vertex="1">
+          <mxGeometry height="60" width="125" x="1940" y="292" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d3" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="48" width="135" x="1940" y="608" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d3_code" connectable="0" parent="dfd_2_d3" style="shape=partialRectangle;top=0;bottom=0;left=0;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D3" vertex="1">
+          <mxGeometry height="48" width="30" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d3_lbl" connectable="0" parent="dfd_2_d3" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Правила и настройки" vertex="1">
+          <mxGeometry height="44" width="100" x="33" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d4_5" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="84" width="135" x="1940" y="674" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d4_5_code" connectable="0" parent="dfd_2_d4_5" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D4" vertex="1">
+          <mxGeometry height="84" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d4_5_lbl" connectable="0" parent="dfd_2_d4_5" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Очередь и результаты" vertex="1">
+          <mxGeometry height="80" width="95" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d4_6" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="52" width="135" x="1940" y="846" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d4_6_code" connectable="0" parent="dfd_2_d4_6" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D4" vertex="1">
+          <mxGeometry height="52" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d4_6_lbl" connectable="0" parent="dfd_2_d4_6" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Очередь и результаты" vertex="1">
+          <mxGeometry height="48" width="95" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d4_1" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="68" width="165" x="2530" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d4_1_code" connectable="0" parent="dfd_2_d4_1" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D4" vertex="1">
+          <mxGeometry height="68" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d4_1_lbl" connectable="0" parent="dfd_2_d4_1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Очередь и результаты анализа (PostgreSQL)" vertex="1">
+          <mxGeometry height="64" width="125" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d4_2" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="68" width="165" x="2530" y="204" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d4_2_code" connectable="0" parent="dfd_2_d4_2" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D4" vertex="1">
+          <mxGeometry height="68" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d4_2_lbl" connectable="0" parent="dfd_2_d4_2" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Очередь и результаты" vertex="1">
+          <mxGeometry height="64" width="125" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d6_a" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="56" width="165" x="2530" y="316" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d6_a_code" connectable="0" parent="dfd_2_d6_a" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D6" vertex="1">
+          <mxGeometry height="56" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d6_a_lbl" connectable="0" parent="dfd_2_d6_a" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Рабочие каталоги исходников (ФС)" vertex="1">
+          <mxGeometry height="52" width="125" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d7_a" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="66" width="165" x="2530" y="396" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d7_a_code" connectable="0" parent="dfd_2_d7_a" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D7" vertex="1">
+          <mxGeometry height="66" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d7_a_lbl" connectable="0" parent="dfd_2_d7_a" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Том обмена Docker (input/output JSON)" vertex="1">
+          <mxGeometry height="62" width="125" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d6_b" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="48" width="165" x="2530" y="814" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d6_b_code" connectable="0" parent="dfd_2_d6_b" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D6" vertex="1">
+          <mxGeometry height="48" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d6_b_lbl" connectable="0" parent="dfd_2_d6_b" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Рабочие каталоги (ФС)" vertex="1">
+          <mxGeometry height="44" width="125" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d7_b" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" value="" vertex="1">
+          <mxGeometry height="48" width="165" x="2530" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d7_b_code" connectable="0" parent="dfd_2_d7_b" style="shape=partialRectangle;top=0;bottom=0;left=1;right=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;fontStyle=1;" value="D7" vertex="1">
+          <mxGeometry height="48" width="30" x="5" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_2_d7_b_lbl" connectable="0" parent="dfd_2_d7_b" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12.5;fontColor=#000000;strokeColor=none;fillColor=none;" value="Том обмена Docker" vertex="1">
+          <mxGeometry height="44" width="125" x="38" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="dfd_e2_1" edge="1" parent="1" source="dfd_2_u" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.22;exitDx=0;exitDy=0;entryX=0.0;entryY=0.09;entryDx=0;entryDy=0;" target="dfd_2_p1" value="Запрос запуска&lt;br&gt;анализа">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_2" edge="1" parent="1" source="dfd_2_p1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.49;exitDx=0;exitDy=0;entryX=1.0;entryY=0.86;entryDx=0;entryDy=0;" target="dfd_2_u" value="Ответ 202&lt;br&gt;и ID задачи">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_3" edge="1" parent="1" source="dfd_2_d2_1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.89;entryDx=0;entryDy=0;" target="dfd_2_p1" value="Метаданные проекта&lt;br&gt;и коммита">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_4" edge="1" parent="1" source="dfd_2_d4_1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.24;exitDx=0;exitDy=0;entryX=1.0;entryY=0.25;entryDx=0;entryDy=0;" target="dfd_2_p1" value="Активные задачи">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_5" edge="1" parent="1" source="dfd_2_p1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.68;exitDx=0;exitDy=0;entryX=0.0;entryY=0.86;entryDx=0;entryDy=0;" target="dfd_2_d4_1" value="Новая задача&lt;br&gt;Pending">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_6" edge="1" parent="1" source="dfd_2_d4_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.22;exitDx=0;exitDy=0;entryX=1.0;entryY=0.08;entryDx=0;entryDy=0;" target="dfd_2_p2" value="Ожидающая задача&lt;br&gt;Pending">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_7" edge="1" parent="1" source="dfd_2_p2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.41;exitDx=0;exitDy=0;entryX=0.0;entryY=0.85;entryDx=0;entryDy=0;" target="dfd_2_d4_2" value="Статус Running,&lt;br&gt;Lease, Token">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_8" edge="1" parent="1" source="dfd_2_d1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.08;entryDx=0;entryDy=0;" target="dfd_2_p2" value="Зашифрованный PAT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_9" edge="1" parent="1" source="dfd_2_d2_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.43;entryDx=0;entryDy=0;" target="dfd_2_p2" value="URL и SHA коммита">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_10" edge="1" parent="1" source="dfd_2_p2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.66;exitDx=0;exitDy=0;entryX=1.0;entryY=0.14;entryDx=0;entryDy=0;" target="dfd_2_gh" value="Запрос ZIP-архива">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_11" edge="1" parent="1" source="dfd_2_gh" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.82;exitDx=0;exitDy=0;entryX=0.0;entryY=0.98;entryDx=0;entryDy=0;" target="dfd_2_p2" value="ZIP-архив кода">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_12" edge="1" parent="1" source="dfd_2_p2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.91;exitDx=0;exitDy=0;entryX=0.0;entryY=0.25;entryDx=0;entryDy=0;" target="dfd_2_d6_a" value="Распакованный&lt;br&gt;исходный код">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_13" edge="1" parent="1" source="dfd_2_d6_a" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.82;exitDx=0;exitDy=0;entryX=1.0;entryY=0.14;entryDx=0;entryDy=0;" target="dfd_2_p3" value="Исходные файлы C#">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="2435" y="362" />
+              <mxPoint x="2435" y="385" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_15" edge="1" parent="1" source="dfd_2_p3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.4;exitY=1.0;exitDx=0;exitDy=0;entryX=0.4;entryY=0.0;entryDx=0;entryDy=0;" target="dfd_2_p5" value="Находки Roslyn /&lt;br&gt;MissingDbContext">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_16" edge="1" parent="1" source="dfd_2_p3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.46;exitDx=0;exitDy=0;entryX=0.0;entryY=0.3;entryDx=0;entryDy=0;" target="dfd_2_d7_a" value="Метаданные EF Core&lt;br&gt;(input.json)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_17" edge="1" parent="1" source="dfd_2_d7_a" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.18;exitY=1.0;exitDx=0;exitDy=0;entryX=0.18;entryY=0.0;entryDx=0;entryDy=0;" target="dfd_2_p4" value="input.json">
+          <mxGeometry relative="1" x="-0.26" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_18" edge="1" parent="1" source="dfd_2_p4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.82;exitY=0.0;exitDx=0;exitDy=0;entryX=0.82;entryY=1.0;entryDx=0;entryDy=0;" target="dfd_2_d7_a" value="output.json">
+          <mxGeometry relative="1" x="-0.3" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_19" edge="1" parent="1" source="dfd_2_d7_a" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.82;exitDx=0;exitDy=0;entryX=1.0;entryY=0.3;entryDx=0;entryDy=0;" target="dfd_2_p5" value="Результаты БД&lt;br&gt;(output.json)">
+          <mxGeometry relative="1" x="0.05" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="2460" y="450" />
+              <mxPoint x="2460" y="656" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_14" edge="1" parent="1" source="dfd_2_d3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.14;entryDx=0;entryDy=0;" target="dfd_2_p5" value="Каталог и&lt;br&gt;настройки правил">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_20" edge="1" parent="1" source="dfd_2_d4_5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.21;exitDx=0;exitDy=0;entryX=0.0;entryY=0.54;entryDx=0;entryDy=0;" target="dfd_2_p5" value="Статус аренды&lt;br&gt;Lease">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_21" edge="1" parent="1" source="dfd_2_p5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.86;exitDx=0;exitDy=0;entryX=1.0;entryY=0.79;entryDx=0;entryDy=0;" target="dfd_2_d4_5" value="AnalysisResults&lt;br&gt;и итоговый статус">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_22" edge="1" parent="1" source="dfd_2_p5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="dfd_2_p6" value="Событие завершения&lt;br&gt;и Token">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_23" edge="1" parent="1" source="dfd_2_d4_6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.49;entryDx=0;entryDy=0;" target="dfd_2_p6" value="Статус задачи&lt;br&gt;и Token">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_24" edge="1" parent="1" source="dfd_2_p6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.22;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="dfd_2_d6_b" value="Команда удаления&lt;br&gt;каталога">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="2430" y="844" />
+              <mxPoint x="2430" y="838" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dfd_e2_25" edge="1" parent="1" source="dfd_2_p6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.78;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="dfd_2_d7_b" value="Команда очистки&lt;br&gt;JSON-файлов">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
