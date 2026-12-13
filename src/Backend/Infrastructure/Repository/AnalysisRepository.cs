@@ -1,5 +1,6 @@
 using Application.Interfaces;
 using Application.Interfaces.Repositories;
+using Application.Services;
 using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Data;
@@ -370,7 +371,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                     candidate.AttemptCount >= candidate.MaxAttempts)
                 {
                     var pFailId = new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = candidate.Id };
-                    await context.Database.ExecuteSqlRawAsync(
+                    var failedAffected = await context.Database.ExecuteSqlRawAsync(
                         """
                         UPDATE "Analyses"
                         SET "Status" = 3,
@@ -384,6 +385,16 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                         """,
                         [pFailId],
                         cancellationToken);
+
+                    if (failedAffected > 0)
+                    {
+                        await EnqueueTerminalNotificationAsync(
+                            context,
+                            candidate.Id,
+                            AnalysisStatus.Failed,
+                            [],
+                            cancellationToken);
+                    }
 
                     try
                     {
@@ -487,11 +498,41 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
 
                 if (candidate.Status == AnalysisStatus.Running && candidate.AttemptCount >= candidate.MaxAttempts)
                 {
-                    candidate.Status = AnalysisStatus.Failed;
-                    candidate.CompletedAt = now;
-                    candidate.LeaseExpiration = null;
-                    candidate.ErrorMessage = $"Превышен лимит попыток выполнения анализа ({candidate.AttemptCount}/{candidate.MaxAttempts}). Задача переведена в статус сбоя (Poison Pill).";
-                    await context.SaveChangesAsync(cancellationToken);
+                    await using var poisonPillTransaction = context.Database.IsRelational()
+                        ? await context.Database.BeginTransactionAsync(cancellationToken)
+                        : null;
+
+                    try
+                    {
+                        candidate.Status = AnalysisStatus.Failed;
+                        candidate.CompletedAt = now;
+                        candidate.LeaseExpiration = null;
+                        candidate.ErrorMessage = $"Превышен лимит попыток выполнения анализа ({candidate.AttemptCount}/{candidate.MaxAttempts}). Задача переведена в статус сбоя (Poison Pill).";
+                        await context.SaveChangesAsync(cancellationToken);
+
+                        await EnqueueTerminalNotificationAsync(
+                            context,
+                            candidate.Id,
+                            AnalysisStatus.Failed,
+                            [],
+                            cancellationToken);
+
+                        if (poisonPillTransaction != null)
+                        {
+                            await poisonPillTransaction.CommitAsync(cancellationToken);
+                        }
+                    }
+                    catch
+                    {
+                        if (poisonPillTransaction != null)
+                        {
+                            await poisonPillTransaction.RollbackAsync();
+                        }
+
+                        context.ChangeTracker.Clear();
+                        throw;
+                    }
+
                     return null;
                 }
 
@@ -656,6 +697,13 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                 await guardContext.SaveChangesAsync(cancellationToken);
             }
 
+            await EnqueueTerminalNotificationAsync(
+                guardContext,
+                analysisId,
+                AnalysisStatus.Completed,
+                results,
+                cancellationToken);
+
             try
             {
                 await transaction.CommitAsync(cancellationToken);
@@ -709,6 +757,13 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                 await context.SaveChangesAsync(cancellationToken);
             }
 
+            await EnqueueTerminalNotificationAsync(
+                context,
+                analysisId,
+                AnalysisStatus.Completed,
+                results,
+                cancellationToken);
+
             try
             {
                 await transaction.CommitAsync(cancellationToken);
@@ -757,6 +812,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
             }
 
             await using var guardContext = CreateGuardDbContext(guardConnection);
+            await using var transaction = await guardContext.Database.BeginTransactionAsync(cancellationToken);
 
             var pId = new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = analysisId };
             var pToken = new NpgsqlParameter("token", NpgsqlDbType.Uuid) { Value = executionToken };
@@ -787,7 +843,26 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
             var affected = await guardContext.Database.ExecuteSqlRawAsync(sql, [pId, pToken, pError], cancellationToken);
             if (affected == 0)
             {
+                await transaction.RollbackAsync(cancellationToken);
                 return false;
+            }
+
+            await EnqueueTerminalNotificationAsync(
+                guardContext,
+                analysisId,
+                AnalysisStatus.Failed,
+                [],
+                cancellationToken);
+
+            try
+            {
+                await transaction.CommitAsync(cancellationToken);
+            }
+            catch
+            {
+                guardContext.ChangeTracker.Clear();
+                context.ChangeTracker.Clear();
+                throw;
             }
 
             var local = context.Analyses.Local.FirstOrDefault(a => a.Id == analysisId);
@@ -803,6 +878,8 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
         }
         else
         {
+            await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
             var affected = await context.Analyses
                 .Where(a => a.Id == analysisId &&
                             a.ExecutionToken == executionToken &&
@@ -812,14 +889,31 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                     .SetProperty(a => a.Status, AnalysisStatus.Failed)
                     .SetProperty(a => a.CompletedAt, now)
                     .SetProperty(a => a.LeaseExpiration, (DateTime?)null)
-                    .SetProperty(a => a.ErrorMessage, (string?)null)
                     .SetProperty(a => a.NextAttemptAt, (DateTime?)null)
                     .SetProperty(a => a.ErrorMessage, errorMessage),
                     cancellationToken);
 
             if (affected == 0)
             {
+                await transaction.RollbackAsync(cancellationToken);
                 return false;
+            }
+
+            await EnqueueTerminalNotificationAsync(
+                context,
+                analysisId,
+                AnalysisStatus.Failed,
+                [],
+                cancellationToken);
+
+            try
+            {
+                await transaction.CommitAsync(cancellationToken);
+            }
+            catch
+            {
+                context.ChangeTracker.Clear();
+                throw;
             }
 
             var local = context.Analyses.Local.FirstOrDefault(a => a.Id == analysisId);
@@ -828,9 +922,8 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                 local.Status = AnalysisStatus.Failed;
                 local.CompletedAt = now;
                 local.LeaseExpiration = null;
-                local.ErrorMessage = null;
-                local.NextAttemptAt = null;
                 local.ErrorMessage = errorMessage;
+                local.NextAttemptAt = null;
             }
 
             return true;
@@ -838,6 +931,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
     }
 
     internal Func<int, Task>? SyncPointAfterStartupRecoveryLockAsync { get; set; }
+    internal Func<int, Task>? SyncPointBeforeBotNotificationInsertAsync { get; set; }
 
     public async Task<bool> TryFailStartupWithoutGuardAsync(
         int analysisId,
@@ -897,11 +991,14 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                     await SyncPointAfterStartupRecoveryLockAsync(analysisId);
                 }
 
+                await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+
                 // Повторно проверяем состояние задачи в БД под эксклюзивной блокировкой.
                 int? currentStatus = null;
                 Guid? currentToken = null;
                 await using (var readCommand = connection.CreateCommand())
                 {
+                    readCommand.Transaction = transaction;
                     readCommand.CommandTimeout = 10;
                     readCommand.CommandText = """
                         SELECT "Status", "ExecutionToken"
@@ -920,12 +1017,14 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
 
                 if (currentStatus != (int)AnalysisStatus.Running || currentToken != executionToken)
                 {
+                    await transaction.RollbackAsync(cancellationToken);
                     return false;
                 }
 
                 int affected;
                 await using (var updateCommand = connection.CreateCommand())
                 {
+                    updateCommand.Transaction = transaction;
                     updateCommand.CommandTimeout = 10;
                     updateCommand.CommandText = """
                         UPDATE "Analyses"
@@ -946,8 +1045,22 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
 
                 if (affected == 0)
                 {
+                    await transaction.RollbackAsync(cancellationToken);
                     return false;
                 }
+
+                await using (var txContext = CreateGuardDbContext(connection))
+                {
+                    await txContext.Database.UseTransactionAsync(transaction, cancellationToken);
+                    await EnqueueTerminalNotificationAsync(
+                        txContext,
+                        analysisId,
+                        AnalysisStatus.Failed,
+                        [],
+                        cancellationToken);
+                }
+
+                await transaction.CommitAsync(cancellationToken);
 
                 var local = context.Analyses.Local.FirstOrDefault(a => a.Id == analysisId);
                 if (local != null)
@@ -972,6 +1085,10 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
         }
         else
         {
+            await using var transaction = context.Database.IsRelational()
+                ? await context.Database.BeginTransactionAsync(cancellationToken)
+                : null;
+
             var affected = await context.Analyses
                 .Where(a => a.Id == analysisId &&
                             a.ExecutionToken == executionToken &&
@@ -985,7 +1102,32 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
 
             if (affected == 0)
             {
+                if (transaction != null)
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                }
+
                 return false;
+            }
+
+            await EnqueueTerminalNotificationAsync(
+                context,
+                analysisId,
+                AnalysisStatus.Failed,
+                [],
+                cancellationToken);
+
+            if (transaction != null)
+            {
+                try
+                {
+                    await transaction.CommitAsync(cancellationToken);
+                }
+                catch
+                {
+                    context.ChangeTracker.Clear();
+                    throw;
+                }
             }
 
             var local = context.Analyses.Local.FirstOrDefault(a => a.Id == analysisId);
@@ -1283,6 +1425,116 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
 
                 semaphore.Release();
             }
+        }
+    }
+
+    private async Task EnqueueTerminalNotificationAsync(
+        AppDbContext dbContext,
+        int analysisId,
+        AnalysisStatus terminalStatus,
+        IReadOnlyList<AnalysisResult> completedResults,
+        CancellationToken cancellationToken)
+    {
+        var analysisInfo = await dbContext.Analyses
+            .AsNoTracking()
+            .Where(a => a.Id == analysisId)
+            .Select(a => new
+            {
+                a.Id,
+                a.CommitId,
+                a.Commit.CommitHash,
+                ProjectId = a.Commit.Project.Id,
+                ProjectName = a.Commit.Project.Name,
+                OwnerId = a.Commit.Project.OwnerId,
+                a.CompletedAt,
+                a.ErrorMessage
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (analysisInfo == null)
+        {
+            return;
+        }
+
+        if (dbContext.Database.IsNpgsql())
+        {
+            var pOwnerId = new NpgsqlParameter("ownerId", NpgsqlDbType.Integer) { Value = analysisInfo.OwnerId };
+            await dbContext.Database.ExecuteSqlRawAsync(
+                "SELECT pg_advisory_xact_lock(hashtext('bot_user_sync'), @ownerId);",
+                [pOwnerId],
+                cancellationToken);
+        }
+
+        var botAccount = await dbContext.BotAccounts
+            .AsNoTracking()
+            .Where(account => account.UserId == analysisInfo.OwnerId && account.IsNotificationsEnabled)
+            .Select(account => new { account.Id })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (botAccount == null)
+        {
+            return;
+        }
+
+        var utcNow = DateTime.UtcNow;
+        var completedAtUtc = DateTime.SpecifyKind(analysisInfo.CompletedAt ?? utcNow, DateTimeKind.Utc);
+
+        BotNotificationType notificationType;
+        string payload;
+
+        if (terminalStatus == AnalysisStatus.Completed)
+        {
+            notificationType = BotNotificationType.AnalysisCompleted;
+            payload = BotNotificationPayloadBuilder.BuildCompletedPayload(
+                analysisInfo.Id,
+                analysisInfo.CommitId,
+                analysisInfo.CommitHash,
+                analysisInfo.ProjectId,
+                analysisInfo.ProjectName,
+                completedAtUtc,
+                completedResults);
+        }
+        else
+        {
+            notificationType = BotNotificationType.AnalysisFailed;
+            payload = BotNotificationPayloadBuilder.BuildFailedPayload(
+                analysisInfo.Id,
+                analysisInfo.CommitId,
+                analysisInfo.CommitHash,
+                analysisInfo.ProjectId,
+                analysisInfo.ProjectName,
+                completedAtUtc,
+                analysisInfo.ErrorMessage);
+        }
+
+        if (SyncPointBeforeBotNotificationInsertAsync != null)
+        {
+            await SyncPointBeforeBotNotificationInsertAsync(analysisId);
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var notification = new BotNotification
+        {
+            UserId = analysisInfo.OwnerId,
+            BotAccountId = botAccount.Id,
+            NotificationType = notificationType,
+            Payload = payload,
+            Status = BotNotificationStatus.Pending,
+            Attempts = 0,
+            CreatedAt = utcNow,
+            NextAttemptAt = utcNow
+        };
+
+        dbContext.BotNotifications.Add(notification);
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            dbContext.Entry(notification).State = EntityState.Detached;
+            throw;
         }
     }
 }

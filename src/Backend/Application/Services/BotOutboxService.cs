@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Application.Configuration;
 using Application.DTOs;
 using Application.Exceptions;
@@ -13,11 +12,8 @@ namespace Application.Services;
 /// <summary>
 /// Прикладной сервис управления исходящей очередью уведомлений Bot (захват, подтверждение доставки и повторная обработка).
 /// </summary>
-public sealed partial class BotOutboxService
+public sealed class BotOutboxService
 {
-    private const int MaxErrorLength = 500;
-    private const string RedactedSensitiveErrorMessage = "Ошибка доставки уведомления (детали скрыты по требованиям безопасности).";
-
     private readonly IBotNotificationRepository _botNotificationRepository;
     private readonly BotOptions _options;
     private readonly TimeProvider _timeProvider;
@@ -244,40 +240,7 @@ public sealed partial class BotOutboxService
     /// </summary>
     /// <param name="rawError">Исходное сообщение об ошибке от Bot-клиента.</param>
     /// <returns>Безопасная усечённая строка или <c>null</c>, если входная строка пуста.</returns>
-    public static string? SanitizeError(string? rawError)
-    {
-        if (string.IsNullOrWhiteSpace(rawError))
-        {
-            return null;
-        }
-
-        var message = StripStackTrace(rawError).Trim();
-        if (string.IsNullOrWhiteSpace(message))
-        {
-            return null;
-        }
-
-        if (ContainsSensitiveData(message))
-        {
-            return RedactedSensitiveErrorMessage;
-        }
-
-        message = TelegramBotTokenRegex().Replace(message, "bot[REDACTED]");
-        message = StartTokenQueryRegex().Replace(message, "$1[REDACTED]");
-        message = WindowsPathWithFileRegex().Replace(message, "$1");
-        message = WindowsPathRegex().Replace(message, "[путь]");
-        message = UnixPathWithFileRegex().Replace(message, "$1");
-        message = UnixPathRegex().Replace(message, "[путь]");
-        message = UncPathRegex().Replace(message, "[путь]");
-
-        message = message.Trim();
-        if (message.Length > MaxErrorLength)
-        {
-            message = message[..MaxErrorLength];
-        }
-
-        return message;
-    }
+    public static string? SanitizeError(string? rawError) => BotErrorSanitizer.Sanitize(rawError);
 
     private static Guid CreateCryptographicClaimToken()
     {
@@ -296,73 +259,4 @@ public sealed partial class BotOutboxService
         using var document = JsonDocument.Parse(payloadJson);
         return document.RootElement.Clone();
     }
-
-    private static string StripStackTrace(string message)
-    {
-        string[] markers = ["\n   at ", "\r\n   at ", "\n   в ", "\r\n   в "];
-        var earliestIndex = -1;
-
-        foreach (var marker in markers)
-        {
-            var index = message.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
-            if (index >= 0 && (earliestIndex < 0 || index < earliestIndex))
-            {
-                earliestIndex = index;
-            }
-        }
-
-        return earliestIndex >= 0 ? message[..earliestIndex].Trim() : message;
-    }
-
-    private static bool ContainsSensitiveData(string message)
-    {
-        string[] sensitivePatterns =
-        [
-            "ghp_",
-            "github_pat_",
-            "gho_",
-            "ghu_",
-            "ghs_",
-            "ghr_",
-            "connectionstring",
-            "host=",
-            "password=",
-            "user id=",
-            "username=",
-            "x-netscope-bot-key",
-            "authorization:",
-            "bearer "
-        ];
-
-        foreach (var pattern in sensitivePatterns)
-        {
-            if (message.Contains(pattern, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    [GeneratedRegex(@"\bbot\d{5,}:[A-Za-z0-9_-]{20,}\b", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
-    private static partial Regex TelegramBotTokenRegex();
-
-    [GeneratedRegex(@"([?&]start=)[^&\s]+", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
-    private static partial Regex StartTokenQueryRegex();
-
-    [GeneratedRegex(@"[A-Za-z]:\\[^:\r\n\t()]+?\\([a-zA-Z0-9_.-]+\.[a-zA-Z0-9]+)", RegexOptions.CultureInvariant)]
-    private static partial Regex WindowsPathWithFileRegex();
-
-    [GeneratedRegex(@"[A-Za-z]:\\[^:\r\n\t()]+", RegexOptions.CultureInvariant)]
-    private static partial Regex WindowsPathRegex();
-
-    [GeneratedRegex(@"/(?:Users|home|var|tmp|etc|opt|usr|app|srv|root)/[^:\r\n\t()]+?/([a-zA-Z0-9_.-]+\.[a-zA-Z0-9]+)", RegexOptions.CultureInvariant)]
-    private static partial Regex UnixPathWithFileRegex();
-
-    [GeneratedRegex(@"/(?:Users|home|var|tmp|etc|opt|usr|app|srv|root)/[^:\r\n\t()]+", RegexOptions.CultureInvariant)]
-    private static partial Regex UnixPathRegex();
-
-    [GeneratedRegex(@"\\\\[^:\r\n\t()]+", RegexOptions.CultureInvariant)]
-    private static partial Regex UncPathRegex();
 }

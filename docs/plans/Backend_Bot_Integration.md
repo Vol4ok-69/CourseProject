@@ -503,6 +503,52 @@ Bot должен иметь возможность от имени связан�
 
 Если текущая реализация `AnalysisService` не позволяет безопасно включить Outbox в существующую транзакцию, сначала требуется уточнить и согласовать границы транзакций. Нельзя создавать ложную гарантию атомарности двумя независимыми `SaveChangesAsync`.
 
+#### Согласованный контракт `Payload` (`schemaVersion: 1`)
+
+Поле `BotNotificationOutbox.Payload` (`jsonb`) использует версионированную структуру JSON (`schemaVersion = 1`):
+
+Для типа `BotNotificationType.AnalysisCompleted`:
+
+```json
+{
+  "schemaVersion": 1,
+  "analysisId": 42,
+  "commitId": 15,
+  "commitHash": "0123456789abcdef0123456789abcdef01234567",
+  "projectId": 7,
+  "projectName": "ExampleProject",
+  "status": "Completed",
+  "completedAt": "2026-12-13T10:00:00Z",
+  "summary": {
+    "totalFindings": 5,
+    "criticalCount": 1,
+    "errorCount": 2,
+    "warningCount": 1,
+    "infoCount": 1
+  }
+}
+```
+
+Для типа `BotNotificationType.AnalysisFailed`:
+
+```json
+{
+  "schemaVersion": 1,
+  "analysisId": 42,
+  "commitId": 15,
+  "commitHash": "0123456789abcdef0123456789abcdef01234567",
+  "projectId": 7,
+  "projectName": "ExampleProject",
+  "status": "Failed",
+  "completedAt": "2026-12-13T10:00:00Z",
+  "errorMessage": "Санитизированное описание ошибки (либо null)"
+}
+```
+
+Правила формирования `Payload`:
+- в `Payload` не включаются секреты (JWT, PAT, Bot API Key, Telegram Bot Token), строки подключения, внутренние IP-адреса, абсолютные пути файловой системы и стек вызовов (`BotErrorSanitizer`);
+- полная коллекция замечаний `AnalysisDto.Results` в `Payload` не дублируется; детали анализа клиент Bot при необходимости запрашивает через `/api/integrations/bot/projects/{projectSelector}/analyses/{analysisId}`.
+
 ### 8.2. Захват уведомлений
 
 При вызове `/notifications/claim` Backend должен:
