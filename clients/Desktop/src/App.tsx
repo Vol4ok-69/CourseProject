@@ -27,7 +27,7 @@ function DesktopShell({ user, onLogout }: { user: UserDto; onLogout: () => void 
   const [page, setPage] = useState<Page>("overview");
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
   const [selectedProjectCache, setSelectedProjectCache] = useState<ProjectDto | null>(null);
-  const [projectTab, setProjectTab] = useState<ProjectTab>("commits");
+  const [projectTab, setProjectTab] = useState<ProjectTab>("analyses");
   const [query, setQuery] = useState("");
   const [showNewProject, setShowNewProject] = useState(false);
   const [profileMenu, setProfileMenu] = useState(false);
@@ -52,7 +52,7 @@ function DesktopShell({ user, onLogout }: { user: UserDto; onLogout: () => void 
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  function openProjectById(projectId: number, initialProject: ProjectDto | null = null, tab: ProjectTab = "commits") {
+  function openProjectById(projectId: number, initialProject: ProjectDto | null = null, tab: ProjectTab = "analyses") {
     setSelectedProjectId(projectId);
     setSelectedProjectCache(initialProject);
     setProjectTab(tab);
@@ -155,7 +155,13 @@ function DesktopShell({ user, onLogout }: { user: UserDto; onLogout: () => void 
                 onNew={() => setShowNewProject(true)}
               />
             )}
-            {page === "analyses" && <AnalysesPage />}
+            {page === "analyses" && (
+              <AnalysesPage
+                isAdmin={isAdmin}
+                onOpenProject={(projectId) => openProjectById(projectId)}
+                onToast={toast}
+              />
+            )}
             {page === "rules" && <RulesPage />}
             {page === "account" && <AccountPage user={user} />}
             {page === "users" && isAdmin && <UsersPage />}

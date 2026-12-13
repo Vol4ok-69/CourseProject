@@ -220,3 +220,38 @@ code,.mono,.analysis-id{font-family:"MedeoMono","Medeo Mono",ui-monospace,SFMono
   font-size:11px;color:var(--accent);background:var(--accent-soft);
   padding:2px 7px;border-radius:5px;white-space:nowrap;
 }
+
+/* Stage 4: Analyses, live polling, results sorting/filtering & FindingDrawer actions */
+.polling-indicator{
+  display:inline-flex;align-items:center;gap:5px;margin-left:10px;
+  color:var(--accent);font-size:11px;font-weight:500;
+}
+.analysis-list-row.selectable{
+  width:100%;text-align:left;border:0;border-bottom:1px solid var(--border);
+  background:var(--surface);color:var(--text);
+}
+.analysis-list-row.selectable:last-child{border-bottom:0}
+.analysis-list-row.selectable:hover,
+.analysis-list-row.selectable.selected{background:var(--surface-soft)}
+.analysis-list-row.selectable.selected{box-shadow:inset 3px 0 0 var(--accent)}
+.analysis-row-error{
+  color:var(--red) !important;
+  display:block;
+  margin-top:4px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.results-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface-soft);
+}
+.results-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.results-sort{display:flex;align-items:center;gap:6px}
+.compact-select{height:28px;font-size:11px;padding:0 8px}
+.standard-panel .pagination-bar{
+  padding:10px 16px;border-top:1px solid var(--border);background:var(--surface-soft);
+}
+.drawer-actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;
+}

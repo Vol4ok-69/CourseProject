@@ -13,14 +13,32 @@ import {
   RefreshCw,
   ShieldCheck,
   Trash2,
-  X
+  X,
+  Zap
 } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  enqueueProjectAnalysis,
+  getProjectAnalysisById,
+  listProjectAnalyses
+} from "../api/analysesApi";
 import { createCommit, listCommits } from "../api/commitsApi";
 import { formatApiError } from "../api/errors";
 import { deleteProject, getProject, syncProjectGitHub, updateProject } from "../api/projectsApi";
 import { openExternalUrl } from "../api/runtime";
-import type { CommitDto, GitHubSyncResultDto, PagedResultDto, ProjectDto } from "../types/api";
+import { AnalysisResultsPanel } from "../components/AnalysisResultsPanel";
+import { FindingDrawer } from "../components/FindingDrawer";
+import { StatusBadge } from "../components/StatusBadge";
+import type {
+  AnalysisDto,
+  AnalysisResultDto,
+  AnalysisSummaryDto,
+  CommitDto,
+  CreateProjectAnalysisDto,
+  GitHubSyncResultDto,
+  PagedResultDto,
+  ProjectDto
+} from "../types/api";
 import type { ProjectTab } from "../types/ui";
 import { formatDateTime, isValidGitHubRepoUrl, shortCommitHash } from "../utils/format";
 
@@ -36,6 +54,8 @@ interface ProjectDetailPageProps {
 }
 
 const COMMITS_PAGE_SIZE = 20;
+const ANALYSES_PAGE_SIZE = 20;
+const POLL_INTERVAL_MS = 4500;
 
 export function ProjectDetailPage({
   projectId,
@@ -54,9 +74,12 @@ export function ProjectDetailPage({
   const [syncing, setSyncing] = useState(false);
   const [syncSummary, setSyncSummary] = useState<GitHubSyncResultDto | null>(null);
   const [commitsRefreshKey, setCommitsRefreshKey] = useState(0);
+  const [analysesRefreshKey, setAnalysesRefreshKey] = useState(0);
+  const [preferredAnalysisId, setPreferredAnalysisId] = useState<number | null>(null);
 
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showEnqueueModal, setShowEnqueueModal] = useState(false);
 
   const loadProject = useCallback(async () => {
     setLoadingProject(true);
@@ -180,6 +203,13 @@ export function ProjectDetailPage({
           >
             <Trash2 size={14} /> Удалить
           </button>
+          <button
+            type="button"
+            className="gh-button primary"
+            onClick={() => setShowEnqueueModal(true)}
+          >
+            <Zap size={14} /> Запустить анализ
+          </button>
         </div>
       </div>
 
@@ -236,17 +266,14 @@ export function ProjectDetailPage({
           />
         )}
         {projectTab === "analyses" && (
-          <section className="repo-panel">
-            <div className="repo-panel-heading">
-              <div>
-                <h2>Анализы</h2>
-                <p>История запусков статического анализа для {project.name}</p>
-              </div>
-            </div>
-            <div className="empty-state">
-              Вкладка «Анализы» будет подключена к живому API на следующем этапе (Этап 4).
-            </div>
-          </section>
+          <ProjectAnalysesTab
+            project={project}
+            refreshKey={analysesRefreshKey}
+            preferredAnalysisId={preferredAnalysisId}
+            onClearPreferred={() => setPreferredAnalysisId(null)}
+            onOpenEnqueue={() => setShowEnqueueModal(true)}
+            onToast={onToast}
+          />
         )}
         {projectTab === "rules" && (
           <section className="repo-panel">
@@ -282,6 +309,20 @@ export function ProjectDetailPage({
           onDeleted={() => {
             setShowDeleteModal(false);
             onProjectDeleted(project.id);
+          }}
+        />
+      )}
+
+      {showEnqueueModal && (
+        <EnqueueAnalysisModal
+          project={project}
+          onClose={() => setShowEnqueueModal(false)}
+          onEnqueued={(analysis) => {
+            setShowEnqueueModal(false);
+            setPreferredAnalysisId(analysis.id);
+            setAnalysesRefreshKey((k) => k + 1);
+            onTabChange("analyses");
+            onToast(`Анализ #${analysis.id} поставлен в очередь.`);
           }}
         />
       )}
@@ -707,6 +748,404 @@ function AddCommitModal({
             <button type="submit" className="gh-button primary" disabled={submitting}>
               {submitting && <Loader2 size={13} className="spin" />}
               Зарегистрировать
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function ProjectAnalysesTab({
+  project,
+  refreshKey,
+  preferredAnalysisId,
+  onClearPreferred,
+  onOpenEnqueue,
+  onToast
+}: {
+  project: ProjectDto;
+  refreshKey: number;
+  preferredAnalysisId: number | null;
+  onClearPreferred: () => void;
+  onOpenEnqueue: () => void;
+  onToast: (message: string) => void;
+}) {
+  const [page, setPage] = useState(1);
+  const [result, setResult] = useState<PagedResultDto<AnalysisSummaryDto> | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [selectedAnalysisId, setSelectedAnalysisId] = useState<number | null>(null);
+  const [selectedDetails, setSelectedDetails] = useState<AnalysisDto | null>(null);
+  const [resultsRefreshKey, setResultsRefreshKey] = useState(0);
+  const [drawerFinding, setDrawerFinding] = useState<AnalysisResultDto | null>(null);
+
+  const pollingRef = useRef(false);
+  const previousStatusRef = useRef<Map<number, string>>(new Map());
+
+  const loadAnalyses = useCallback(
+    async (silent = false) => {
+      if (!silent) {
+        setLoading(true);
+        setError(null);
+      }
+      try {
+        const data = await listProjectAnalyses(String(project.id), {
+          page,
+          pageSize: ANALYSES_PAGE_SIZE
+        });
+
+        let transitionedToTerminal = false;
+        const prevMap = previousStatusRef.current;
+        for (const item of data.items) {
+          const prev = prevMap.get(item.id);
+          if (
+            (prev === "Pending" || prev === "Running") &&
+            (item.status === "Completed" || item.status === "Failed")
+          ) {
+            transitionedToTerminal = true;
+          }
+          prevMap.set(item.id, item.status);
+        }
+
+        setResult(data);
+        if (transitionedToTerminal) {
+          setResultsRefreshKey((k) => k + 1);
+        }
+      } catch (err) {
+        if (!silent) {
+          setError(formatApiError(err));
+        }
+      } finally {
+        if (!silent) {
+          setLoading(false);
+        }
+      }
+    },
+    [project.id, page]
+  );
+
+  useEffect(() => {
+    void loadAnalyses(false);
+  }, [loadAnalyses, refreshKey]);
+
+  const items = result?.items ?? [];
+  const totalCount = result?.totalCount ?? 0;
+  const pageSize = result?.pageSize ?? ANALYSES_PAGE_SIZE;
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+
+  useEffect(() => {
+    if (preferredAnalysisId !== null) {
+      setPage(1);
+      setSelectedAnalysisId(preferredAnalysisId);
+      onClearPreferred();
+      return;
+    }
+
+    if (items.length === 0) {
+      setSelectedAnalysisId(null);
+      return;
+    }
+
+    if (selectedAnalysisId === null || !items.some((a) => a.id === selectedAnalysisId)) {
+      setSelectedAnalysisId(items[0].id);
+    }
+  }, [items, preferredAnalysisId, selectedAnalysisId, onClearPreferred]);
+
+  const selectedSummary = items.find((a) => a.id === selectedAnalysisId) ?? null;
+
+  useEffect(() => {
+    if (selectedAnalysisId === null) {
+      setSelectedDetails(null);
+      return;
+    }
+
+    let cancelled = false;
+    void (async () => {
+      try {
+        const detail = await getProjectAnalysisById(String(project.id), selectedAnalysisId);
+        if (!cancelled) {
+          setSelectedDetails(detail);
+        }
+      } catch {
+        if (!cancelled) {
+          setSelectedDetails(null);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [project.id, selectedAnalysisId, resultsRefreshKey, refreshKey]);
+
+  const hasActive = items.some((a) => a.status === "Pending" || a.status === "Running");
+
+  useEffect(() => {
+    if (!hasActive) {
+      return;
+    }
+
+    const timer = window.setInterval(async () => {
+      if (pollingRef.current) {
+        return;
+      }
+      pollingRef.current = true;
+      try {
+        await loadAnalyses(true);
+      } finally {
+        pollingRef.current = false;
+      }
+    }, POLL_INTERVAL_MS);
+
+    return () => window.clearInterval(timer);
+  }, [hasActive, loadAnalyses]);
+
+  const activeErrorMessage = selectedDetails?.errorMessage ?? selectedSummary?.errorMessage ?? null;
+
+  return (
+    <>
+      <section className="repo-panel">
+        <div className="repo-panel-heading">
+          <div>
+            <h2>Анализы</h2>
+            <p>
+              Запуски статического анализа для {project.name}
+              {hasActive && (
+                <span className="polling-indicator">
+                  <Loader2 size={12} className="spin" /> Обновление статусов…
+                </span>
+              )}
+            </p>
+          </div>
+          <div className="welcome-actions">
+            <button
+              type="button"
+              className="gh-button"
+              onClick={() => void loadAnalyses(false)}
+              disabled={loading}
+            >
+              <RefreshCw size={14} className={loading ? "spin" : ""} /> Обновить
+            </button>
+            <button type="button" className="gh-button primary" onClick={onOpenEnqueue}>
+              <Zap size={14} /> Запустить анализ
+            </button>
+          </div>
+        </div>
+
+        {error && (
+          <div style={{ padding: 14 }}>
+            <div className="alert-error" role="alert">
+              <AlertCircle size={16} />
+              <span>{error}</span>
+            </div>
+          </div>
+        )}
+
+        {loading && !result ? (
+          <div className="loading-panel" style={{ border: 0, borderRadius: 0 }}>
+            <Loader2 size={18} className="spin" />
+            <span>Загрузка анализов…</span>
+          </div>
+        ) : (
+          <>
+            <div className="analysis-list">
+              {items.map((a) => (
+                <button
+                  type="button"
+                  className={`analysis-list-row selectable ${selectedAnalysisId === a.id ? "selected" : ""}`}
+                  key={a.id}
+                  onClick={() => setSelectedAnalysisId(a.id)}
+                >
+                  <div className="analysis-id">#{a.id}</div>
+                  <div className="analysis-list-main">
+                    <b>
+                      Коммит <code className="commit-hash">{shortCommitHash(a.commitHash)}</code>
+                    </b>
+                    <small>
+                      Создан: {formatDateTime(a.createdAt)}
+                      {a.completedAt ? ` · Завершён: ${formatDateTime(a.completedAt)}` : ""}
+                    </small>
+                    {a.status === "Failed" && a.errorMessage && (
+                      <small className="analysis-row-error">{a.errorMessage}</small>
+                    )}
+                  </div>
+                  <StatusBadge value={a.status} />
+                </button>
+              ))}
+              {items.length === 0 && (
+                <div className="empty-state">
+                  Для этого проекта ещё не запускались анализы. Нажмите «Запустить анализ».
+                </div>
+              )}
+            </div>
+
+            <div className="pagination-bar">
+              <span className="pagination-info">
+                Всего: <b>{totalCount}</b> · Страница <b>{page}</b> из <b>{totalPages}</b>
+              </span>
+              <div className="pagination-actions">
+                <button
+                  type="button"
+                  className="gh-button compact"
+                  disabled={page <= 1 || loading}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  <ChevronLeft size={13} /> Назад
+                </button>
+                <button
+                  type="button"
+                  className="gh-button compact"
+                  disabled={page >= totalPages || loading}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                >
+                  Вперёд <ChevronRight size={13} />
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </section>
+
+      {selectedSummary && (
+        <section className="repo-panel selected-analysis">
+          <div className="repo-panel-heading">
+            <div>
+              <h2>
+                Замечания анализа #{selectedSummary.id} ·{" "}
+                <code className="commit-hash">{shortCommitHash(selectedSummary.commitHash)}</code>
+              </h2>
+              <p>Серверная фильтрация, сортировка и постраничная выборка результатов</p>
+            </div>
+            <StatusBadge value={selectedSummary.status} />
+          </div>
+
+          {selectedSummary.status === "Failed" && activeErrorMessage && (
+            <div style={{ padding: "12px 16px 0" }}>
+              <div className="alert-error" role="alert">
+                <AlertCircle size={16} />
+                <span>{activeErrorMessage}</span>
+              </div>
+            </div>
+          )}
+
+          <AnalysisResultsPanel
+            analysisId={selectedSummary.id}
+            refreshKey={resultsRefreshKey}
+            onSelectFinding={(finding) => setDrawerFinding(finding)}
+          />
+        </section>
+      )}
+
+      {drawerFinding && selectedSummary && (
+        <FindingDrawer
+          finding={drawerFinding}
+          projectId={project.id}
+          projectName={project.name}
+          repoUrl={project.repoUrl}
+          commitId={selectedSummary.commitId}
+          commitHash={selectedSummary.commitHash}
+          onClose={() => setDrawerFinding(null)}
+          onToast={onToast}
+        />
+      )}
+    </>
+  );
+}
+
+function EnqueueAnalysisModal({
+  project,
+  onClose,
+  onEnqueued
+}: {
+  project: ProjectDto;
+  onClose: () => void;
+  onEnqueued: (analysis: AnalysisDto) => void;
+}) {
+  const [commitSelector, setCommitSelector] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    const trimmed = commitSelector.trim();
+    const dto: CreateProjectAnalysisDto = {};
+
+    if (trimmed) {
+      if (/^[1-9]\d*$/.test(trimmed)) {
+        dto.commitId = Number(trimmed);
+      } else if (/^[0-9a-fA-F]{7,64}$/.test(trimmed)) {
+        dto.commitHash = trimmed;
+      } else {
+        setError("Укажите положительный ID коммита или Git-хэш (7–64 hex-символа), либо оставьте поле пустым.");
+        return;
+      }
+    }
+
+    setSubmitting(true);
+    try {
+      const analysis = await enqueueProjectAnalysis(String(project.id), dto);
+      onEnqueued(analysis);
+    } catch (err) {
+      setError(formatApiError(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="modal-backdrop" onMouseDown={() => !submitting && onClose()}>
+      <div className="modal" onMouseDown={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <div>
+            <span className="eyebrow">ЗАПУСК АНАЛИЗА</span>
+            <h2>Анализ проекта «{project.name}»</h2>
+          </div>
+          <button
+            type="button"
+            className="header-icon"
+            onClick={onClose}
+            disabled={submitting}
+            aria-label="Закрыть"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <form onSubmit={(e) => void handleSubmit(e)} className="modal-form">
+          {error && (
+            <div className="alert-error" role="alert">
+              <AlertCircle size={16} />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <label>
+            ID или хэш коммита (необязательно)
+            <input
+              className="field mono"
+              value={commitSelector}
+              onChange={(e) => setCommitSelector(e.target.value)}
+              placeholder="Оставьте пустым для последнего коммита"
+              disabled={submitting}
+              autoFocus
+            />
+          </label>
+
+          <p className="helper">
+            Если поле пустое, Backend поставит в очередь анализ последнего зарегистрированного коммита проекта.
+          </p>
+
+          <div className="modal-actions">
+            <button type="button" className="gh-button" onClick={onClose} disabled={submitting}>
+              Отмена
+            </button>
+            <button type="submit" className="gh-button primary" disabled={submitting}>
+              {submitting ? <Loader2 size={13} className="spin" /> : <Zap size={13} />}
+              Запустить
             </button>
           </div>
         </form>
