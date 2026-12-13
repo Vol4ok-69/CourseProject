@@ -85,10 +85,10 @@ public sealed class ProjectsCommandsTests : IDisposable
     {
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
         _nextStatusCode = 200;
-        _nextResponseBody = "[{\"id\":1,\"name\":\"ProjA\",\"repoUrl\":\"https://github.com/a/b\",\"ownerId\":10},{\"id\":2,\"name\":\"ProjB\",\"repoUrl\":\"https://github.com/c/d\",\"ownerId\":10}]";
+        _nextResponseBody = "{\"items\":[{\"id\":1,\"name\":\"ProjA\",\"repoUrl\":\"https://github.com/a/b\",\"ownerId\":10},{\"id\":2,\"name\":\"ProjB\",\"repoUrl\":\"https://github.com/c/d\",\"ownerId\":10}],\"page\":1,\"pageSize\":20,\"totalCount\":2}";
 
         var cmd = new ProjectsListCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectsCommandSettings { ApiUrl = _baseUrl, OutputFormat = format }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectsListCommandSettings { ApiUrl = _baseUrl, OutputFormat = format }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
         Assert.Equal("GET", _lastMethod);
@@ -101,10 +101,10 @@ public sealed class ProjectsCommandsTests : IDisposable
     {
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
         _nextStatusCode = 200;
-        _nextResponseBody = "[]";
+        _nextResponseBody = "{\"items\":[],\"page\":1,\"pageSize\":20,\"totalCount\":0}";
 
         var cmd = new ProjectsListCommand(factory);
-        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectsCommandSettings { ApiUrl = _baseUrl }, CancellationToken.None);
+        var code = await cmd.ExecuteAsync(CreateContext(), new ProjectsListCommandSettings { ApiUrl = _baseUrl }, CancellationToken.None);
 
         Assert.Equal(ExitCodes.Success, code);
     }

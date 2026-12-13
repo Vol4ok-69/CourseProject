@@ -326,6 +326,19 @@ Assert-Command -Name "GitHub connect help mentions Contents (Read-only)" -Argume
 Assert-Command -Name "GitHub connect help mentions Metadata (Read-only)" -Arguments @("github", "connect", "--help") -ExpectedExitCode 0 -ExpectedText "Metadata (Read-only)"
 Assert-Command -Name "GitHub disconnect help" -Arguments @("github", "disconnect", "--help") -ExpectedExitCode 0 -ExpectedText "--yes"
 
+# Bot help checks.
+Assert-Command -Name "Bot help lists link" -Arguments @("bot", "--help") -ExpectedExitCode 0 -ExpectedText "link"
+Assert-Command -Name "Bot help lists status" -Arguments @("bot", "--help") -ExpectedExitCode 0 -ExpectedText "status"
+Assert-Command -Name "Bot help lists notifications" -Arguments @("bot", "--help") -ExpectedExitCode 0 -ExpectedText "notifications"
+Assert-Command -Name "Bot help lists unlink" -Arguments @("bot", "--help") -ExpectedExitCode 0 -ExpectedText "unlink"
+Assert-Command -Name "Bot link help" -Arguments @("bot", "link", "--help") -ExpectedExitCode 0 -ExpectedText "--output"
+Assert-Command -Name "Bot status help" -Arguments @("bot", "status", "--help") -ExpectedExitCode 0 -ExpectedText "--output"
+Assert-Command -Name "Bot notifications help lists enable" -Arguments @("bot", "notifications", "--help") -ExpectedExitCode 0 -ExpectedText "enable"
+Assert-Command -Name "Bot notifications help lists disable" -Arguments @("bot", "notifications", "--help") -ExpectedExitCode 0 -ExpectedText "disable"
+Assert-Command -Name "Bot notifications enable help" -Arguments @("bot", "notifications", "enable", "--help") -ExpectedExitCode 0 -ExpectedText "--output"
+Assert-Command -Name "Bot notifications disable help" -Arguments @("bot", "notifications", "disable", "--help") -ExpectedExitCode 0 -ExpectedText "--output"
+Assert-Command -Name "Bot unlink help" -Arguments @("bot", "unlink", "--help") -ExpectedExitCode 0 -ExpectedText "--yes"
+
 # Projects help checks.
 Assert-Command -Name "Projects help" -Arguments @("projects", "--help") -ExpectedExitCode 0 -ExpectedText "list"
 Assert-Command -Name "Projects list help" -Arguments @("projects", "list", "--help") -ExpectedExitCode 0 -ExpectedText "--output"
@@ -388,6 +401,10 @@ Assert-Command -Name "Admin projects list help" -Arguments @("admin", "projects"
 # GitHub unavailable API check (if authenticated or unauthenticated, should not succeed).
 $ghUnavail = Invoke-Netscope -Arguments @("github", "status", "--api-url", "http://127.0.0.1:1")
 Write-TestResult -Name "GitHub status unavailable API fails safely" -Success ($ghUnavail.ExitCode -ne 0) -Details "ExitCode: $($ghUnavail.ExitCode)"
+
+# Bot unavailable API check (if authenticated or unauthenticated, should not succeed).
+$botUnavail = Invoke-Netscope -Arguments @("bot", "status", "--api-url", "http://127.0.0.1:1")
+Write-TestResult -Name "Bot status unavailable API fails safely" -Success ($botUnavail.ExitCode -ne 0) -Details "ExitCode: $($botUnavail.ExitCode)"
 
 # Authentication integration checks (from .env).
 $adminUser = $dotEnvConfig["API_ADMIN_USERNAME"]

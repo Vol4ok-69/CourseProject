@@ -29,6 +29,22 @@ namespace NetScope.Cli.Api.Contracts
     
 
     /// <summary>
+    /// Запрос на подтверждение успешной доставки захваченного уведомления Bot.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AckBotNotificationDto
+    {
+
+        /// <summary>
+        /// Уникальный токен владения арендой, полученный при захвате уведомления.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("claimToken")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public System.Guid ClaimToken { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Данные о задаче анализа коммита.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -453,6 +469,79 @@ namespace NetScope.Cli.Api.Contracts
     }
 
     /// <summary>
+    /// Состояние привязки учётной записи NetScope к Bot-аккаунту.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class BotAccountStatusDto
+    {
+
+        /// <summary>
+        /// Признак наличия активной привязки Bot-аккаунта.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("isLinked")]
+        public bool? IsLinked { get; set; } = default!;
+
+        /// <summary>
+        /// Имя пользователя во внешней платформе Bot, если оно доступно.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("botUsername")]
+        public string? BotUsername { get; set; } = default!;
+
+        /// <summary>
+        /// Признак включённых уведомлений для привязки.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("isNotificationsEnabled")]
+        public bool? IsNotificationsEnabled { get; set; } = default!;
+
+        /// <summary>
+        /// Дата и время создания привязки в формате UTC, если привязка активна.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("linkedAt")]
+        public System.DateTimeOffset? LinkedAt { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Результат создания одноразового токена привязки Bot-аккаунта.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class BotLinkTokenResponseDto
+    {
+
+        /// <summary>
+        /// Одноразовый токен привязки в формате Base64URL. Возвращается только один раз при создании.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("token")]
+        public string? Token { get; set; } = default!;
+
+        /// <summary>
+        /// Дата и время окончания срока действия токена в формате UTC.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("expiresAt")]
+        public System.DateTimeOffset? ExpiresAt { get; set; } = default!;
+
+        /// <summary>
+        /// Готовая deep-link ссылка для запуска Bot (`https://t.me/&lt;BotUsername&gt;?start=&lt;token&gt;`),
+        /// <br/>либо `null`, если имя Bot (`Bot:Username`) не настроено в конфигурации сервера.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("deepLink")]
+        public string? DeepLink { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum BotNotificationType
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"AnalysisCompleted")]
+        AnalysisCompleted = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"AnalysisFailed")]
+        AnalysisFailed = 1,
+
+    }
+
+    /// <summary>
     /// Данные для смены пароля пользователя.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -490,6 +579,101 @@ namespace NetScope.Cli.Api.Contracts
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 3)]
         public string Username { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Запрос на захват пакета исходящих уведомлений Bot из очереди Outbox.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ClaimBotNotificationsDto
+    {
+
+        /// <summary>
+        /// Максимальное количество уведомлений в запрашиваемом пакете (значения больше серверного лимита автоматически ограничиваются сервером).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("batchSize")]
+        [System.ComponentModel.DataAnnotations.Range(1, 2147483647)]
+        public int? BatchSize { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Ответ с пакетом уведомлений, захваченных Bot-клиентом в обработку.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ClaimBotNotificationsResponseDto
+    {
+
+        /// <summary>
+        /// Захваченные уведомления, готовые к отправке.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        public System.Collections.Generic.ICollection<ClaimedBotNotificationDto>? Items { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Данные одного захваченного уведомления для доставки внешним Bot-клиентом.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ClaimedBotNotificationDto
+    {
+
+        /// <summary>
+        /// Идентификатор уведомления в Outbox.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int? Id { get; set; } = default!;
+
+        /// <summary>
+        /// Тип события уведомления.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("notificationType")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<BotNotificationType>))]
+        public BotNotificationType? NotificationType { get; set; } = default!;
+
+        /// <summary>
+        /// Уникальный токен владения арендой, необходимый для последующего ACK или Retry.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("claimToken")]
+        public System.Guid? ClaimToken { get; set; } = default!;
+
+        /// <summary>
+        /// Внешний идентификатор пользователя во внешней платформе Bot (из актуальной привязки).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("botUserId")]
+        public long? BotUserId { get; set; } = default!;
+
+        /// <summary>
+        /// Идентификатор чата во внешней платформе Bot (из актуальной привязки).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("botChatId")]
+        public long? BotChatId { get; set; } = default!;
+
+        /// <summary>
+        /// Содержимое уведомления в формате JSON.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("payload")]
+        public object? Payload { get; set; } = default!;
+
+        /// <summary>
+        /// Количество уже зафиксированных неудачных попыток доставки.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("attempts")]
+        public int? Attempts { get; set; } = default!;
+
+        /// <summary>
+        /// Дата и время создания уведомления в UTC.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
+        public System.DateTimeOffset? CreatedAt { get; set; } = default!;
+
+        /// <summary>
+        /// Дата и время истечения текущей аренды (lease) в UTC.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lockedUntil")]
+        public System.DateTimeOffset? LockedUntil { get; set; } = default!;
 
     }
 
@@ -841,7 +1025,7 @@ namespace NetScope.Cli.Api.Contracts
     }
 
     /// <summary>
-    /// Представляет правило анализа вместе с его текущей настройкой для проекта.
+    /// Обобщенный результат постраничной выборки данных.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class ProjectDtoPagedResultDto
@@ -873,6 +1057,9 @@ namespace NetScope.Cli.Api.Contracts
 
     }
 
+    /// <summary>
+    /// Представляет правило анализа вместе с его текущей настройкой для проекта.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class ProjectRuleDto
     {
@@ -930,6 +1117,42 @@ namespace NetScope.Cli.Api.Contracts
     }
 
     /// <summary>
+    /// Запрос на погашение одноразового токена привязки и связывание учётной записи NetScope с Bot-аккаунтом.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class RedeemBotLinkTokenDto
+    {
+
+        /// <summary>
+        /// Одноразовый открытый токен привязки, полученный из команды `/start &lt;token&gt;`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("token")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public string Token { get; set; } = default!;
+
+        /// <summary>
+        /// Внешний идентификатор пользователя в Telegram.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("botUserId")]
+        [System.ComponentModel.DataAnnotations.Range(1L, 9223372036854775807L)]
+        public long BotUserId { get; set; } = default!;
+
+        /// <summary>
+        /// Идентификатор чата для доставки уведомлений.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("botChatId")]
+        public long BotChatId { get; set; } = default!;
+
+        /// <summary>
+        /// Публичное имя пользователя во внешней платформе (опционально).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("botUsername")]
+        [System.ComponentModel.DataAnnotations.StringLength(255)]
+        public string? BotUsername { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Данные для регистрации нового пользователя.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -954,6 +1177,29 @@ namespace NetScope.Cli.Api.Contracts
 
     }
 
+    /// <summary>
+    /// Запрос на фиксацию неудачной доставки уведомления и постановку на повторную попытку (либо перевод в Failed).
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class RetryBotNotificationDto
+    {
+
+        /// <summary>
+        /// Уникальный токен владения арендой, полученный при захвате уведомления.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("claimToken")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public System.Guid ClaimToken { get; set; } = default!;
+
+        /// <summary>
+        /// Ограниченное техническое описание причины неудачной доставки (без секретов и лишних персональных данных).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("error")]
+        [System.ComponentModel.DataAnnotations.StringLength(500)]
+        public string? Error { get; set; } = default!;
+
+    }
+
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum Severity
     {
@@ -969,6 +1215,21 @@ namespace NetScope.Cli.Api.Contracts
 
         [System.Runtime.Serialization.EnumMember(Value = @"Critical")]
         Critical = 3,
+
+    }
+
+    /// <summary>
+    /// Запрос на включение или отключение уведомлений для привязанного Bot-аккаунта.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class UpdateBotNotificationsDto
+    {
+
+        /// <summary>
+        /// Требуемое состояние доставки уведомлений.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("isEnabled")]
+        public bool IsEnabled { get; set; } = default!;
 
     }
 

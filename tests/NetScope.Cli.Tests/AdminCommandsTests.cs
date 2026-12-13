@@ -348,7 +348,7 @@ public sealed class AdminCommandsTests : IAsyncLifetime
         }
         else
         {
-            Assert.Contains("User 12 deleted.", output.Text, StringComparison.Ordinal);
+            Assert.Contains("Пользователь 12 удалён.", output.Text, StringComparison.Ordinal);
         }
     }
 
@@ -368,7 +368,7 @@ public sealed class AdminCommandsTests : IAsyncLifetime
         });
 
         Assert.Equal(ExitCodes.Success, output.ExitCode);
-        Assert.Contains("Operation cancelled.", output.Text, StringComparison.Ordinal);
+        Assert.Contains("Операция отменена.", output.Text, StringComparison.Ordinal);
         Assert.Empty(_requests);
     }
 
@@ -412,7 +412,7 @@ public sealed class AdminCommandsTests : IAsyncLifetime
     public async Task AdminProjectsList_WithoutOwner_CallsAllTrueEndpoint(string format)
     {
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
-        _responses.Enqueue((200, "[{\"id\":1,\"name\":\"ProjA\",\"ownerId\":2}]"));
+        _responses.Enqueue((200, "{\"items\":[{\"id\":1,\"name\":\"ProjA\",\"ownerId\":2}],\"page\":1,\"pageSize\":20,\"totalCount\":1}"));
 
         var output = await RunWithCapturedOutAsync(() =>
         {
@@ -429,14 +429,14 @@ public sealed class AdminCommandsTests : IAsyncLifetime
         Assert.Single(requests);
         Assert.Equal("GET", requests[0].Method);
         Assert.Equal("/api/projects", requests[0].Path);
-        Assert.Equal("?all=true", requests[0].Query);
+        Assert.Equal("?all=true&page=1&pageSize=20", requests[0].Query);
     }
 
     [Fact]
     public async Task AdminProjectsList_WithOwner_CallsOwnerEndpoint()
     {
         var factory = new CliApiClientFactory(new InMemoryTokenStore("jwt-1"));
-        _responses.Enqueue((200, "[{\"id\":3,\"name\":\"OwnerProj\",\"ownerId\":7}]"));
+        _responses.Enqueue((200, "{\"items\":[{\"id\":3,\"name\":\"OwnerProj\",\"ownerId\":7}],\"page\":1,\"pageSize\":20,\"totalCount\":1}"));
 
         var output = await RunWithCapturedOutAsync(() =>
         {

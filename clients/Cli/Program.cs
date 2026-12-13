@@ -1,6 +1,7 @@
 ﻿using NetScope.Cli.Commands.Analyses;
 using NetScope.Cli.Commands.Analyses.Results;
 using NetScope.Cli.Commands.Auth;
+using NetScope.Cli.Commands.Bot;
 using NetScope.Cli.Commands.Commits;
 using NetScope.Cli.Commands.GitHub;
 using NetScope.Cli.Commands.Projects;
@@ -97,6 +98,36 @@ app.Configure(config =>
 
         branch.AddCommand<GitHubDisconnectCommand>("disconnect")
             .WithDescription("Отключает интеграцию с GitHub.");
+    });
+
+    config.AddBranch("bot", branch =>
+    {
+        branch.SetDescription("Управление интеграцией с Telegram-ботом.");
+
+        branch.AddCommand<BotLinkCommand>("link")
+            .WithDescription("Создаёт одноразовый токен и ссылку для привязки Telegram-бота.")
+            .WithExample("bot", "link");
+
+        branch.AddCommand<BotStatusCommand>("status")
+            .WithDescription("Показывает текущее состояние привязки Telegram-бота.")
+            .WithExample("bot", "status");
+
+        branch.AddBranch("notifications", notificationsBranch =>
+        {
+            notificationsBranch.SetDescription("Управление уведомлениями Telegram-бота.");
+
+            notificationsBranch.AddCommand<BotNotificationsEnableCommand>("enable")
+                .WithDescription("Включает уведомления Telegram-бота.")
+                .WithExample("bot", "notifications", "enable");
+
+            notificationsBranch.AddCommand<BotNotificationsDisableCommand>("disable")
+                .WithDescription("Отключает уведомления Telegram-бота.")
+                .WithExample("bot", "notifications", "disable");
+        });
+
+        branch.AddCommand<BotUnlinkCommand>("unlink")
+            .WithDescription("Отвязывает Telegram-бота от текущей учётной записи.")
+            .WithExample("bot", "unlink", "--yes");
     });
 
     config.AddBranch("projects", branch =>
