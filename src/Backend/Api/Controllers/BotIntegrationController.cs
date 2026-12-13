@@ -1,0 +1,514 @@
+using System.Globalization;
+using Api.Authentication;
+using Api.Common;
+using Application.Common;
+using Application.DTOs;
+using Application.Exceptions;
+using Application.Services;
+using Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace Api.Controllers;
+
+/// <summary>
+/// Предоставляет сервисные интеграционные эндпоинты для Bot-клиента NetScope.
+/// </summary>
+/// <remarks>
+/// Все операции требуют валидного сервисного ключа в заголовке <c>X-NetScope-Bot-Key</c> (схема <c>BotApiKey</c>)
+/// и положительного идентификатора внешнего Bot-пользователя в заголовке <c>X-NetScope-Bot-User-Id</c>,
+/// который разрешается в активного пользователя NetScope на каждом запросе.
+/// </remarks>
+[ApiController]
+[Authorize(Policy = BotApiKeyAuthenticationDefaults.BotPolicy)]
+[EnableRateLimiting(RateLimitingPolicies.BotIntegrationPolicy)]
+[Route("api/integrations/bot")]
+[Produces("application/json")]
+public class BotIntegrationController(
+    BotAccessService botAccessService,
+    ProjectService projectService,
+    CommitService commitService,
+    AnalysisService analysisService) : ControllerBase
+{
+    private const int MaxPageSize = 100;
+
+    /// <summary>
+    /// Возвращает постраничный список проектов пользователя NetScope, связанного с Bot-аккаунтом.
+    /// </summary>
+    /// <param name="page">Номер страницы (начиная с 1).</param>
+    /// <param name="pageSize">Размер страницы (от 1 до 100).</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Постраничный список проектов текущего связанного пользователя.</returns>
+    [HttpGet("projects")]
+    [ProducesResponseType(typeof(PagedResultDto<ProjectDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult<PagedResultDto<ProjectDto>>> GetProjects(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var (context, authError) = await ResolveBotUserAsync(cancellationToken);
+        if (authError is not null)
+        {
+            return authError;
+        }
+
+        if (!TryNormalizePagination(page, pageSize, out var actualPageSize, out var paginationError))
+        {
+            return paginationError!;
+        }
+
+        var (projects, totalCount) = await projectService.GetByOwnerIdAsync(
+            context!.UserId,
+            page,
+            actualPageSize,
+            cancellationToken);
+
+        var projectDtos = projects.Select(MapToProjectDto).ToList();
+        return Ok(new PagedResultDto<ProjectDto>(projectDtos, totalCount, page, actualPageSize));
+    }
+
+    /// <summary>
+    /// Возвращает проект по селектору от имени пользователя NetScope, связанного с Bot-аккаунтом.
+    /// </summary>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Данные проекта.</returns>
+    [HttpGet("projects/{projectSelector}")]
+    [ProducesResponseType(typeof(ProjectDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult<ProjectDto>> GetProject(
+        string projectSelector,
+        CancellationToken cancellationToken = default)
+    {
+        var (context, authError) = await ResolveBotUserAsync(cancellationToken);
+        if (authError is not null)
+        {
+            return authError;
+        }
+
+        var resolution = await projectService.ResolveProjectAsync(
+            projectSelector,
+            context!.UserId,
+            context.IsAdmin,
+            cancellationToken);
+
+        if (!resolution.IsSuccess)
+        {
+            return ApiProblemDetails.FromResolution(this, resolution);
+        }
+
+        return Ok(MapToProjectDto(resolution.Value!));
+    }
+
+    /// <summary>
+    /// Возвращает постраничную историю анализов указанного проекта.
+    /// </summary>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
+    /// <param name="page">Номер страницы (начиная с 1).</param>
+    /// <param name="pageSize">Размер страницы (от 1 до 100).</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Постраничный список сводок анализов проекта.</returns>
+    [HttpGet("projects/{projectSelector}/analyses")]
+    [ProducesResponseType(typeof(PagedResultDto<AnalysisSummaryDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult<PagedResultDto<AnalysisSummaryDto>>> GetProjectAnalyses(
+        string projectSelector,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var (context, authError) = await ResolveBotUserAsync(cancellationToken);
+        if (authError is not null)
+        {
+            return authError;
+        }
+
+        var projectResolution = await projectService.ResolveProjectAsync(
+            projectSelector,
+            context!.UserId,
+            context.IsAdmin,
+            cancellationToken);
+
+        if (!projectResolution.IsSuccess)
+        {
+            return ApiProblemDetails.FromResolution(this, projectResolution);
+        }
+
+        if (!TryNormalizePagination(page, pageSize, out var actualPageSize, out var paginationError))
+        {
+            return paginationError!;
+        }
+
+        var projectId = projectResolution.Value!.Id;
+        var (analyses, totalCount) = await analysisService.GetByProjectIdAsync(
+            projectId,
+            page,
+            actualPageSize,
+            cancellationToken);
+
+        var summaryDtos = analyses.Select(MapToAnalysisSummaryDto).ToList();
+        return Ok(new PagedResultDto<AnalysisSummaryDto>(summaryDtos, totalCount, page, actualPageSize));
+    }
+
+    /// <summary>
+    /// Возвращает последний анализ указанного проекта, включая результаты проверок.
+    /// </summary>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Полные сведения о последнем анализе проекта.</returns>
+    [HttpGet("projects/{projectSelector}/analyses/latest")]
+    [ProducesResponseType(typeof(AnalysisDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult<AnalysisDto>> GetLatestProjectAnalysis(
+        string projectSelector,
+        CancellationToken cancellationToken = default)
+    {
+        var (context, authError) = await ResolveBotUserAsync(cancellationToken);
+        if (authError is not null)
+        {
+            return authError;
+        }
+
+        var projectResolution = await projectService.ResolveProjectAsync(
+            projectSelector,
+            context!.UserId,
+            context.IsAdmin,
+            cancellationToken);
+
+        if (!projectResolution.IsSuccess)
+        {
+            return ApiProblemDetails.FromResolution(this, projectResolution);
+        }
+
+        var projectId = projectResolution.Value!.Id;
+        var analysis = await analysisService.GetLatestByProjectIdAsync(projectId, cancellationToken);
+        if (analysis is null)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status404NotFound,
+                "Ресурс не найден",
+                "Анализ для проекта не найден.",
+                ApiErrorCodes.AnalysisNotFound);
+        }
+
+        return Ok(MapToAnalysisDto(analysis));
+    }
+
+    /// <summary>
+    /// Возвращает конкретный анализ указанного проекта, включая результаты проверок.
+    /// </summary>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
+    /// <param name="analysisId">Идентификатор анализа.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Полные сведения об анализе проекта.</returns>
+    [HttpGet("projects/{projectSelector}/analyses/{analysisId:int}")]
+    [ProducesResponseType(typeof(AnalysisDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult<AnalysisDto>> GetProjectAnalysisById(
+        string projectSelector,
+        int analysisId,
+        CancellationToken cancellationToken = default)
+    {
+        var (context, authError) = await ResolveBotUserAsync(cancellationToken);
+        if (authError is not null)
+        {
+            return authError;
+        }
+
+        var projectResolution = await projectService.ResolveProjectAsync(
+            projectSelector,
+            context!.UserId,
+            context.IsAdmin,
+            cancellationToken);
+
+        if (!projectResolution.IsSuccess)
+        {
+            return ApiProblemDetails.FromResolution(this, projectResolution);
+        }
+
+        var projectId = projectResolution.Value!.Id;
+        var analysis = await analysisService.GetByIdForProjectAsync(analysisId, projectId, cancellationToken);
+        if (analysis is null)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status404NotFound,
+                "Ресурс не найден",
+                "Анализ не найден.",
+                ApiErrorCodes.AnalysisNotFound);
+        }
+
+        return Ok(MapToAnalysisDto(analysis));
+    }
+
+    /// <summary>
+    /// Ставит в очередь новый анализ проекта (для выбранного или последнего коммита).
+    /// </summary>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
+    /// <param name="dto">Параметры выбора коммита для запуска анализа.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Созданная задача анализа в очереди.</returns>
+    [HttpPost("projects/{projectSelector}/analyses")]
+    [ProducesResponseType(typeof(AnalysisDto), StatusCodes.Status202Accepted)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult<AnalysisDto>> CreateProjectAnalysis(
+        string projectSelector,
+        [FromBody] CreateProjectAnalysisDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        var (context, authError) = await ResolveBotUserAsync(cancellationToken);
+        if (authError is not null)
+        {
+            return authError;
+        }
+
+        var projectResolution = await projectService.ResolveProjectAsync(
+            projectSelector,
+            context!.UserId,
+            context.IsAdmin,
+            cancellationToken);
+
+        if (!projectResolution.IsSuccess)
+        {
+            return ApiProblemDetails.FromResolution(this, projectResolution);
+        }
+
+        var projectId = projectResolution.Value!.Id;
+        Commit? commit;
+
+        if (dto.CommitId.HasValue || !string.IsNullOrWhiteSpace(dto.CommitHash))
+        {
+            var commitSelector = dto.CommitId.HasValue
+                ? dto.CommitId.Value.ToString(CultureInfo.InvariantCulture)
+                : dto.CommitHash!;
+
+            var commitResolution = await commitService.ResolveCommitAsync(
+                projectId,
+                commitSelector,
+                cancellationToken);
+
+            if (!commitResolution.IsSuccess)
+            {
+                return ApiProblemDetails.FromResolution(this, commitResolution);
+            }
+
+            commit = commitResolution.Value!;
+        }
+        else
+        {
+            commit = await commitService.GetLatestByProjectIdAsync(projectId, cancellationToken);
+            if (commit is null)
+            {
+                return ApiProblemDetails.Create(
+                    this,
+                    StatusCodes.Status404NotFound,
+                    "Ресурс не найден",
+                    "В проекте отсутствуют коммиты.",
+                    ApiErrorCodes.NoCommitsInProject);
+            }
+        }
+
+        try
+        {
+            var analysis = await analysisService.EnqueueAsync(commit.Id, cancellationToken);
+            return AcceptedAtAction(
+                nameof(GetProjectAnalysisById),
+                new { projectSelector = projectId, analysisId = analysis.Id },
+                MapToAnalysisDto(analysis));
+        }
+        catch (AnalysisAlreadyQueuedException exception)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status409Conflict,
+                "Конфликт данных",
+                exception.Message,
+                ApiErrorCodes.AnalysisAlreadyQueued);
+        }
+        catch (InvalidOperationException exception) when (exception.Message == AnalysisAlreadyQueuedException.DefaultMessage)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status409Conflict,
+                "Конфликт данных",
+                exception.Message,
+                ApiErrorCodes.AnalysisAlreadyQueued);
+        }
+    }
+
+    private async Task<(BotUserContext? Context, ActionResult? ErrorResult)> ResolveBotUserAsync(
+        CancellationToken cancellationToken)
+    {
+        if (!Request.Headers.TryGetValue(BotApiKeyAuthenticationDefaults.BotUserIdHeaderName, out var headerValues)
+            || headerValues.Count != 1
+            || string.IsNullOrWhiteSpace(headerValues[0]))
+        {
+            return (null, ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Некорректный запрос",
+                $"Обязательный заголовок '{BotApiKeyAuthenticationDefaults.BotUserIdHeaderName}' отсутствует или задан некорректно.",
+                ApiErrorCodes.ValidationFailed));
+        }
+
+        var rawBotUserId = headerValues[0]!.Trim();
+
+        if (!long.TryParse(rawBotUserId, NumberStyles.None, CultureInfo.InvariantCulture, out var botUserId)
+            || botUserId <= 0)
+        {
+            return (null, ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Некорректный запрос",
+                $"Заголовок '{BotApiKeyAuthenticationDefaults.BotUserIdHeaderName}' должен содержать положительное целое число.",
+                ApiErrorCodes.ValidationFailed));
+        }
+
+        try
+        {
+            var context = await botAccessService.ResolveUserContextAsync(botUserId, cancellationToken);
+            return (context, null);
+        }
+        catch (BotIntegrationException exception) when (exception.Kind == BotIntegrationErrorKind.BotAccountNotFound)
+        {
+            return (null, ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status404NotFound,
+                "Ресурс не найден",
+                exception.Message,
+                ApiErrorCodes.BotAccountNotFound));
+        }
+        catch (BotIntegrationException)
+        {
+            return (null, ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status500InternalServerError,
+                "Внутренняя ошибка сервера",
+                "Произошла ошибка при разрешении контекста Bot-пользователя.",
+                ApiErrorCodes.InternalServerError));
+        }
+    }
+
+    private bool TryNormalizePagination(
+        int page,
+        int pageSize,
+        out int actualPageSize,
+        out ActionResult? errorResult)
+    {
+        if (page < 1 || pageSize < 1)
+        {
+            actualPageSize = 0;
+            errorResult = ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Некорректные параметры пагинации",
+                "Номер страницы и размер страницы должны быть больше 0.",
+                ApiErrorCodes.ValidationFailed);
+            return false;
+        }
+
+        actualPageSize = Math.Min(pageSize, MaxPageSize);
+
+        if ((long)(page - 1) * actualPageSize > int.MaxValue)
+        {
+            errorResult = ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Некорректные параметры пагинации",
+                "Смещение страницы превышает допустимый диапазон.",
+                ApiErrorCodes.ValidationFailed);
+            return false;
+        }
+
+        errorResult = null;
+        return true;
+    }
+
+    private static ProjectDto MapToProjectDto(Project project)
+    {
+        return new ProjectDto
+        {
+            Id = project.Id,
+            Name = project.Name,
+            RepoUrl = project.RepoUrl,
+            OwnerId = project.OwnerId
+        };
+    }
+
+    private static AnalysisSummaryDto MapToAnalysisSummaryDto(Analysis analysis)
+    {
+        return new AnalysisSummaryDto
+        {
+            Id = analysis.Id,
+            CommitId = analysis.CommitId,
+            CommitHash = analysis.Commit!.CommitHash,
+            CommitDate = analysis.Commit.CommitDate,
+            Status = analysis.Status,
+            CreatedAt = analysis.CreatedAt,
+            StartedAt = analysis.StartedAt,
+            CompletedAt = analysis.CompletedAt,
+            ErrorMessage = analysis.ErrorMessage
+        };
+    }
+
+    private static AnalysisDto MapToAnalysisDto(Analysis analysis)
+    {
+        return new AnalysisDto
+        {
+            Id = analysis.Id,
+            CommitId = analysis.CommitId,
+            Status = analysis.Status,
+            CreatedAt = analysis.CreatedAt,
+            StartedAt = analysis.StartedAt,
+            CompletedAt = analysis.CompletedAt,
+            ErrorMessage = analysis.ErrorMessage,
+            Results =
+            [
+                .. analysis.Results.Select(result => new AnalysisResultDto
+                {
+                    Id = result.Id,
+                    FilePath = result.FilePath,
+                    LineNumber = result.LineNumber,
+                    Rule = result.Rule,
+                    Message = result.Message,
+                    Severity = result.Severity,
+                    Recommendation = result.Recommendation,
+                    AnalyzerType = result.AnalysisRule?.AnalyzerType
+                        ?? throw new InvalidOperationException(
+                            $"AnalysisResult {result.Id} has no associated AnalysisRule.")
+                })
+            ]
+        };
+    }
+}

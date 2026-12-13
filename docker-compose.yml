@@ -54,6 +54,7 @@ services:
       ASPNETCORE_HTTP_PORTS: "8080"
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-courseproject};Username=${POSTGRES_USER:-courseproject};Password=${POSTGRES_PASSWORD}"
       Security__TokenEncryptionKey: ${TOKEN_ENCRYPTION_KEY}
+      Security__BotApiKey: ${BOT_API_KEY:-}
       Jwt__Key: ${JWT_KEY}
       Jwt__Issuer: ${JWT_ISSUER:-CourseProjectApi}
       Jwt__Audience: ${JWT_AUDIENCE:-CourseProjectClient}
@@ -63,6 +64,11 @@ services:
       Docker__ExchangeVolume: courseproject-exchange-data
       Bot__LinkTokenLifetimeMinutes: ${BOT_LINK_TOKEN_LIFETIME_MINUTES:-5}
       Bot__Username: ${BOT_USERNAME:-}
+      Bot__NotificationMaxAttempts: ${BOT_NOTIFICATION_MAX_ATTEMPTS:-5}
+      Bot__NotificationLeaseSeconds: ${BOT_NOTIFICATION_LEASE_SECONDS:-60}
+      Bot__NotificationMaxBatchSize: ${BOT_NOTIFICATION_MAX_BATCH_SIZE:-50}
+      Bot__NotificationRetryBaseSeconds: ${BOT_NOTIFICATION_RETRY_BASE_SECONDS:-10}
+      Bot__NotificationRetryMaxSeconds: ${BOT_NOTIFICATION_RETRY_MAX_SECONDS:-900}
 
     ports:
       - "5000:8080"

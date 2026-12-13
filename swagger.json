@@ -1619,6 +1619,1145 @@
         }
       }
     },
+    "/api/integrations/bot/projects": {
+      "get": {
+        "tags": [
+          "BotIntegration"
+        ],
+        "summary": "Возвращает постраничный список проектов пользователя NetScope, связанного с Bot-аккаунтом.",
+        "operationId": "BotIntegration_GetProjects",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Номер страницы (1-based index). По умолчанию: 1.",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Размер страницы. По умолчанию: 20. Значения больше 100 автоматически ограничиваются сервером до 100 (clamp).",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "X-NetScope-Bot-User-Id",
+            "in": "header",
+            "description": "Идентификатор внешнего Bot-пользователя, от имени которого выполняется запрос.",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Обобщенный результат постраничной выборки данных.",
+                  "$ref": "#/components/schemas/ProjectDtoPagedResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      }
+    },
+    "/api/integrations/bot/projects/{projectSelector}": {
+      "get": {
+        "tags": [
+          "BotIntegration"
+        ],
+        "summary": "Возвращает проект по селектору от имени пользователя NetScope, связанного с Bot-аккаунтом.",
+        "operationId": "BotIntegration_GetProject",
+        "parameters": [
+          {
+            "name": "projectSelector",
+            "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-NetScope-Bot-User-Id",
+            "in": "header",
+            "description": "Идентификатор внешнего Bot-пользователя, от имени которого выполняется запрос.",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Данные проекта.",
+                  "$ref": "#/components/schemas/ProjectDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      }
+    },
+    "/api/integrations/bot/projects/{projectSelector}/analyses": {
+      "get": {
+        "tags": [
+          "BotIntegration"
+        ],
+        "summary": "Возвращает постраничную историю анализов указанного проекта.",
+        "operationId": "BotIntegration_GetProjectAnalyses",
+        "parameters": [
+          {
+            "name": "projectSelector",
+            "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Номер страницы (1-based index). По умолчанию: 1.",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Размер страницы. По умолчанию: 20. Значения больше 100 автоматически ограничиваются сервером до 100 (clamp).",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "X-NetScope-Bot-User-Id",
+            "in": "header",
+            "description": "Идентификатор внешнего Bot-пользователя, от имени которого выполняется запрос.",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Обобщенный результат постраничной выборки данных.",
+                  "$ref": "#/components/schemas/AnalysisSummaryDtoPagedResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "BotIntegration"
+        ],
+        "summary": "Ставит в очередь новый анализ проекта (для выбранного или последнего коммита).",
+        "operationId": "BotIntegration_CreateProjectAnalysis",
+        "parameters": [
+          {
+            "name": "projectSelector",
+            "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-NetScope-Bot-User-Id",
+            "in": "header",
+            "description": "Идентификатор внешнего Bot-пользователя, от имени которого выполняется запрос.",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Параметры выбора коммита для запуска анализа.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Данные для запуска задачи анализа на уровне проекта.",
+                    "$ref": "#/components/schemas/CreateProjectAnalysisDto"
+                  }
+                ],
+                "description": "Данные для запуска задачи анализа на уровне проекта."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Данные для запуска задачи анализа на уровне проекта.",
+                    "$ref": "#/components/schemas/CreateProjectAnalysisDto"
+                  }
+                ],
+                "description": "Данные для запуска задачи анализа на уровне проекта."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Данные для запуска задачи анализа на уровне проекта.",
+                    "$ref": "#/components/schemas/CreateProjectAnalysisDto"
+                  }
+                ],
+                "description": "Данные для запуска задачи анализа на уровне проекта."
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Данные о задаче анализа коммита.",
+                  "$ref": "#/components/schemas/AnalysisDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      }
+    },
+    "/api/integrations/bot/projects/{projectSelector}/analyses/latest": {
+      "get": {
+        "tags": [
+          "BotIntegration"
+        ],
+        "summary": "Возвращает последний анализ указанного проекта, включая результаты проверок.",
+        "operationId": "BotIntegration_GetLatestProjectAnalysis",
+        "parameters": [
+          {
+            "name": "projectSelector",
+            "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-NetScope-Bot-User-Id",
+            "in": "header",
+            "description": "Идентификатор внешнего Bot-пользователя, от имени которого выполняется запрос.",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Данные о задаче анализа коммита.",
+                  "$ref": "#/components/schemas/AnalysisDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      }
+    },
+    "/api/integrations/bot/projects/{projectSelector}/analyses/{analysisId}": {
+      "get": {
+        "tags": [
+          "BotIntegration"
+        ],
+        "summary": "Возвращает конкретный анализ указанного проекта, включая результаты проверок.",
+        "operationId": "BotIntegration_GetProjectAnalysisById",
+        "parameters": [
+          {
+            "name": "projectSelector",
+            "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "analysisId",
+            "in": "path",
+            "description": "Идентификатор анализа.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "X-NetScope-Bot-User-Id",
+            "in": "header",
+            "description": "Идентификатор внешнего Bot-пользователя, от имени которого выполняется запрос.",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Данные о задаче анализа коммита.",
+                  "$ref": "#/components/schemas/AnalysisDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      }
+    },
+    "/api/integrations/bot/notifications/claim": {
+      "post": {
+        "tags": [
+          "BotNotifications"
+        ],
+        "summary": "Атомарно захватывает пачку готовых к отправке уведомлений из очереди Outbox с выдачей аренды (lease) и уникальных `ClaimToken`.",
+        "description": "Захватываются уведомления в статусе `Pending` (с наступившим `NextAttemptAt`) или `Processing`\r\nс истекшей арендой (`LockedUntil`), относящиеся только к активным привязкам `BotAccount` со включёнными уведомлениями.\r\nПараллельные экземпляры обработчика не получают одно и то же уведомление одновременно за счёт `FOR UPDATE SKIP LOCKED`.",
+        "operationId": "BotNotifications_Claim",
+        "requestBody": {
+          "description": "Параметры запроса размера пакета (опционально).",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на захват пакета исходящих уведомлений Bot из очереди Outbox.",
+                    "$ref": "#/components/schemas/ClaimBotNotificationsDto"
+                  }
+                ],
+                "description": "Запрос на захват пакета исходящих уведомлений Bot из очереди Outbox."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на захват пакета исходящих уведомлений Bot из очереди Outbox.",
+                    "$ref": "#/components/schemas/ClaimBotNotificationsDto"
+                  }
+                ],
+                "description": "Запрос на захват пакета исходящих уведомлений Bot из очереди Outbox."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на захват пакета исходящих уведомлений Bot из очереди Outbox.",
+                    "$ref": "#/components/schemas/ClaimBotNotificationsDto"
+                  }
+                ],
+                "description": "Запрос на захват пакета исходящих уведомлений Bot из очереди Outbox."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Ответ с пакетом уведомлений, захваченных Bot-клиентом в обработку.",
+                  "$ref": "#/components/schemas/ClaimBotNotificationsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      }
+    },
+    "/api/integrations/bot/notifications/{notificationId}/ack": {
+      "post": {
+        "tags": [
+          "BotNotifications"
+        ],
+        "summary": "Подтверждает успешную доставку захваченного уведомления по его идентификатору и действующему `ClaimToken`.",
+        "operationId": "BotNotifications_Ack",
+        "parameters": [
+          {
+            "name": "notificationId",
+            "in": "path",
+            "description": "Идентификатор уведомления в Outbox.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Запрос, содержащий обязательный `ClaimToken`.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на подтверждение успешной доставки захваченного уведомления Bot.",
+                    "$ref": "#/components/schemas/AckBotNotificationDto"
+                  }
+                ],
+                "description": "Запрос на подтверждение успешной доставки захваченного уведомления Bot."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на подтверждение успешной доставки захваченного уведомления Bot.",
+                    "$ref": "#/components/schemas/AckBotNotificationDto"
+                  }
+                ],
+                "description": "Запрос на подтверждение успешной доставки захваченного уведомления Bot."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на подтверждение успешной доставки захваченного уведомления Bot.",
+                    "$ref": "#/components/schemas/AckBotNotificationDto"
+                  }
+                ],
+                "description": "Запрос на подтверждение успешной доставки захваченного уведомления Bot."
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      }
+    },
+    "/api/integrations/bot/notifications/{notificationId}/retry": {
+      "post": {
+        "tags": [
+          "BotNotifications"
+        ],
+        "summary": "Фиксирует неудачную попытку доставки захваченного уведомления, назначает время следующей попытки на сервере\r\nили переводит запись в терминальный статус `Failed` при исчерпании лимита попыток.",
+        "operationId": "BotNotifications_Retry",
+        "parameters": [
+          {
+            "name": "notificationId",
+            "in": "path",
+            "description": "Идентификатор уведомления в Outbox.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Запрос с обязательным `ClaimToken` и опциональным текстом ошибки.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на фиксацию неудачной доставки уведомления и постановку на повторную попытку (либо перевод в Failed).",
+                    "$ref": "#/components/schemas/RetryBotNotificationDto"
+                  }
+                ],
+                "description": "Запрос на фиксацию неудачной доставки уведомления и постановку на повторную попытку (либо перевод в Failed)."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на фиксацию неудачной доставки уведомления и постановку на повторную попытку (либо перевод в Failed).",
+                    "$ref": "#/components/schemas/RetryBotNotificationDto"
+                  }
+                ],
+                "description": "Запрос на фиксацию неудачной доставки уведомления и постановку на повторную попытку (либо перевод в Failed)."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на фиксацию неудачной доставки уведомления и постановку на повторную попытку (либо перевод в Failed).",
+                    "$ref": "#/components/schemas/RetryBotNotificationDto"
+                  }
+                ],
+                "description": "Запрос на фиксацию неудачной доставки уведомления и постановку на повторную попытку (либо перевод в Failed)."
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      }
+    },
     "/api/projects/{projectSelector}/commits": {
       "get": {
         "tags": [
@@ -2303,7 +3442,6 @@
               "schema": {
                 "allOf": [
                   {
-                    "description": "Данные для запуска задачи анализа на уровне проекта.",
                     "$ref": "#/components/schemas/CreateProjectAnalysisDto"
                   }
                 ],
@@ -2314,7 +3452,6 @@
               "schema": {
                 "allOf": [
                   {
-                    "description": "Данные для запуска задачи анализа на уровне проекта.",
                     "$ref": "#/components/schemas/CreateProjectAnalysisDto"
                   }
                 ],
@@ -2325,7 +3462,6 @@
               "schema": {
                 "allOf": [
                   {
-                    "description": "Данные для запуска задачи анализа на уровне проекта.",
                     "$ref": "#/components/schemas/CreateProjectAnalysisDto"
                   }
                 ],
@@ -3547,6 +4683,21 @@
   },
   "components": {
     "schemas": {
+      "AckBotNotificationDto": {
+        "required": [
+          "claimToken"
+        ],
+        "type": "object",
+        "properties": {
+          "claimToken": {
+            "type": "string",
+            "description": "Уникальный токен владения арендой, полученный при захвате уведомления.",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Запрос на подтверждение успешной доставки захваченного уведомления Bot."
+      },
       "AnalysisDto": {
         "type": "object",
         "properties": {
@@ -3982,6 +5133,13 @@
         "additionalProperties": false,
         "description": "Результат создания одноразового токена привязки Bot-аккаунта."
       },
+      "BotNotificationType": {
+        "enum": [
+          "AnalysisCompleted",
+          "AnalysisFailed"
+        ],
+        "type": "string"
+      },
       "ChangePasswordDto": {
         "required": [
           "currentPassword",
@@ -4018,6 +5176,89 @@
         },
         "additionalProperties": false,
         "description": "Данные для смены имени пользователя."
+      },
+      "ClaimBotNotificationsDto": {
+        "type": "object",
+        "properties": {
+          "batchSize": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Максимальное количество уведомлений в запрашиваемом пакете (значения больше серверного лимита автоматически ограничиваются сервером).",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Запрос на захват пакета исходящих уведомлений Bot из очереди Outbox."
+      },
+      "ClaimBotNotificationsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "description": "Данные одного захваченного уведомления для доставки внешним Bot-клиентом.",
+              "$ref": "#/components/schemas/ClaimedBotNotificationDto"
+            },
+            "description": "Захваченные уведомления, готовые к отправке."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Ответ с пакетом уведомлений, захваченных Bot-клиентом в обработку."
+      },
+      "ClaimedBotNotificationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Идентификатор уведомления в Outbox.",
+            "format": "int32"
+          },
+          "notificationType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BotNotificationType"
+              }
+            ],
+            "description": "Тип события уведомления."
+          },
+          "claimToken": {
+            "type": "string",
+            "description": "Уникальный токен владения арендой, необходимый для последующего ACK или Retry.",
+            "format": "uuid"
+          },
+          "botUserId": {
+            "type": "integer",
+            "description": "Внешний идентификатор пользователя во внешней платформе Bot (из актуальной привязки).",
+            "format": "int64"
+          },
+          "botChatId": {
+            "type": "integer",
+            "description": "Идентификатор чата во внешней платформе Bot (из актуальной привязки).",
+            "format": "int64"
+          },
+          "payload": {
+            "type": "object",
+            "description": "Содержимое уведомления в формате JSON."
+          },
+          "attempts": {
+            "type": "integer",
+            "description": "Количество уже зафиксированных неудачных попыток доставки.",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Дата и время создания уведомления в UTC.",
+            "format": "date-time"
+          },
+          "lockedUntil": {
+            "type": "string",
+            "description": "Дата и время истечения текущей аренды (lease) в UTC.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Данные одного захваченного уведомления для доставки внешним Bot-клиентом."
       },
       "CommitDto": {
         "type": "object",
@@ -4432,6 +5673,30 @@
         "additionalProperties": false,
         "description": "Данные для регистрации нового пользователя."
       },
+      "RetryBotNotificationDto": {
+        "required": [
+          "claimToken"
+        ],
+        "type": "object",
+        "properties": {
+          "claimToken": {
+            "type": "string",
+            "description": "Уникальный токен владения арендой, полученный при захвате уведомления.",
+            "format": "uuid"
+          },
+          "error": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Ограниченное техническое описание причины неудачной доставки (без секретов и лишних персональных данных)."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Запрос на фиксацию неудачной доставки уведомления и постановку на повторную попытку (либо перевод в Failed)."
+      },
       "Severity": {
         "enum": [
           "Info",
@@ -4650,6 +5915,12 @@
         "description": "Введите чистый JWT-токен (без префикса Bearer)",
         "scheme": "bearer",
         "bearerFormat": "JWT"
+      },
+      "BotApiKey": {
+        "type": "apiKey",
+        "description": "Сервисный ключ аутентификации Bot-клиента (X-NetScope-Bot-Key).",
+        "name": "X-NetScope-Bot-Key",
+        "in": "header"
       }
     }
   },
@@ -4670,6 +5941,12 @@
     },
     {
       "name": "BotAccount"
+    },
+    {
+      "name": "BotIntegration"
+    },
+    {
+      "name": "BotNotifications"
     },
     {
       "name": "Commits"

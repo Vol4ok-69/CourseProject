@@ -1,3 +1,4 @@
+using Api.Authentication;
 using Api.BackgroundServices;
 using Api.Common;
 using Api.Health;
@@ -135,9 +136,23 @@ builder.Services.AddScoped<IAnalysisCleanupService, Infrastructure.Storage.Analy
 builder.Services.AddScoped<IGitHubCredentialService, GitHubCredentialService>();
 var botTokenLifetimeMinutes = builder.Configuration.GetValue<int?>("Bot:LinkTokenLifetimeMinutes");
 var botUsername = builder.Configuration["Bot:Username"];
-var botOptions = BotOptions.ValidateAndNormalize(botTokenLifetimeMinutes, botUsername);
+var botNotificationMaxAttempts = builder.Configuration.GetValue<int?>("Bot:NotificationMaxAttempts");
+var botNotificationLeaseSeconds = builder.Configuration.GetValue<int?>("Bot:NotificationLeaseSeconds");
+var botNotificationMaxBatchSize = builder.Configuration.GetValue<int?>("Bot:NotificationMaxBatchSize");
+var botNotificationRetryBaseSeconds = builder.Configuration.GetValue<int?>("Bot:NotificationRetryBaseSeconds");
+var botNotificationRetryMaxSeconds = builder.Configuration.GetValue<int?>("Bot:NotificationRetryMaxSeconds");
+var botOptions = BotOptions.ValidateAndNormalize(
+    botTokenLifetimeMinutes,
+    botUsername,
+    botNotificationMaxAttempts,
+    botNotificationLeaseSeconds,
+    botNotificationMaxBatchSize,
+    botNotificationRetryBaseSeconds,
+    botNotificationRetryMaxSeconds);
 builder.Services.AddSingleton(botOptions);
 builder.Services.AddScoped<BotIntegrationService>();
+builder.Services.AddScoped<BotAccessService>();
+builder.Services.AddScoped<BotOutboxService>();
 builder.Services.AddHostedService<AnalysisBackgroundService>();
 builder.Services.AddHostedService<AnalysisCleanupBackgroundService>();
 builder.Services.AddScoped<ApiJwtEvents>();
@@ -206,6 +221,23 @@ builder.Services.AddRateLimiter(options =>
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst
             });
     });
+
+    options.AddPolicy(RateLimitingPolicies.BotIntegrationPolicy, httpContext =>
+    {
+        var remoteIp = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        return RateLimitPartition.GetTokenBucketLimiter(
+            remoteIp,
+            _ => new TokenBucketRateLimiterOptions
+            {
+                TokenLimit = 60,
+                TokensPerPeriod = 10,
+                ReplenishmentPeriod = TimeSpan.FromSeconds(1),
+                AutoReplenishment = true,
+                QueueLimit = 0,
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+            });
+    });
 });
 
 var jwtKey = builder.Configuration["Jwt:Key"]
@@ -217,23 +249,37 @@ var jwtIssuer = builder.Configuration["Jwt:Issuer"]
 var jwtAudience = builder.Configuration["Jwt:Audience"]
     ?? throw new InvalidOperationException("Аудитория токена JWT (audience) не настроена.");
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
-{
-    options.TokenValidationParameters = new TokenValidationParameters
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
     {
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
-        ValidIssuer = jwtIssuer,
-        ValidAudience = jwtAudience,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
-    };
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+        };
 
-    options.EventsType = typeof(ApiJwtEvents);
+        options.EventsType = typeof(ApiJwtEvents);
+    })
+    .AddScheme<BotApiKeyAuthenticationOptions, BotApiKeyAuthenticationHandler>(
+        BotApiKeyAuthenticationDefaults.AuthenticationScheme,
+        _ => { });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(BotApiKeyAuthenticationDefaults.BotPolicy, policy =>
+    {
+        policy.AddAuthenticationSchemes(BotApiKeyAuthenticationDefaults.AuthenticationScheme);
+        policy.RequireAuthenticatedUser();
+        policy.RequireClaim(
+            BotApiKeyAuthenticationDefaults.ServiceClaimType,
+            BotApiKeyAuthenticationDefaults.ServiceClaimValue);
+    });
 });
-
-builder.Services.AddAuthorization();
 
 builder.Services.AddProblemDetails(ApiProblemDetails.ConfigureProblemDetails);
 
@@ -257,6 +303,12 @@ builder.Services.AddSwaggerGen(options =>
 
     options.SupportNonNullableReferenceTypes();
     options.UseAllOfToExtendReferenceSchemas();
+    options.MapType<JsonElement>(() => new OpenApiSchema
+    {
+        Type = JsonSchemaType.Object,
+        AdditionalPropertiesAllowed = true,
+        Description = "Произвольный JSON-объект с данными уведомления."
+    });
 
     options.CustomOperationIds(apiDesc =>
     {
@@ -289,6 +341,14 @@ builder.Services.AddSwaggerGen(options =>
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
         Description = "Введите чистый JWT-токен (без префикса Bearer)"
+    });
+
+    options.AddSecurityDefinition(BotApiKeyAuthenticationDefaults.AuthenticationScheme, new OpenApiSecurityScheme
+    {
+        Name = BotApiKeyAuthenticationDefaults.HeaderName,
+        Type = SecuritySchemeType.ApiKey,
+        In = ParameterLocation.Header,
+        Description = "Сервисный ключ аутентификации Bot-клиента (X-NetScope-Bot-Key)."
     });
 
     options.AddSecurityRequirement(document => new OpenApiSecurityRequirement

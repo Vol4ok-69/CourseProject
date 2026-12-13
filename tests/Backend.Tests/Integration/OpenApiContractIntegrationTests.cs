@@ -29,6 +29,15 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         ("BotAccount_GetStatus", "get", "/api/auth/me/bot"),
         ("BotAccount_UpdateNotifications", "put", "/api/auth/me/bot/notifications"),
         ("BotAccount_Unlink", "delete", "/api/auth/me/bot"),
+        ("BotIntegration_GetProjects", "get", "/api/integrations/bot/projects"),
+        ("BotIntegration_GetProject", "get", "/api/integrations/bot/projects/{projectSelector}"),
+        ("BotIntegration_GetProjectAnalyses", "get", "/api/integrations/bot/projects/{projectSelector}/analyses"),
+        ("BotIntegration_GetLatestProjectAnalysis", "get", "/api/integrations/bot/projects/{projectSelector}/analyses/latest"),
+        ("BotIntegration_GetProjectAnalysisById", "get", "/api/integrations/bot/projects/{projectSelector}/analyses/{analysisId}"),
+        ("BotIntegration_CreateProjectAnalysis", "post", "/api/integrations/bot/projects/{projectSelector}/analyses"),
+        ("BotNotifications_Claim", "post", "/api/integrations/bot/notifications/claim"),
+        ("BotNotifications_Ack", "post", "/api/integrations/bot/notifications/{notificationId}/ack"),
+        ("BotNotifications_Retry", "post", "/api/integrations/bot/notifications/{notificationId}/retry"),
         ("Analyses_Create", "post", "/api/projects/{projectSelector}/commits/{commitSelector}/analyses"),
         ("Analyses_GetByCommitId", "get", "/api/projects/{projectSelector}/commits/{commitSelector}/analyses"),
         ("Analyses_GetById", "get", "/api/projects/{projectSelector}/commits/{commitSelector}/analyses/{analysisId}"),
@@ -88,6 +97,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         Assert.True(componentsProp.TryGetProperty("schemas", out _));
         Assert.True(componentsProp.TryGetProperty("securitySchemes", out var secSchemesProp));
         Assert.True(secSchemesProp.TryGetProperty("Bearer", out _));
+        Assert.True(secSchemesProp.TryGetProperty("BotApiKey", out _));
     }
 
     [Fact]
@@ -121,11 +131,11 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         }
 
         // Проверка общего количества операций
-        Assert.Equal(41, actualOperations.Count);
+        Assert.Equal(50, actualOperations.Count);
 
         // Проверка 100% уникальности operationId
         var operationIds = actualOperations.Select(o => o.OperationId).ToList();
-        Assert.Equal(41, operationIds.Distinct().Count());
+        Assert.Equal(50, operationIds.Distinct().Count());
 
         // Проверка соответствия каждого ожидаемого operationId своему методу и маршруту
         foreach (var expected in ExpectedOperations)
@@ -183,9 +193,11 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         Assert.Equal(JsonValueKind.Array, globalSec.ValueKind);
         Assert.Contains(globalSec.EnumerateArray(), s => s.TryGetProperty("Bearer", out _));
 
-        // Все 39 защищённых операций
+        // Все 39 защищённых Bearer операций
         var protectedOperations = ExpectedOperations
-            .Where(o => o.OperationId is not ("Auth_Register" or "Auth_Login"))
+            .Where(o => o.OperationId is not ("Auth_Register" or "Auth_Login")
+                && !o.OperationId.StartsWith("BotIntegration_", StringComparison.Ordinal)
+                && !o.OperationId.StartsWith("BotNotifications_", StringComparison.Ordinal))
             .ToList();
 
         Assert.Equal(39, protectedOperations.Count);
@@ -202,6 +214,54 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
                 Assert.Contains(opSec.EnumerateArray(), s => s.TryGetProperty("Bearer", out _));
             }
             // При отсутствии локального security операция корректно наследует глобальный Bearer
+        }
+
+        // Все 6 интеграционных Bot-операций используют схему BotApiKey и обязательный заголовок X-NetScope-Bot-User-Id
+        var botIntegrationOperations = ExpectedOperations
+            .Where(o => o.OperationId.StartsWith("BotIntegration_", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.Equal(6, botIntegrationOperations.Count);
+
+        foreach (var (_, method, path) in botIntegrationOperations)
+        {
+            Assert.True(paths.TryGetProperty(path, out var pathItem), $"Path {path} not found");
+            Assert.True(pathItem.TryGetProperty(method, out var op), $"Method {method} for {path} not found");
+            Assert.True(op.TryGetProperty("security", out var opSec),
+                $"Bot operation {method.ToUpperInvariant()} {path} must declare explicit BotApiKey security.");
+            Assert.NotEqual(0, opSec.GetArrayLength());
+            Assert.Contains(opSec.EnumerateArray(), s => s.TryGetProperty("BotApiKey", out _));
+            Assert.DoesNotContain(opSec.EnumerateArray(), s => s.TryGetProperty("Bearer", out _));
+
+            Assert.True(op.TryGetProperty("parameters", out var parameters));
+            Assert.Contains(parameters.EnumerateArray(), p =>
+                string.Equals(p.GetProperty("name").GetString(), "X-NetScope-Bot-User-Id", StringComparison.Ordinal)
+                && string.Equals(p.GetProperty("in").GetString(), "header", StringComparison.Ordinal)
+                && p.GetProperty("required").GetBoolean());
+        }
+
+        // Все 3 Outbox-операции Bot используют схему BotApiKey и НЕ требуют X-NetScope-Bot-User-Id
+        var botNotificationOperations = ExpectedOperations
+            .Where(o => o.OperationId.StartsWith("BotNotifications_", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.Equal(3, botNotificationOperations.Count);
+
+        foreach (var (_, method, path) in botNotificationOperations)
+        {
+            Assert.True(paths.TryGetProperty(path, out var pathItem), $"Path {path} not found");
+            Assert.True(pathItem.TryGetProperty(method, out var op), $"Method {method} for {path} not found");
+            Assert.True(op.TryGetProperty("security", out var opSec),
+                $"Bot Outbox operation {method.ToUpperInvariant()} {path} must declare explicit BotApiKey security.");
+            Assert.NotEqual(0, opSec.GetArrayLength());
+            Assert.Contains(opSec.EnumerateArray(), s => s.TryGetProperty("BotApiKey", out _));
+            Assert.DoesNotContain(opSec.EnumerateArray(), s => s.TryGetProperty("Bearer", out _));
+
+            if (op.TryGetProperty("parameters", out var parameters))
+            {
+                Assert.DoesNotContain(parameters.EnumerateArray(), p =>
+                    string.Equals(p.GetProperty("name").GetString(), "X-NetScope-Bot-User-Id", StringComparison.OrdinalIgnoreCase));
+            }
         }
     }
 
@@ -427,7 +487,16 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         {
             ("/api/auth/register", "post"),
             ("/api/auth/login", "post"),
-            ("/api/auth/me/password", "put")
+            ("/api/auth/me/password", "put"),
+            ("/api/integrations/bot/projects", "get"),
+            ("/api/integrations/bot/projects/{projectSelector}", "get"),
+            ("/api/integrations/bot/projects/{projectSelector}/analyses", "get"),
+            ("/api/integrations/bot/projects/{projectSelector}/analyses/latest", "get"),
+            ("/api/integrations/bot/projects/{projectSelector}/analyses/{analysisId}", "get"),
+            ("/api/integrations/bot/projects/{projectSelector}/analyses", "post"),
+            ("/api/integrations/bot/notifications/claim", "post"),
+            ("/api/integrations/bot/notifications/{notificationId}/ack", "post"),
+            ("/api/integrations/bot/notifications/{notificationId}/retry", "post")
         };
 
         foreach (var (path, method) in rateLimitedOperations)
@@ -477,7 +546,9 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
             ("/api/admin/users", "get"),
             ("/api/projects/{projectSelector}/commits/{commitSelector}/analyses", "get"),
             ("/api/projects/{projectSelector}/analyses", "get"),
-            ("/api/projects/{projectSelector}/commits", "get")
+            ("/api/projects/{projectSelector}/commits", "get"),
+            ("/api/integrations/bot/projects", "get"),
+            ("/api/integrations/bot/projects/{projectSelector}/analyses", "get")
         };
 
         foreach (var (path, method) in paginatedOperations)

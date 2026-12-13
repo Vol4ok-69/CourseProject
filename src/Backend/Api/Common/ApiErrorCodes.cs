@@ -125,6 +125,12 @@ public static class ApiErrorCodes
     /// <summary>Внешний Bot-аккаунт уже привязан к другому пользователю NetScope.</summary>
     public const string BotUserAlreadyLinked = "BOT_USER_ALREADY_LINKED";
 
+    /// <summary>Уведомление Bot Outbox не найдено.</summary>
+    public const string BotNotificationNotFound = "BOT_NOTIFICATION_NOT_FOUND";
+
+    /// <summary>Уведомление Bot Outbox не находится в обработке с указанным токеном захвата.</summary>
+    public const string BotNotificationClaimConflict = "BOT_NOTIFICATION_CLAIM_CONFLICT";
+
     /// <summary>Внутренняя непредвиденная ошибка сервера.</summary>
     public const string InternalServerError = "INTERNAL_SERVER_ERROR";
 }

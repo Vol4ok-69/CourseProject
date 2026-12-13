@@ -1,5 +1,8 @@
 <Solution>
   <Folder Name="/clients/" />
+  <Folder Name="/clients/Bot/">
+    <Project Path="clients/Bot/NetScope.Bot.csproj" />
+  </Folder>
   <Folder Name="/clients/Cli/">
     <Project Path="clients/Cli/NetScope.Cli.csproj" />
   </Folder>

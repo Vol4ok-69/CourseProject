@@ -27,7 +27,13 @@ public enum BotIntegrationErrorKind
     UserAlreadyLinked,
 
     /// <summary>Внешний Bot-аккаунт уже привязан к другому пользователю NetScope.</summary>
-    BotUserAlreadyLinked
+    BotUserAlreadyLinked,
+
+    /// <summary>Запись уведомления в очереди Outbox не найдена.</summary>
+    BotNotificationNotFound,
+
+    /// <summary>Уведомление не находится в обработке с указанным токеном захвата.</summary>
+    BotNotificationClaimConflict
 }
 
 /// <summary>
