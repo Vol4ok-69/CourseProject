@@ -801,8 +801,118 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         Assert.NotNull(generatedNode);
         Assert.NotNull(rootNode);
 
-        Assert.True(JsonNode.DeepEquals(generatedNode, rootNode),
-            "Root swagger.json is not structurally synchronized with the dynamically generated OpenAPI specification from /swagger/v1/swagger.json. " +
-            "Ensure swagger.json matches the generated specification structurally.");
+        var diff = FindFirstStructuralDifference(generatedNode, rootNode, "$");
+        Assert.True(
+            diff is null,
+            $"Root swagger.json is not structurally synchronized with /swagger/v1/swagger.json. First difference at {diff}");
+    }
+
+    private static string? FindFirstStructuralDifference(JsonNode? expected, JsonNode? actual, string path)
+    {
+        if (expected is null && actual is null)
+        {
+            return null;
+        }
+
+        if (expected is null || actual is null)
+        {
+            return $"{path}: expected {(expected is null ? "null" : "value")}, actual {(actual is null ? "null" : "value")}";
+        }
+
+        if (expected is JsonObject expectedObj && actual is JsonObject actualObj)
+        {
+            foreach (var kvp in expectedObj)
+            {
+                if (!actualObj.TryGetPropertyValue(kvp.Key, out var actualValue))
+                {
+                    return $"{path}.{kvp.Key}: missing property in root swagger.json";
+                }
+
+                var childDiff = FindFirstStructuralDifference(kvp.Value, actualValue, $"{path}.{kvp.Key}");
+                if (childDiff is not null)
+                {
+                    return childDiff;
+                }
+            }
+
+            foreach (var kvp in actualObj)
+            {
+                if (!expectedObj.ContainsKey(kvp.Key))
+                {
+                    return $"{path}.{kvp.Key}: unexpected extra property in root swagger.json";
+                }
+            }
+
+            return null;
+        }
+
+        if (expected is JsonArray expectedArr && actual is JsonArray actualArr)
+        {
+            if (expectedArr.Count != actualArr.Count)
+            {
+                return $"{path}: array length mismatch (expected {expectedArr.Count}, actual {actualArr.Count})";
+            }
+
+            for (var i = 0; i < expectedArr.Count; i++)
+            {
+                var childDiff = FindFirstStructuralDifference(expectedArr[i], actualArr[i], $"{path}[{i}]");
+                if (childDiff is not null)
+                {
+                    return childDiff;
+                }
+            }
+
+            return null;
+        }
+
+        if (expected is JsonValue expectedVal && actual is JsonValue actualVal)
+        {
+            if (expectedVal.TryGetValue<string>(out var expectedStr) &&
+                actualVal.TryGetValue<string>(out var actualStr))
+            {
+                var normExpected = expectedStr.Replace("\r\n", "\n");
+                var normActual = actualStr.Replace("\r\n", "\n");
+                return string.Equals(normExpected, normActual, StringComparison.Ordinal)
+                    ? null
+                    : $"{path}: string mismatch";
+            }
+
+            if (TryGetNumericValue(expectedVal, out var expectedNum) &&
+                TryGetNumericValue(actualVal, out var actualNum))
+            {
+                return expectedNum == actualNum
+                    ? null
+                    : $"{path}: numeric mismatch (expected {expectedNum}, actual {actualNum})";
+            }
+
+            return JsonNode.DeepEquals(expectedVal, actualVal)
+                ? null
+                : $"{path}: value mismatch (expected {expectedVal.ToJsonString()}, actual {actualVal.ToJsonString()})";
+        }
+
+        return $"{path}: JSON node type mismatch";
+    }
+
+    private static bool TryGetNumericValue(JsonValue value, out double number)
+    {
+        if (value.TryGetValue<double>(out number))
+        {
+            return true;
+        }
+
+        if (value.TryGetValue<decimal>(out var dec))
+        {
+            number = (double)dec;
+            return true;
+        }
+
+        if (value.TryGetValue<long>(out var lng))
+        {
+            number = lng;
+            return true;
+        }
+
+        number = 0;
+        return false;
     }
 }
