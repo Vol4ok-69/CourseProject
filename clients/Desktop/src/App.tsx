@@ -169,8 +169,8 @@ function DesktopShell({ user, onLogout }: { user: UserDto; onLogout: () => void 
                 onToast={toast}
               />
             )}
-            {page === "account" && <AccountPage user={user} />}
-            {page === "users" && isAdmin && <UsersPage />}
+            {page === "account" && <AccountPage onToast={toast} />}
+            {page === "users" && isAdmin && <UsersPage currentUser={user} onToast={toast} />}
             {page === "settings" && <SettingsPage />}
           </>
         )}
