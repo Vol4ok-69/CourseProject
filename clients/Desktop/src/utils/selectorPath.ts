@@ -37,7 +37,7 @@ export function buildGitHubFileUrl(
   filePath: string,
   lineNumber?: number
 ): string | null {
-  const trimmedRepo = repoUrl.trim().replace(/\.git$/i, "").replace(/\/+$/g, "");
+  const trimmedRepo = repoUrl.trim().replace(/\/+$/g, "").replace(/\.git$/i, "");
   const trimmedCommit = commitHash.trim();
   const normalizedPath = filePath.trim().replace(/\\/g, "/").replace(/^\/+/g, "");
 

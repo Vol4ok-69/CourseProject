@@ -90,8 +90,8 @@ flowchart TD
 - **`src/Analyzers/*`:** библиотеки правил статического анализа (`CSharp`, `Sql`, `Security`, `Database`) и автономный раннер инспекции моделей баз данных `src/Analyzers/Database.Runner`.
 - **`clients/Cli` (`NetScope.Cli.csproj`):** консольный клиент (`netscope`) на `.NET 10` / `Spectre.Console.Cli` с 9 группами команд (`system`, `auth`, `github`, `bot`, `projects`, `commits`, `analyses`, `admin`, `rules`).
 - **`clients/Bot` (`NetScope.Bot.csproj`):** самостоятельный клиент Telegram-бота на `.NET 10` / `Telegram.Bot` (`infrastructure/docker/Dockerfile.bot`), работающий по long polling и доставляющий уведомления из PostgreSQL Outbox через REST API Backend. Не подключается к PostgreSQL напрямую.
-- **`clients/Desktop`:** заготовка настольного UI-клиента (React + TypeScript + Vite).
-- **`tests/*`:** тестовые сборки `Backend.Tests`, `CSharpAnalyzer.Tests`, `DatabaseAnalyzer.Runner.Tests`, `DatabaseAnalyzer.Tests`, `NetScope.Bot.Tests`, `NetScope.Cli.Tests`, `SecurityAnalyzer.Tests`, `SqlAnalyzer.Tests`.
+- **`clients/Desktop`:** реализованный настольный UI-клиент **NetScope Desktop** (Tauri v2 + React 18 + TypeScript + Vite 6, автогенерация DTO из `swagger.json` через `openapi-typescript`, тесты Vitest).
+- **`tests/*`:** тестовые сборки `Backend.Tests`, `CSharpAnalyzer.Tests`, `DatabaseAnalyzer.Runner.Tests`, `DatabaseAnalyzer.Tests`, `NetScope.Bot.Tests`, `NetScope.Cli.Tests`, `SecurityAnalyzer.Tests`, `SqlAnalyzer.Tests`, а также Vitest-тесты в `clients/Desktop/src/**/*.test.{ts,tsx}`.
 
 ### Архитектура изоляции Database Analyzer (Docker-outside-of-Docker):
 Анализ моделей БД выполняется в изолированном контейнере `netscope-database-analyzer:latest`, создаваемом сервисом Backend через Docker CLI с подключением к сокету `/var/run/docker.sock`. Контейнер запускается со следующими подтверждёнными механизмами защиты:
@@ -549,6 +549,9 @@ dotnet test CourseProject.slnx
 # Отдельные тестовые проекты клиентов:
 dotnet test tests/NetScope.Bot.Tests/NetScope.Bot.Tests.csproj
 dotnet test tests/NetScope.Cli.Tests/NetScope.Cli.Tests.csproj
+
+# Тесты и проверка сборки Desktop-клиента:
+cd clients/Desktop && npm test && npm run build
 
 # Проверка справок и базовых сценариев CLI:
 powershell -NoProfile -ExecutionPolicy Bypass -File tests/test_cli.ps1

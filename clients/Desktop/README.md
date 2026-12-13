@@ -1,22 +1,50 @@
-# NetScope Desktop – GitHub-inspired UI concept
+# NetScope Desktop
 
-React + TypeScript + Vite frontend concept. The layout borrows familiar GitHub repository interaction patterns: global header and search, repository title and visibility, horizontal repository tabs, branch selector, commit summary, file browser, README preview, and compact repository sidebar. Domain-specific areas map those patterns to NetScope analyses, findings, and rules.
+Кроссплатформенный настольный клиент **NetScope** на базе **Tauri v2**, **React 18**, **TypeScript** и **Vite 6**. Взаимодействует с Backend исключительно через REST API (без прямого доступа к PostgreSQL и анализаторам).
 
-## Run
+## Реализованные возможности
+
+- **Аутентификация и подключение к серверу:** вход, регистрация, восстановление JWT-сессии, авто-выход при `401`, настройка `API Base URL` (по умолчанию `http://localhost:5000`) и проверка доступности `GET /health`.
+- **Главная (`Overview`):** сводка `GET /api/dashboard/overview` (счётчики проектов, анализов, активных задач и замечаний с разбивкой по `Critical / Error / Warning / Info`), недавние проекты и последняя активность.
+- **Проекты и коммиты:** пагинированный список проектов (с переключателем «Только мои / Все» для `Admin`), создание, редактирование и удаление с подтверждением, синхронизация коммитов с GitHub (`POST .../github/sync` со сводкой и `historyClassification`), пагинированный список коммитов и регистрация коммита по URL.
+- **Анализы и замечания:** общий раздел `GET /api/analyses` и вкладка «Анализы» в проекте, запуск анализа последнего или указанного коммита (`202 Accepted`), фоновый polling задач `Pending`/`Running`, серверная фильтрация/сортировка/пагинация замечаний (`QUERY /api/analyses/{id}/results`), панель деталей `FindingDrawer` с копированием пути и открытием файла/строки на GitHub.
+- **Правила анализаторов:** вкладка «Правила» внутри проекта и общий раздел отключённых правил с группировкой по проектам, модальным окном настройки и безопасным переключением с откатом при ошибке.
+- **Аккаунт:** смена имени пользователя и пароля с немедленным обновлением JWT, управление GitHub PAT (`Read-only`), привязка Telegram-бота (одноразовый токен, `deepLink`, переключатель уведомлений, отвязка с подтверждением).
+- **Администрирование (`Admin`):** пагинированный список пользователей (`/api/admin/users`), смена имени и роли, удаление с подтверждением и отображением ограничений сервера (`LAST_ADMIN_PROTECTED`, `USER_HAS_PROJECTS`).
+- **Внешний вид:** светлая/тёмная/системная тема, 6 пресетов акцентного цвета + свой HEX с автоматическим расчётом контраста WCAG, стандартная/компактная плотность интерфейса и защита от FOUC.
+
+## Синхронизация контрактов OpenAPI
+
+Типы API генерируются автоматически из корневого `swagger.json` через `openapi-typescript`:
 
 ```powershell
+# Перегенерация src/types/generated/api.g.ts из ../../swagger.json
+npm run api:generate
+
+# Проверка актуальности типов (также выполняется автоматически внутри npm run build)
+npm run api:check
+```
+
+Не редактируйте `src/types/generated/api.g.ts` вручную.
+
+## Запуск, тестирование и сборка
+
+```powershell
+cd clients/Desktop
 npm install
-npm run dev -- --host 0.0.0.0
-```
 
-Open `http://127.0.0.1:5173/`.
+# Dev-сервер фронтенда (http://localhost:5173)
+npm run dev
 
-## Build
+# Unit- и компонентные тесты (Vitest + Testing Library)
+npm test
 
-```powershell
+# Проверка OpenAPI-типов, TypeScript и production-сборка фронтенда
 npm run build
+
+# Запуск / сборка нативного окна Tauri v2 (требуется Rust/Cargo и доступ к crates.io)
+npm run tauri:dev
+npm run tauri:build
 ```
 
-## Current scope
-
-This is a UI prototype with local fixture data. It does not call NetScope API or GitHub. Connect API operations and replace fixtures in a later integration step. UI status labels describe sample project and analysis records, not backend connectivity.
+> **Примечание:** В Windows-окружении с недоверенной корпоративной/прокси цепочкой сертификатов `cargo check` / `tauri build` могут завершиться ошибкой `SEC_E_UNTRUSTED_ROOT` при обращении к `index.crates.io`. Проверки TLS не отключайте.

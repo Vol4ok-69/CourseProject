@@ -1,6 +1,6 @@
 # План реализации настольного клиента NetScope Desktop (`clients/Desktop`)
 
-**Статус:** утверждён к реализации  
+**Статус:** реализован (Этапы 0–7 выполнены; `npm test`: 31/31, `npm run build`: успешно; `cargo check` заблокирован хостовым TLS `SEC_E_UNTRUSTED_ROOT` на `index.crates.io`)  
 **Компоненты:** `clients/Desktop` (основной), `src/Backend` (аддитивные расширения без поломки существующих клиентов)  
 **Стек Desktop:** Tauri v2 (Rust 1.94+), React 18, TypeScript 5.7, Vite 6, `lucide-react`  
 **Связанные документы:** `docs/Технический регламент.md`, `docs/CLI-Technical-Standard.md`, `docs/plans/Backend_Bot_Integration.md`
