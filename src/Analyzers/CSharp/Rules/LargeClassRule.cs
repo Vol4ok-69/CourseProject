@@ -7,30 +7,53 @@ namespace CSharpAnalyzer.Rules;
 
 public class LargeClassRule
 {
-    private const int MaxLines = 500;
+    public const int DefaultMaxLines = 800;
+    public const bool DefaultIgnoreBlankAndComments = true;
+    public const bool DefaultIgnoreGeneratedFiles = true;
 
-    public IReadOnlyList<AnalyzerFinding> Analyze(SyntaxNode root, string filePath)
+    public IReadOnlyList<AnalyzerFinding> Analyze(SyntaxNode root, string filePath) =>
+        Analyze(
+            root,
+            filePath,
+            DefaultMaxLines,
+            DefaultIgnoreBlankAndComments,
+            DefaultIgnoreGeneratedFiles,
+            sourceCode: null);
+
+    public IReadOnlyList<AnalyzerFinding> Analyze(
+        SyntaxNode root,
+        string filePath,
+        int maxLines = DefaultMaxLines,
+        bool ignoreBlankAndComments = DefaultIgnoreBlankAndComments,
+        bool ignoreGeneratedFiles = DefaultIgnoreGeneratedFiles,
+        string? sourceCode = null)
     {
-        var findings = new List<AnalyzerFinding>();
+        if (ignoreGeneratedFiles && LineCounter.IsGeneratedFile(filePath, sourceCode ?? root.SyntaxTree?.GetText().ToString()))
+        {
+            return [];
+        }
 
+        var findings = new List<AnalyzerFinding>();
         var classes = root.DescendantNodes().OfType<ClassDeclarationSyntax>();
 
         foreach (var classDeclaration in classes)
         {
-            var lineSpan = classDeclaration.GetLocation().GetLineSpan();
-            var startLine = lineSpan.StartLinePosition.Line + 1;
-            var endLine = lineSpan.EndLinePosition.Line + 1;
-            var lineCount = endLine - startLine + 1;
+            var lineCount = LineCounter.CountLines(classDeclaration, ignoreBlankAndComments);
 
-            if (lineCount <= MaxLines)
+            if (lineCount <= maxLines)
             {
                 continue;
             }
+
+            var lineSpan = classDeclaration.GetLocation().GetLineSpan();
+            var startLine = lineSpan.StartLinePosition.Line + 1;
+            var startColumn = lineSpan.StartLinePosition.Character + 1;
 
             findings.Add(new AnalyzerFinding
             {
                 FilePath = filePath,
                 LineNumber = startLine,
+                ColumnNumber = startColumn,
                 Rule = "CSHARP001",
                 Message = $"Класс '{classDeclaration.Identifier.Text}' содержит {lineCount} строк.",
                 Severity = Severity.Warning,

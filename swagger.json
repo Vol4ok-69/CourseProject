@@ -865,7 +865,7 @@
             }
           }
         },
-        "security": [ ]
+        "security": []
       }
     },
     "/api/auth/login": {
@@ -966,7 +966,7 @@
             }
           }
         },
-        "security": [ ]
+        "security": []
       }
     },
     "/api/auth/me": {
@@ -1348,8 +1348,8 @@
               }
             }
           },
-          "502": {
-            "description": "Bad Gateway",
+          "500": {
+            "description": "Internal Server Error",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1358,8 +1358,8 @@
               }
             }
           },
-          "500": {
-            "description": "Internal Server Error",
+          "502": {
+            "description": "Bad Gateway",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1417,7 +1417,7 @@
           "BotAccount"
         ],
         "summary": "Создаёт новый одноразовый токен привязки Bot-аккаунта, отзывая предыдущие неиспользованные токены пользователя.",
-        "description": "Открытый токен возвращается только один раз при создании. Если в конфигурации сервера задано имя Bot (`Bot:Username`),\nдополнительно формируется ссылка формата `https://t.me/<BotUsername>?start=<token>`; иначе поле `deepLink` равно `null`.",
+        "description": "Открытый токен возвращается только один раз при создании. Если в конфигурации сервера задано имя Bot (`Bot:Username`),\r\nдополнительно формируется ссылка формата `https://t.me/<BotUsername>?start=<token>`; иначе поле `deepLink` равно `null`.",
         "operationId": "BotAccount_CreateLinkToken",
         "responses": {
           "201": {
@@ -1726,7 +1726,7 @@
         },
         "security": [
           {
-            "BotApiKey": [ ]
+            "BotApiKey": []
           }
         ]
       }
@@ -1845,7 +1845,7 @@
         },
         "security": [
           {
-            "BotApiKey": [ ]
+            "BotApiKey": []
           }
         ]
       }
@@ -1986,7 +1986,7 @@
         },
         "security": [
           {
-            "BotApiKey": [ ]
+            "BotApiKey": []
           }
         ]
       },
@@ -2141,7 +2141,7 @@
         },
         "security": [
           {
-            "BotApiKey": [ ]
+            "BotApiKey": []
           }
         ]
       }
@@ -2260,7 +2260,7 @@
         },
         "security": [
           {
-            "BotApiKey": [ ]
+            "BotApiKey": []
           }
         ]
       }
@@ -2389,7 +2389,7 @@
         },
         "security": [
           {
-            "BotApiKey": [ ]
+            "BotApiKey": []
           }
         ]
       }
@@ -2514,7 +2514,7 @@
         },
         "security": [
           {
-            "BotApiKey": [ ]
+            "BotApiKey": []
           }
         ]
       },
@@ -2522,7 +2522,7 @@
         "tags": [
           "BotLink"
         ],
-        "summary": "Выполняет отвязку Bot-аккаунта по заголовку `X-NetScope-Bot-User-Id`,\nотзывает активные токены и отменяет ожидающие уведомления.",
+        "summary": "Выполняет отвязку Bot-аккаунта по заголовку `X-NetScope-Bot-User-Id`,\r\nотзывает активные токены и отменяет ожидающие уведомления.",
         "operationId": "BotLink_Unlink",
         "parameters": [
           {
@@ -2594,7 +2594,7 @@
         },
         "security": [
           {
-            "BotApiKey": [ ]
+            "BotApiKey": []
           }
         ]
       }
@@ -2605,7 +2605,7 @@
           "BotNotifications"
         ],
         "summary": "Атомарно захватывает пачку готовых к отправке уведомлений из очереди Outbox с выдачей аренды (lease) и уникальных `ClaimToken`.",
-        "description": "Захватываются уведомления в статусе `Pending` (с наступившим `NextAttemptAt`) или `Processing`\nс истекшей арендой (`LockedUntil`), относящиеся только к активным привязкам `BotAccount` со включёнными уведомлениями.\nПараллельные экземпляры обработчика не получают одно и то же уведомление одновременно за счёт `FOR UPDATE SKIP LOCKED`.",
+        "description": "Захватываются уведомления в статусе `Pending` (с наступившим `NextAttemptAt`) или `Processing`\r\nс истекшей арендой (`LockedUntil`), относящиеся только к активным привязкам `BotAccount` со включёнными уведомлениями.\r\nПараллельные экземпляры обработчика не получают одно и то же уведомление одновременно за счёт `FOR UPDATE SKIP LOCKED`.",
         "operationId": "BotNotifications_Claim",
         "requestBody": {
           "description": "Параметры запроса размера пакета (опционально).",
@@ -2700,7 +2700,7 @@
         },
         "security": [
           {
-            "BotApiKey": [ ]
+            "BotApiKey": []
           }
         ]
       }
@@ -2829,7 +2829,7 @@
         },
         "security": [
           {
-            "BotApiKey": [ ]
+            "BotApiKey": []
           }
         ]
       }
@@ -2839,7 +2839,7 @@
         "tags": [
           "BotNotifications"
         ],
-        "summary": "Фиксирует неудачную попытку доставки захваченного уведомления, назначает время следующей попытки на сервере\nили переводит запись в терминальный статус `Failed` при исчерпании лимита попыток.",
+        "summary": "Фиксирует неудачную попытку доставки захваченного уведомления, назначает время следующей попытки на сервере\r\nили переводит запись в терминальный статус `Failed` при исчерпании лимита попыток.",
         "operationId": "BotNotifications_Retry",
         "parameters": [
           {
@@ -2958,7 +2958,7 @@
         },
         "security": [
           {
-            "BotApiKey": [ ]
+            "BotApiKey": []
           }
         ]
       }
@@ -4277,33 +4277,33 @@
               "schema": {
                 "allOf": [
                   {
-                    "description": "Запрос на изменение состояния правила анализа в проекте.",
+                    "description": "Запрос на изменение состояния, уровня критичности и параметров правила анализа в проекте.",
                     "$ref": "#/components/schemas/UpdateProjectRuleDto"
                   }
                 ],
-                "description": "Запрос на изменение состояния правила анализа в проекте."
+                "description": "Запрос на изменение состояния, уровня критичности и параметров правила анализа в проекте."
               }
             },
             "text/json": {
               "schema": {
                 "allOf": [
                   {
-                    "description": "Запрос на изменение состояния правила анализа в проекте.",
+                    "description": "Запрос на изменение состояния, уровня критичности и параметров правила анализа в проекте.",
                     "$ref": "#/components/schemas/UpdateProjectRuleDto"
                   }
                 ],
-                "description": "Запрос на изменение состояния правила анализа в проекте."
+                "description": "Запрос на изменение состояния, уровня критичности и параметров правила анализа в проекте."
               }
             },
             "application/*+json": {
               "schema": {
                 "allOf": [
                   {
-                    "description": "Запрос на изменение состояния правила анализа в проекте.",
+                    "description": "Запрос на изменение состояния, уровня критичности и параметров правила анализа в проекте.",
                     "$ref": "#/components/schemas/UpdateProjectRuleDto"
                   }
                 ],
-                "description": "Запрос на изменение состояния правила анализа в проекте."
+                "description": "Запрос на изменение состояния, уровня критичности и параметров правила анализа в проекте."
               }
             }
           }
@@ -5170,6 +5170,21 @@
             "description": "Номер строки с замечанием.",
             "format": "int32"
           },
+          "columnNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Номер столбца с замечанием (1-based), если определён анализатором.",
+            "format": "int32"
+          },
+          "diagnosticCode": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Исходный код диагностики компилятора или движка (например, CS1002, CS0161)."
+          },
           "rule": {
             "type": "string",
             "description": "Идентификатор сработавшего правила анализатора."
@@ -5491,7 +5506,7 @@
               "null",
               "string"
             ],
-            "description": "Готовая deep-link ссылка для запуска Bot (`https://t.me/<BotUsername>?start=<token>`),\nлибо `null`, если имя Bot (`Bot:Username`) не настроено в конфигурации сервера."
+            "description": "Готовая deep-link ссылка для запуска Bot (`https://t.me/<BotUsername>?start=<token>`),\r\nлибо `null`, если имя Bot (`Bot:Username`) не настроено в конфигурации сервера."
           }
         },
         "additionalProperties": false,
@@ -5762,7 +5777,7 @@
           "summary": {
             "allOf": [
               {
-                "description": "Агрегированные показатели сводной панели (dashboard).\nСчётчики замечаний рассчитываются строго по последнему анализу каждого доступного проекта.",
+                "description": "Агрегированные показатели сводной панели (dashboard).\r\nСчётчики замечаний рассчитываются строго по последнему анализу каждого доступного проекта.",
                 "$ref": "#/components/schemas/DashboardSummaryDto"
               }
             ],
@@ -5920,7 +5935,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Агрегированные показатели сводной панели (dashboard).\nСчётчики замечаний рассчитываются строго по последнему анализу каждого доступного проекта."
+        "description": "Агрегированные показатели сводной панели (dashboard).\r\nСчётчики замечаний рассчитываются строго по последнему анализу каждого доступного проекта."
       },
       "GitHubIntegrationStatusDto": {
         "type": "object",
@@ -6206,7 +6221,7 @@
             "description": "Уникальный идентификатор запроса для трассировки."
           }
         },
-        "additionalProperties": { }
+        "additionalProperties": {}
       },
       "ProjectDto": {
         "type": "object",
@@ -6302,6 +6317,46 @@
             ],
             "description": "Уровень критичности по умолчанию."
           },
+          "severityOverride": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Проектное переопределение уровня критичности (если задано)."
+          },
+          "effectiveSeverity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              }
+            ],
+            "description": "Итоговый уровень критичности правила в проекте (SeverityOverride ?? DefaultSeverity)."
+          },
+          "configuration": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "Сохранённые переопределения параметров правила для проекта или null."
+          },
+          "defaultConfiguration": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "Параметры правила по умолчанию из каталога или null, если правило не настраивается."
+          },
+          "effectiveConfiguration": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "Итоговые параметры правила (слияние DefaultConfiguration и Configuration) или null."
+          },
           "isActive": {
             "type": "boolean",
             "description": "Глобальный признак активности правила."
@@ -6328,7 +6383,7 @@
             "description": "Одноразовый открытый токен привязки, полученный из команды `/start <token>`."
           },
           "botUserId": {
-            "maximum": 9.223372036854776E+18,
+            "maximum": 9223372036854776000,
             "minimum": 1,
             "type": "integer",
             "description": "Внешний идентификатор пользователя в Telegram.",
@@ -6453,10 +6508,36 @@
           "isEnabled": {
             "type": "boolean",
             "description": "Признак включения правила в проекте."
+          },
+          "severityOverride": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Переопределение уровня критичности для проекта (если не передано, сохраняется прежнее значение)."
+          },
+          "resetSeverityOverride": {
+            "type": "boolean",
+            "description": "При true сбрасывает проектное переопределение уровня критичности."
+          },
+          "configuration": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "JSON-объект переопределений параметров правила (если не передан, сохраняется прежнее значение)."
+          },
+          "resetConfiguration": {
+            "type": "boolean",
+            "description": "При true сбрасывает проектную конфигурацию правила к значениям по умолчанию."
           }
         },
         "additionalProperties": false,
-        "description": "Запрос на изменение состояния правила анализа в проекте."
+        "description": "Запрос на изменение состояния, уровня критичности и параметров правила анализа в проекте."
       },
       "UpdateUserDto": {
         "required": [
@@ -6607,7 +6688,7 @@
             "description": "Уникальный идентификатор запроса для трассировки."
           }
         },
-        "additionalProperties": { }
+        "additionalProperties": {}
       }
     },
     "securitySchemes": {
@@ -6627,7 +6708,7 @@
   },
   "security": [
     {
-      "Bearer": [ ]
+      "Bearer": []
     }
   ],
   "tags": [

@@ -99,6 +99,13 @@ namespace Infrastructure.Data.Migrations
                     b.Property<int>("AnalysisId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("ColumnNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DiagnosticCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<string>("FilePath")
                         .IsRequired()
                         .HasColumnType("text");

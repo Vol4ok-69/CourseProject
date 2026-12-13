@@ -44,8 +44,21 @@ public sealed class Sec001HardcodedSecretsRule : ISecurityRule
         "***"
     };
 
-    public IReadOnlyList<AnalyzerFinding> Analyze(SyntaxNode root, string filePath)
+    public IReadOnlyList<AnalyzerFinding> Analyze(SyntaxNode root, string filePath) =>
+        Analyze(root, filePath, additionalPlaceholders: null, excludedPaths: null);
+
+    public IReadOnlyList<AnalyzerFinding> Analyze(
+        SyntaxNode root,
+        string filePath,
+        IReadOnlyList<string>? additionalPlaceholders,
+        IReadOnlyList<string>? excludedPaths)
     {
+        if (RulePathMatcher.IsExcluded(filePath, excludedPaths))
+        {
+            return [];
+        }
+
+        var extraPlaceholders = BuildExtraPlaceholders(additionalPlaceholders);
         var findings = new List<AnalyzerFinding>();
         var reportedLines = new HashSet<int>();
 
@@ -80,7 +93,7 @@ public sealed class Sec001HardcodedSecretsRule : ISecurityRule
             if (connMatch.Success)
             {
                 var pwd = connMatch.Groups["pwd"].Value.Trim();
-                if (IsRealSecretValue(pwd))
+                if (IsRealSecretValue(pwd, extraPlaceholders))
                 {
                     var line = literal.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
                     if (reportedLines.Add(line))
@@ -112,7 +125,7 @@ public sealed class Sec001HardcodedSecretsRule : ISecurityRule
             if (declarator.Initializer?.Value is ExpressionSyntax initExpr)
             {
                 var stringValue = ExtractStaticString(initExpr);
-                if (stringValue != null && IsRealSecretValue(stringValue))
+                if (stringValue != null && IsRealSecretValue(stringValue, extraPlaceholders))
                 {
                     var line = declarator.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
                     if (reportedLines.Add(line))
@@ -144,7 +157,7 @@ public sealed class Sec001HardcodedSecretsRule : ISecurityRule
             if (property.Initializer?.Value is ExpressionSyntax initExpr)
             {
                 var stringValue = ExtractStaticString(initExpr);
-                if (stringValue != null && IsRealSecretValue(stringValue))
+                if (stringValue != null && IsRealSecretValue(stringValue, extraPlaceholders))
                 {
                     var line = property.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
                     if (reportedLines.Add(line))
@@ -181,7 +194,27 @@ public sealed class Sec001HardcodedSecretsRule : ISecurityRule
         return SensitiveIdentifierRegex.IsMatch(identifier);
     }
 
-    private static bool IsRealSecretValue(string value)
+    private static HashSet<string>? BuildExtraPlaceholders(IReadOnlyList<string>? additionalPlaceholders)
+    {
+        if (additionalPlaceholders is null || additionalPlaceholders.Count == 0)
+        {
+            return null;
+        }
+
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in additionalPlaceholders)
+        {
+            var trimmed = item?.Trim();
+            if (!string.IsNullOrEmpty(trimmed))
+            {
+                set.Add(trimmed);
+            }
+        }
+
+        return set.Count > 0 ? set : null;
+    }
+
+    private static bool IsRealSecretValue(string value, HashSet<string>? extraPlaceholders)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -201,6 +234,11 @@ public sealed class Sec001HardcodedSecretsRule : ISecurityRule
         }
 
         if (PlaceholderValues.Contains(trimmed))
+        {
+            return false;
+        }
+
+        if (extraPlaceholders is not null && extraPlaceholders.Contains(trimmed))
         {
             return false;
         }

@@ -268,13 +268,46 @@ public class AnalysisService(
                 guard,
                 linkedCts.Token);
 
+            IReadOnlyList<AnalysisRule> rules = [];
+            Dictionary<string, AnalysisRule> rulesByCode = new(StringComparer.OrdinalIgnoreCase);
+            IReadOnlyList<ProjectRuleSetting> projectSettings = [];
+            Dictionary<int, ProjectRuleSetting> settingsByRuleId = [];
+
+            var disabledRuleCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var ruleConfigurations = new Dictionary<string, System.Text.Json.JsonElement>(StringComparer.OrdinalIgnoreCase);
+
+            if (analyzers.Any())
+            {
+                rules = await analysisRepository.GetAllRulesAsync(cancellationToken) ?? [];
+                rulesByCode = rules.ToDictionary(r => r.Code, StringComparer.OrdinalIgnoreCase);
+                projectSettings = await analysisRepository.GetProjectRuleSettingsAsync(commit.ProjectId, cancellationToken) ?? [];
+                settingsByRuleId = projectSettings.ToDictionary(s => s.RuleId);
+
+                foreach (var rule in rules)
+                {
+                    settingsByRuleId.TryGetValue(rule.Id, out var setting);
+                    if (!rule.IsActive || (setting is not null && !setting.IsEnabled))
+                    {
+                        disabledRuleCodes.Add(rule.Code);
+                    }
+
+                    var effectiveConfig = RuleConfigurationCatalog.GetEffectiveConfiguration(rule.Code, setting?.Configuration);
+                    if (effectiveConfig.HasValue)
+                    {
+                        ruleConfigurations[rule.Code] = effectiveConfig.Value;
+                    }
+                }
+            }
+
             var context = new AnalyzerContext
             {
                 RepositoryPath = repositoryPath,
                 CommitHash = commit.CommitHash,
                 AnalysisId = analysis.Id,
                 ExecutionToken = executionToken,
-                LeaseGuard = guard
+                LeaseGuard = guard,
+                DisabledRuleCodes = disabledRuleCodes,
+                RuleConfigurations = ruleConfigurations
             };
 
             var results = new List<AnalysisResult>();
@@ -448,11 +481,6 @@ public class AnalysisService(
                     usefulWorkCompleted = true;
                 }
 
-                var rules = await analysisRepository.GetAllRulesAsync(cancellationToken);
-                var rulesByCode = rules.ToDictionary(r => r.Code, StringComparer.OrdinalIgnoreCase);
-                var projectSettings = await analysisRepository.GetProjectRuleSettingsAsync(commit.ProjectId, cancellationToken);
-                var settingsByRuleId = projectSettings.ToDictionary(s => s.RuleId);
-
                 foreach (var finding in findings)
                 {
                     if (!rulesByCode.TryGetValue(finding.Rule, out var rule))
@@ -486,6 +514,8 @@ public class AnalysisService(
                         RuleId = rule.Id,
                         FilePath = finding.FilePath,
                         LineNumber = finding.LineNumber,
+                        ColumnNumber = finding.ColumnNumber,
+                        DiagnosticCode = finding.DiagnosticCode,
                         Rule = rule.Code,
                         Message = finding.Message,
                         Severity = effectiveSeverity,

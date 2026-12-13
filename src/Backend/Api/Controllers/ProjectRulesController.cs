@@ -155,13 +155,13 @@ public class ProjectRulesController(
             return ApiProblemDetails.FromResolution(this, projectResolution);
         }
 
-        var updatedRule = await projectRuleService.UpdateProjectRuleAsync(
+        var updateResult = await projectRuleService.UpdateProjectRuleAsync(
             projectResolution.Value!.Id,
             ruleId,
-            dto.IsEnabled,
+            dto,
             cancellationToken);
 
-        if (updatedRule is null)
+        if (updateResult.IsNotFound)
         {
             return ApiProblemDetails.Create(
                 this,
@@ -171,6 +171,27 @@ public class ProjectRulesController(
                 ApiErrorCodes.RuleNotFound);
         }
 
-        return Ok(updatedRule);
+        if (updateResult.IsValidationFailed)
+        {
+            var validationProblem = new ValidationProblemDetails(
+                updateResult.ValidationErrors.ToDictionary(k => k.Key, v => v.Value))
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Ошибка валидации входных данных",
+                Detail = "Параметры конфигурации правила содержат некорректные значения.",
+                Instance = HttpContext?.Request?.Path.Value ?? string.Empty,
+                Type = "https://httpstatuses.com/400"
+            };
+
+            validationProblem.Extensions["code"] = ApiErrorCodes.ValidationFailed;
+            validationProblem.Extensions["traceId"] = HttpContext?.TraceIdentifier ?? Guid.NewGuid().ToString();
+
+            return new BadRequestObjectResult(validationProblem)
+            {
+                ContentTypes = { "application/problem+json" }
+            };
+        }
+
+        return Ok(updateResult.Rule);
     }
 }

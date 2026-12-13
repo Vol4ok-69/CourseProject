@@ -7,30 +7,39 @@ namespace CSharpAnalyzer.Rules;
 
 public class LongMethodRule
 {
-    private const int MaxLines = 50;
+    public const int DefaultMaxLines = 90;
+    public const bool DefaultIgnoreBlankAndComments = true;
 
-    public IReadOnlyList<AnalyzerFinding> Analyze(SyntaxNode root, string filePath)
+    public IReadOnlyList<AnalyzerFinding> Analyze(SyntaxNode root, string filePath) =>
+        Analyze(root, filePath, DefaultMaxLines, DefaultIgnoreBlankAndComments);
+
+    public IReadOnlyList<AnalyzerFinding> Analyze(
+        SyntaxNode root,
+        string filePath,
+        int maxLines = DefaultMaxLines,
+        bool ignoreBlankAndComments = DefaultIgnoreBlankAndComments)
     {
         var findings = new List<AnalyzerFinding>();
-
         var methods = root.DescendantNodes().OfType<MethodDeclarationSyntax>();
 
         foreach (var method in methods)
         {
-            var lineSpan = method.GetLocation().GetLineSpan();
-            var startLine = lineSpan.StartLinePosition.Line + 1;
-            var endLine = lineSpan.EndLinePosition.Line + 1;
-            var lineCount = endLine - startLine + 1;
+            var lineCount = LineCounter.CountLines(method, ignoreBlankAndComments);
 
-            if (lineCount <= MaxLines)
+            if (lineCount <= maxLines)
             {
                 continue;
             }
+
+            var lineSpan = method.GetLocation().GetLineSpan();
+            var startLine = lineSpan.StartLinePosition.Line + 1;
+            var startColumn = lineSpan.StartLinePosition.Character + 1;
 
             findings.Add(new AnalyzerFinding
             {
                 FilePath = filePath,
                 LineNumber = startLine,
+                ColumnNumber = startColumn,
                 Rule = "CSHARP002",
                 Message = $"Метод '{method.Identifier.Text}' содержит {lineCount} строк.",
                 Severity = Severity.Warning,

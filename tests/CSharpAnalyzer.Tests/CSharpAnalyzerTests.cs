@@ -88,7 +88,7 @@ public class CSharpAnalyzerTests
         {
             var methodBody = string.Join(
                 Environment.NewLine,
-                Enumerable.Repeat("        var value = 1;", 51));
+                Enumerable.Repeat("        var value = 1;", 91));
 
             await File.WriteAllTextAsync
             (

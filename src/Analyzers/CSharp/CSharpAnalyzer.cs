@@ -1,5 +1,4 @@
-﻿
-using Application.Analyzers;
+﻿using Application.Analyzers;
 using CSharpAnalyzer.Rules;
 using Domain.Enums;
 using Microsoft.CodeAnalysis.CSharp;
@@ -43,6 +42,21 @@ public sealed class CSharpAnalyzer : IAnalyzer
             throw new DirectoryNotFoundException($"Repository path not found: {repositoryPath}");
         }
 
+        var checkLargeClass = !context.IsRuleDisabled("CSHARP001");
+        var checkLongMethod = !context.IsRuleDisabled("CSHARP002");
+
+        if (!checkLargeClass && !checkLongMethod)
+        {
+            return [];
+        }
+
+        var classMaxLines = context.GetIntSetting("CSHARP001", "maxLines", LargeClassRule.DefaultMaxLines);
+        var classIgnoreBlankAndComments = context.GetBoolSetting("CSHARP001", "ignoreBlankAndComments", LargeClassRule.DefaultIgnoreBlankAndComments);
+        var classIgnoreGeneratedFiles = context.GetBoolSetting("CSHARP001", "ignoreGeneratedFiles", LargeClassRule.DefaultIgnoreGeneratedFiles);
+
+        var methodMaxLines = context.GetIntSetting("CSHARP002", "maxLines", LongMethodRule.DefaultMaxLines);
+        var methodIgnoreBlankAndComments = context.GetBoolSetting("CSHARP002", "ignoreBlankAndComments", LongMethodRule.DefaultIgnoreBlankAndComments);
+
         var findings = new List<AnalyzerFinding>();
 
         foreach (var file in EnumerateSourceFiles(repositoryPath, cancellationToken))
@@ -50,15 +64,29 @@ public sealed class CSharpAnalyzer : IAnalyzer
             cancellationToken.ThrowIfCancellationRequested();
 
             var sourceCode = await File.ReadAllTextAsync(file, cancellationToken);
-
             var tree = CSharpSyntaxTree.ParseText(sourceCode, cancellationToken: cancellationToken);
-
             var root = await tree.GetRootAsync(cancellationToken);
-
             var relativePath = Path.GetRelativePath(repositoryPath, file);
 
-            findings.AddRange(_largeClassRule.Analyze(root, relativePath));
-            findings.AddRange(_longMethodRule.Analyze(root, relativePath));
+            if (checkLargeClass)
+            {
+                findings.AddRange(_largeClassRule.Analyze(
+                    root,
+                    relativePath,
+                    classMaxLines,
+                    classIgnoreBlankAndComments,
+                    classIgnoreGeneratedFiles,
+                    sourceCode));
+            }
+
+            if (checkLongMethod)
+            {
+                findings.AddRange(_longMethodRule.Analyze(
+                    root,
+                    relativePath,
+                    methodMaxLines,
+                    methodIgnoreBlankAndComments));
+            }
         }
 
         return findings;
@@ -83,12 +111,10 @@ public sealed class CSharpAnalyzer : IAnalyzer
             if (IgnoredDirectoryNames.Contains(directoryName))
                 continue;
 
-
             var attributes = File.GetAttributes(subdirectory);
 
             if ((attributes & FileAttributes.ReparsePoint) != 0)
                 continue;
-
 
             foreach (var file in EnumerateSourceFiles(subdirectory, cancellationToken))
                 yield return file;

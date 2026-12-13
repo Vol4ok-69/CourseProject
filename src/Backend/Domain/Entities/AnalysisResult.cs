@@ -14,6 +14,10 @@ public class AnalysisResult
 
     public int LineNumber { get; set; }
 
+    public int? ColumnNumber { get; set; }
+
+    public string? DiagnosticCode { get; set; }
+
     public string Rule { get; set; } = null!;
 
     public string Message { get; set; } = null!;

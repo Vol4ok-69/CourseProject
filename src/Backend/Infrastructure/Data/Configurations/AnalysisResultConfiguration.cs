@@ -20,6 +20,13 @@ public class AnalysisResultConfiguration : IEntityTypeConfiguration<AnalysisResu
         builder.Property(result => result.LineNumber)
             .IsRequired();
 
+        builder.Property(result => result.ColumnNumber)
+            .IsRequired(false);
+
+        builder.Property(result => result.DiagnosticCode)
+            .IsRequired(false)
+            .HasMaxLength(64);
+
         builder.Property(result => result.Rule)
             .IsRequired();
 

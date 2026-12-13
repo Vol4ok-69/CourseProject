@@ -69,6 +69,16 @@ public class AnalysisResultDto
     public int LineNumber { get; set; }
 
     /// <summary>
+    /// Номер столбца с замечанием (1-based), если определён анализатором.
+    /// </summary>
+    public int? ColumnNumber { get; set; }
+
+    /// <summary>
+    /// Исходный код диагностики компилятора или движка (например, CS1002, CS0161).
+    /// </summary>
+    public string? DiagnosticCode { get; set; }
+
+    /// <summary>
     /// Идентификатор сработавшего правила анализатора.
     /// </summary>
     public string Rule { get; set; } = null!;

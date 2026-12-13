@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Domain.Enums;
 
 namespace Application.DTOs;
@@ -24,6 +25,21 @@ public class ProjectRuleDto
 
     /// <summary>Уровень критичности по умолчанию.</summary>
     public Severity DefaultSeverity { get; set; }
+
+    /// <summary>Проектное переопределение уровня критичности (если задано).</summary>
+    public Severity? SeverityOverride { get; set; }
+
+    /// <summary>Итоговый уровень критичности правила в проекте (SeverityOverride ?? DefaultSeverity).</summary>
+    public Severity EffectiveSeverity { get; set; }
+
+    /// <summary>Сохранённые переопределения параметров правила для проекта или null.</summary>
+    public JsonElement? Configuration { get; set; }
+
+    /// <summary>Параметры правила по умолчанию из каталога или null, если правило не настраивается.</summary>
+    public JsonElement? DefaultConfiguration { get; set; }
+
+    /// <summary>Итоговые параметры правила (слияние DefaultConfiguration и Configuration) или null.</summary>
+    public JsonElement? EffectiveConfiguration { get; set; }
 
     /// <summary>Глобальный признак активности правила.</summary>
     public bool IsActive { get; set; }

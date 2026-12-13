@@ -18,6 +18,16 @@ public class AnalyzerFinding
     public int LineNumber { get; init; }
 
     /// <summary>
+    /// Номер столбца в файле (1-based), если анализатор его определяет.
+    /// </summary>
+    public int? ColumnNumber { get; init; }
+
+    /// <summary>
+    /// Исходный код диагностики компилятора или движка (например, <c>CS1002</c>, <c>CS0161</c>).
+    /// </summary>
+    public string? DiagnosticCode { get; init; }
+
+    /// <summary>
     /// Код правила, по которому сформирована находка.
     /// </summary>
     public string Rule { get; init; } = null!;

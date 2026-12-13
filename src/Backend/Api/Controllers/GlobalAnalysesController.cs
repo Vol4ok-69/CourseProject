@@ -289,6 +289,8 @@ public class GlobalAnalysesController(
         AnalyzerType = result.AnalysisRule.AnalyzerType,
         FilePath = result.FilePath,
         LineNumber = result.LineNumber,
+        ColumnNumber = result.ColumnNumber,
+        DiagnosticCode = result.DiagnosticCode,
         Rule = result.Rule,
         Message = result.Message,
         Recommendation = result.Recommendation

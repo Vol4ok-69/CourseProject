@@ -59,8 +59,21 @@ public sealed class Sec002PlaintextConfigSecretsRule : IConfigSecurityRule
         }
     }
 
-    public IReadOnlyList<AnalyzerFinding> Analyze(string jsonContent, string filePath)
+    public IReadOnlyList<AnalyzerFinding> Analyze(string jsonContent, string filePath) =>
+        Analyze(jsonContent, filePath, additionalPlaceholders: null, excludedPaths: null);
+
+    public IReadOnlyList<AnalyzerFinding> Analyze(
+        string jsonContent,
+        string filePath,
+        IReadOnlyList<string>? additionalPlaceholders,
+        IReadOnlyList<string>? excludedPaths)
     {
+        if (RulePathMatcher.IsExcluded(filePath, excludedPaths))
+        {
+            return [];
+        }
+
+        var extraPlaceholders = BuildExtraPlaceholders(additionalPlaceholders);
         var findings = new List<AnalyzerFinding>();
 
         if (string.IsNullOrWhiteSpace(jsonContent))
@@ -122,7 +135,7 @@ public sealed class Sec002PlaintextConfigSecretsRule : IConfigSecurityRule
                         var fullPath = BuildFullPath(scopeStack, currentPropName);
                         var offset = currentPropName != null ? currentPropOffset : reader.TokenStartIndex;
 
-                        CheckStringValue(fullPath, propName, stringValue, bytes, offset, filePath, findings);
+                        CheckStringValue(fullPath, propName, stringValue, bytes, offset, filePath, extraPlaceholders, findings);
                         currentPropName = null;
                         break;
 
@@ -147,6 +160,7 @@ public sealed class Sec002PlaintextConfigSecretsRule : IConfigSecurityRule
         byte[] bytes,
         long propOffset,
         string filePath,
+        HashSet<string>? extraPlaceholders,
         List<AnalyzerFinding> findings)
     {
         // 1. Проверка строки подключения
@@ -157,7 +171,7 @@ public sealed class Sec002PlaintextConfigSecretsRule : IConfigSecurityRule
             if (match.Success)
             {
                 var pwd = match.Groups["pwd"].Value.Trim();
-                if (IsRealSecretValue(pwd))
+                if (IsRealSecretValue(pwd, extraPlaceholders))
                 {
                     var line = CalculateLineNumber(bytes, propOffset);
                     findings.Add(new AnalyzerFinding
@@ -173,7 +187,7 @@ public sealed class Sec002PlaintextConfigSecretsRule : IConfigSecurityRule
             }
         }
         // 2. Проверка чувствительных ключей
-        else if (IsSensitiveKey(propName) && IsRealSecretValue(stringValue))
+        else if (IsSensitiveKey(propName) && IsRealSecretValue(stringValue, extraPlaceholders))
         {
             var line = CalculateLineNumber(bytes, propOffset);
             findings.Add(new AnalyzerFinding
@@ -235,7 +249,27 @@ public sealed class Sec002PlaintextConfigSecretsRule : IConfigSecurityRule
         return SensitiveKeyRegex.IsMatch(keyName);
     }
 
-    private static bool IsRealSecretValue(string value)
+    private static HashSet<string>? BuildExtraPlaceholders(IReadOnlyList<string>? additionalPlaceholders)
+    {
+        if (additionalPlaceholders is null || additionalPlaceholders.Count == 0)
+        {
+            return null;
+        }
+
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in additionalPlaceholders)
+        {
+            var trimmed = item?.Trim();
+            if (!string.IsNullOrEmpty(trimmed))
+            {
+                set.Add(trimmed);
+            }
+        }
+
+        return set.Count > 0 ? set : null;
+    }
+
+    private static bool IsRealSecretValue(string value, HashSet<string>? extraPlaceholders)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -255,6 +289,11 @@ public sealed class Sec002PlaintextConfigSecretsRule : IConfigSecurityRule
         }
 
         if (PlaceholderValues.Contains(trimmed))
+        {
+            return false;
+        }
+
+        if (extraPlaceholders is not null && extraPlaceholders.Contains(trimmed))
         {
             return false;
         }

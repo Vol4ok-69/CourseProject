@@ -235,6 +235,8 @@ public class ProjectAnalysesController(
                 Id = result.Id,
                 FilePath = result.FilePath,
                 LineNumber = result.LineNumber,
+                ColumnNumber = result.ColumnNumber,
+                DiagnosticCode = result.DiagnosticCode,
                 Rule = result.Rule,
                 Message = result.Message,
                 Severity = result.Severity,
