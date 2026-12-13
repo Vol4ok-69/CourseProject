@@ -224,6 +224,79 @@ public sealed class BotIntegrationService
     }
 
     /// <summary>
+    /// Выполняет отвязку Bot-аккаунта по внешнему идентификатору Bot-пользователя, отзывает неиспользованные токены
+    /// и отменяет все ожидающие/захваченные уведомления с сохранением истории доставки.
+    /// </summary>
+    /// <param name="botUserId">Внешний идентификатор пользователя во внешней платформе Bot.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    public async Task UnlinkByBotUserIdAsync(
+        long botUserId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(botUserId);
+
+        const int maxAttempts = 2;
+
+        var initialAccount = await _botAccountRepository.GetByBotUserIdAsync(botUserId, cancellationToken);
+        if (initialAccount is null)
+        {
+            throw new BotIntegrationException(BotIntegrationErrorKind.BotAccountNotFound, "Привязка Bot-аккаунта не найдена.");
+        }
+
+        var expectedUserId = initialAccount.UserId;
+
+        for (var attempt = 1; attempt <= maxAttempts; attempt++)
+        {
+            await using var transaction = await _botAccountRepository.BeginLinkRedemptionTransactionAsync(
+                expectedUserId,
+                botUserId,
+                cancellationToken);
+
+            var account = await _botAccountRepository.GetByBotUserIdAsync(botUserId, cancellationToken);
+            if (account is null)
+            {
+                throw new BotIntegrationException(BotIntegrationErrorKind.BotAccountNotFound, "Привязка Bot-аккаунта не найдена.");
+            }
+
+            if (account.UserId != expectedUserId)
+            {
+                expectedUserId = account.UserId;
+
+                if (attempt == maxAttempts)
+                {
+                    throw new BotIntegrationException(
+                        BotIntegrationErrorKind.BotAccountNotFound,
+                        "Привязка Bot-аккаунта не найдена.");
+                }
+
+                continue;
+            }
+
+            var utcNow = _timeProvider.GetUtcNow().UtcDateTime;
+            var cancelledCount = await _botNotificationRepository.CancelPendingAndProcessingByUserIdAsync(
+                account.UserId,
+                account.Id,
+                cancellationToken);
+            var revokedCount = await _botLinkTokenRepository.RevokeActiveByUserIdAsync(
+                account.UserId,
+                utcNow,
+                cancellationToken);
+
+            await _botAccountRepository.DeleteAsync(account, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            _logger?.LogInformation(
+                "Выполнена отвязка Bot-аккаунта со стороны Bot (UserId={UserId}, BotUserId={BotUserId}, RevokedTokens={RevokedTokens}, CancelledNotifications={CancelledNotifications}).",
+                account.UserId,
+                botUserId,
+                revokedCount,
+                cancelledCount);
+
+            return;
+        }
+    }
+
+    /// <summary>
     /// Атомарно погашает одноразовый токен привязки и связывает пользователя NetScope с аккаунтом Bot.
     /// Защищено от конкурентного погашения и конфликтов привязки через транзакцию и блокировки БД.
     /// </summary>

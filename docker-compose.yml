@@ -90,6 +90,29 @@ services:
     networks:
       - courseproject-network
 
+  bot:
+    profiles: ["bot"]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.bot
+    container_name: courseproject-bot
+    restart: unless-stopped
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    environment:
+      Telegram__BotToken: ${TELEGRAM_BOT_TOKEN:-}
+      Backend__BaseUrl: http://backend:8080
+      Backend__ApiKey: ${BOT_API_KEY:-}
+      Backend__RequestTimeoutSeconds: ${BOT_REQUEST_TIMEOUT_SECONDS:-30}
+      Outbox__PollIntervalSeconds: ${BOT_OUTBOX_POLL_INTERVAL_SECONDS:-5}
+      Outbox__BatchSize: ${BOT_OUTBOX_BATCH_SIZE:-20}
+
+    networks:
+      - courseproject-network
+
 volumes:
   postgres_data:
   netscope_exchange:

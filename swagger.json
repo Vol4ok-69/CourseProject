@@ -1417,7 +1417,7 @@
           "BotAccount"
         ],
         "summary": "Создаёт новый одноразовый токен привязки Bot-аккаунта, отзывая предыдущие неиспользованные токены пользователя.",
-        "description": "Открытый токен возвращается только один раз при создании. Если в конфигурации сервера задано имя Bot (`Bot:Username`),\r\nдополнительно формируется ссылка формата `https://t.me/<BotUsername>?start=<token>`; иначе поле `deepLink` равно `null`.",
+        "description": "Открытый токен возвращается только один раз при создании. Если в конфигурации сервера задано имя Bot (`Bot:Username`),\nдополнительно формируется ссылка формата `https://t.me/<BotUsername>?start=<token>`; иначе поле `deepLink` равно `null`.",
         "operationId": "BotAccount_CreateLinkToken",
         "responses": {
           "201": {
@@ -2394,13 +2394,218 @@
         ]
       }
     },
+    "/api/integrations/bot/link": {
+      "post": {
+        "tags": [
+          "BotLink"
+        ],
+        "summary": "Атомарно погашает одноразовый токен привязки и создаёт активную связь пользователя NetScope с Bot-аккаунтом.",
+        "operationId": "BotLink_Redeem",
+        "requestBody": {
+          "description": "Токен привязки и идентификаторы внешнего Bot-пользователя и чата.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на погашение одноразового токена привязки и связывание учётной записи NetScope с Bot-аккаунтом.",
+                    "$ref": "#/components/schemas/RedeemBotLinkTokenDto"
+                  }
+                ],
+                "description": "Запрос на погашение одноразового токена привязки и связывание учётной записи NetScope с Bot-аккаунтом."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на погашение одноразового токена привязки и связывание учётной записи NetScope с Bot-аккаунтом.",
+                    "$ref": "#/components/schemas/RedeemBotLinkTokenDto"
+                  }
+                ],
+                "description": "Запрос на погашение одноразового токена привязки и связывание учётной записи NetScope с Bot-аккаунтом."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на погашение одноразового токена привязки и связывание учётной записи NetScope с Bot-аккаунтом.",
+                    "$ref": "#/components/schemas/RedeemBotLinkTokenDto"
+                  }
+                ],
+                "description": "Запрос на погашение одноразового токена привязки и связывание учётной записи NetScope с Bot-аккаунтом."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Состояние привязки учётной записи NetScope к Bot-аккаунту.",
+                  "$ref": "#/components/schemas/BotAccountStatusDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "BotLink"
+        ],
+        "summary": "Выполняет отвязку Bot-аккаунта по заголовку `X-NetScope-Bot-User-Id`,\nотзывает активные токены и отменяет ожидающие уведомления.",
+        "operationId": "BotLink_Unlink",
+        "parameters": [
+          {
+            "name": "X-NetScope-Bot-User-Id",
+            "in": "header",
+            "description": "Идентификатор внешнего Bot-пользователя, от имени которого выполняется запрос.",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      }
+    },
     "/api/integrations/bot/notifications/claim": {
       "post": {
         "tags": [
           "BotNotifications"
         ],
         "summary": "Атомарно захватывает пачку готовых к отправке уведомлений из очереди Outbox с выдачей аренды (lease) и уникальных `ClaimToken`.",
-        "description": "Захватываются уведомления в статусе `Pending` (с наступившим `NextAttemptAt`) или `Processing`\r\nс истекшей арендой (`LockedUntil`), относящиеся только к активным привязкам `BotAccount` со включёнными уведомлениями.\r\nПараллельные экземпляры обработчика не получают одно и то же уведомление одновременно за счёт `FOR UPDATE SKIP LOCKED`.",
+        "description": "Захватываются уведомления в статусе `Pending` (с наступившим `NextAttemptAt`) или `Processing`\nс истекшей арендой (`LockedUntil`), относящиеся только к активным привязкам `BotAccount` со включёнными уведомлениями.\nПараллельные экземпляры обработчика не получают одно и то же уведомление одновременно за счёт `FOR UPDATE SKIP LOCKED`.",
         "operationId": "BotNotifications_Claim",
         "requestBody": {
           "description": "Параметры запроса размера пакета (опционально).",
@@ -2634,7 +2839,7 @@
         "tags": [
           "BotNotifications"
         ],
-        "summary": "Фиксирует неудачную попытку доставки захваченного уведомления, назначает время следующей попытки на сервере\r\nили переводит запись в терминальный статус `Failed` при исчерпании лимита попыток.",
+        "summary": "Фиксирует неудачную попытку доставки захваченного уведомления, назначает время следующей попытки на сервере\nили переводит запись в терминальный статус `Failed` при исчерпании лимита попыток.",
         "operationId": "BotNotifications_Retry",
         "parameters": [
           {
@@ -5127,7 +5332,7 @@
               "null",
               "string"
             ],
-            "description": "Готовая deep-link ссылка для запуска Bot (`https://t.me/<BotUsername>?start=<token>`),\r\nлибо `null`, если имя Bot (`Bot:Username`) не настроено в конфигурации сервера."
+            "description": "Готовая deep-link ссылка для запуска Bot (`https://t.me/<BotUsername>?start=<token>`),\nлибо `null`, если имя Bot (`Bot:Username`) не настроено в конфигурации сервера."
           }
         },
         "additionalProperties": false,
@@ -5651,6 +5856,44 @@
         "additionalProperties": false,
         "description": "Представляет правило анализа вместе с его текущей настройкой для проекта."
       },
+      "RedeemBotLinkTokenDto": {
+        "required": [
+          "botChatId",
+          "botUserId",
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Одноразовый открытый токен привязки, полученный из команды `/start <token>`."
+          },
+          "botUserId": {
+            "maximum": 9.223372036854776E+18,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Внешний идентификатор пользователя в Telegram.",
+            "format": "int64"
+          },
+          "botChatId": {
+            "type": "integer",
+            "description": "Идентификатор чата для доставки уведомлений.",
+            "format": "int64"
+          },
+          "botUsername": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Публичное имя пользователя во внешней платформе (опционально)."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Запрос на погашение одноразового токена привязки и связывание учётной записи NetScope с Bot-аккаунтом."
+      },
       "RegisterDto": {
         "required": [
           "password",
@@ -5944,6 +6187,9 @@
     },
     {
       "name": "BotIntegration"
+    },
+    {
+      "name": "BotLink"
     },
     {
       "name": "BotNotifications"

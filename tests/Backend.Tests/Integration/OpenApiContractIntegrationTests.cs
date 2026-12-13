@@ -35,6 +35,8 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         ("BotIntegration_GetLatestProjectAnalysis", "get", "/api/integrations/bot/projects/{projectSelector}/analyses/latest"),
         ("BotIntegration_GetProjectAnalysisById", "get", "/api/integrations/bot/projects/{projectSelector}/analyses/{analysisId}"),
         ("BotIntegration_CreateProjectAnalysis", "post", "/api/integrations/bot/projects/{projectSelector}/analyses"),
+        ("BotLink_Redeem", "post", "/api/integrations/bot/link"),
+        ("BotLink_Unlink", "delete", "/api/integrations/bot/link"),
         ("BotNotifications_Claim", "post", "/api/integrations/bot/notifications/claim"),
         ("BotNotifications_Ack", "post", "/api/integrations/bot/notifications/{notificationId}/ack"),
         ("BotNotifications_Retry", "post", "/api/integrations/bot/notifications/{notificationId}/retry"),
@@ -131,11 +133,11 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         }
 
         // Проверка общего количества операций
-        Assert.Equal(50, actualOperations.Count);
+        Assert.Equal(52, actualOperations.Count);
 
         // Проверка 100% уникальности operationId
         var operationIds = actualOperations.Select(o => o.OperationId).ToList();
-        Assert.Equal(50, operationIds.Distinct().Count());
+        Assert.Equal(52, operationIds.Distinct().Count());
 
         // Проверка соответствия каждого ожидаемого operationId своему методу и маршруту
         foreach (var expected in ExpectedOperations)
@@ -197,6 +199,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         var protectedOperations = ExpectedOperations
             .Where(o => o.OperationId is not ("Auth_Register" or "Auth_Login")
                 && !o.OperationId.StartsWith("BotIntegration_", StringComparison.Ordinal)
+                && !o.OperationId.StartsWith("BotLink_", StringComparison.Ordinal)
                 && !o.OperationId.StartsWith("BotNotifications_", StringComparison.Ordinal))
             .ToList();
 
@@ -216,12 +219,13 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
             // При отсутствии локального security операция корректно наследует глобальный Bearer
         }
 
-        // Все 6 интеграционных Bot-операций используют схему BotApiKey и обязательный заголовок X-NetScope-Bot-User-Id
+        // Все 7 Bot-операций с X-NetScope-Bot-User-Id (BotIntegration_* + BotLink_Unlink)
         var botIntegrationOperations = ExpectedOperations
-            .Where(o => o.OperationId.StartsWith("BotIntegration_", StringComparison.Ordinal))
+            .Where(o => o.OperationId.StartsWith("BotIntegration_", StringComparison.Ordinal)
+                || o.OperationId == "BotLink_Unlink")
             .ToList();
 
-        Assert.Equal(6, botIntegrationOperations.Count);
+        Assert.Equal(7, botIntegrationOperations.Count);
 
         foreach (var (_, method, path) in botIntegrationOperations)
         {
@@ -240,12 +244,13 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
                 && p.GetProperty("required").GetBoolean());
         }
 
-        // Все 3 Outbox-операции Bot используют схему BotApiKey и НЕ требуют X-NetScope-Bot-User-Id
+        // Все 4 служебные операции Bot (Link Redeem + Outbox) используют схему BotApiKey и НЕ требуют X-NetScope-Bot-User-Id
         var botNotificationOperations = ExpectedOperations
-            .Where(o => o.OperationId.StartsWith("BotNotifications_", StringComparison.Ordinal))
+            .Where(o => o.OperationId.StartsWith("BotNotifications_", StringComparison.Ordinal)
+                || o.OperationId == "BotLink_Redeem")
             .ToList();
 
-        Assert.Equal(3, botNotificationOperations.Count);
+        Assert.Equal(4, botNotificationOperations.Count);
 
         foreach (var (_, method, path) in botNotificationOperations)
         {
@@ -494,6 +499,8 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
             ("/api/integrations/bot/projects/{projectSelector}/analyses/latest", "get"),
             ("/api/integrations/bot/projects/{projectSelector}/analyses/{analysisId}", "get"),
             ("/api/integrations/bot/projects/{projectSelector}/analyses", "post"),
+            ("/api/integrations/bot/link", "post"),
+            ("/api/integrations/bot/link", "delete"),
             ("/api/integrations/bot/notifications/claim", "post"),
             ("/api/integrations/bot/notifications/{notificationId}/ack", "post"),
             ("/api/integrations/bot/notifications/{notificationId}/retry", "post")

@@ -26,8 +26,9 @@ TestResults/
 **/*.coverage
 **/*.coveragexml
 
-# Клиентские приложения (не используются в Docker-образах)
-clients/
+# Клиентские приложения (в Docker-образ собирается только clients/Bot)
+clients/Cli/
+clients/Desktop/
 
 # Документация, дампы, выгрузки и аналитические отчёты
 docs/

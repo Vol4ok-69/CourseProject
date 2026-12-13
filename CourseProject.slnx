@@ -25,6 +25,7 @@
     <Project Path="tests/CSharpAnalyzer.Tests/CSharpAnalyzer.Tests.csproj" />
     <Project Path="tests/DatabaseAnalyzer.Runner.Tests/DatabaseAnalyzer.Runner.Tests.csproj" />
     <Project Path="tests/DatabaseAnalyzer.Tests/DatabaseAnalyzer.Tests.csproj" />
+    <Project Path="tests/NetScope.Bot.Tests/NetScope.Bot.Tests.csproj" />
     <Project Path="tests/SecurityAnalyzer.Tests/SecurityAnalyzer.Tests.csproj" />
     <Project Path="tests/SqlAnalyzer.Tests/SqlAnalyzer.Tests.csproj" />
   </Folder>

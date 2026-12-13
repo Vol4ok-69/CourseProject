@@ -55,7 +55,11 @@ public sealed class OpenApiSecurityRequirementsOperationFilter : IOperationFilte
             }
         };
 
-        if (context.MethodInfo.DeclaringType == typeof(BotIntegrationController))
+        var requiresBotUserIdHeader = context.MethodInfo.DeclaringType == typeof(BotIntegrationController)
+            || (context.MethodInfo.DeclaringType == typeof(BotLinkController)
+                && string.Equals(context.MethodInfo.Name, nameof(BotLinkController.Unlink), StringComparison.Ordinal));
+
+        if (requiresBotUserIdHeader)
         {
             operation.Parameters ??= new List<IOpenApiParameter>();
 

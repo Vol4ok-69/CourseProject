@@ -165,6 +165,121 @@ public sealed class BotIntegrationServiceTests
         }
     }
 
+    [Fact]
+    public async Task UnlinkByBotUserIdAsync_WhenNotFound_ThrowsBotAccountNotFound()
+    {
+        var userRepo = new Mock<IUserRepository>();
+        var botAccountRepo = new Mock<IBotAccountRepository>();
+        var tokenRepo = new Mock<IBotLinkTokenRepository>();
+        var notificationRepo = new Mock<IBotNotificationRepository>();
+
+        botAccountRepo.Setup(r => r.GetByBotUserIdAsync(42L, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((BotAccount?)null);
+
+        var service = new BotIntegrationService(
+            userRepo.Object,
+            botAccountRepo.Object,
+            tokenRepo.Object,
+            notificationRepo.Object,
+            new BotOptions());
+
+        var ex = await Assert.ThrowsAsync<BotIntegrationException>(() => service.UnlinkByBotUserIdAsync(42L));
+        Assert.Equal(BotIntegrationErrorKind.BotAccountNotFound, ex.Kind);
+        botAccountRepo.Verify(r => r.BeginLinkRedemptionTransactionAsync(It.IsAny<int>(), It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task UnlinkByBotUserIdAsync_ValidBinding_CancelsNotificationsRevokesTokensDeletesAccountAndCommits()
+    {
+        var now = new DateTimeOffset(2026, 12, 13, 12, 0, 0, TimeSpan.Zero);
+        var timeProvider = new FixedTimeProvider(now);
+        var logger = new TestLogger<BotIntegrationService>();
+
+        var userRepo = new Mock<IUserRepository>();
+        var botAccountRepo = new Mock<IBotAccountRepository>();
+        var tokenRepo = new Mock<IBotLinkTokenRepository>();
+        var notificationRepo = new Mock<IBotNotificationRepository>();
+        var tx = new Mock<IBotIntegrationTransaction>();
+
+        var account = new BotAccount
+        {
+            Id = 15,
+            UserId = 7,
+            BotUserId = 7001L,
+            BotChatId = 8001L,
+            IsNotificationsEnabled = true
+        };
+
+        botAccountRepo.Setup(r => r.GetByBotUserIdAsync(7001L, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(account);
+        botAccountRepo.Setup(r => r.BeginLinkRedemptionTransactionAsync(7, 7001L, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(tx.Object);
+        notificationRepo.Setup(r => r.CancelPendingAndProcessingByUserIdAsync(7, 15, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(2);
+        tokenRepo.Setup(r => r.RevokeActiveByUserIdAsync(7, now.UtcDateTime, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(1);
+
+        var service = new BotIntegrationService(
+            userRepo.Object,
+            botAccountRepo.Object,
+            tokenRepo.Object,
+            notificationRepo.Object,
+            new BotOptions(),
+            logger,
+            timeProvider);
+
+        await service.UnlinkByBotUserIdAsync(7001L);
+
+        notificationRepo.Verify(r => r.CancelPendingAndProcessingByUserIdAsync(7, 15, It.IsAny<CancellationToken>()), Times.Once);
+        tokenRepo.Verify(r => r.RevokeActiveByUserIdAsync(7, now.UtcDateTime, It.IsAny<CancellationToken>()), Times.Once);
+        botAccountRepo.Verify(r => r.DeleteAsync(account, It.IsAny<CancellationToken>()), Times.Once);
+        tx.Verify(t => t.CommitAsync(It.IsAny<CancellationToken>()), Times.Once);
+        Assert.NotEmpty(logger.Messages);
+    }
+
+    [Fact]
+    public async Task UnlinkByBotUserIdAsync_WhenUserIdChangesDuringLock_RetriesWithUpdatedUserId()
+    {
+        var now = new DateTimeOffset(2026, 12, 13, 12, 0, 0, TimeSpan.Zero);
+        var timeProvider = new FixedTimeProvider(now);
+
+        var userRepo = new Mock<IUserRepository>();
+        var botAccountRepo = new Mock<IBotAccountRepository>();
+        var tokenRepo = new Mock<IBotLinkTokenRepository>();
+        var notificationRepo = new Mock<IBotNotificationRepository>();
+        var tx1 = new Mock<IBotIntegrationTransaction>();
+        var tx2 = new Mock<IBotIntegrationTransaction>();
+
+        var initialAccount = new BotAccount { Id = 1, UserId = 7, BotUserId = 7001L, BotChatId = 8001L };
+        var updatedAccount = new BotAccount { Id = 2, UserId = 9, BotUserId = 7001L, BotChatId = 8002L };
+
+        botAccountRepo.SetupSequence(r => r.GetByBotUserIdAsync(7001L, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(initialAccount)
+            .ReturnsAsync(updatedAccount)
+            .ReturnsAsync(updatedAccount);
+
+        botAccountRepo.Setup(r => r.BeginLinkRedemptionTransactionAsync(7, 7001L, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(tx1.Object);
+        botAccountRepo.Setup(r => r.BeginLinkRedemptionTransactionAsync(9, 7001L, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(tx2.Object);
+
+        var service = new BotIntegrationService(
+            userRepo.Object,
+            botAccountRepo.Object,
+            tokenRepo.Object,
+            notificationRepo.Object,
+            new BotOptions(),
+            timeProvider: timeProvider);
+
+        await service.UnlinkByBotUserIdAsync(7001L);
+
+        tx1.Verify(t => t.CommitAsync(It.IsAny<CancellationToken>()), Times.Never);
+        tx2.Verify(t => t.CommitAsync(It.IsAny<CancellationToken>()), Times.Once);
+        notificationRepo.Verify(r => r.CancelPendingAndProcessingByUserIdAsync(9, 2, It.IsAny<CancellationToken>()), Times.Once);
+        tokenRepo.Verify(r => r.RevokeActiveByUserIdAsync(9, now.UtcDateTime, It.IsAny<CancellationToken>()), Times.Once);
+        botAccountRepo.Verify(r => r.DeleteAsync(updatedAccount, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => utcNow;

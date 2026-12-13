@@ -1,0 +1,23 @@
+# Stage 1: Build & Publish
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY ["clients/Bot/NetScope.Bot.csproj", "clients/Bot/"]
+RUN dotnet restore "clients/Bot/NetScope.Bot.csproj"
+
+COPY clients/Bot/ clients/Bot/
+
+WORKDIR "/src/clients/Bot"
+RUN dotnet publish "NetScope.Bot.csproj" -c Release -o /app/publish --no-restore /p:UseAppHost=false
+
+# Stage 2: Runtime
+# Telegram.Bot 22.4.4 (lib/net6.0) транзитивно требует frameworkReference Microsoft.AspNetCore.App,
+# поэтому используется базовый образ aspnet:10.0 вместо runtime:10.0.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+
+USER app
+
+COPY --from=build /app/publish .
+
+ENTRYPOINT ["dotnet", "NetScope.Bot.dll"]

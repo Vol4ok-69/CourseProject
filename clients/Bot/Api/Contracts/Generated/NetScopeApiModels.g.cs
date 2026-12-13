@@ -1117,6 +1117,42 @@ namespace NetScope.Bot.Api.Contracts
     }
 
     /// <summary>
+    /// Запрос на погашение одноразового токена привязки и связывание учётной записи NetScope с Bot-аккаунтом.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class RedeemBotLinkTokenDto
+    {
+
+        /// <summary>
+        /// Одноразовый открытый токен привязки, полученный из команды `/start &lt;token&gt;`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("token")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public string Token { get; set; } = default!;
+
+        /// <summary>
+        /// Внешний идентификатор пользователя в Telegram.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("botUserId")]
+        [System.ComponentModel.DataAnnotations.Range(1L, 9223372036854775807L)]
+        public long BotUserId { get; set; } = default!;
+
+        /// <summary>
+        /// Идентификатор чата для доставки уведомлений.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("botChatId")]
+        public long BotChatId { get; set; } = default!;
+
+        /// <summary>
+        /// Публичное имя пользователя во внешней платформе (опционально).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("botUsername")]
+        [System.ComponentModel.DataAnnotations.StringLength(255)]
+        public string? BotUsername { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Данные для регистрации нового пользователя.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
