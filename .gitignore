@@ -49,6 +49,7 @@ pnpm-debug.log*
 # Tauri
 **/src-tauri/target/
 **/src-tauri/.tauri/
+clients/Desktop/src-tauri/gen/schemas/
 
 # Generated project dumps and dev files
 dump*.md
