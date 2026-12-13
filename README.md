@@ -88,6 +88,10 @@ flowchart TD
 - **`src/Backend/Infrastructure`:** реализация доступа к данным через Entity Framework Core (`AppDbContext`), миграции, BCrypt-хэширование паролей, выпуск JWT-токенов, адаптер Docker CLI и криптографическая служба хранения токенов GitHub.
 - **`src/Backend/Api`:** контроллеры REST API, настройка аутентификации JWT Bearer, Swagger OpenAPI 3.0 и конечная точка проверки здоровья (`/health`).
 - **`src/Analyzers/*`:** библиотеки правил статического анализа (`CSharp`, `Sql`, `Security`, `Database`) и автономный раннер инспекции моделей баз данных `src/Analyzers/Database.Runner`.
+- **`clients/Cli` (`NetScope.Cli.csproj`):** консольный клиент (`netscope`) на `.NET 10` / `Spectre.Console.Cli` с 9 группами команд (`system`, `auth`, `github`, `bot`, `projects`, `commits`, `analyses`, `admin`, `rules`).
+- **`clients/Bot` (`NetScope.Bot.csproj`):** самостоятельный клиент Telegram-бота на `.NET 10` / `Telegram.Bot` (`infrastructure/docker/Dockerfile.bot`), работающий по long polling и доставляющий уведомления из PostgreSQL Outbox через REST API Backend. Не подключается к PostgreSQL напрямую.
+- **`clients/Desktop`:** заготовка настольного UI-клиента (React + TypeScript + Vite).
+- **`tests/*`:** тестовые сборки `Backend.Tests`, `CSharpAnalyzer.Tests`, `DatabaseAnalyzer.Runner.Tests`, `DatabaseAnalyzer.Tests`, `NetScope.Bot.Tests`, `NetScope.Cli.Tests`, `SecurityAnalyzer.Tests`, `SqlAnalyzer.Tests`.
 
 ### Архитектура изоляции Database Analyzer (Docker-outside-of-Docker):
 Анализ моделей БД выполняется в изолированном контейнере `netscope-database-analyzer:latest`, создаваемом сервисом Backend через Docker CLI с подключением к сокету `/var/run/docker.sock`. Контейнер запускается со следующими подтверждёнными механизмами защиты:
@@ -156,9 +160,23 @@ flowchart TD
 | `TOKEN_ENCRYPTION_KEY` | `environment.Security__TokenEncryptionKey` сервиса `backend` | Да (`Security:TokenEncryptionKey`) | Ключ шифрования токенов GitHub (AES-256). | **Обязателен** (ровно 32 байта Base64) |
 | `SWAGGER_ENABLED` | `environment.Swagger__Enabled` сервиса `backend` | Да (`Swagger:Enabled`) | Включение интерактивного Swagger UI в Production-окружении. | `false` (для локальной разработки: `true`) |
 | `DOCKER_GID` | `group_add` сервиса `backend` | Нет (используется Docker daemon) | GID группы `docker` на хосте для доступа к сокету `/var/run/docker.sock`. | `0` |
+| `TELEGRAM_BOT_TOKEN` | `environment.Telegram__BotToken` сервиса `bot` | Только `bot` (`Telegram:BotToken`) | Токен Telegram Bot API от BotFather. **Не передаётся в Backend.** | — |
+| `BOT_API_KEY` | `Security__BotApiKey` (`backend`) и `Backend__ApiKey` (`bot`) | Да (оба сервиса) | Сервисный ключ аутентификации Bot (`X-NetScope-Bot-Key`). Не должен совпадать с `JWT_KEY` и `TOKEN_ENCRYPTION_KEY`. | — |
+| `BOT_USERNAME` | `environment.Bot__Username` сервиса `backend` | Да (`Bot:Username`) | Публичное имя Telegram-бота без `@` для генерации `deepLink`. | — |
+| `BOT_REQUEST_TIMEOUT_SECONDS` | `Backend__RequestTimeoutSeconds` (`bot`) | Только `bot` | Таймаут HTTP-запросов Bot к Backend (сек.). | `30` |
+| `BOT_OUTBOX_POLL_INTERVAL_SECONDS` | `Outbox__PollIntervalSeconds` (`bot`) | Только `bot` | Интервал опроса очереди Outbox (сек.). | `5` |
+| `BOT_OUTBOX_BATCH_SIZE` | `Outbox__BatchSize` (`bot`) | Только `bot` | Размер пакета за один `claim`. | `20` |
+| `BOT_LINK_TOKEN_LIFETIME_MINUTES` | `Bot__LinkTokenLifetimeMinutes` (`backend`) | Да (`backend`) | Время жизни одноразового токена привязки (мин.). | `5` |
+| `BOT_NOTIFICATION_MAX_ATTEMPTS` | `Bot__NotificationMaxAttempts` (`backend`) | Да (`backend`) | Максимум попыток доставки уведомления Outbox. | `5` |
+| `BOT_NOTIFICATION_LEASE_SECONDS` | `Bot__NotificationLeaseSeconds` (`backend`) | Да (`backend`) | Длительность аренды захваченного уведомления (сек.). | `60` |
+| `BOT_NOTIFICATION_MAX_BATCH_SIZE` | `Bot__NotificationMaxBatchSize` (`backend`) | Да (`backend`) | Серверный лимит пакета `claim`. | `50` |
+| `BOT_NOTIFICATION_RETRY_BASE_SECONDS` | `Bot__NotificationRetryBaseSeconds` (`backend`) | Да (`backend`) | Базовая задержка retry (сек.). | `10` |
+| `BOT_NOTIFICATION_RETRY_MAX_SECONDS` | `Bot__NotificationRetryMaxSeconds` (`backend`) | Да (`backend`) | Верхняя граница задержки retry (сек.). | `900` |
+
+Полный шаблон со всеми параметрами находится в [`.env.example`](.env.example).
 
 > [!NOTE]
-> Переменная `DOCKER_EXCHANGE_VOLUME` задаётся непосредственно в `docker-compose.yml` (`courseproject-exchange-data`) и не настраивается через `.env`. Переменные `CORS_ALLOWED_ORIGINS` и `LOG_LEVEL` относятся к запланированному Этапу 6 и в текущей версии приложения не используются.
+> `backend` не хранит и не читает `TELEGRAM_BOT_TOKEN`, а контейнер `bot` не имеет доступа к PostgreSQL, ключам `JWT_KEY` и `TOKEN_ENCRYPTION_KEY`.
 
 ### Пример файла `.env`
 
@@ -275,9 +293,12 @@ docker compose build database-analyzer-build
 ```
 
 ### Операция 2. Запуск сервисов и координация готовности
-При выполнении команды запуска:
 ```bash
-docker compose up -d
+# Базовый стек (postgres, database-analyzer-build, backend):
+docker compose up -d --build
+
+# Стек вместе с Telegram-ботом (профиль bot; требует TELEGRAM_BOT_TOKEN и BOT_API_KEY в .env):
+docker compose --profile bot up -d --build
 ```
 
 Docker Compose координирует запуск сервисов в соответствии с объявленными условиями `depends_on`:
@@ -313,6 +334,7 @@ docker compose ps
 | `postgres` | `courseproject-postgres` | `5432` | `${POSTGRES_PORT:-5433}` | СУБД PostgreSQL 17. Хранение пользователей, проектов, очереди анализов и замечаний. |
 | `database-analyzer-build` | `courseproject-database-analyzer-build` | — | — | Служебный контейнер регистрации готовности образа `netscope-database-analyzer:latest`. |
 | `backend` | `courseproject-backend` | `8080` | `5000` | Веб-сервер ASP.NET Core, REST API, оркестратор очереди и синтаксические Roslyn-анализаторы. |
+| `bot` *(профиль `bot`)* | `courseproject-bot` | — | — | Клиент Telegram-бота (`infrastructure/docker/Dockerfile.bot`), взаимодействие с Backend только по REST API. |
 
 ---
 
@@ -504,11 +526,33 @@ docker compose exec postgres pg_isready -U courseproject -d courseproject
 - `netscope system` — проверка состояния API (`health`) и управление конфигурацией (`config path|list|get|set|unset`).
 - `netscope auth` — регистрация, вход/выход, профиль (`me`), смена имени и пароля.
 - `netscope github` — подключение, статус и отключение GitHub PAT.
+- `netscope bot` — привязка Telegram-бота (`link`), статус (`status`), уведомления (`notifications enable|disable`) и отвязка (`unlink [--yes]`).
 - `netscope projects` — управление проектами (`list`, `get`, `create`, `update`, `delete`), синхронизация коммитов (`sync`) и правила проекта (`rules`).
 - `netscope commits` — просмотр и регистрация коммитов (`list`, `get`, `create`).
 - `netscope analyses` — запуск анализа (`run`), история (`list`, `latest`, `get`, `get-by-id`) и результаты (`results get|query`).
 - `netscope admin` — административное управление пользователями (`users`) и проектами (`projects`).
 - `netscope rules` — получение отдельного правила анализа по ID (`get`).
+
+### Работа с Telegram-ботом
+
+1. Выполните `netscope bot link` и получите одноразовый токен (а также `deepLink`, если настроен `BOT_USERNAME`).
+2. Перейдите по `deepLink` или отправьте боту `/start <токен>`.
+3. Управляйте привязкой из CLI: `netscope bot status`, `netscope bot notifications enable|disable`, `netscope bot unlink [--yes]`.
+4. Команды в Telegram-боте: `/start`, `/help`, `/projects`, `/project`, `/analyses`, `/analysis`, `/latest`, `/analyze`, `/status`, `/unlink`.
+
+### Запуск тестов
+
+```powershell
+# Тесты Backend и анализаторов (решение CourseProject.slnx):
+dotnet test CourseProject.slnx
+
+# Отдельные тестовые проекты клиентов:
+dotnet test tests/NetScope.Bot.Tests/NetScope.Bot.Tests.csproj
+dotnet test tests/NetScope.Cli.Tests/NetScope.Cli.Tests.csproj
+
+# Проверка справок и базовых сценариев CLI:
+powershell -NoProfile -ExecutionPolicy Bypass -File tests/test_cli.ps1
+```
 
 ### Документация проекта
 

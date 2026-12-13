@@ -6,7 +6,7 @@
 **Интерфейс:** Spectre.Console  
 **Назначение документа:** зафиксировать назначение, пользовательский интерфейс, архитектурные ограничения, правила взаимодействия с REST API, безопасность, конфигурацию, вывод и распространение NetScope CLI.
 
-> CLI реализован как отдельный проект в `clients/Cli` на .NET 10 и Spectre.Console. Поддерживает все 8 групп команд (`system`, `auth`, `github`, `projects`, `commits`, `analyses`, `admin`, `rules`) и покрывает публичный REST API Backend по принципу Backend-first.
+> CLI реализован как отдельный проект в `clients/Cli` на .NET 10 и Spectre.Console. Поддерживает все 9 групп команд (`system`, `auth`, `github`, `bot`, `projects`, `commits`, `analyses`, `admin`, `rules`) и покрывает все 41 пользовательские/административные операции публичного JWT REST API Backend (+ `GET /health`).
 
 ------------------------------------------------------------------------
 
@@ -104,7 +104,7 @@ CLI не принимает решений, принадлежащих backend. 
 netscope [global-options] <command-group> <action> [resource] [arguments] [options]
 ```
 
-CLI использует предметные группы команд. Группа определяет область системы (`auth`, `projects`, `commits`, `analyses`, `github`, `admin`, `system`), действие – операцию над ней. Для административных функций обязателен отдельный префикс `admin`.
+CLI использует предметные группы команд. Группа определяет область системы (`system`, `auth`, `github`, `bot`, `projects`, `commits`, `analyses`, `admin`, `rules`), действие – операцию над ней. Для административных функций обязателен отдельный префикс `admin`.
 
 Основные соглашения:
 
@@ -273,6 +273,21 @@ netscope github disconnect
 
 GitHub PAT является секретом. CLI не должен принимать PAT как обычный аргумент командной строки, выводить его, сохранять в пользовательском конфигурационном файле или включать в логи. В документируемом MVP для PAT используется скрытый интерактивный ввод. Возможность передачи PAT через stdin отдельно не утверждается этим стандартом.
 
+### 4.9.1. Интеграция с Telegram-ботом
+
+``` bash
+netscope bot link
+netscope bot status
+netscope bot notifications enable
+netscope bot notifications disable
+netscope bot unlink [-y|--yes]
+```
+
+- `link` вызывает `POST /api/auth/me/bot/link-token` (`201 Created`): выводит одноразовый токен, срок действия, `deepLink` (если настроен `BOT_USERNAME`) и команду `/start <токен>`.
+- `status` вызывает `GET /api/auth/me/bot` (`200 OK`): показывает текущее состояние привязки Bot-аккаунта.
+- `notifications enable` / `notifications disable` вызывают `PUT /api/auth/me/bot/notifications` (`200 OK`) с `{ "isEnabled": true|false }`.
+- `unlink [-y|--yes]` вызывает `DELETE /api/auth/me/bot` (`204 No Content`): в интерактивном режиме запрашивает подтверждение, в неинтерактивном требует `--yes`.
+
 ### 4.10. Синхронизация GitHub
 
 ``` bash
@@ -344,7 +359,7 @@ netscope --version
 
 ### 4.14. Удаление и подтверждение опасных операций
 
-Для удаления проекта и пользователя интерактивный режим должен запрашивать подтверждение с указанием объекта. В автоматизированном режиме подтверждение задаётся явным `--yes`; без него операция завершается безопасной ошибкой. Удаление коммита, анализа и GitHub-репозитория не поддерживается, поскольку соответствующие endpoint-ы отсутствуют.
+Для удаления проекта, пользователя и отвязки Bot-аккаунта (`netscope bot unlink`) интерактивный режим должен запрашивать подтверждение с указанием объекта. В автоматизированном режиме подтверждение задаётся явным `--yes`; без него операция завершается безопасной ошибкой. Удаление коммита, анализа и GitHub-репозитория не поддерживается, поскольку соответствующие endpoint-ы отсутствуют.
 
 ## 5. Разрешение объектов по селекторам
 
@@ -394,7 +409,7 @@ Backend распознаёт `sel_`, декодирует значение ро�
 |--------------------------|----------------------------------------------------------------|---------------------------------------------|
 | Вход                     | `POST /api/auth/login`                                         | `AuthResponseDto`, содержащий `accessToken` |
 | Текущий пользователь     | `GET /api/auth/me`                                             | `UserDto`                                   |
-| Список проектов          | `GET /api/projects`                                            | `IReadOnlyList<ProjectDto>`                 |
+| Список проектов          | `GET /api/projects`                                            | `PagedResultDto<ProjectDto>`                |
 | Проект по селектору      | `GET /api/projects/{projectSelector}`                          | `ProjectDto`                                |
 | Список коммитов проекта  | `GET /api/projects/{projectSelector}/commits`                  | `PagedResultDto<CommitDto>`                 |
 | Коммит проекта           | `GET /api/projects/{projectSelector}/commits/{commitSelector}` | `CommitDto`                                 |
@@ -414,7 +429,9 @@ Backend распознаёт `sel_`, декодирует значение ро�
 
 ### 6.3. Полное покрытие REST API командами CLI
 
-По результатам комплексного аудита от 6 декабря 2026 года актуальный статический `swagger.json` содержит **37 операций** (уникальных пар HTTP-метод + маршрут). Для каждой операции в CLI сопоставлена пользовательская команда. Это подтверждает статическое покрытие контракта, но само по себе не заменяет runtime-проверку всех операций против работающего Backend.
+По состоянию на 13 декабря 2026 года актуальный корневой `swagger.json` содержит **52 операции** (12 контроллеров):
+- **41 пользовательская/административная операция (JWT)** полностью покрыта командами CLI;
+- **11 служебных операций `/api/integrations/bot/*` (`BotApiKey`)** предназначены исключительно для процесса `clients/Bot` и намеренно не экспонируются в CLI.
 
 | HTTP | Endpoint | Команда CLI |
 |------|----------|-------------|
@@ -426,6 +443,10 @@ Backend распознаёт `sel_`, декодирует значение ро�
 | `GET` | `/api/auth/me/github` | `netscope github status` |
 | `PUT` | `/api/auth/me/github` | `netscope github connect` |
 | `DELETE` | `/api/auth/me/github` | `netscope github disconnect` |
+| `POST` | `/api/auth/me/bot/link-token` | `netscope bot link` |
+| `GET` | `/api/auth/me/bot` | `netscope bot status` |
+| `PUT` | `/api/auth/me/bot/notifications` | `netscope bot notifications enable/disable` |
+| `DELETE` | `/api/auth/me/bot` | `netscope bot unlink [-y|--yes]` |
 | `GET` | `/api/admin/users` | `netscope admin users list` |
 | `GET` | `/api/admin/users/{id}` | `netscope admin users get <id>` |
 | `PUT` | `/api/admin/users/{id}` | `netscope admin users update <id>` |
@@ -456,12 +477,12 @@ Backend распознаёт `sel_`, декодирует значение ро�
 | `GET` | `/api/analysis-results/{resultId}` | `netscope analyses results get <RESULT_ID>` |
 | `QUERY` | `/api/analyses/{analysisId}/results` | `netscope analyses results query <ANALYSIS_ID>` |
 
-`GET /health` доступен дополнительно через `netscope system health`, но не входит в число 37 операций Swagger. `GET /swagger` и `GET /swagger/v1/swagger.json` являются служебными маршрутами документации API и не требуют пользовательских CLI-команд.
+`GET /health` доступен дополнительно через `netscope system health`, но не входит в число 52 операций Swagger. `GET /swagger` и `GET /swagger/v1/swagger.json` являются служебными маршрутами документации API и не требуют пользовательских CLI-команд.
 
 Глобальный каталог правил отдельным endpoint-ом `GET /api/rules` не предоставляется. CLI поддерживает получение глобального правила по ID (`GET /api/rules/{ruleId}`), а также список и настройки правил в контексте проекта. Не следует трактовать наличие `rules get` как наличие глобального списка правил.
 
-**Пробелы API, зафиксированные аудитом:**
-- `GET /api/projects` и `GET /api/projects/owner/{ownerId}` возвращают списки без серверной пагинации. Это ограничение Backend, а не повод загружать данные и пагинировать их на CLI.
+**Актуальные особенности API:**
+- `GET /api/projects` и `GET /api/projects/owner/{ownerId}` поддерживают серверную пагинацию (`--page` / `--page-size`) и возвращают `PagedResultDto<ProjectDto>`.
 - `GET /api/rules` отсутствует. Добавление каталога глобальных правил требует подтверждённого сценария просмотра правил вне проекта и согласования API-контракта.
 - Операция отмены анализа не входит в текущий API. Её нельзя добавлять до определения корректной семантики отмены фоновой задачи и поддержки отмены самими анализаторами.
 
@@ -496,7 +517,7 @@ CLI обязан сохранять метаданные пагинации и �
 
 **Endpoint-specific исключение:** `AnalysisResultsQueryDto` использует `pageSize` по умолчанию `50` (допустимый диапазон `1..100`). CLI передаёт `pageSize`, только если пользователь явно задал его; значение по умолчанию применяет Backend.
 
-**Известное ограничение:** `GET /api/projects` и `GET /api/projects/owner/{ownerId}` на дату аудита возвращают `IReadOnlyList<ProjectDto>` без `page`/`pageSize`. Это отмечено как задача Backend. CLI не должен имитировать серверную пагинацию после получения полного списка. До изменения API команды отображают полученную коллекцию целиком; при росте объёма данных требуется серверный контракт с `PagedResultDto<ProjectDto>`.
+`GET /api/projects` и `GET /api/projects/owner/{ownerId}` возвращают `PagedResultDto<ProjectDto>` и поддерживают параметры `--page` / `--page-size`.
 
 ### 6.7. Повторные запросы и устойчивость
 
@@ -736,7 +757,16 @@ CLI публикуется независимо от backend. Пользоват
 
 ## 16. Текущее состояние и ограничения исходных материалов
 
-По результатам комплексного аудита от **6 декабря 2026 года**:
+**Актуальное состояние на 13 декабря 2026 года:**
+
+- CLI реализован в `clients/Cli` (`.NET 10` / `Spectre.Console`) и содержит **9 групп команд** (`system`, `auth`, `github`, `bot`, `projects`, `commits`, `analyses`, `admin`, `rules`).
+- Покрытие публичного API: **41/41** пользовательских/административных JWT-операций из актуального `swagger.json` (+ `GET /health` через `netscope system health`). 11 служебных операций `/api/integrations/bot/*` (`BotApiKey`) предназначены исключительно для `clients/Bot` и не экспонируются в CLI.
+- `GET /api/projects` и `GET /api/projects/owner/{ownerId}` возвращают пагинированный `PagedResultDto<ProjectDto>` (`--page` / `--page-size`).
+- Автогенерация DTO контролируется `clients/Cli/Api/Contracts/Generate-ApiModels.ps1 -OpenApiFile swagger.json -Check` (без contract drift).
+- Unit-тесты `tests/NetScope.Cli.Tests`: **292/292 passed** (включая `BotCommandsTests`, `ProjectsCommandsTests`, `AdminCommandsTests`).
+- Скрипт `tests/test_cli.ps1` расширен проверками `--help` для всех команд `netscope bot` и проверкой недоступного API для `bot status`.
+
+*Историческая справка по результатам комплексного аудита от 6 декабря 2026 года:*
 
 - CLI реализован в `clients/Cli` как отдельный проект .NET 10 / Spectre.Console; Release-сборка в проверенном окружении выполнялась без предупреждений и ошибок.
 - Актуальный предоставленный `swagger.json` содержит **37 операций**. По статическому сопоставлению все 37 имеют соответствующие команды CLI. Дополнительно реализована команда `netscope system health` для `GET /health`.

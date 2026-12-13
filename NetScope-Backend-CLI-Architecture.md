@@ -1,8 +1,8 @@
-# Руководство по архитектуре и реализации NetScope (Backend + CLI)
+# Руководство по архитектуре и реализации NetScope (Backend + CLI + Telegram Bot)
 
-Документ описывает фактическую архитектуру и реализацию серверной части (**Backend**), базы данных (**PostgreSQL**), системы статических анализаторов, изолированного контейнера **DatabaseAnalyzer.Runner** и консольного клиента **NetScope CLI** по состоянию репозитория `CourseProject` на ветке `main`.
+Документ описывает фактическую архитектуру и реализацию серверной части (**Backend**), базы данных (**PostgreSQL**), системы статических анализаторов, изолированного контейнера **DatabaseAnalyzer.Runner**, консольного клиента **NetScope CLI** и клиента **Telegram-бота (`clients/Bot`)** по состоянию репозитория `CourseProject`.
 
-> **Примечание об объёме:** Desktop-приложение и Telegram-бот не входят в рассматриваемый объём данного руководства.
+> **Примечание об объёме:** Desktop-приложение (`clients/Desktop`) остаётся за рамками данного руководства.
 
 ---
 
@@ -71,6 +71,7 @@ flowchart LR
 Актуальная структура решения описана в файле [`CourseProject.slnx`](CourseProject.slnx):
 
 - **`clients/Cli/NetScope.Cli.csproj`** — консольный клиент `netscope`.
+- **`clients/Bot/NetScope.Bot.csproj`** — клиент Telegram-бота (`.NET 10` / `Telegram.Bot`, long polling и `BotOutboxWorker`).
 - **`src/Backend/`** — серверная часть (Clean/Layered Architecture):
   - `Domain/Domain.csproj` — доменные сущности, перечисления и базовые правила.
   - `Application/Application.csproj` — прикладные сервисы, DTO, интерфейсы репозиториев и контракты анализаторов (`IAnalyzer`).
@@ -82,8 +83,8 @@ flowchart LR
   - `Security/SecurityAnalyzer.csproj` — аудит секретов, CORS и небезопасных конфигураций (`SEC001`–`SEC005`).
   - `Database/DatabaseAnalyzer.csproj` — извлечение метаданных EF Core через Roslyn и оркестрация Docker-раннера.
   - `Database.Runner/Database.Runner.csproj` — автономный процесс проверки правил `DB01`–`DB05` внутри изолированного контейнера.
-- **`tests/`** — 6 тестовых проектов xUnit:
-  - `Backend.Tests`, `CSharpAnalyzer.Tests`, `SqlAnalyzer.Tests`, `SecurityAnalyzer.Tests`, `DatabaseAnalyzer.Tests`, `DatabaseAnalyzer.Runner.Tests`.
+- **`tests/`** — 8 тестовых проектов xUnit:
+  - `Backend.Tests`, `CSharpAnalyzer.Tests`, `SqlAnalyzer.Tests`, `SecurityAnalyzer.Tests`, `DatabaseAnalyzer.Tests`, `DatabaseAnalyzer.Runner.Tests`, `NetScope.Bot.Tests`, `NetScope.Cli.Tests`.
 - **`infrastructure/`** и **`installers/`** — Dockerfile'ы, `docker-compose.yml` и кроссплатформенные скрипты установки/удаления CLI.
 
 ---
@@ -94,18 +95,18 @@ flowchart LR
 
 Контроллеры расположены в `src/Backend/Api/Controllers/` и отвечают за приём HTTP-запросов, валидацию входных параметров, проверку прав доступа (`[Authorize]`, `User.FindFirstValue(ClaimTypes.NameIdentifier)`, `User.IsInRole("Admin")`) и возврат стандартизированных ответов (`200 OK`, `201 Created`, `202 Accepted`, `204 No Content`, `ProblemDetails`).
 
-Ниже приведена полная сводная таблица всех 8 контроллеров и их 37 endpoints:
+Ниже приведена полная сводная таблица всех 12 контроллеров и их 52 endpoints (41 JWT + 11 `BotApiKey`):
 
 | Контроллер | Маршрут (Route) | HTTP-метод | Endpoint | Назначение | Входной DTO / параметры | Выходной DTO / ответ | Вызываемый сервис | Авторизация и доступ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `AuthController` | `api/auth` | `POST` | `register` | Регистрация пользователя | `RegisterDto` | `AuthResponseDto` (201) | `AuthService` | Анонимно |
+| `AuthController` | `api/auth` | `POST` | `register` | Регистрация пользователя | `RegisterDto` | `AuthResponseDto` (200) | `AuthService` | Анонимно |
 | `AuthController` | `api/auth` | `POST` | `login` | Вход в систему | `LoginDto` | `AuthResponseDto` (200) | `AuthService` | Анонимно |
 | `AuthController` | `api/auth` | `GET` | `me` | Профиль текущего пользователя | — | `UserDto` (200) | `UserService` | `[Authorize]` |
-| `AuthController` | `api/auth` | `PUT` | `me/username` | Смена имени пользователя | `ChangeUsernameDto` | `UserDto` (200) | `UserService` | `[Authorize]` |
-| `AuthController` | `api/auth` | `PUT` | `me/password` | Смена пароля | `ChangePasswordDto` | 204 No Content | `UserService` | `[Authorize]` |
+| `AuthController` | `api/auth` | `PUT` | `me/username` | Смена имени пользователя | `ChangeUsernameDto` | `AuthResponseDto` (200) | `UserService` | `[Authorize]` |
+| `AuthController` | `api/auth` | `PUT` | `me/password` | Смена пароля | `ChangePasswordDto` | `AuthResponseDto` (200) | `UserService` | `[Authorize]` |
 | `AuthController` | `api/auth` | `GET` | `me/github` | Статус интеграции GitHub | — | `GitHubIntegrationStatusDto` | `IGitHubCredentialService` | `[Authorize]` |
 | `AuthController` | `api/auth` | `PUT` | `me/github` | Сохранение GitHub PAT | `GitHubTokenRequestDto` | `GitHubIntegrationStatusDto` | `IGitHubCredentialService` | `[Authorize]` |
-| `AuthController` | `api/auth` | `DELETE` | `me/github` | Отключение GitHub PAT | — | 204 No Content | `IGitHubCredentialService` | `[Authorize]` |
+| `AuthController` | `api/auth` | `DELETE` | `me/github` | Отключение GitHub PAT | — | `GitHubIntegrationStatusDto` (200) | `IGitHubCredentialService` | `[Authorize]` |
 | `ProjectsController` | `api/projects` | `GET` | `/` | Список проектов с пагинацией | `page`, `pageSize` | `PagedResultDto<ProjectDto>` | `ProjectService` | `[Authorize]` (Admin видит все) |
 | `ProjectsController` | `api/projects` | `GET` | `{projectSelector}` | Получение проекта по селектору | `projectSelector` | `ProjectDto` | `ProjectService` | `[Authorize]` (владелец/Admin) |
 | `ProjectsController` | `api/projects` | `GET` | `owner/{ownerId:int}` | Проекты владельца с пагинацией | `ownerId`, `page`, `pageSize` | `PagedResultDto<ProjectDto>` | `ProjectService` | `[Authorize]` (владелец/Admin) |
@@ -135,6 +136,21 @@ flowchart LR
 | `AdminUsersController` | `api/admin/users` | `PUT` | `{id:int}` | Изменение имени пользователя | `id`, `UpdateUserDto` | `UserDto` | `UserService` | `[Authorize(Roles = "Admin")]` |
 | `AdminUsersController` | `api/admin/users` | `PUT` | `{id:int}/role` | Изменение роли пользователя | `id`, `UpdateUserRoleDto` | `UserDto` | `UserService` | `[Authorize(Roles = "Admin")]` |
 | `AdminUsersController` | `api/admin/users` | `DELETE` | `{id:int}` | Удаление пользователя | `id` | 204 No Content | `UserService` | `[Authorize(Roles = "Admin")]` |
+| `BotAccountController` | `api/auth/me/bot` | `POST` | `link-token` | Создание одноразового токена привязки | — | `BotLinkTokenResponseDto` (201) | `BotIntegrationService` | `[Authorize]` |
+| `BotAccountController` | `api/auth/me/bot` | `GET` | `/` | Статус привязки Bot-аккаунта | — | `BotAccountStatusDto` (200) | `BotIntegrationService` | `[Authorize]` |
+| `BotAccountController` | `api/auth/me/bot` | `PUT` | `notifications` | Включение/отключение уведомлений | `UpdateBotNotificationsDto` | `BotAccountStatusDto` (200) | `BotIntegrationService` | `[Authorize]` |
+| `BotAccountController` | `api/auth/me/bot` | `DELETE` | `/` | Отвязка Bot-аккаунта | — | 204 No Content | `BotIntegrationService` | `[Authorize]` |
+| `BotLinkController` | `api/integrations/bot/link` | `POST` | `/` | Погашение токена привязки | `RedeemBotLinkTokenDto` | `BotAccountStatusDto` (200) | `BotIntegrationService` | `BotPolicy` (`BotApiKey`) |
+| `BotLinkController` | `api/integrations/bot/link` | `DELETE` | `/` | Отвязка со стороны Bot | `X-NetScope-Bot-User-Id` | 204 No Content | `BotIntegrationService` | `BotPolicy` + `BotUserId` |
+| `BotIntegrationController` | `api/integrations/bot` | `GET` | `projects` | Список проектов пользователя | `page`, `pageSize` | `PagedResultDto<ProjectDto>` | `BotAccessService`, `ProjectService` | `BotPolicy` + `BotUserId` |
+| `BotIntegrationController` | `api/integrations/bot` | `GET` | `projects/{projectSelector}` | Получение проекта | `projectSelector` | `ProjectDto` | `BotAccessService`, `ProjectService` | `BotPolicy` + `BotUserId` |
+| `BotIntegrationController` | `api/integrations/bot` | `GET` | `projects/{projectSelector}/analyses` | История анализов проекта | `projectSelector`, `page`, `pageSize` | `PagedResultDto<AnalysisSummaryDto>` | `BotAccessService`, `ProjectService`, `AnalysisService` | `BotPolicy` + `BotUserId` |
+| `BotIntegrationController` | `api/integrations/bot` | `GET` | `projects/{projectSelector}/analyses/latest` | Последний анализ | `projectSelector` | `AnalysisDto` | `BotAccessService`, `ProjectService`, `AnalysisService` | `BotPolicy` + `BotUserId` |
+| `BotIntegrationController` | `api/integrations/bot` | `GET` | `projects/{projectSelector}/analyses/{analysisId:int}` | Анализ по ID | `projectSelector`, `analysisId` | `AnalysisDto` | `BotAccessService`, `ProjectService`, `AnalysisService` | `BotPolicy` + `BotUserId` |
+| `BotIntegrationController` | `api/integrations/bot` | `POST` | `projects/{projectSelector}/analyses` | Запуск анализа | `projectSelector`, `CreateProjectAnalysisDto` | `AnalysisDto` (202) | `BotAccessService`, `ProjectService`, `CommitService`, `AnalysisService` | `BotPolicy` + `BotUserId` |
+| `BotNotificationsController` | `api/integrations/bot/notifications` | `POST` | `claim` | Атомарный захват пакета уведомлений | `ClaimBotNotificationsDto` | `ClaimBotNotificationsResponseDto` (200) | `BotOutboxService` | `BotPolicy` (`BotApiKey`) |
+| `BotNotificationsController` | `api/integrations/bot/notifications` | `POST` | `{notificationId:int}/ack` | Подтверждение доставки | `AckBotNotificationDto` | 204 No Content | `BotOutboxService` | `BotPolicy` (`BotApiKey`) |
+| `BotNotificationsController` | `api/integrations/bot/notifications` | `POST` | `{notificationId:int}/retry` | Регистрация ошибки доставки | `RetryBotNotificationDto` | 204 No Content | `BotOutboxService` | `BotPolicy` (`BotApiKey`) |
 
 Дополнительно в [`src/Backend/Api/Program.cs`](src/Backend/Api/Program.cs) настроена конечная точка `GET /health` для проверки готовности API и PostgreSQL.
 
@@ -175,11 +191,14 @@ public async Task<ActionResult<PagedResultDto<AnalysisSummaryDto>>> GetByProject
 - **`AnalysisService`** — постановка анализа в очередь PostgreSQL, выбор последнего коммита при отсутствии явного указания, выполнение всех зарегистрированных `IAnalyzer`, сохранение `AnalysisResult` и управление повторными попытками (`AnalysisRetryPolicy`).
 - **`ProjectRuleService`** — получение правил проекта, включение/отключение правил (`ProjectRuleSetting`) и получение глобального правила по ID.
 - **`AuthService` / `UserService`** — регистрация, вход, выдача JWT, смена имени и пароля, управление ролями с защитой последнего администратора (`LastAdminProtectionException`).
+- **`BotIntegrationService`** — выпуск и атомарное погашение одноразовых токенов привязки, статус, настройка уведомлений и отвязка (`UnlinkAsync`, `UnlinkByBotUserIdAsync`).
+- **`BotAccessService`** — разрешение заголовка `X-NetScope-Bot-User-Id` в актуальный контекст пользователя (`BotUserContext`) на каждом запросе.
+- **`BotOutboxService`** — конкурентный захват уведомлений (`FOR UPDATE SKIP LOCKED`), выдача `ClaimToken` и аренды, подтверждение (`ack`) и экспоненциальный `retry`.
 
 ### Repositories и доступ к данным
 
 В проекте используется **Repository Pattern**:
-- Контракты определены в `src/Backend/Application/Interfaces/Repositories/` (`IUserRepository`, `IProjectRepository`, `ICommitRepository`, `IAnalysisRepository`, `IProjectRuleRepository`, `IRoleRepository`).
+- Контракты определены в `src/Backend/Application/Interfaces/Repositories/` (`IUserRepository`, `IProjectRepository`, `ICommitRepository`, `IAnalysisRepository`, `IProjectRuleRepository`, `IRoleRepository`, `IBotAccountRepository`, `IBotLinkTokenRepository`, `IBotNotificationRepository`).
 - Реализации находятся в `src/Backend/Infrastructure/Repository/` и работают через `AppDbContext` (Entity Framework Core 10 + Npgsql).
 - Регистрация зависимостей выполняется в `src/Backend/Api/Program.cs` с временем жизни `Scoped`.
 - Для координации распределённой очереди анализов используются транзакции и PostgreSQL Advisory Locks (`pg_try_advisory_lock`) с механизмом аренды (`LeaseExpiration`, `ExecutionToken`).
@@ -198,12 +217,17 @@ public async Task<ActionResult<PagedResultDto<AnalysisSummaryDto>>> GetByProject
 - **`Analyses`** — сессии анализа (`CommitId`, `Status`, `CreatedAt`, `StartedAt`, `CompletedAt`, `LeaseExpiration`, `ExecutionToken`, `AttemptCount`, `MaxAttempts`, `NextAttemptAt`, `ErrorMessage`).
 - **`AnalysisResults`** — найденные замечания (`AnalysisId`, `FilePath`, `LineNumber`, `Rule`, `Message`, `Severity`, `Recommendation`, `AnalyzerType`).
 - **`AnalysisRules`** и **`ProjectRuleSettings`** — глобальный каталог правил и переопределения активности правил на уровне проекта.
+- **`BotAccounts`**, **`BotLinkTokens`**, **`BotNotificationOutbox`** — привязки Telegram-бота (1:1), SHA-256 хеши одноразовых токенов и очередь уведомлений Outbox (`jsonb` Payload, `ClaimToken`, `LockedUntil`).
 - **Справочники (Lookups):** `AnalysisStatuses`, `Severities`, `AnalyzerTypes`.
 
 ```mermaid
 erDiagram
     Roles ||--o{ Users : "has"
     Users ||--o{ Projects : "owns"
+    Users ||--o| BotAccounts : "links"
+    Users ||--o{ BotLinkTokens : "creates"
+    Users ||--o{ BotNotificationOutbox : "receives"
+    BotAccounts ||--o{ BotNotificationOutbox : "targets"
     Projects ||--o{ Commits : "contains"
     Projects ||--o{ ProjectRuleSettings : "configures"
     AnalysisRules ||--o{ ProjectRuleSettings : "referenced_by"
@@ -261,6 +285,8 @@ sequenceDiagram
 Публичный REST API описан в OpenAPI-спецификации (`swagger.json` / `/swagger/v1/swagger.json`) и включает следующие основные группы маршрутов:
 - `/health` — проверка доступности API и БД.
 - `/api/auth/*` — регистрация, вход, профиль, смена имени/пароля, GitHub PAT.
+- `/api/auth/me/bot/*` — управление привязкой и уведомлениями Telegram-бота (JWT).
+- `/api/integrations/bot/*` — служебные маршруты привязки, операций и Outbox-уведомлений (`BotApiKey`).
 - `/api/projects/*` — CRUD проектов (с пагинацией `PagedResultDto<ProjectDto>`), синхронизация с GitHub, проектные правила (`/api/projects/{projectSelector}/rules`).
 - `/api/projects/{projectSelector}/commits/*` — список, получение и создание коммитов.
 - `/api/projects/{projectSelector}/analyses/*` и `/api/analyses/*` — запуск анализа, история, получение по ID, фильтрация/сортировка результатов через `QUERY /api/analyses/{id}/results`.
@@ -274,12 +300,22 @@ sequenceDiagram
 ## 8. Архитектура CLI
 
 CLI-клиент (`clients/Cli/NetScope.Cli.csproj`) построен на .NET 10 и `Spectre.Console.Cli`:
-- **Точка входа:** [`clients/Cli/Program.cs`](clients/Cli/Program.cs) регистрирует 8 групп команд: `system`, `auth`, `github`, `projects`, `commits`, `analyses`, `admin`, `rules`.
+- **Точка входа:** [`clients/Cli/Program.cs`](clients/Cli/Program.cs) регистрирует 9 групп команд: `system`, `auth`, `github`, `bot`, `projects`, `commits`, `analyses`, `admin`, `rules`.
 - **HTTP-клиент:** `ApiClient` и `CliApiClientFactory` (`clients/Cli/Api/Http/`) инкапсулируют `HttpClient`, подстановку `Authorization: Bearer <token>` и маппинг `ProblemDetails` через `ApiErrorMapper`.
 - **DTO:** генерируемые и контрактные модели в `clients/Cli/Api/Contracts/Generated/NetScopeApiModels.g.cs`.
 - **Хранение токена:** `CredentialCacheTokenStore` (`clients/Cli/Security/CredentialCacheTokenStore.cs`) на базе `ktsu.CredentialCache`.
 - **Конфигурация:** `CliConfigService` (`clients/Cli/Configuration/`) управляет единым файлом конфигурации (`Api.BaseUrl`, `Output.Format`).
 - **Коды завершения:** `ExitCodes` (`clients/Cli/Common/ExitCodes.cs`) обеспечивает предсказуемые коды возврата для скриптов и CI/CD.
+
+---
+
+## 8.1. Архитектура Telegram-бота (`clients/Bot`)
+
+Клиент `clients/Bot/NetScope.Bot.csproj` (`.NET 10` / `Telegram.Bot`, Generic Host) работает как самостоятельный REST-клиент без прямого доступа к PostgreSQL:
+- **Получение обновлений:** `TelegramPollingService` (long polling Telegram Bot API с `TELEGRAM_BOT_TOKEN`).
+- **Обработка команд:** `ParsedBotCommand` (поддержка аргументов в двойных кавычках) и `BotCommandHandler` (`/start`, `/help`, `/projects`, `/project`, `/analyses`, `/analysis`, `/latest`, `/analyze`, `/status`, `/unlink`).
+- **HTTP-клиент Backend:** `NetScopeBackendClient` с `SocketsHttpHandler`, сгенерированными через NSwag DTO (`NetScopeApiModels.g.cs`), заголовками `X-NetScope-Bot-Key` / `X-NetScope-Bot-User-Id` и каноническим кодированием селекторов `SelectorPath.Encode` (`sel_<base64url>`).
+- **Доставка уведомлений Outbox:** `BotOutboxWorker` периодически вызывает `POST /api/integrations/bot/notifications/claim`, разбирает версионированный JSON Payload (`schemaVersion = 1`), отправляет сообщения через `TelegramMessageSender` (с разбиением > 4096 символов) и вызывает `/ack` либо `/retry`.
 
 ---
 
@@ -395,27 +431,32 @@ sequenceDiagram
 - **Хранение GitHub PAT:** шифрование AES-256-GCM (`AesGcmTokenEncryptionService`) с ключом `Security:TokenEncryptionKey` из `.env`.
 - **Безопасная обработка архивов:** защита от Zip Slip и лимиты размера архива (`ArchiveLimitExceededException`).
 - **Изоляция анализатора БД:** выполнение `DatabaseAnalyzer.Runner` в контейнере без сети, без root и с read-only корневой ФС.
+- **Сервисная аутентификация Telegram-бота (`BotApiKey`):** заголовок `X-NetScope-Bot-Key` проверяется `BotApiKeyAuthenticationHandler` (политика `BotPolicy`, лимит `BotIntegrationPolicy`), ключ изолирован от JWT и GitHub PAT; контекст пользователя передаётся через `X-NetScope-Bot-User-Id` и проверяется на каждом запросе в `BotAccessService`.
+- **Санитизация ошибок Outbox:** `BotErrorSanitizer` очищает диагностические описания ошибок перед сохранением в `BotNotificationOutbox` и отправкой пользователю.
 
 ---
 
 ## 11. Тестирование
 
-Решение содержит 6 тестовых проектов xUnit в каталоге `tests/`:
-- `Backend.Tests` — модульные тесты сервисов/репозиториев и сквозные интеграционные тесты API (`WebApplicationFactory`).
+Решение содержит 8 тестовых проектов xUnit в каталоге `tests/`:
+- `Backend.Tests` — модульные тесты сервисов/репозиториев и сквозные интеграционные тесты API (`WebApplicationFactory`, включая Bot API, Outbox и OpenAPI-контракт из 52 операций).
 - `CSharpAnalyzer.Tests`, `SqlAnalyzer.Tests`, `SecurityAnalyzer.Tests` — модульные тесты правил Roslyn-анализаторов.
 - `DatabaseAnalyzer.Tests` — тесты `RoslynMetadataExtractor`, `FluentApiParser`, `DataAnnotationParser`, маппинга ключей и правил `DB01`–`DB05`.
 - `DatabaseAnalyzer.Runner.Tests` — тесты контрактов JSON, сборки аргументов Docker CLI и интеграционные тесты реального контейнера (`[DockerFact]`).
+- `NetScope.Bot.Tests` — тесты команд, HTTP-клиента, `SelectorPath`, разбиения сообщений и конфигурации Telegram-бота.
+- `NetScope.Cli.Tests` — тесты команд CLI (включая `netscope bot`, `projects`, `admin`, `github`).
 
 ### Команды запуска
 ```powershell
 # Сборка решения
 dotnet build CourseProject.slnx
 
-# Запуск всех тестов решения
+# Запуск всех тестов решения (Backend и анализаторы)
 dotnet test CourseProject.slnx --no-restore
 
-# Запуск конкретного тестового проекта
-dotnet test tests/Backend.Tests/Backend.Tests.csproj --no-restore
+# Запуск тестов клиентов
+dotnet test tests/NetScope.Bot.Tests/NetScope.Bot.Tests.csproj
+dotnet test tests/NetScope.Cli.Tests/NetScope.Cli.Tests.csproj
 ```
 
 В текущем состоянии репозитория команда `dotnet test CourseProject.slnx --no-restore` завершается с кодом возврата `0`. Интеграционные тесты `[DockerFact]` требуют запущенного Docker Engine и собранного образа `netscope-database-analyzer:latest`.
@@ -427,7 +468,11 @@ dotnet test tests/Backend.Tests/Backend.Tests.csproj --no-restore
 1. Скопируйте `.env.example` в `.env` и заполните обязательные секреты (`POSTGRES_PASSWORD`, `Jwt:Key`, `Security:TokenEncryptionKey`).
 2. Запустите инфраструктуру и Backend:
    ```bash
+   # Базовый стек:
    docker compose up -d --build
+
+   # Вместе с Telegram-ботом (требуются TELEGRAM_BOT_TOKEN и BOT_API_KEY в .env):
+   docker compose --profile bot up -d --build
    ```
 3. Проверьте доступность API: `GET http://localhost:5000/health` и Swagger UI `http://localhost:5000/swagger`.
 4. Установите или запустите CLI:
@@ -440,8 +485,11 @@ dotnet test tests/Backend.Tests/Backend.Tests.csproj --no-restore
 
 ```mermaid
 flowchart TD
-    User["Пользователь"] --> CLI["NetScope CLI (Spectre.Console)"]
+    User["Пользователь"] --> CLI["NetScope CLI (clients/Cli)"]
+    User --> TG["Telegram"]
+    TG <-->|"Long Polling / Bot API"| Bot["NetScope Bot (clients/Bot)"]
     CLI -->|"REST API (HTTP + JWT)"| Controllers["Controllers (src/Backend/Api)"]
+    Bot -->|"REST API (X-NetScope-Bot-Key + BotUserId)"| Controllers
     Controllers --> Services["Services (src/Backend/Application)"]
     Services --> Repos["Repositories (src/Backend/Infrastructure)"]
     Repos --> EF["EF Core (AppDbContext)"]
