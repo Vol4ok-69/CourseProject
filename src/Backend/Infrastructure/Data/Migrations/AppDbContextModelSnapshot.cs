@@ -494,6 +494,162 @@ namespace Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Domain.Entities.BotAccount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<long>("BotChatId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("BotUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("BotUsername")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<bool>("IsNotificationsEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateTime?>("LastInteractionAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("LinkedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BotChatId")
+                        .HasDatabaseName("IX_BotAccounts_BotChatId");
+
+                    b.HasIndex("BotUserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_BotAccounts_BotUserId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_BotAccounts_UserId");
+
+                    b.ToTable("BotAccounts", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.BotLinkToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("ConsumedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("IX_BotLinkTokens_TokenHash");
+
+                    b.HasIndex("UserId", "ExpiresAt")
+                        .HasDatabaseName("IX_BotLinkTokens_UserId_ExpiresAt");
+
+                    b.ToTable("BotLinkTokens", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.BotNotification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Attempts")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<int?>("BotAccountId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("ClaimToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastError")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("LockedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NotificationType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BotAccountId")
+                        .HasDatabaseName("IX_BotNotificationOutbox_BotAccountId");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("IX_BotNotificationOutbox_UserId");
+
+                    b.HasIndex("Status", "NextAttemptAt")
+                        .HasDatabaseName("IX_BotNotificationOutbox_Status_NextAttemptAt");
+
+                    b.ToTable("BotNotificationOutbox", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_BotNotificationOutbox_Attempts", "\"Attempts\" >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Domain.Entities.Commit", b =>
                 {
                     b.Property<int>("Id")
@@ -781,6 +937,46 @@ namespace Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Domain.Entities.BotAccount", b =>
+                {
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithOne("BotAccount")
+                        .HasForeignKey("Domain.Entities.BotAccount", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.BotLinkToken", b =>
+                {
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany("BotLinkTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.BotNotification", b =>
+                {
+                    b.HasOne("Domain.Entities.BotAccount", "BotAccount")
+                        .WithMany("Notifications")
+                        .HasForeignKey("BotAccountId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany("BotNotifications")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BotAccount");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Domain.Entities.Commit", b =>
                 {
                     b.HasOne("Domain.Entities.Project", "Project")
@@ -850,6 +1046,11 @@ namespace Infrastructure.Data.Migrations
                     b.Navigation("Results");
                 });
 
+            modelBuilder.Entity("Domain.Entities.BotAccount", b =>
+                {
+                    b.Navigation("Notifications");
+                });
+
             modelBuilder.Entity("Domain.Entities.Commit", b =>
                 {
                     b.Navigation("Analyses");
@@ -869,6 +1070,12 @@ namespace Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Domain.Entities.User", b =>
                 {
+                    b.Navigation("BotAccount");
+
+                    b.Navigation("BotLinkTokens");
+
+                    b.Navigation("BotNotifications");
+
                     b.Navigation("Projects");
                 });
 #pragma warning restore 612, 618

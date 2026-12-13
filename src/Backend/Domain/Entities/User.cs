@@ -14,6 +14,12 @@ public class User
 
     public ICollection<Project> Projects { get; set; } = new List<Project>();
 
+    public BotAccount? BotAccount { get; set; }
+
+    public ICollection<BotLinkToken> BotLinkTokens { get; set; } = new List<BotLinkToken>();
+
+    public ICollection<BotNotification> BotNotifications { get; set; } = new List<BotNotification>();
+
     public string? EncryptedGitHubToken { get; set; }
 
     public string? GitHubUsername { get; set; }

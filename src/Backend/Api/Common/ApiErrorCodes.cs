@@ -104,6 +104,27 @@ public static class ApiErrorCodes
     /// <summary>В проекте отсутствуют коммиты.</summary>
     public const string NoCommitsInProject = "NO_COMMITS_IN_PROJECT";
 
+    /// <summary>Привязка Bot-аккаунта не найдена.</summary>
+    public const string BotAccountNotFound = "BOT_ACCOUNT_NOT_FOUND";
+
+    /// <summary>Токен привязки Bot недействителен или не найден.</summary>
+    public const string InvalidBotLinkToken = "INVALID_BOT_LINK_TOKEN";
+
+    /// <summary>Срок действия токена привязки Bot истёк.</summary>
+    public const string BotLinkTokenExpired = "BOT_LINK_TOKEN_EXPIRED";
+
+    /// <summary>Токен привязки Bot уже был использован.</summary>
+    public const string BotLinkTokenAlreadyUsed = "BOT_LINK_TOKEN_ALREADY_USED";
+
+    /// <summary>Токен привязки Bot был отозван.</summary>
+    public const string BotLinkTokenRevoked = "BOT_LINK_TOKEN_REVOKED";
+
+    /// <summary>У пользователя NetScope уже привязан другой Bot-аккаунт.</summary>
+    public const string BotAccountAlreadyLinked = "BOT_ACCOUNT_ALREADY_LINKED";
+
+    /// <summary>Внешний Bot-аккаунт уже привязан к другому пользователю NetScope.</summary>
+    public const string BotUserAlreadyLinked = "BOT_USER_ALREADY_LINKED";
+
     /// <summary>Внутренняя непредвиденная ошибка сервера.</summary>
     public const string InternalServerError = "INTERNAL_SERVER_ERROR";
 }

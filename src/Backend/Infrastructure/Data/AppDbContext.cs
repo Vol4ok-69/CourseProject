@@ -38,4 +38,10 @@ public class AppDbContext : DbContext
     public DbSet<AnalysisRule> AnalysisRules => Set<AnalysisRule>();
 
     public DbSet<ProjectRuleSetting> ProjectRuleSettings => Set<ProjectRuleSetting>();
+
+    public DbSet<BotAccount> BotAccounts => Set<BotAccount>();
+
+    public DbSet<BotLinkToken> BotLinkTokens => Set<BotLinkToken>();
+
+    public DbSet<BotNotification> BotNotifications => Set<BotNotification>();
 }

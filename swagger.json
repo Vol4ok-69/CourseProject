@@ -1411,6 +1411,214 @@
         }
       }
     },
+    "/api/auth/me/bot/link-token": {
+      "post": {
+        "tags": [
+          "BotAccount"
+        ],
+        "summary": "Создаёт новый одноразовый токен привязки Bot-аккаунта, отзывая предыдущие неиспользованные токены пользователя.",
+        "description": "Открытый токен возвращается только один раз при создании. Если в конфигурации сервера задано имя Bot (`Bot:Username`),\r\nдополнительно формируется ссылка формата `https://t.me/<BotUsername>?start=<token>`; иначе поле `deepLink` равно `null`.",
+        "operationId": "BotAccount_CreateLinkToken",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Результат создания одноразового токена привязки Bot-аккаунта.",
+                  "$ref": "#/components/schemas/BotLinkTokenResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me/bot": {
+      "get": {
+        "tags": [
+          "BotAccount"
+        ],
+        "summary": "Возвращает текущее состояние привязки Bot-аккаунта для авторизованного пользователя.",
+        "description": "При отсутствии активной привязки возвращается `200 OK` со значением `isLinked: false`.",
+        "operationId": "BotAccount_GetStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Состояние привязки учётной записи NetScope к Bot-аккаунту.",
+                  "$ref": "#/components/schemas/BotAccountStatusDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "BotAccount"
+        ],
+        "summary": "Отвязывает Bot-аккаунт от учётной записи текущего пользователя, отзывает активные токены и отменяет ожидающие уведомления.",
+        "operationId": "BotAccount_Unlink",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me/bot/notifications": {
+      "put": {
+        "tags": [
+          "BotAccount"
+        ],
+        "summary": "Включает или отключает уведомления для привязанного Bot-аккаунта текущего пользователя.",
+        "operationId": "BotAccount_UpdateNotifications",
+        "requestBody": {
+          "description": "Новое состояние уведомлений.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на включение или отключение уведомлений для привязанного Bot-аккаунта.",
+                    "$ref": "#/components/schemas/UpdateBotNotificationsDto"
+                  }
+                ],
+                "description": "Запрос на включение или отключение уведомлений для привязанного Bot-аккаунта."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на включение или отключение уведомлений для привязанного Bot-аккаунта.",
+                    "$ref": "#/components/schemas/UpdateBotNotificationsDto"
+                  }
+                ],
+                "description": "Запрос на включение или отключение уведомлений для привязанного Bot-аккаунта."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "description": "Запрос на включение или отключение уведомлений для привязанного Bot-аккаунта.",
+                    "$ref": "#/components/schemas/UpdateBotNotificationsDto"
+                  }
+                ],
+                "description": "Запрос на включение или отключение уведомлений для привязанного Bot-аккаунта."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Состояние привязки учётной записи NetScope к Bot-аккаунту.",
+                  "$ref": "#/components/schemas/BotAccountStatusDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{projectSelector}/commits": {
       "get": {
         "tags": [
@@ -3721,6 +3929,59 @@
         "additionalProperties": false,
         "description": "Результат аутентификации или регистрации пользователя."
       },
+      "BotAccountStatusDto": {
+        "type": "object",
+        "properties": {
+          "isLinked": {
+            "type": "boolean",
+            "description": "Признак наличия активной привязки Bot-аккаунта."
+          },
+          "botUsername": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Имя пользователя во внешней платформе Bot, если оно доступно."
+          },
+          "isNotificationsEnabled": {
+            "type": "boolean",
+            "description": "Признак включённых уведомлений для привязки."
+          },
+          "linkedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Дата и время создания привязки в формате UTC, если привязка активна.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Состояние привязки учётной записи NetScope к Bot-аккаунту."
+      },
+      "BotLinkTokenResponseDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Одноразовый токен привязки в формате Base64URL. Возвращается только один раз при создании."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "Дата и время окончания срока действия токена в формате UTC.",
+            "format": "date-time"
+          },
+          "deepLink": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Готовая deep-link ссылка для запуска Bot (`https://t.me/<BotUsername>?start=<token>`),\r\nлибо `null`, если имя Bot (`Bot:Username`) не настроено в конфигурации сервера."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Результат создания одноразового токена привязки Bot-аккаунта."
+      },
       "ChangePasswordDto": {
         "required": [
           "currentPassword",
@@ -4180,6 +4441,20 @@
         ],
         "type": "string"
       },
+      "UpdateBotNotificationsDto": {
+        "required": [
+          "isEnabled"
+        ],
+        "type": "object",
+        "properties": {
+          "isEnabled": {
+            "type": "boolean",
+            "description": "Требуемое состояние доставки уведомлений."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Запрос на включение или отключение уведомлений для привязанного Bot-аккаунта."
+      },
       "UpdateProjectDto": {
         "required": [
           "name",
@@ -4392,6 +4667,9 @@
     },
     {
       "name": "Auth"
+    },
+    {
+      "name": "BotAccount"
     },
     {
       "name": "Commits"

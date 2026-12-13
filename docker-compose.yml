@@ -61,6 +61,8 @@ services:
       Swagger__Enabled: ${SWAGGER_ENABLED:-false}
       Cors__AllowedOrigins: "${CORS_ALLOWED_ORIGINS-http://localhost:5173,http://localhost:3000}"
       Docker__ExchangeVolume: courseproject-exchange-data
+      Bot__LinkTokenLifetimeMinutes: ${BOT_LINK_TOKEN_LIFETIME_MINUTES:-5}
+      Bot__Username: ${BOT_USERNAME:-}
 
     ports:
       - "5000:8080"

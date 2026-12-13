@@ -25,6 +25,10 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         ("Auth_GetGitHubStatus", "get", "/api/auth/me/github"),
         ("Auth_SetGitHubToken", "put", "/api/auth/me/github"),
         ("Auth_RemoveGitHubToken", "delete", "/api/auth/me/github"),
+        ("BotAccount_CreateLinkToken", "post", "/api/auth/me/bot/link-token"),
+        ("BotAccount_GetStatus", "get", "/api/auth/me/bot"),
+        ("BotAccount_UpdateNotifications", "put", "/api/auth/me/bot/notifications"),
+        ("BotAccount_Unlink", "delete", "/api/auth/me/bot"),
         ("Analyses_Create", "post", "/api/projects/{projectSelector}/commits/{commitSelector}/analyses"),
         ("Analyses_GetByCommitId", "get", "/api/projects/{projectSelector}/commits/{commitSelector}/analyses"),
         ("Analyses_GetById", "get", "/api/projects/{projectSelector}/commits/{commitSelector}/analyses/{analysisId}"),
@@ -117,11 +121,11 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         }
 
         // Проверка общего количества операций
-        Assert.Equal(37, actualOperations.Count);
+        Assert.Equal(41, actualOperations.Count);
 
         // Проверка 100% уникальности operationId
         var operationIds = actualOperations.Select(o => o.OperationId).ToList();
-        Assert.Equal(37, operationIds.Distinct().Count());
+        Assert.Equal(41, operationIds.Distinct().Count());
 
         // Проверка соответствия каждого ожидаемого operationId своему методу и маршруту
         foreach (var expected in ExpectedOperations)
@@ -179,12 +183,12 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         Assert.Equal(JsonValueKind.Array, globalSec.ValueKind);
         Assert.Contains(globalSec.EnumerateArray(), s => s.TryGetProperty("Bearer", out _));
 
-        // Все 35 защищённых операции
+        // Все 39 защищённых операций
         var protectedOperations = ExpectedOperations
             .Where(o => o.OperationId is not ("Auth_Register" or "Auth_Login"))
             .ToList();
 
-        Assert.Equal(35, protectedOperations.Count);
+        Assert.Equal(39, protectedOperations.Count);
 
         foreach (var (_, method, path) in protectedOperations)
         {
@@ -583,6 +587,28 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         var isGhUserRequired = ghStatusDto.TryGetProperty("required", out var ghRequired) &&
             ghRequired.EnumerateArray().Any(r => r.GetString() == "gitHubUsername");
         Assert.False(isGhUserRequired, "GitHubIntegrationStatusDto.gitHubUsername must not be in required properties");
+
+        // Bot DTO schemas
+        Assert.True(schemas.TryGetProperty("BotLinkTokenResponseDto", out var botTokenDto));
+        var botTokenProps = botTokenDto.GetProperty("properties");
+        Assert.True(botTokenProps.TryGetProperty("token", out var botTokenProp));
+        Assert.False(IsNullableSchema(botTokenProp));
+        Assert.True(botTokenProps.TryGetProperty("deepLink", out var botDeepLinkProp));
+        Assert.True(IsNullableSchema(botDeepLinkProp));
+
+        Assert.True(schemas.TryGetProperty("BotAccountStatusDto", out var botStatusDto));
+        var botStatusProps = botStatusDto.GetProperty("properties");
+        Assert.True(botStatusProps.TryGetProperty("isLinked", out _));
+        Assert.True(botStatusProps.TryGetProperty("isNotificationsEnabled", out _));
+        Assert.True(botStatusProps.TryGetProperty("botUsername", out var botUsernameProp));
+        Assert.True(IsNullableSchema(botUsernameProp));
+        Assert.True(botStatusProps.TryGetProperty("linkedAt", out var botLinkedAtProp));
+        Assert.True(IsNullableSchema(botLinkedAtProp));
+
+        Assert.True(schemas.TryGetProperty("UpdateBotNotificationsDto", out var updateNotificationsDto));
+        Assert.True(updateNotificationsDto.TryGetProperty("required", out var updateReq));
+        var updateReqList = updateReq.EnumerateArray().Select(r => r.GetString()).ToList();
+        Assert.Contains("isEnabled", updateReqList);
     }
 
     private static bool IsNullableSchema(JsonElement prop)
