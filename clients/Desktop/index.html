@@ -12,7 +12,60 @@
           var saved = localStorage.getItem("netscope.theme");
           var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
           var resolved = saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light");
-          document.documentElement.classList.add(resolved);
+          var root = document.documentElement;
+          root.classList.add(resolved);
+
+          var density = localStorage.getItem("netscope.density");
+          root.dataset.density = density === "compact" ? "compact" : "comfortable";
+
+          var presets = {
+            blue: { light: "#0969da", dark: "#2f81f7" },
+            emerald: { light: "#1a7f37", dark: "#3fb950" },
+            purple: { light: "#8250df", dark: "#a371f7" },
+            orange: { light: "#bc4c00", dark: "#f0883e" },
+            rose: { light: "#bf3989", dark: "#db61a2" },
+            teal: { light: "#0e7490", dark: "#2dd4bf" }
+          };
+
+          var accentRaw = localStorage.getItem("netscope.accent");
+          var hex = presets.blue[resolved];
+          if (accentRaw) {
+            var parsed = JSON.parse(accentRaw);
+            if (parsed && parsed.mode === "preset" && presets[parsed.id]) {
+              hex = presets[parsed.id][resolved];
+            } else if (parsed && parsed.mode === "custom" && typeof parsed.hex === "string" && /^#[0-9a-fA-F]{6}$/.test(parsed.hex)) {
+              hex = parsed.hex.toLowerCase();
+            }
+          }
+
+          function toRgb(h) {
+            var c = h.slice(1);
+            return [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)];
+          }
+          function lin(ch) {
+            var s = ch / 255;
+            return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+          }
+          function mix(h, target, ratio) {
+            var a = toRgb(h), b = toRgb(target);
+            var r = Math.round(a[0] + (b[0] - a[0]) * ratio);
+            var g = Math.round(a[1] + (b[1] - a[1]) * ratio);
+            var bl = Math.round(a[2] + (b[2] - a[2]) * ratio);
+            return "#" + r.toString(16).padStart(2, "0") + g.toString(16).padStart(2, "0") + bl.toString(16).padStart(2, "0");
+          }
+
+          var rgb = toRgb(hex);
+          var lum = 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+          var contrast = (1.05 / (lum + 0.05)) >= ((lum + 0.05) / 0.055) ? "#ffffff" : "#0d1117";
+          var hover = resolved === "dark" ? mix(hex, "#ffffff", 0.14) : mix(hex, "#000000", 0.14);
+          var soft = resolved === "dark" ? mix(hex, "#0d1117", 0.80) : mix(hex, "#ffffff", 0.87);
+
+          root.style.setProperty("--accent", hex);
+          root.style.setProperty("--accent-hover", hover);
+          root.style.setProperty("--accent-soft", soft);
+          root.style.setProperty("--accent-contrast", contrast);
+          root.style.setProperty("--tab-indicator", hex);
+
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute("content", resolved === "dark" ? "#0d1117" : "#ffffff");
         } catch (e) {}

@@ -4,5 +4,9 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   clearScreen: false,
-  server: { strictPort: true }
+  server: {
+    port: 5173,
+    strictPort: true
+  },
+  envPrefix: ["VITE_", "TAURI_ENV_*"]
 });
