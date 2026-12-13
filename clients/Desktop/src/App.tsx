@@ -1,5 +1,6 @@
-import { ChevronRight } from "lucide-react";
+import { AlertCircle, ChevronRight, Loader2, LogOut, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { normalizeApiBaseUrl } from "./api/storage";
 import { FindingDrawer } from "./components/FindingDrawer";
 import { NewProjectModal } from "./components/NewProjectModal";
 import { ToastHost } from "./components/ToastHost";
@@ -13,6 +14,7 @@ import {
 } from "./data/mockData";
 import { AccountPage } from "./pages/AccountPage";
 import { AnalysesPage } from "./pages/AnalysesPage";
+import { AuthPage } from "./pages/AuthPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { ProjectDetailPage } from "./pages/ProjectDetailPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
@@ -20,12 +22,15 @@ import { RulesPage } from "./pages/RulesPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { UsersPage } from "./pages/UsersPage";
 import { AppearanceProvider, useAppearance } from "./state/AppearanceContext";
+import { AuthProvider, useAuth } from "./state/AuthContext";
 import { ToastProvider, useToast } from "./state/ToastContext";
+import type { UserDto } from "./types/api";
 import type { DemoAnalysisItem, DemoFinding, DemoProject, DemoUserItem, Page, ProjectTab } from "./types/ui";
 
-function DesktopShell() {
+function DesktopShell({ user, onLogout }: { user: UserDto; onLogout: () => void }) {
   const { resolvedTheme } = useAppearance();
   const { toast } = useToast();
+  const isAdmin = user.roleName === "Admin";
 
   const [page, setPage] = useState<Page>("overview");
   const [projectsList, setProjectsList] = useState<DemoProject[]>(initialProjects);
@@ -40,12 +45,18 @@ function DesktopShell() {
   const [newProjectUrl, setNewProjectUrl] = useState("");
   const [profileMenu, setProfileMenu] = useState(false);
   const [disabledRulesByProject, setDisabledRulesByProject] = useState<Record<number, string[]>>(initialDisabledRulesByProject);
-  const [displayName, setDisplayName] = useState("Ivan Kizim");
-  const [username, setUsername] = useState("ivankizim");
-  const [githubConnected, setGithubConnected] = useState(true);
+  const [displayName, setDisplayName] = useState(user.username);
+  const [username, setUsername] = useState(user.username);
+  const [githubConnected, setGithubConnected] = useState(user.isGitHubConnected);
   const [usersList, setUsersList] = useState<DemoUserItem[]>(initialUsers);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (page === "users" && !isAdmin) {
+      setPage("overview");
+    }
+  }, [page, isAdmin]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -75,6 +86,11 @@ function DesktopShell() {
   }
 
   function navigate(next: Page) {
+    if (next === "users" && !isAdmin) {
+      setPage("overview");
+      setProfileMenu(false);
+      return;
+    }
     if (next === "projects") {
       setSelectedProjectId(null);
     }
@@ -155,10 +171,9 @@ function DesktopShell() {
   return (
     <div className={`app ${resolvedTheme}`}>
       <Topbar
+        user={user}
         page={page}
         query={query}
-        displayName={displayName}
-        username={username}
         profileMenu={profileMenu}
         searchInputRef={searchInputRef}
         onNavigate={navigate}
@@ -166,6 +181,7 @@ function DesktopShell() {
         onOpenNewProject={() => setShowNewProject(true)}
         onToggleProfileMenu={() => setProfileMenu((v) => !v)}
         onCloseProfileMenu={() => setProfileMenu(false)}
+        onLogout={onLogout}
       />
 
       <main className="main-shell">
@@ -249,7 +265,7 @@ function DesktopShell() {
                 }}
               />
             )}
-            {page === "users" && (
+            {page === "users" && isAdmin && (
               <UsersPage
                 users={usersList}
                 onAddUser={(u) => {
@@ -287,17 +303,101 @@ function DesktopShell() {
           onCreate={handleCreateProject}
         />
       )}
-
-      <ToastHost />
     </div>
   );
+}
+
+function ConnectionErrorScreen() {
+  const { apiBaseUrl, connectionError, logout, refreshUser, updateApiBaseUrl } = useAuth();
+  const { toast } = useToast();
+  const [urlInput, setUrlInput] = useState(apiBaseUrl);
+
+  const handleSaveAndRetry = () => {
+    const normalized = normalizeApiBaseUrl(urlInput);
+    if (!normalized) {
+      toast("Некорректный URL (ожидается http:// или https://).");
+      return;
+    }
+    updateApiBaseUrl(normalized);
+    setUrlInput(normalized);
+    void refreshUser();
+  };
+
+  return (
+    <div className="auth-shell">
+      <div className="auth-card standard-panel">
+        <div className="alert-error" role="alert">
+          <AlertCircle size={16} />
+          <span>Не удалось подключиться к серверу NetScope.</span>
+        </div>
+        <p className="helper" style={{ marginTop: 10 }}>
+          {connectionError ?? "Проверьте, что Backend запущен и доступен по указанному адресу."}
+        </p>
+        <div className="auth-server-row" style={{ marginTop: 12 }}>
+          <input
+            className="field mono"
+            type="text"
+            value={urlInput}
+            onChange={(e) => setUrlInput(e.target.value)}
+            placeholder="http://localhost:5000"
+            aria-label="API Base URL"
+          />
+          <button type="button" className="gh-button primary" onClick={handleSaveAndRetry}>
+            <RefreshCw size={13} /> Повторить
+          </button>
+        </div>
+        <button type="button" className="gh-button full" onClick={logout} style={{ marginTop: 12 }}>
+          <LogOut size={14} /> Выйти из аккаунта
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function AuthGate() {
+  const { status, user, logout } = useAuth();
+  const { resolvedTheme } = useAppearance();
+
+  if (status === "checking") {
+    return (
+      <div className={`app ${resolvedTheme}`}>
+        <div className="auth-shell">
+          <div className="checking-box">
+            <Loader2 size={20} className="spin" />
+            <span>Проверка сессии…</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "connection_error") {
+    return (
+      <div className={`app ${resolvedTheme}`}>
+        <ConnectionErrorScreen />
+      </div>
+    );
+  }
+
+  if (status === "unauthenticated" || !user) {
+    return (
+      <div className={`app ${resolvedTheme}`}>
+        <AuthPage />
+      </div>
+    );
+  }
+
+  return <DesktopShell user={user} onLogout={logout} />;
 }
 
 export function App() {
   return (
     <AppearanceProvider>
       <ToastProvider>
-        <DesktopShell />
+        <AuthProvider>
+          <AuthGate />
+          <ToastHost />
+        </AuthProvider>
       </ToastProvider>
     </AppearanceProvider>
   );

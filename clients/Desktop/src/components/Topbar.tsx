@@ -1,15 +1,15 @@
-import { Activity, ChevronDown, Code2, Command, LayoutGrid, Moon, Plus, Search, Settings, ShieldCheck, Sun, Users } from "lucide-react";
+import { Activity, ChevronDown, Code2, Command, LayoutGrid, LogOut, Moon, Plus, Search, Settings, ShieldCheck, Sun, Users } from "lucide-react";
 import type { RefObject } from "react";
 import logoIcon from "../assets/netscope-logo-icon.svg";
 import { useAppearance } from "../state/AppearanceContext";
+import type { UserDto } from "../types/api";
 import type { Page } from "../types/ui";
 import { Avatar } from "./Avatar";
 
 interface TopbarProps {
+  user: UserDto;
   page: Page;
   query: string;
-  displayName: string;
-  username: string;
   profileMenu: boolean;
   searchInputRef: RefObject<HTMLInputElement>;
   onNavigate: (page: Page) => void;
@@ -17,6 +17,7 @@ interface TopbarProps {
   onOpenNewProject: () => void;
   onToggleProfileMenu: () => void;
   onCloseProfileMenu: () => void;
+  onLogout: () => void;
 }
 
 const topLinks: { id: Page; label: string; icon: typeof LayoutGrid }[] = [
@@ -27,25 +28,21 @@ const topLinks: { id: Page; label: string; icon: typeof LayoutGrid }[] = [
 ];
 
 export function Topbar({
+  user,
   page,
   query,
-  displayName,
-  username,
   profileMenu,
   searchInputRef,
   onNavigate,
   onQueryChange,
   onOpenNewProject,
   onToggleProfileMenu,
-  onCloseProfileMenu
+  onCloseProfileMenu,
+  onLogout
 }: TopbarProps) {
   const { resolvedTheme, setThemeMode } = useAppearance();
-  const initials = displayName
-    .split(" ")
-    .map((x) => x[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  const isAdmin = user.roleName === "Admin";
+  const initials = user.username.slice(0, 2).toUpperCase();
 
   return (
     <header className="global-header">
@@ -95,13 +92,15 @@ export function Topbar({
                 <div className="profile-menu-user">
                   <Avatar initials={initials} />
                   <span>
-                    <b>{displayName}</b>
-                    <small>@{username}</small>
+                    <b>@{user.username}</b>
+                    <small>{user.roleName}</small>
                   </span>
                 </div>
                 <div className="menu-separator" />
                 <button onClick={() => onNavigate("account")}>Ваш аккаунт</button>
-                <button onClick={() => onNavigate("users")}><Users size={14} /> Пользователи</button>
+                {isAdmin && (
+                  <button onClick={() => onNavigate("users")}><Users size={14} /> Пользователи</button>
+                )}
                 <button onClick={() => onNavigate("settings")}><Settings size={14} /> Настройки</button>
                 <button
                   onClick={() => {
@@ -111,6 +110,15 @@ export function Topbar({
                 >
                   {resolvedTheme === "light" ? <Moon size={14} /> : <Sun size={14} />}
                   {resolvedTheme === "light" ? "Тёмная тема" : "Светлая тема"}
+                </button>
+                <div className="menu-separator" />
+                <button
+                  onClick={() => {
+                    onCloseProfileMenu();
+                    onLogout();
+                  }}
+                >
+                  <LogOut size={14} /> Выйти
                 </button>
               </div>
             )}

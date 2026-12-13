@@ -1,20 +1,52 @@
-import { Check, Monitor, Moon, RotateCcw, Sun } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, Loader2, Monitor, Moon, RotateCcw, Server, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
+import { checkHealth } from "../api/authApi";
+import type { HealthCheckResult } from "../api/authApi";
+import { normalizeApiBaseUrl } from "../api/storage";
 import logoFull from "../assets/netscope-logo-full.svg";
 import { PageHeader } from "../components/PageHeader";
 import { SeverityBadge } from "../components/SeverityBadge";
 import { useAppearance } from "../state/AppearanceContext";
+import { useAuth } from "../state/AuthContext";
+import { useToast } from "../state/ToastContext";
 import { ACCENT_PRESETS, DEFAULT_ACCENT, getContrastText, normalizeHex, resolveAccentHex } from "../utils/appearance";
 
 export function SettingsPage() {
   const { themeMode, resolvedTheme, accent, density, setThemeMode, setAccent, setDensity } = useAppearance();
+  const { apiBaseUrl, updateApiBaseUrl } = useAuth();
+  const { toast } = useToast();
   const activeHex = resolveAccentHex(accent, resolvedTheme);
   const [hexInput, setHexInput] = useState(activeHex);
   const [previewToggle, setPreviewToggle] = useState(true);
+  const [urlInput, setUrlInput] = useState(apiBaseUrl);
+  const [healthResult, setHealthResult] = useState<HealthCheckResult | null>(null);
+  const [checkingHealth, setCheckingHealth] = useState(false);
 
   useEffect(() => {
     setHexInput(activeHex);
   }, [activeHex]);
+
+  useEffect(() => {
+    setUrlInput(apiBaseUrl);
+  }, [apiBaseUrl]);
+
+  const handleSaveApiUrl = () => {
+    const normalized = normalizeApiBaseUrl(urlInput);
+    if (!normalized) {
+      setHealthResult({ ok: false, status: 0, message: "Некорректный URL (ожидается http:// или https://)." });
+      return;
+    }
+    updateApiBaseUrl(normalized);
+    setUrlInput(normalized);
+    toast("Адрес сервера Backend сохранён.");
+  };
+
+  const handleCheckHealth = async () => {
+    setCheckingHealth(true);
+    const res = await checkHealth(urlInput);
+    setHealthResult(res);
+    setCheckingHealth(false);
+  };
 
   const handleHexChange = (raw: string) => {
     setHexInput(raw);
@@ -28,6 +60,33 @@ export function SettingsPage() {
     <>
       <PageHeader title="Настройки" description="Настройте внешний вид приложения." />
       <div className="settings-stack">
+        <section className="standard-panel settings-card">
+          <h3><Server size={15} style={{ verticalAlign: "-2px", marginRight: 6 }} />Подключение к серверу</h3>
+          <p>Базовый URL REST API Backend для всех запросов Desktop-клиента.</p>
+          <div className="auth-server-row">
+            <input
+              className="field mono"
+              type="text"
+              value={urlInput}
+              onChange={(e) => setUrlInput(e.target.value)}
+              placeholder="http://localhost:5000"
+              aria-label="API Base URL"
+            />
+            <button type="button" className="gh-button" onClick={handleSaveApiUrl}>
+              Сохранить
+            </button>
+            <button type="button" className="gh-button" onClick={handleCheckHealth} disabled={checkingHealth}>
+              {checkingHealth ? <Loader2 size={13} className="spin" /> : "Проверить (/health)"}
+            </button>
+          </div>
+          {healthResult && (
+            <div className={`health-pill ${healthResult.ok ? "ok" : "fail"}`} style={{ marginTop: 10 }}>
+              {healthResult.ok ? <CheckCircle2 size={13} /> : <AlertCircle size={13} />}
+              <span>{healthResult.message}</span>
+            </div>
+          )}
+        </section>
+
         <section className="standard-panel settings-card">
           <h3>Тема интерфейса</h3>
           <p>
