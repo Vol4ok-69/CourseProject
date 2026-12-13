@@ -821,6 +821,178 @@ namespace NetScope.Bot.Api.Contracts
     }
 
     /// <summary>
+    /// Сводные данные для главной страницы Desktop-клиента.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DashboardOverviewDto
+    {
+
+        /// <summary>
+        /// Общие агрегированные счётчики.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("summary")]
+        public DashboardSummaryDto? Summary { get; set; } = default!;
+
+        /// <summary>
+        /// Недавно активные проекты (до 6 записей).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("recentProjects")]
+        public System.Collections.Generic.ICollection<DashboardProjectItemDto>? RecentProjects { get; set; } = default!;
+
+        /// <summary>
+        /// Последние анализы (до 10 записей).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("recentAnalyses")]
+        public System.Collections.Generic.ICollection<GlobalAnalysisListItemDto>? RecentAnalyses { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Краткая карточка проекта для сводной панели (dashboard).
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DashboardProjectItemDto
+    {
+
+        /// <summary>
+        /// Идентификатор проекта.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int? Id { get; set; } = default!;
+
+        /// <summary>
+        /// Название проекта.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// URL репозитория GitHub.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("repoUrl")]
+        public string? RepoUrl { get; set; } = default!;
+
+        /// <summary>
+        /// Идентификатор владельца проекта.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ownerId")]
+        public int? OwnerId { get; set; } = default!;
+
+        /// <summary>
+        /// Общее количество анализов проекта.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("analysesCount")]
+        public int? AnalysesCount { get; set; } = default!;
+
+        /// <summary>
+        /// Идентификатор последнего анализа проекта (если есть).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("latestAnalysisId")]
+        public int? LatestAnalysisId { get; set; } = default!;
+
+        /// <summary>
+        /// Статус последнего анализа проекта (если есть).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("latestAnalysisStatus")]
+        public LatestAnalysisStatus? LatestAnalysisStatus { get; set; } = default!;
+
+        /// <summary>
+        /// Дата последнего анализа проекта (если есть).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("latestAnalysisAt")]
+        public System.DateTimeOffset? LatestAnalysisAt { get; set; } = default!;
+
+        /// <summary>
+        /// Количество замечаний в последнем анализе проекта.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("latestFindingsCount")]
+        public int? LatestFindingsCount { get; set; } = default!;
+
+        /// <summary>
+        /// Количество замечаний уровня Critical в последнем анализе проекта.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("latestCriticalCount")]
+        public int? LatestCriticalCount { get; set; } = default!;
+
+        /// <summary>
+        /// Количество отключённых правил анализа для проекта.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("disabledRulesCount")]
+        public int? DisabledRulesCount { get; set; } = default!;
+
+        /// <summary>
+        /// Последняя синхронизированная ветка GitHub (если выполнялась синхронизация).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastSyncedBranch")]
+        public string? LastSyncedBranch { get; set; } = default!;
+
+        /// <summary>
+        /// Дата и время последней синхронизации GitHub.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastSyncedAt")]
+        public System.DateTimeOffset? LastSyncedAt { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Агрегированные показатели сводной панели (dashboard).
+    /// <br/>Счётчики замечаний рассчитываются строго по последнему анализу каждого доступного проекта.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DashboardSummaryDto
+    {
+
+        /// <summary>
+        /// Количество доступных проектов.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("projectsCount")]
+        public int? ProjectsCount { get; set; } = default!;
+
+        /// <summary>
+        /// Общее количество анализов по доступным проектам.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("analysesCount")]
+        public int? AnalysesCount { get; set; } = default!;
+
+        /// <summary>
+        /// Количество активных анализов (в статусах Pending или Running).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("activeAnalysesCount")]
+        public int? ActiveAnalysesCount { get; set; } = default!;
+
+        /// <summary>
+        /// Суммарное количество замечаний в последних анализах доступных проектов.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("totalFindingsCount")]
+        public int? TotalFindingsCount { get; set; } = default!;
+
+        /// <summary>
+        /// Количество замечаний уровня Critical в последних анализах.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("criticalCount")]
+        public int? CriticalCount { get; set; } = default!;
+
+        /// <summary>
+        /// Количество замечаний уровня Error в последних анализах.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("errorCount")]
+        public int? ErrorCount { get; set; } = default!;
+
+        /// <summary>
+        /// Количество замечаний уровня Warning в последних анализах.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("warningCount")]
+        public int? WarningCount { get; set; } = default!;
+
+        /// <summary>
+        /// Количество замечаний уровня Info в последних анализах.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("infoCount")]
+        public int? InfoCount { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Статус интеграции учетной записи с внешним сервисом GitHub.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -893,6 +1065,151 @@ namespace NetScope.Bot.Api.Contracts
         [System.Text.Json.Serialization.JsonPropertyName("token")]
         [System.ComponentModel.DataAnnotations.Required]
         public string Token { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Элемент глобального пагинированного списка анализов с агрегированной сводкой замечаний.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class GlobalAnalysisListItemDto
+    {
+
+        /// <summary>
+        /// Идентификатор анализа.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int? Id { get; set; } = default!;
+
+        /// <summary>
+        /// Идентификатор проекта.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("projectId")]
+        public int? ProjectId { get; set; } = default!;
+
+        /// <summary>
+        /// Название проекта.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("projectName")]
+        public string? ProjectName { get; set; } = default!;
+
+        /// <summary>
+        /// Идентификатор коммита.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commitId")]
+        public int? CommitId { get; set; } = default!;
+
+        /// <summary>
+        /// Хэш коммита.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commitHash")]
+        public string? CommitHash { get; set; } = default!;
+
+        /// <summary>
+        /// Сообщение коммита (если доступно).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commitMessage")]
+        public string? CommitMessage { get; set; } = default!;
+
+        /// <summary>
+        /// Дата коммита.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commitDate")]
+        public System.DateTimeOffset? CommitDate { get; set; } = default!;
+
+        /// <summary>
+        /// Статус выполнения анализа.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<AnalysisStatus>))]
+        public AnalysisStatus? Status { get; set; } = default!;
+
+        /// <summary>
+        /// Дата и время постановки анализа в очередь.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
+        public System.DateTimeOffset? CreatedAt { get; set; } = default!;
+
+        /// <summary>
+        /// Дата и время начала выполнения анализа.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("startedAt")]
+        public System.DateTimeOffset? StartedAt { get; set; } = default!;
+
+        /// <summary>
+        /// Дата и время завершения анализа.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("completedAt")]
+        public System.DateTimeOffset? CompletedAt { get; set; } = default!;
+
+        /// <summary>
+        /// Описание ошибки при неуспешном завершении анализа.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("errorMessage")]
+        public string? ErrorMessage { get; set; } = default!;
+
+        /// <summary>
+        /// Общее число замечаний анализа.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("findingsCount")]
+        public int? FindingsCount { get; set; } = default!;
+
+        /// <summary>
+        /// Количество замечаний уровня Critical.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("criticalCount")]
+        public int? CriticalCount { get; set; } = default!;
+
+        /// <summary>
+        /// Количество замечаний уровня Error.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("errorCount")]
+        public int? ErrorCount { get; set; } = default!;
+
+        /// <summary>
+        /// Количество замечаний уровня Warning.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("warningCount")]
+        public int? WarningCount { get; set; } = default!;
+
+        /// <summary>
+        /// Количество замечаний уровня Info.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("infoCount")]
+        public int? InfoCount { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Обобщенный результат постраничной выборки данных.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class GlobalAnalysisListItemDtoPagedResultDto
+    {
+
+        /// <summary>
+        /// Элементы запрошенной страницы.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        public System.Collections.Generic.ICollection<GlobalAnalysisListItemDto>? Items { get; set; } = default!;
+
+        /// <summary>
+        /// Общее количество записей, удовлетворяющих условиям выборки (до применения пагинации).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("totalCount")]
+        public int? TotalCount { get; set; } = default!;
+
+        /// <summary>
+        /// Фактически примененный номер страницы.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("page")]
+        public int? Page { get; set; } = default!;
+
+        /// <summary>
+        /// Фактически примененный размер страницы.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("pageSize")]
+        public int? PageSize { get; set; } = default!;
 
     }
 
@@ -1417,6 +1734,21 @@ namespace NetScope.Bot.Api.Contracts
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("traceId")]
         public string? TraceId { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class LatestAnalysisStatus
+    {
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

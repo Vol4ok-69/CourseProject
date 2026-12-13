@@ -1,3 +1,4 @@
+using Application.DTOs;
 using Domain.Entities;
 using Domain.Enums;
 
@@ -31,6 +32,18 @@ public interface IAnalysisRepository
     /// Возвращает постраничный список анализов всех коммитов указанного проекта (без загрузки Results).
     /// </summary>
     Task<(IReadOnlyList<Analysis> Items, int TotalCount)> GetByProjectIdAsync(int projectId, int page, int pageSize, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Возвращает глобальный пагинированный список анализов с агрегатами замечаний по уровням критичности.
+    /// </summary>
+    Task<(IReadOnlyList<GlobalAnalysisListItemDto> Items, int TotalCount)> GetGlobalPagedAsync(
+        int? ownerId,
+        int? projectId,
+        AnalysisStatus? status,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult<(IReadOnlyList<GlobalAnalysisListItemDto> Items, int TotalCount)>(([], 0));
 
     /// <summary>
     /// Возвращает последний созданный анализ проекта (с загрузкой Results, Commit и Project).

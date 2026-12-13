@@ -57,9 +57,11 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         ("Projects_Update", "put", "/api/projects/{projectSelector}"),
         ("Projects_Delete", "delete", "/api/projects/{projectSelector}"),
         ("Projects_SyncGitHub", "post", "/api/projects/{projectSelector}/github/sync"),
+        ("GlobalAnalyses_GetAll", "get", "/api/analyses"),
         ("GlobalAnalyses_GetAnalysisById", "get", "/api/analyses/{analysisId}"),
         ("GlobalAnalyses_GetResultById", "get", "/api/analysis-results/{resultId}"),
         ("GlobalAnalyses_QueryResults", "query", "/api/analyses/{analysisId}/results"),
+        ("Dashboard_GetOverview", "get", "/api/dashboard/overview"),
         ("ProjectRules_GetRules", "get", "/api/projects/{projectSelector}/rules"),
         ("ProjectRules_GetRuleById", "get", "/api/projects/{projectSelector}/rules/{ruleId}"),
         ("ProjectRules_UpdateRule", "put", "/api/projects/{projectSelector}/rules/{ruleId}"),
@@ -133,11 +135,11 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         }
 
         // Проверка общего количества операций
-        Assert.Equal(52, actualOperations.Count);
+        Assert.Equal(54, actualOperations.Count);
 
         // Проверка 100% уникальности operationId
         var operationIds = actualOperations.Select(o => o.OperationId).ToList();
-        Assert.Equal(52, operationIds.Distinct().Count());
+        Assert.Equal(54, operationIds.Distinct().Count());
 
         // Проверка соответствия каждого ожидаемого operationId своему методу и маршруту
         foreach (var expected in ExpectedOperations)
@@ -195,7 +197,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         Assert.Equal(JsonValueKind.Array, globalSec.ValueKind);
         Assert.Contains(globalSec.EnumerateArray(), s => s.TryGetProperty("Bearer", out _));
 
-        // Все 39 защищённых Bearer операций
+        // Все 41 защищённых Bearer операций
         var protectedOperations = ExpectedOperations
             .Where(o => o.OperationId is not ("Auth_Register" or "Auth_Login")
                 && !o.OperationId.StartsWith("BotIntegration_", StringComparison.Ordinal)
@@ -203,7 +205,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
                 && !o.OperationId.StartsWith("BotNotifications_", StringComparison.Ordinal))
             .ToList();
 
-        Assert.Equal(39, protectedOperations.Count);
+        Assert.Equal(41, protectedOperations.Count);
 
         foreach (var (_, method, path) in protectedOperations)
         {
@@ -555,7 +557,8 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
             ("/api/projects/{projectSelector}/analyses", "get"),
             ("/api/projects/{projectSelector}/commits", "get"),
             ("/api/integrations/bot/projects", "get"),
-            ("/api/integrations/bot/projects/{projectSelector}/analyses", "get")
+            ("/api/integrations/bot/projects/{projectSelector}/analyses", "get"),
+            ("/api/analyses", "get")
         };
 
         foreach (var (path, method) in paginatedOperations)

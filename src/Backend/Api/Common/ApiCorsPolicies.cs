@@ -33,7 +33,8 @@ public static class ApiCorsPolicies
         "POST",
         "PUT",
         "DELETE",
-        "OPTIONS"
+        "OPTIONS",
+        "QUERY"
     ];
 
     /// <summary>

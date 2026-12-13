@@ -1417,7 +1417,7 @@
           "BotAccount"
         ],
         "summary": "Создаёт новый одноразовый токен привязки Bot-аккаунта, отзывая предыдущие неиспользованные токены пользователя.",
-        "description": "Открытый токен возвращается только один раз при создании. Если в конфигурации сервера задано имя Bot (`Bot:Username`),\nдополнительно формируется ссылка формата `https://t.me/<BotUsername>?start=<token>`; иначе поле `deepLink` равно `null`.",
+        "description": "Открытый токен возвращается только один раз при создании. Если в конфигурации сервера задано имя Bot (`Bot:Username`),\r\nдополнительно формируется ссылка формата `https://t.me/<BotUsername>?start=<token>`; иначе поле `deepLink` равно `null`.",
         "operationId": "BotAccount_CreateLinkToken",
         "responses": {
           "201": {
@@ -2522,7 +2522,7 @@
         "tags": [
           "BotLink"
         ],
-        "summary": "Выполняет отвязку Bot-аккаунта по заголовку `X-NetScope-Bot-User-Id`,\nотзывает активные токены и отменяет ожидающие уведомления.",
+        "summary": "Выполняет отвязку Bot-аккаунта по заголовку `X-NetScope-Bot-User-Id`,\r\nотзывает активные токены и отменяет ожидающие уведомления.",
         "operationId": "BotLink_Unlink",
         "parameters": [
           {
@@ -2605,7 +2605,7 @@
           "BotNotifications"
         ],
         "summary": "Атомарно захватывает пачку готовых к отправке уведомлений из очереди Outbox с выдачей аренды (lease) и уникальных `ClaimToken`.",
-        "description": "Захватываются уведомления в статусе `Pending` (с наступившим `NextAttemptAt`) или `Processing`\nс истекшей арендой (`LockedUntil`), относящиеся только к активным привязкам `BotAccount` со включёнными уведомлениями.\nПараллельные экземпляры обработчика не получают одно и то же уведомление одновременно за счёт `FOR UPDATE SKIP LOCKED`.",
+        "description": "Захватываются уведомления в статусе `Pending` (с наступившим `NextAttemptAt`) или `Processing`\r\nс истекшей арендой (`LockedUntil`), относящиеся только к активным привязкам `BotAccount` со включёнными уведомлениями.\r\nПараллельные экземпляры обработчика не получают одно и то же уведомление одновременно за счёт `FOR UPDATE SKIP LOCKED`.",
         "operationId": "BotNotifications_Claim",
         "requestBody": {
           "description": "Параметры запроса размера пакета (опционально).",
@@ -2839,7 +2839,7 @@
         "tags": [
           "BotNotifications"
         ],
-        "summary": "Фиксирует неудачную попытку доставки захваченного уведомления, назначает время следующей попытки на сервере\nили переводит запись в терминальный статус `Failed` при исчерпании лимита попыток.",
+        "summary": "Фиксирует неудачную попытку доставки захваченного уведомления, назначает время следующей попытки на сервере\r\nили переводит запись в терминальный статус `Failed` при исчерпании лимита попыток.",
         "operationId": "BotNotifications_Retry",
         "parameters": [
           {
@@ -3268,6 +3268,165 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/overview": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Возвращает сводку по проектам, анализам и замечаниям из последних анализов каждого проекта.",
+        "operationId": "Dashboard_GetOverview",
+        "parameters": [
+          {
+            "name": "all",
+            "in": "query",
+            "description": "Для администратора позволяет агрегировать данные по всем пользователям.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Сводные данные для главной страницы Desktop-клиента.",
+                  "$ref": "#/components/schemas/DashboardOverviewDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analyses": {
+      "get": {
+        "tags": [
+          "GlobalAnalyses"
+        ],
+        "summary": "Возвращает глобальный пагинированный список анализов, доступных пользователю, с агрегатами замечаний.",
+        "operationId": "GlobalAnalyses_GetAll",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "query",
+            "description": "Опциональный фильтр по идентификатору проекта.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Опциональный фильтр по статусу анализа.",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/AnalysisStatus"
+                }
+              ]
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "description": "Для администратора позволяет просматривать анализы всех пользователей.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Номер страницы (1-based index). По умолчанию: 1.",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Размер страницы. По умолчанию: 20. Значения больше 100 автоматически ограничиваются сервером до 100 (clamp).",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Обобщенный результат постраничной выборки данных.",
+                  "$ref": "#/components/schemas/GlobalAnalysisListItemDtoPagedResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5332,7 +5491,7 @@
               "null",
               "string"
             ],
-            "description": "Готовая deep-link ссылка для запуска Bot (`https://t.me/<BotUsername>?start=<token>`),\nлибо `null`, если имя Bot (`Bot:Username`) не настроено в конфигурации сервера."
+            "description": "Готовая deep-link ссылка для запуска Bot (`https://t.me/<BotUsername>?start=<token>`),\r\nлибо `null`, если имя Bot (`Bot:Username`) не настроено в конфигурации сервера."
           }
         },
         "additionalProperties": false,
@@ -5597,6 +5756,172 @@
         "additionalProperties": false,
         "description": "Данные для создания проекта."
       },
+      "DashboardOverviewDto": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "allOf": [
+              {
+                "description": "Агрегированные показатели сводной панели (dashboard).\r\nСчётчики замечаний рассчитываются строго по последнему анализу каждого доступного проекта.",
+                "$ref": "#/components/schemas/DashboardSummaryDto"
+              }
+            ],
+            "description": "Общие агрегированные счётчики."
+          },
+          "recentProjects": {
+            "type": "array",
+            "items": {
+              "description": "Краткая карточка проекта для сводной панели (dashboard).",
+              "$ref": "#/components/schemas/DashboardProjectItemDto"
+            },
+            "description": "Недавно активные проекты (до 6 записей)."
+          },
+          "recentAnalyses": {
+            "type": "array",
+            "items": {
+              "description": "Элемент глобального пагинированного списка анализов с агрегированной сводкой замечаний.",
+              "$ref": "#/components/schemas/GlobalAnalysisListItemDto"
+            },
+            "description": "Последние анализы (до 10 записей)."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Сводные данные для главной страницы Desktop-клиента."
+      },
+      "DashboardProjectItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Идентификатор проекта.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "Название проекта."
+          },
+          "repoUrl": {
+            "type": "string",
+            "description": "URL репозитория GitHub."
+          },
+          "ownerId": {
+            "type": "integer",
+            "description": "Идентификатор владельца проекта.",
+            "format": "int32"
+          },
+          "analysesCount": {
+            "type": "integer",
+            "description": "Общее количество анализов проекта.",
+            "format": "int32"
+          },
+          "latestAnalysisId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Идентификатор последнего анализа проекта (если есть).",
+            "format": "int32"
+          },
+          "latestAnalysisStatus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Статус последнего анализа проекта (если есть)."
+          },
+          "latestAnalysisAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Дата последнего анализа проекта (если есть).",
+            "format": "date-time"
+          },
+          "latestFindingsCount": {
+            "type": "integer",
+            "description": "Количество замечаний в последнем анализе проекта.",
+            "format": "int32"
+          },
+          "latestCriticalCount": {
+            "type": "integer",
+            "description": "Количество замечаний уровня Critical в последнем анализе проекта.",
+            "format": "int32"
+          },
+          "disabledRulesCount": {
+            "type": "integer",
+            "description": "Количество отключённых правил анализа для проекта.",
+            "format": "int32"
+          },
+          "lastSyncedBranch": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Последняя синхронизированная ветка GitHub (если выполнялась синхронизация)."
+          },
+          "lastSyncedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Дата и время последней синхронизации GitHub.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Краткая карточка проекта для сводной панели (dashboard)."
+      },
+      "DashboardSummaryDto": {
+        "type": "object",
+        "properties": {
+          "projectsCount": {
+            "type": "integer",
+            "description": "Количество доступных проектов.",
+            "format": "int32"
+          },
+          "analysesCount": {
+            "type": "integer",
+            "description": "Общее количество анализов по доступным проектам.",
+            "format": "int32"
+          },
+          "activeAnalysesCount": {
+            "type": "integer",
+            "description": "Количество активных анализов (в статусах Pending или Running).",
+            "format": "int32"
+          },
+          "totalFindingsCount": {
+            "type": "integer",
+            "description": "Суммарное количество замечаний в последних анализах доступных проектов.",
+            "format": "int32"
+          },
+          "criticalCount": {
+            "type": "integer",
+            "description": "Количество замечаний уровня Critical в последних анализах.",
+            "format": "int32"
+          },
+          "errorCount": {
+            "type": "integer",
+            "description": "Количество замечаний уровня Error в последних анализах.",
+            "format": "int32"
+          },
+          "warningCount": {
+            "type": "integer",
+            "description": "Количество замечаний уровня Warning в последних анализах.",
+            "format": "int32"
+          },
+          "infoCount": {
+            "type": "integer",
+            "description": "Количество замечаний уровня Info в последних анализах.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Агрегированные показатели сводной панели (dashboard).\r\nСчётчики замечаний рассчитываются строго по последнему анализу каждого доступного проекта."
+      },
       "GitHubIntegrationStatusDto": {
         "type": "object",
         "properties": {
@@ -5670,6 +5995,139 @@
         },
         "additionalProperties": false,
         "description": "Запрос на сохранение или обновление персонального токена GitHub (PAT)."
+      },
+      "GlobalAnalysisListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Идентификатор анализа.",
+            "format": "int32"
+          },
+          "projectId": {
+            "type": "integer",
+            "description": "Идентификатор проекта.",
+            "format": "int32"
+          },
+          "projectName": {
+            "type": "string",
+            "description": "Название проекта."
+          },
+          "commitId": {
+            "type": "integer",
+            "description": "Идентификатор коммита.",
+            "format": "int32"
+          },
+          "commitHash": {
+            "type": "string",
+            "description": "Хэш коммита."
+          },
+          "commitMessage": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Сообщение коммита (если доступно)."
+          },
+          "commitDate": {
+            "type": "string",
+            "description": "Дата коммита.",
+            "format": "date-time"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisStatus"
+              }
+            ],
+            "description": "Статус выполнения анализа."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Дата и время постановки анализа в очередь.",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Дата и время начала выполнения анализа.",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Дата и время завершения анализа.",
+            "format": "date-time"
+          },
+          "errorMessage": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Описание ошибки при неуспешном завершении анализа."
+          },
+          "findingsCount": {
+            "type": "integer",
+            "description": "Общее число замечаний анализа.",
+            "format": "int32"
+          },
+          "criticalCount": {
+            "type": "integer",
+            "description": "Количество замечаний уровня Critical.",
+            "format": "int32"
+          },
+          "errorCount": {
+            "type": "integer",
+            "description": "Количество замечаний уровня Error.",
+            "format": "int32"
+          },
+          "warningCount": {
+            "type": "integer",
+            "description": "Количество замечаний уровня Warning.",
+            "format": "int32"
+          },
+          "infoCount": {
+            "type": "integer",
+            "description": "Количество замечаний уровня Info.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Элемент глобального пагинированного списка анализов с агрегированной сводкой замечаний."
+      },
+      "GlobalAnalysisListItemDtoPagedResultDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "description": "Элемент глобального пагинированного списка анализов с агрегированной сводкой замечаний.",
+              "$ref": "#/components/schemas/GlobalAnalysisListItemDto"
+            },
+            "description": "Элементы запрошенной страницы."
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Общее количество записей, удовлетворяющих условиям выборки (до применения пагинации).",
+            "format": "int32"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Фактически примененный номер страницы.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Фактически примененный размер страницы.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Обобщенный результат постраничной выборки данных."
       },
       "HistoryClassification": {
         "enum": [
@@ -6196,6 +6654,9 @@
     },
     {
       "name": "Commits"
+    },
+    {
+      "name": "Dashboard"
     },
     {
       "name": "GlobalAnalyses"

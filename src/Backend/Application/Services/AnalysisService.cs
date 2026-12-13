@@ -1,5 +1,6 @@
 using Application.Analyzers;
 using Application.Exceptions;
+using Application.DTOs;
 using Application.Interfaces;
 using Application.Interfaces.Repositories;
 using Domain.Entities;
@@ -1620,6 +1621,23 @@ public class AnalysisService(
         ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
 
         return await analysisRepository.GetByProjectIdAsync(projectId, page, pageSize, cancellationToken);
+    }
+
+    /// <summary>
+    /// Возвращает глобальный пагинированный список анализов с агрегированными счётчиками замечаний.
+    /// </summary>
+    public async Task<(IReadOnlyList<GlobalAnalysisListItemDto> Items, int TotalCount)> GetGlobalPagedAsync(
+        int? ownerId,
+        int? projectId,
+        AnalysisStatus? status,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
+
+        return await analysisRepository.GetGlobalPagedAsync(ownerId, projectId, status, page, pageSize, cancellationToken);
     }
 
     /// <summary>Возвращает последний анализ указанного проекта.</summary>

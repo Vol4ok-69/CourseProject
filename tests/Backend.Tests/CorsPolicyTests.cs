@@ -91,6 +91,7 @@ public sealed class CorsPolicyTests
         Assert.Contains("PUT", ApiCorsPolicies.AllowedMethods);
         Assert.Contains("DELETE", ApiCorsPolicies.AllowedMethods);
         Assert.Contains("OPTIONS", ApiCorsPolicies.AllowedMethods);
+        Assert.Contains("QUERY", ApiCorsPolicies.AllowedMethods);
 
         Assert.Contains("Authorization", ApiCorsPolicies.AllowedHeaders);
         Assert.Contains("Content-Type", ApiCorsPolicies.AllowedHeaders);
@@ -125,6 +126,27 @@ public sealed class CorsPolicyTests
         var allowHeaders = context.Response.Headers.AccessControlAllowHeaders.ToString();
         Assert.Contains("Authorization", allowHeaders);
         Assert.Contains("Content-Type", allowHeaders);
+    }
+
+    [Fact]
+    public async Task PreflightOptions_QueryMethod_TrustedOrigin_ReturnsQueryInAllowMethods()
+    {
+        var (middleware, policyProvider, _) = CreateCorsPipeline();
+        var (context, feature) = CreateHttpContext();
+
+        context.Request.Method = "OPTIONS";
+        context.Request.Headers["Origin"] = "http://localhost:5173";
+        context.Request.Headers["Access-Control-Request-Method"] = "QUERY";
+        context.Request.Headers["Access-Control-Request-Headers"] = "Authorization,Content-Type";
+
+        await middleware.Invoke(context, policyProvider);
+        await feature.FireOnStartingAsync();
+
+        Assert.True(context.Response.StatusCode == StatusCodes.Status200OK ||
+                    context.Response.StatusCode == StatusCodes.Status204NoContent);
+
+        Assert.Equal("http://localhost:5173", context.Response.Headers.AccessControlAllowOrigin.ToString());
+        Assert.Contains("QUERY", context.Response.Headers.AccessControlAllowMethods.ToString());
     }
 
     [Theory]

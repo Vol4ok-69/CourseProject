@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Security.Claims;
 using Api.Common;
 using Application.DTOs;
 using Application.Services;
 using Domain.Entities;
+using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,6 +20,94 @@ public class GlobalAnalysesController(
     AnalysisService analysisService,
     ProjectService projectService) : ControllerBase
 {
+    private const int MaxPageSize = 100;
+
+    /// <summary>
+    /// Возвращает глобальный пагинированный список анализов, доступных пользователю, с агрегатами замечаний.
+    /// </summary>
+    /// <param name="projectId">Опциональный фильтр по идентификатору проекта.</param>
+    /// <param name="status">Опциональный фильтр по статусу анализа.</param>
+    /// <param name="all">Для администратора позволяет просматривать анализы всех пользователей.</param>
+    /// <param name="page">Номер страницы (начиная с 1).</param>
+    /// <param name="pageSize">Размер страницы (от 1 до 100).</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    [HttpGet("api/analyses")]
+    [ProducesResponseType(typeof(PagedResultDto<GlobalAnalysisListItemDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<PagedResultDto<GlobalAnalysisListItemDto>>> GetAll(
+        [FromQuery] int? projectId = null,
+        [FromQuery] AnalysisStatus? status = null,
+        [FromQuery] bool all = false,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userIdClaim is null || !int.TryParse(userIdClaim, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        if (page < 1 || pageSize < 1)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Некорректные параметры пагинации",
+                "Номер страницы и размер страницы должны быть больше 0.",
+                ApiErrorCodes.ValidationFailed);
+        }
+
+        if (projectId.HasValue && projectId.Value <= 0)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Ошибка валидации входных данных",
+                "Идентификатор проекта должен быть положительным целым числом.",
+                ApiErrorCodes.ValidationFailed);
+        }
+
+        var actualPageSize = Math.Min(pageSize, MaxPageSize);
+        var isAdmin = User.IsInRole("Admin");
+
+        int? ownerFilter;
+        int? projectFilter = null;
+
+        if (projectId.HasValue)
+        {
+            var projectResolution = await projectService.ResolveProjectAsync(
+                projectId.Value.ToString(CultureInfo.InvariantCulture),
+                userId,
+                isAdmin,
+                cancellationToken);
+
+            if (!projectResolution.IsSuccess)
+            {
+                return ApiProblemDetails.FromResolution(this, projectResolution);
+            }
+
+            ownerFilter = null;
+            projectFilter = projectResolution.Value!.Id;
+        }
+        else
+        {
+            ownerFilter = isAdmin && all ? null : userId;
+        }
+
+        var (items, totalCount) = await analysisService.GetGlobalPagedAsync(
+            ownerFilter,
+            projectFilter,
+            status,
+            page,
+            actualPageSize,
+            cancellationToken);
+
+        return Ok(new PagedResultDto<GlobalAnalysisListItemDto>(items, totalCount, page, actualPageSize));
+    }
     /// <summary>
     /// Возвращает полный анализ по его идентификатору с проверкой прав доступа к проекту.
     /// </summary>

@@ -1,3 +1,4 @@
+using Application.DTOs;
 using Application.Interfaces;
 using Application.Interfaces.Repositories;
 using Application.Services;
@@ -147,6 +148,115 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
             .Skip((int)offset)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
+    }
+
+    public async Task<(IReadOnlyList<GlobalAnalysisListItemDto> Items, int TotalCount)> GetGlobalPagedAsync(
+        int? ownerId,
+        int? projectId,
+        AnalysisStatus? status,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
+
+        var query = context.Analyses.AsNoTracking();
+
+        if (ownerId.HasValue)
+        {
+            query = query.Where(a => a.Commit.Project.OwnerId == ownerId.Value);
+        }
+
+        if (projectId.HasValue)
+        {
+            query = query.Where(a => a.Commit.ProjectId == projectId.Value);
+        }
+
+        if (status.HasValue)
+        {
+            query = query.Where(a => a.Status == status.Value);
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var offset = ((long)page - 1) * pageSize;
+        if (offset >= totalCount || offset > int.MaxValue)
+        {
+            return ([], totalCount);
+        }
+
+        var items = await query
+            .OrderByDescending(a => a.CreatedAt)
+            .ThenByDescending(a => a.Id)
+            .Skip((int)offset)
+            .Take(pageSize)
+            .Select(a => new GlobalAnalysisListItemDto
+            {
+                Id = a.Id,
+                ProjectId = a.Commit.ProjectId,
+                ProjectName = a.Commit.Project.Name,
+                CommitId = a.CommitId,
+                CommitHash = a.Commit.CommitHash,
+                CommitMessage = a.Commit.Message,
+                CommitDate = a.Commit.CommitDate,
+                Status = a.Status,
+                CreatedAt = a.CreatedAt,
+                StartedAt = a.StartedAt,
+                CompletedAt = a.CompletedAt,
+                ErrorMessage = a.ErrorMessage
+            })
+            .ToListAsync(cancellationToken);
+
+        if (items.Count > 0)
+        {
+            var analysisIds = items.Select(i => i.Id).ToList();
+            var severityCounts = await context.AnalysisResults
+                .AsNoTracking()
+                .Where(r => analysisIds.Contains(r.AnalysisId))
+                .GroupBy(r => new { r.AnalysisId, r.Severity })
+                .Select(g => new
+                {
+                    g.Key.AnalysisId,
+                    g.Key.Severity,
+                    Count = g.Count()
+                })
+                .ToListAsync(cancellationToken);
+
+            var countsByAnalysis = severityCounts
+                .GroupBy(x => x.AnalysisId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            foreach (var item in items)
+            {
+                if (!countsByAnalysis.TryGetValue(item.Id, out var counts))
+                {
+                    continue;
+                }
+
+                foreach (var entry in counts)
+                {
+                    item.FindingsCount += entry.Count;
+                    switch (entry.Severity)
+                    {
+                        case Severity.Critical:
+                            item.CriticalCount += entry.Count;
+                            break;
+                        case Severity.Error:
+                            item.ErrorCount += entry.Count;
+                            break;
+                        case Severity.Warning:
+                            item.WarningCount += entry.Count;
+                            break;
+                        case Severity.Info:
+                            item.InfoCount += entry.Count;
+                            break;
+                    }
+                }
+            }
+        }
 
         return (items, totalCount);
     }
