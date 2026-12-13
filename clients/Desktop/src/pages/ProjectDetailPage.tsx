@@ -25,9 +25,11 @@ import {
 import { createCommit, listCommits } from "../api/commitsApi";
 import { formatApiError } from "../api/errors";
 import { deleteProject, getProject, syncProjectGitHub, updateProject } from "../api/projectsApi";
+import { listProjectRules, updateProjectRule } from "../api/rulesApi";
 import { openExternalUrl } from "../api/runtime";
 import { AnalysisResultsPanel } from "../components/AnalysisResultsPanel";
 import { FindingDrawer } from "../components/FindingDrawer";
+import { SeverityBadge } from "../components/SeverityBadge";
 import { StatusBadge } from "../components/StatusBadge";
 import type {
   AnalysisDto,
@@ -37,7 +39,8 @@ import type {
   CreateProjectAnalysisDto,
   GitHubSyncResultDto,
   PagedResultDto,
-  ProjectDto
+  ProjectDto,
+  ProjectRuleDto
 } from "../types/api";
 import type { ProjectTab } from "../types/ui";
 import { formatDateTime, isValidGitHubRepoUrl, shortCommitHash } from "../utils/format";
@@ -276,17 +279,7 @@ export function ProjectDetailPage({
           />
         )}
         {projectTab === "rules" && (
-          <section className="repo-panel">
-            <div className="repo-panel-heading">
-              <div>
-                <h2>Правила проекта</h2>
-                <p>Управление правилами статического анализа для {project.name}</p>
-              </div>
-            </div>
-            <div className="empty-state">
-              Вкладка «Правила» будет подключена к живому API на Этапе 5.
-            </div>
-          </section>
+          <ProjectRulesTab project={project} onToast={onToast} />
         )}
       </div>
 
@@ -1151,5 +1144,152 @@ function EnqueueAnalysisModal({
         </form>
       </div>
     </div>
+  );
+}
+
+function ProjectRulesTab({
+  project,
+  onToast
+}: {
+  project: ProjectDto;
+  onToast: (message: string) => void;
+}) {
+  const [rules, setRules] = useState<ProjectRuleDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [togglingRuleId, setTogglingRuleId] = useState<number | null>(null);
+
+  const loadRules = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await listProjectRules(String(project.id));
+      setRules(data);
+    } catch (err) {
+      setError(formatApiError(err));
+    } finally {
+      setLoading(false);
+    }
+  }, [project.id]);
+
+  useEffect(() => {
+    void loadRules();
+  }, [loadRules]);
+
+  const handleToggle = async (rule: ProjectRuleDto) => {
+    if (togglingRuleId !== null) {
+      return;
+    }
+
+    const previousEnabled = rule.isEnabled;
+    const nextEnabled = !previousEnabled;
+
+    setTogglingRuleId(rule.id);
+    setRules((prev) =>
+      prev.map((item) => (item.id === rule.id ? { ...item, isEnabled: nextEnabled } : item))
+    );
+
+    try {
+      const updated = await updateProjectRule(String(project.id), rule.id, {
+        isEnabled: nextEnabled
+      });
+      setRules((prev) => prev.map((item) => (item.id === rule.id ? updated : item)));
+      onToast(
+        `Правило ${updated.code} ${updated.isEnabled ? "включено" : "отключено"} для проекта «${project.name}».`
+      );
+    } catch (err) {
+      setRules((prev) =>
+        prev.map((item) => (item.id === rule.id ? { ...item, isEnabled: previousEnabled } : item))
+      );
+      onToast(formatApiError(err));
+    } finally {
+      setTogglingRuleId(null);
+    }
+  };
+
+  const disabledCount = rules.filter((r) => !r.isEnabled).length;
+
+  return (
+    <section className="repo-panel">
+      <div className="repo-panel-heading">
+        <div>
+          <h2>Правила проекта {project.name}</h2>
+          <p>
+            По умолчанию все правила включены. Отключение применяется только к этому проекту.
+          </p>
+        </div>
+        <div className="welcome-actions">
+          <span className="visibility">Отключено: {disabledCount}</span>
+          <button
+            type="button"
+            className="gh-button"
+            onClick={() => void loadRules()}
+            disabled={loading}
+          >
+            <RefreshCw size={14} className={loading ? "spin" : ""} /> Обновить
+          </button>
+        </div>
+      </div>
+
+      {error && (
+        <div style={{ padding: 14 }}>
+          <div className="alert-error" role="alert">
+            <AlertCircle size={16} />
+            <span>{error}</span>
+          </div>
+        </div>
+      )}
+
+      {loading && rules.length === 0 ? (
+        <div className="loading-panel" style={{ border: 0, borderRadius: 0 }}>
+          <Loader2 size={18} className="spin" />
+          <span>Загрузка правил…</span>
+        </div>
+      ) : (
+        <>
+          <div className="table-head rules-table">
+            <span>КОД</span>
+            <span>НАЗВАНИЕ</span>
+            <span>АНАЛИЗАТОР</span>
+            <span>УРОВЕНЬ</span>
+            <span>АКТИВНО</span>
+          </div>
+          {rules.map((r) => {
+            const isBusy = togglingRuleId === r.id;
+            return (
+              <div className="table-line rules-table" key={r.id}>
+                <code className="rule-code">{r.code}</code>
+                <div className="rule-title-cell">
+                  <div className="rule-name-row">
+                    <b>{r.name}</b>
+                    {!r.isActive && (
+                      <span className="inactive-rule-badge" title="Правило глобально неактивно">
+                        Неактивно глобально
+                      </span>
+                    )}
+                  </div>
+                  {r.description && <small className="rule-description">{r.description}</small>}
+                </div>
+                <span>{r.analyzerType}</span>
+                <SeverityBadge value={r.defaultSeverity} />
+                <button
+                  type="button"
+                  className={`switch ${r.isEnabled ? "on" : ""}`}
+                  disabled={isBusy}
+                  onClick={() => void handleToggle(r)}
+                  aria-label={`Переключить ${r.code} для ${project.name}`}
+                  aria-pressed={r.isEnabled}
+                >
+                  <i />
+                </button>
+              </div>
+            );
+          })}
+          {rules.length === 0 && (
+            <div className="empty-state">Список правил для этого проекта пуст.</div>
+          )}
+        </>
+      )}
+    </section>
   );
 }

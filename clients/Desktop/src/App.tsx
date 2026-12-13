@@ -162,7 +162,13 @@ function DesktopShell({ user, onLogout }: { user: UserDto; onLogout: () => void 
                 onToast={toast}
               />
             )}
-            {page === "rules" && <RulesPage />}
+            {page === "rules" && (
+              <RulesPage
+                isAdmin={isAdmin}
+                onOpenProject={(projectId) => openProjectById(projectId, null, "rules")}
+                onToast={toast}
+              />
+            )}
             {page === "account" && <AccountPage user={user} />}
             {page === "users" && isAdmin && <UsersPage />}
             {page === "settings" && <SettingsPage />}

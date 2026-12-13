@@ -255,3 +255,25 @@ code,.mono,.analysis-id{font-family:"MedeoMono","Medeo Mono",ui-monospace,SFMono
 .drawer-actions{
   display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;
 }
+
+/* Stage 5: Project rules tab & RulesPage */
+.rule-code{
+  font-family:"MedeoMono","Medeo Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:11px;color:var(--accent);font-weight:600;
+}
+.rule-title-cell{min-width:0;display:flex;flex-direction:column;gap:3px}
+.rule-name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rule-description{
+  color:var(--muted);font-size:10.5px;line-height:1.4;
+  display:block;
+}
+.inactive-rule-badge{
+  font-size:9.5px;font-weight:600;padding:1px 6px;border-radius:10px;
+  color:var(--amber);background:var(--amber-bg);
+  border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);
+  white-space:nowrap;
+}
+.switch:disabled{opacity:.5;cursor:not-allowed}
+.modal-wide{width:min(580px,calc(100% - 28px))}
+.modal-rule-info{min-width:0;flex:1}
+.rule-modal-title{font-size:12px;font-weight:600}
