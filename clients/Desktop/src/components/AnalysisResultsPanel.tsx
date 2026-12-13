@@ -137,10 +137,15 @@ export function AnalysisResultsPanel({
                 <SeverityBadge value={f.severity} />
                 <div>
                   <b>
-                    {f.rule} · {f.message}
+                    {f.rule}
+                    {f.diagnosticCode && (
+                      <code className="diagnostic-code-badge">{f.diagnosticCode}</code>
+                    )}{" "}
+                    · {f.message}
                   </b>
                   <small className="mono">
                     {f.analyzerType} · {f.filePath}:{f.lineNumber}
+                    {f.columnNumber && f.columnNumber > 0 ? `:${f.columnNumber}` : ""}
                   </small>
                 </div>
                 <ChevronRight size={15} />

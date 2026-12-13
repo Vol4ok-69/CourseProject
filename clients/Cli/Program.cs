@@ -167,6 +167,9 @@ app.Configure(config =>
 
             rulesBranch.AddCommand<ProjectRulesDisableCommand>("disable")
                 .WithDescription("Отключает правило анализа.");
+
+            rulesBranch.AddCommand<ProjectRulesConfigureCommand>("configure")
+                .WithDescription("Настраивает критичность и JSON-параметры правила анализа в проекте.");
         });
     });
 

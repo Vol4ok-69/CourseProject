@@ -11,6 +11,7 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  Settings,
   ShieldCheck,
   Trash2,
   X,
@@ -29,6 +30,7 @@ import { listProjectRules, updateProjectRule } from "../api/rulesApi";
 import { openExternalUrl } from "../api/runtime";
 import { AnalysisResultsPanel } from "../components/AnalysisResultsPanel";
 import { FindingDrawer } from "../components/FindingDrawer";
+import { RuleConfigModal } from "../components/RuleConfigModal";
 import { SeverityBadge } from "../components/SeverityBadge";
 import { StatusBadge } from "../components/StatusBadge";
 import type {
@@ -1158,6 +1160,7 @@ function ProjectRulesTab({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [togglingRuleId, setTogglingRuleId] = useState<number | null>(null);
+  const [configuringRule, setConfiguringRule] = useState<ProjectRuleDto | null>(null);
 
   const loadRules = useCallback(async () => {
     setLoading(true);
@@ -1247,7 +1250,7 @@ function ProjectRulesTab({
         </div>
       ) : (
         <>
-          <div className="table-head rules-table">
+          <div className="table-head rules-table-extended">
             <span>КОД</span>
             <span>НАЗВАНИЕ</span>
             <span>АНАЛИЗАТОР</span>
@@ -1256,8 +1259,10 @@ function ProjectRulesTab({
           </div>
           {rules.map((r) => {
             const isBusy = togglingRuleId === r.id;
+            const hasOverride = r.severityOverride !== null && r.severityOverride !== r.defaultSeverity;
+            const hasCustomConfig = r.configuration !== null && Object.keys(r.configuration).length > 0;
             return (
-              <div className="table-line rules-table" key={r.id}>
+              <div className="table-line rules-table-extended" key={r.id}>
                 <code className="rule-code">{r.code}</code>
                 <div className="rule-title-cell">
                   <div className="rule-name-row">
@@ -1267,21 +1272,42 @@ function ProjectRulesTab({
                         Неактивно глобально
                       </span>
                     )}
+                    {hasCustomConfig && (
+                      <span className="custom-rule-badge" title="Задана проектная конфигурация">
+                        Настроено
+                      </span>
+                    )}
                   </div>
                   {r.description && <small className="rule-description">{r.description}</small>}
                 </div>
                 <span>{r.analyzerType}</span>
-                <SeverityBadge value={r.defaultSeverity} />
-                <button
-                  type="button"
-                  className={`switch ${r.isEnabled ? "on" : ""}`}
-                  disabled={isBusy}
-                  onClick={() => void handleToggle(r)}
-                  aria-label={`Переключить ${r.code} для ${project.name}`}
-                  aria-pressed={r.isEnabled}
-                >
-                  <i />
-                </button>
+                <div className="rule-name-row">
+                  <SeverityBadge value={r.effectiveSeverity} />
+                  {hasOverride && (
+                    <span className="inactive-rule-badge" title={`По умолчанию: ${r.defaultSeverity}`}>
+                      переопр.
+                    </span>
+                  )}
+                </div>
+                <div className="rule-actions-cell">
+                  <button
+                    type="button"
+                    className="gh-button compact"
+                    onClick={() => setConfiguringRule(r)}
+                  >
+                    <Settings size={12} /> Настроить
+                  </button>
+                  <button
+                    type="button"
+                    className={`switch ${r.isEnabled ? "on" : ""}`}
+                    disabled={isBusy}
+                    onClick={() => void handleToggle(r)}
+                    aria-label={`Переключить ${r.code} для ${project.name}`}
+                    aria-pressed={r.isEnabled}
+                  >
+                    <i />
+                  </button>
+                </div>
               </div>
             );
           })}
@@ -1289,6 +1315,19 @@ function ProjectRulesTab({
             <div className="empty-state">Список правил для этого проекта пуст.</div>
           )}
         </>
+      )}
+
+      {configuringRule && (
+        <RuleConfigModal
+          project={project}
+          rule={configuringRule}
+          onClose={() => setConfiguringRule(null)}
+          onSaved={(updated) => {
+            setRules((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+            setConfiguringRule(null);
+            onToast(`Настройки правила ${updated.code} сохранены.`);
+          }}
+        />
       )}
     </section>
   );

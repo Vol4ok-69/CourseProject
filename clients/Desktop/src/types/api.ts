@@ -42,7 +42,13 @@ export type CreateCommitDto = Schemas["CreateCommitDto"];
 export type GitHubSyncResultDto = RequiredFields<Schemas["GitHubSyncResultDto"]>;
 
 export type CreateProjectAnalysisDto = Schemas["CreateProjectAnalysisDto"];
-export type AnalysisResultDto = RequiredFields<Schemas["AnalysisResultDto"]>;
+export type AnalysisResultDto = Omit<
+  RequiredFields<Schemas["AnalysisResultDto"]>,
+  "columnNumber" | "diagnosticCode"
+> & {
+  columnNumber?: number | null;
+  diagnosticCode?: string | null;
+};
 export type AnalysisDto = Omit<RequiredFields<Schemas["AnalysisDto"]>, "results"> & {
   results: AnalysisResultDto[];
 };
@@ -51,8 +57,17 @@ export type GlobalAnalysisListItemDto = RequiredFields<Schemas["GlobalAnalysisLi
 export type AnalysisResultsQueryDto = Schemas["AnalysisResultsQueryDto"];
 
 export type AnalysisRuleDto = RequiredFields<Schemas["AnalysisRuleDto"]>;
-export type ProjectRuleDto = RequiredFields<Schemas["ProjectRuleDto"]>;
-export type UpdateProjectRuleDto = Schemas["UpdateProjectRuleDto"];
+export type ProjectRuleDto = Omit<
+  RequiredFields<Schemas["ProjectRuleDto"]>,
+  "configuration" | "defaultConfiguration" | "effectiveConfiguration"
+> & {
+  configuration: Record<string, unknown> | null;
+  defaultConfiguration: Record<string, unknown> | null;
+  effectiveConfiguration: Record<string, unknown> | null;
+};
+export type UpdateProjectRuleDto = Omit<Schemas["UpdateProjectRuleDto"], "configuration"> & {
+  configuration?: Record<string, unknown> | null;
+};
 
 export type UpdateUserDto = Schemas["UpdateUserDto"];
 export type UpdateUserRoleDto = Schemas["UpdateUserRoleDto"];

@@ -89,4 +89,37 @@ describe("FindingDrawer", () => {
       );
     });
   });
+
+  it("renders diagnosticCode and columnNumber and copies path:line:col", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true
+    });
+    const onToast = vi.fn();
+
+    render(
+      <FindingDrawer
+        finding={{
+          ...sampleFinding,
+          columnNumber: 13,
+          diagnosticCode: "CS0161"
+        }}
+        repoUrl="https://github.com/owner/repo"
+        commitHash="abcdef1234567890"
+        onClose={vi.fn()}
+        onToast={onToast}
+      />
+    );
+
+    expect(screen.getAllByText("CS0161").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Строка 42, столбец 13/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Копировать путь/i }));
+
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith("src/Backend/Program.cs:42:13");
+      expect(onToast).toHaveBeenCalledWith("Путь скопирован.");
+    });
+  });
 });

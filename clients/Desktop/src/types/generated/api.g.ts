@@ -785,6 +785,13 @@ export type components = {
         AnalysisResultDto: {
             /** @description Тип анализатора, сформировавшего результат. */
             analyzerType?: components["schemas"]["AnalyzerType"];
+            /**
+             * Format: int32
+             * @description Номер столбца с замечанием (1-based), если определён анализатором.
+             */
+            columnNumber?: null | number;
+            /** @description Исходный код диагностики компилятора или движка (например, CS1002, CS0161). */
+            diagnosticCode?: null | string;
             /** @description Путь к файлу с обнаруженным замечанием. */
             filePath?: string;
             /**
@@ -1404,10 +1411,18 @@ export type components = {
             analyzerType?: components["schemas"]["AnalyzerType"];
             /** @description Уникальный код правила. */
             code?: string;
+            /** @description Сохранённые переопределения параметров правила для проекта или null. */
+            configuration?: null | Record<string, never>;
+            /** @description Параметры правила по умолчанию из каталога или null, если правило не настраивается. */
+            defaultConfiguration?: null | Record<string, never>;
             /** @description Уровень критичности по умолчанию. */
             defaultSeverity?: components["schemas"]["Severity"];
             /** @description Описание правила. */
             description?: null | string;
+            /** @description Итоговые параметры правила (слияние DefaultConfiguration и Configuration) или null. */
+            effectiveConfiguration?: null | Record<string, never>;
+            /** @description Итоговый уровень критичности правила в проекте (SeverityOverride ?? DefaultSeverity). */
+            effectiveSeverity?: components["schemas"]["Severity"];
             /**
              * Format: int32
              * @description Уникальный идентификатор правила.
@@ -1419,6 +1434,8 @@ export type components = {
             isEnabled?: boolean;
             /** @description Название правила. */
             name?: string;
+            /** @description Проектное переопределение уровня критичности (если задано). */
+            severityOverride?: components["schemas"]["Severity"] | null;
         };
         /** @description Запрос на погашение одноразового токена привязки и связывание учётной записи NetScope с Bot-аккаунтом. */
         RedeemBotLinkTokenDto: {
@@ -1468,10 +1485,18 @@ export type components = {
             /** @description Новый URL репозитория проекта на GitHub. */
             repoUrl: string;
         };
-        /** @description Запрос на изменение состояния правила анализа в проекте. */
+        /** @description Запрос на изменение состояния, уровня критичности и параметров правила анализа в проекте. */
         UpdateProjectRuleDto: {
+            /** @description JSON-объект переопределений параметров правила (если не передан, сохраняется прежнее значение). */
+            configuration?: null | Record<string, never>;
             /** @description Признак включения правила в проекте. */
             isEnabled: boolean;
+            /** @description При true сбрасывает проектную конфигурацию правила к значениям по умолчанию. */
+            resetConfiguration?: boolean;
+            /** @description При true сбрасывает проектное переопределение уровня критичности. */
+            resetSeverityOverride?: boolean;
+            /** @description Переопределение уровня критичности для проекта (если не передано, сохраняется прежнее значение). */
+            severityOverride?: components["schemas"]["Severity"] | null;
         };
         /** @description Данные для обновления профиля пользователя администратором. */
         UpdateUserDto: {

@@ -15,9 +15,13 @@ internal static class AnalysisResultOutput
         }
 
         Console.WriteLine($"ID: {result.Id?.ToString() ?? string.Empty}");
-        Console.WriteLine($"Файл: {result.FilePath ?? string.Empty}");
+        Console.WriteLine($"Файл: {FormatLocation(result)}");
         Console.WriteLine($"Строка: {result.LineNumber?.ToString() ?? string.Empty}");
-        Console.WriteLine($"Правило: {result.Rule ?? string.Empty}");
+        if (result.ColumnNumber is > 0)
+        {
+            Console.WriteLine($"Столбец: {result.ColumnNumber.Value}");
+        }
+        Console.WriteLine($"Правило: {FormatRule(result)}");
         Console.WriteLine($"Сообщение: {result.Message ?? string.Empty}");
         Console.WriteLine($"Критичность: {result.Severity?.ToString() ?? string.Empty}");
         Console.WriteLine($"Рекомендация: {result.Recommendation ?? string.Empty}");
@@ -54,11 +58,15 @@ internal static class AnalysisResultOutput
 
             foreach (var item in items)
             {
+                var lineText = item.ColumnNumber is > 0
+                    ? $"{item.LineNumber}:{item.ColumnNumber}"
+                    : item.LineNumber?.ToString() ?? string.Empty;
+
                 table.AddRow(
                     Markup.Escape(item.Id?.ToString() ?? string.Empty),
-                    Markup.Escape(item.FilePath ?? string.Empty),
-                    Markup.Escape(item.LineNumber?.ToString() ?? string.Empty),
-                    Markup.Escape(item.Rule ?? string.Empty),
+                    Markup.Escape(FormatLocation(item)),
+                    Markup.Escape(lineText),
+                    Markup.Escape(FormatRule(item)),
                     Markup.Escape(item.Message ?? string.Empty),
                     Markup.Escape(item.Severity?.ToString() ?? string.Empty),
                     Markup.Escape(item.Recommendation ?? string.Empty),
@@ -70,5 +78,26 @@ internal static class AnalysisResultOutput
 
         Console.WriteLine(
             $"Страница: {pageResult.Page ?? 1}, Размер страницы: {pageResult.PageSize ?? items.Count}, Всего: {pageResult.TotalCount ?? items.Count}");
+    }
+
+    private static string FormatLocation(AnalysisResultDto result)
+    {
+        var file = result.FilePath ?? string.Empty;
+        if (result.LineNumber is > 0)
+        {
+            return result.ColumnNumber is > 0
+                ? $"{file}:{result.LineNumber}:{result.ColumnNumber}"
+                : $"{file}:{result.LineNumber}";
+        }
+
+        return file;
+    }
+
+    private static string FormatRule(AnalysisResultDto result)
+    {
+        var code = result.Rule ?? string.Empty;
+        return !string.IsNullOrWhiteSpace(result.DiagnosticCode)
+            ? $"{code} ({result.DiagnosticCode})"
+            : code;
     }
 }

@@ -161,6 +161,18 @@ namespace NetScope.Cli.Api.Contracts
         public int? LineNumber { get; set; } = default!;
 
         /// <summary>
+        /// Номер столбца с замечанием (1-based), если определён анализатором.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("columnNumber")]
+        public int? ColumnNumber { get; set; } = default!;
+
+        /// <summary>
+        /// Исходный код диагностики компилятора или движка (например, CS1002, CS0161).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("diagnosticCode")]
+        public string? DiagnosticCode { get; set; } = default!;
+
+        /// <summary>
         /// Идентификатор сработавшего правила анализатора.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("rule")]
@@ -1420,6 +1432,37 @@ namespace NetScope.Cli.Api.Contracts
         public Severity? DefaultSeverity { get; set; } = default!;
 
         /// <summary>
+        /// Проектное переопределение уровня критичности (если задано).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("severityOverride")]
+        public SeverityOverride? SeverityOverride { get; set; } = default!;
+
+        /// <summary>
+        /// Итоговый уровень критичности правила в проекте (SeverityOverride ?? DefaultSeverity).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("effectiveSeverity")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Severity>))]
+        public Severity? EffectiveSeverity { get; set; } = default!;
+
+        /// <summary>
+        /// Сохранённые переопределения параметров правила для проекта или null.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("configuration")]
+        public object? Configuration { get; set; } = default!;
+
+        /// <summary>
+        /// Параметры правила по умолчанию из каталога или null, если правило не настраивается.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("defaultConfiguration")]
+        public object? DefaultConfiguration { get; set; } = default!;
+
+        /// <summary>
+        /// Итоговые параметры правила (слияние DefaultConfiguration и Configuration) или null.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("effectiveConfiguration")]
+        public object? EffectiveConfiguration { get; set; } = default!;
+
+        /// <summary>
         /// Глобальный признак активности правила.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("isActive")]
@@ -1576,7 +1619,7 @@ namespace NetScope.Cli.Api.Contracts
     }
 
     /// <summary>
-    /// Запрос на изменение состояния правила анализа в проекте.
+    /// Запрос на изменение состояния, уровня критичности и параметров правила анализа в проекте.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class UpdateProjectRuleDto
@@ -1587,6 +1630,30 @@ namespace NetScope.Cli.Api.Contracts
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("isEnabled")]
         public bool IsEnabled { get; set; } = default!;
+
+        /// <summary>
+        /// Переопределение уровня критичности для проекта (если не передано, сохраняется прежнее значение).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("severityOverride")]
+        public SeverityOverride2? SeverityOverride { get; set; } = default!;
+
+        /// <summary>
+        /// При true сбрасывает проектное переопределение уровня критичности.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resetSeverityOverride")]
+        public bool? ResetSeverityOverride { get; set; } = default!;
+
+        /// <summary>
+        /// JSON-объект переопределений параметров правила (если не передан, сохраняется прежнее значение).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("configuration")]
+        public object? Configuration { get; set; } = default!;
+
+        /// <summary>
+        /// При true сбрасывает проектную конфигурацию правила к значениям по умолчанию.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resetConfiguration")]
+        public bool? ResetConfiguration { get; set; } = default!;
 
     }
 
@@ -1763,6 +1830,36 @@ namespace NetScope.Cli.Api.Contracts
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class HistoryClassification2
+    {
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class SeverityOverride
+    {
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class SeverityOverride2
     {
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;

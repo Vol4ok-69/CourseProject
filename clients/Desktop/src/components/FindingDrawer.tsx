@@ -32,8 +32,13 @@ export function FindingDrawer({
 }: FindingDrawerProps) {
   const [openingGitHub, setOpeningGitHub] = useState(false);
 
+  const hasColumn = Boolean(finding.columnNumber && finding.columnNumber > 0);
   const displayLocation =
-    finding.lineNumber > 0 ? `${finding.filePath}:${finding.lineNumber}` : finding.filePath;
+    finding.lineNumber > 0
+      ? hasColumn
+        ? `${finding.filePath}:${finding.lineNumber}:${finding.columnNumber}`
+        : `${finding.filePath}:${finding.lineNumber}`
+      : finding.filePath;
 
   const handleCopyPath = async () => {
     try {
@@ -97,14 +102,24 @@ export function FindingDrawer({
         </div>
 
         <div className="drawer-title">
-          <SeverityBadge value={finding.severity} />
+          <div className="rule-name-row">
+            <SeverityBadge value={finding.severity} />
+            {finding.diagnosticCode && (
+              <code className="diagnostic-code-badge">{finding.diagnosticCode}</code>
+            )}
+          </div>
           <h2>{finding.rule}</h2>
           <p>{finding.message}</p>
         </div>
 
         <div className="detail-block">
           <label>ПРАВИЛО</label>
-          <b>{finding.rule}</b>
+          <div className="rule-name-row">
+            <b>{finding.rule}</b>
+            {finding.diagnosticCode && (
+              <code className="diagnostic-code-badge">{finding.diagnosticCode}</code>
+            )}
+          </div>
           <small>{finding.analyzerType} Analyzer</small>
         </div>
 
@@ -113,6 +128,7 @@ export function FindingDrawer({
           <b className="mono">{finding.filePath}</b>
           <small>
             Строка {finding.lineNumber}
+            {hasColumn ? `, столбец ${finding.columnNumber}` : ""}
             {projectName ? ` · Проект ${projectName}` : ""}
             {commitHash ? ` · Коммит ${shortCommitHash(commitHash)}` : ""}
           </small>

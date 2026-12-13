@@ -4,6 +4,7 @@ import { formatApiError } from "../api/errors";
 import { listProjects } from "../api/projectsApi";
 import { listProjectRules, updateProjectRule } from "../api/rulesApi";
 import { PageHeader } from "../components/PageHeader";
+import { RuleConfigModal } from "../components/RuleConfigModal";
 import { SeverityBadge } from "../components/SeverityBadge";
 import type { ProjectDto, ProjectRuleDto } from "../types/api";
 
@@ -43,6 +44,7 @@ export function RulesPage({ isAdmin, onOpenProject, onToast }: RulesPageProps) {
 
   const [configuring, setConfiguring] = useState(false);
   const [targetProjectId, setTargetProjectId] = useState<number | null>(null);
+  const [editingRule, setEditingRule] = useState<{ project: ProjectDto; rule: ProjectRuleDto } | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -233,7 +235,7 @@ export function RulesPage({ isAdmin, onOpenProject, onToast }: RulesPageProps) {
                       )}
                     </div>
                     <span>{rule.analyzerType}</span>
-                    <SeverityBadge value={rule.defaultSeverity} />
+                    <SeverityBadge value={rule.effectiveSeverity} />
                     <button
                       type="button"
                       className="gh-button compact"
@@ -286,6 +288,8 @@ export function RulesPage({ isAdmin, onOpenProject, onToast }: RulesPageProps) {
             <div className="modal-list">
               {targetRules.map((r) => {
                 const isBusy = targetProject ? togglingKey === `${targetProject.id}:${r.id}` : false;
+                const hasOverride = r.severityOverride !== null && r.severityOverride !== r.defaultSeverity;
+                const hasCustomConfig = r.configuration !== null && Object.keys(r.configuration).length > 0;
                 return (
                   <div className="modal-list-row" key={r.id}>
                     <div className="modal-rule-info">
@@ -296,24 +300,40 @@ export function RulesPage({ isAdmin, onOpenProject, onToast }: RulesPageProps) {
                         {!r.isActive && (
                           <span className="inactive-rule-badge">Неактивно глобально</span>
                         )}
+                        {hasCustomConfig && (
+                          <span className="custom-rule-badge">Настроено</span>
+                        )}
                       </div>
                       <small>
-                        {r.analyzerType} · {r.defaultSeverity}
+                        {r.analyzerType} · {r.effectiveSeverity}
+                        {hasOverride ? ` (по умолчанию: ${r.defaultSeverity})` : ""}
                       </small>
                       {r.description && <small className="rule-description">{r.description}</small>}
                     </div>
-                    <button
-                      type="button"
-                      className={`switch ${r.isEnabled ? "on" : ""}`}
-                      disabled={isBusy || !targetProject}
-                      onClick={() =>
-                        targetProject && void handleToggleRule(targetProject, r, !r.isEnabled)
-                      }
-                      aria-label={`Переключить ${r.code}`}
-                      aria-pressed={r.isEnabled}
-                    >
-                      <i />
-                    </button>
+                    <div className="rule-actions-cell">
+                      <button
+                        type="button"
+                        className="gh-button compact"
+                        disabled={!targetProject}
+                        onClick={() =>
+                          targetProject && setEditingRule({ project: targetProject, rule: r })
+                        }
+                      >
+                        <Settings size={12} /> Настроить
+                      </button>
+                      <button
+                        type="button"
+                        className={`switch ${r.isEnabled ? "on" : ""}`}
+                        disabled={isBusy || !targetProject}
+                        onClick={() =>
+                          targetProject && void handleToggleRule(targetProject, r, !r.isEnabled)
+                        }
+                        aria-label={`Переключить ${r.code}`}
+                        aria-pressed={r.isEnabled}
+                      >
+                        <i />
+                      </button>
+                    </div>
                   </div>
                 );
               })}
@@ -332,6 +352,24 @@ export function RulesPage({ isAdmin, onOpenProject, onToast }: RulesPageProps) {
             </div>
           </div>
         </div>
+      )}
+
+      {editingRule && (
+        <RuleConfigModal
+          project={editingRule.project}
+          rule={editingRule.rule}
+          onClose={() => setEditingRule(null)}
+          onSaved={(updated) => {
+            setRulesByProject((prev) => ({
+              ...prev,
+              [editingRule.project.id]: (prev[editingRule.project.id] ?? []).map((item) =>
+                item.id === updated.id ? updated : item
+              )
+            }));
+            setEditingRule(null);
+            onToast(`Настройки правила ${updated.code} сохранены.`);
+          }}
+        />
       )}
     </>
   );
