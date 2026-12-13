@@ -1,17 +1,9 @@
 import { AlertCircle, ChevronRight, Loader2, LogOut, RefreshCw } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { normalizeApiBaseUrl } from "./api/storage";
-import { FindingDrawer } from "./components/FindingDrawer";
 import { NewProjectModal } from "./components/NewProjectModal";
 import { ToastHost } from "./components/ToastHost";
 import { Topbar } from "./components/Topbar";
-import {
-  initialAnalyses,
-  initialDisabledRulesByProject,
-  initialFindings,
-  initialProjects,
-  initialUsers
-} from "./data/mockData";
 import { AccountPage } from "./pages/AccountPage";
 import { AnalysesPage } from "./pages/AnalysesPage";
 import { AuthPage } from "./pages/AuthPage";
@@ -24,8 +16,8 @@ import { UsersPage } from "./pages/UsersPage";
 import { AppearanceProvider, useAppearance } from "./state/AppearanceContext";
 import { AuthProvider, useAuth } from "./state/AuthContext";
 import { ToastProvider, useToast } from "./state/ToastContext";
-import type { UserDto } from "./types/api";
-import type { DemoAnalysisItem, DemoFinding, DemoProject, DemoUserItem, Page, ProjectTab } from "./types/ui";
+import type { ProjectDto, UserDto } from "./types/api";
+import type { Page, ProjectTab } from "./types/ui";
 
 function DesktopShell({ user, onLogout }: { user: UserDto; onLogout: () => void }) {
   const { resolvedTheme } = useAppearance();
@@ -33,22 +25,13 @@ function DesktopShell({ user, onLogout }: { user: UserDto; onLogout: () => void 
   const isAdmin = user.roleName === "Admin";
 
   const [page, setPage] = useState<Page>("overview");
-  const [projectsList, setProjectsList] = useState<DemoProject[]>(initialProjects);
-  const [analysesList, setAnalysesList] = useState<DemoAnalysisItem[]>(initialAnalyses);
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
-  const [projectTab, setProjectTab] = useState<ProjectTab>("analyses");
-  const [selectedFinding, setSelectedFinding] = useState<DemoFinding>(initialFindings[0]);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [selectedProjectCache, setSelectedProjectCache] = useState<ProjectDto | null>(null);
+  const [projectTab, setProjectTab] = useState<ProjectTab>("commits");
   const [query, setQuery] = useState("");
   const [showNewProject, setShowNewProject] = useState(false);
-  const [newProjectName, setNewProjectName] = useState("");
-  const [newProjectUrl, setNewProjectUrl] = useState("");
   const [profileMenu, setProfileMenu] = useState(false);
-  const [disabledRulesByProject, setDisabledRulesByProject] = useState<Record<number, string[]>>(initialDisabledRulesByProject);
-  const [displayName, setDisplayName] = useState(user.username);
-  const [username, setUsername] = useState(user.username);
-  const [githubConnected, setGithubConnected] = useState(user.isGitHubConnected);
-  const [usersList, setUsersList] = useState<DemoUserItem[]>(initialUsers);
+  const [dataRefreshKey, setDataRefreshKey] = useState(0);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -69,18 +52,9 @@ function DesktopShell({ user, onLogout }: { user: UserDto; onLogout: () => void 
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const selectedProject = useMemo(
-    () => projectsList.find((p) => p.id === selectedProjectId) ?? null,
-    [projectsList, selectedProjectId]
-  );
-
-  const filteredProjects = useMemo(
-    () => projectsList.filter((p) => `${p.name} ${p.repo} ${p.description} ${p.language}`.toLowerCase().includes(query.toLowerCase())),
-    [projectsList, query]
-  );
-
-  function openProject(project: DemoProject, tab: ProjectTab = "analyses") {
-    setSelectedProjectId(project.id);
+  function openProjectById(projectId: number, initialProject: ProjectDto | null = null, tab: ProjectTab = "commits") {
+    setSelectedProjectId(projectId);
+    setSelectedProjectCache(initialProject);
     setProjectTab(tab);
     setPage("projects");
   }
@@ -93,72 +67,15 @@ function DesktopShell({ user, onLogout }: { user: UserDto; onLogout: () => void 
     }
     if (next === "projects") {
       setSelectedProjectId(null);
+      setSelectedProjectCache(null);
     }
     setPage(next);
     setProfileMenu(false);
   }
 
-  function toggleRuleForProject(projectId: number, ruleId: string) {
-    setDisabledRulesByProject((prev) => {
-      const current = prev[projectId] ?? [];
-      const exists = current.includes(ruleId);
-      const updated = exists ? current.filter((id) => id !== ruleId) : [...current, ruleId];
-      if (updated.length === 0) {
-        const copy = { ...prev };
-        delete copy[projectId];
-        return copy;
-      }
-      return { ...prev, [projectId]: updated };
-    });
-  }
-
-  function runDemoAnalysis(project: DemoProject) {
-    const nextId = Math.max(...analysesList.map((a) => a.id), 284) + 1;
-    const newAnalysis: DemoAnalysisItem = {
-      id: nextId,
-      project: project.name,
-      commit: "c4f92e1",
-      message: "chore: manual demo analysis run",
-      date: "Только что",
-      status: "Running",
-      findings: 0,
-      duration: "Выполняется"
-    };
-    setAnalysesList((prev) => [newAnalysis, ...prev]);
-    setProjectsList((prev) =>
-      prev.map((p) => (p.id === project.id ? { ...p, analyses: p.analyses + 1, updated: "Только что" } : p))
-    );
-    toast(`Демо-режим: анализ #${nextId} для ${project.name} добавлен локально.`);
-  }
-
-  function handleCreateProject() {
-    const name = newProjectName.trim() || "NewNetScopeProject";
-    const repo = newProjectUrl.trim().replace(/^https?:\/\/github\.com\//, "") || `ivankizim/${name}`;
-    const nextId = Math.max(...projectsList.map((p) => p.id), 0) + 1;
-    const created: DemoProject = {
-      id: nextId,
-      name,
-      repo,
-      language: "C#",
-      updated: "Только что",
-      analyses: 0,
-      findings: 0,
-      status: "Pending",
-      branch: "main",
-      description: "Локально созданный демонстрационный проект.",
-      visibility: "Private"
-    };
-    setProjectsList((prev) => [created, ...prev]);
-    setNewProjectName("");
-    setNewProjectUrl("");
-    setShowNewProject(false);
-    openProject(created);
-    toast(`Демо-режим: проект «${name}» создан локально (API не подключён).`);
-  }
-
   const pageTitle: Record<Page, string> = {
     overview: "Главная",
-    projects: selectedProject ? selectedProject.name : "Проекты",
+    projects: selectedProjectCache ? selectedProjectCache.name : "Проекты",
     analyses: "Анализы",
     rules: "Правила",
     account: "Аккаунт",
@@ -185,20 +102,27 @@ function DesktopShell({ user, onLogout }: { user: UserDto; onLogout: () => void 
       />
 
       <main className="main-shell">
-        {page === "projects" && selectedProject ? (
+        {page === "projects" && selectedProjectId !== null ? (
           <ProjectDetailPage
-            project={selectedProject}
+            projectId={selectedProjectId}
+            initialProject={selectedProjectCache}
             projectTab={projectTab}
-            analyses={analysesList}
-            disabledIds={disabledRulesByProject[selectedProject.id] ?? []}
-            onBack={() => setSelectedProjectId(null)}
-            onTabChange={setProjectTab}
-            onRunAnalysis={() => runDemoAnalysis(selectedProject)}
-            onFinding={(f) => {
-              setSelectedFinding(f);
-              setDrawerOpen(true);
+            onBack={() => {
+              setSelectedProjectId(null);
+              setSelectedProjectCache(null);
             }}
-            onToggleRule={(ruleId) => toggleRuleForProject(selectedProject.id, ruleId)}
+            onTabChange={setProjectTab}
+            onProjectUpdated={(updated) => {
+              setSelectedProjectCache(updated);
+              setDataRefreshKey((k) => k + 1);
+              toast(`Проект «${updated.name}» обновлён.`);
+            }}
+            onProjectDeleted={() => {
+              setSelectedProjectId(null);
+              setSelectedProjectCache(null);
+              setDataRefreshKey((k) => k + 1);
+              toast("Проект удалён.");
+            }}
             onToast={toast}
           />
         ) : (
@@ -214,93 +138,41 @@ function DesktopShell({ user, onLogout }: { user: UserDto; onLogout: () => void 
             )}
             {page === "overview" && (
               <OverviewPage
-                projects={filteredProjects}
-                analyses={analysesList}
-                onProject={(p) => openProject(p)}
+                user={user}
+                refreshKey={dataRefreshKey}
+                onOpenProject={(projectId) => openProjectById(projectId)}
                 onNavigate={navigate}
                 onNew={() => setShowNewProject(true)}
               />
             )}
             {page === "projects" && (
               <ProjectsPage
-                projects={filteredProjects}
+                isAdmin={isAdmin}
                 query={query}
+                refreshKey={dataRefreshKey}
                 onQueryChange={setQuery}
-                onSelect={(p) => openProject(p)}
+                onSelect={(project) => openProjectById(project.id, project)}
                 onNew={() => setShowNewProject(true)}
               />
             )}
-            {page === "analyses" && (
-              <AnalysesPage
-                analyses={analysesList}
-                projects={projectsList}
-                onRunAnalysis={runDemoAnalysis}
-                onFinding={(f) => {
-                  setSelectedFinding(f);
-                  setDrawerOpen(true);
-                }}
-              />
-            )}
-            {page === "rules" && (
-              <RulesPage
-                projects={projectsList}
-                disabledRulesByProject={disabledRulesByProject}
-                onToggleRule={toggleRuleForProject}
-                onToast={toast}
-              />
-            )}
-            {page === "account" && (
-              <AccountPage
-                displayName={displayName}
-                username={username}
-                githubConnected={githubConnected}
-                onSave={(nextName, nextLogin) => {
-                  setDisplayName(nextName);
-                  setUsername(nextLogin);
-                  toast("Демо-режим: данные профиля обновлены локально.");
-                }}
-                onToggleGithub={() => {
-                  setGithubConnected((v) => !v);
-                  toast("Демо-режим: статус подключения GitHub изменён локально.");
-                }}
-              />
-            )}
-            {page === "users" && isAdmin && (
-              <UsersPage
-                users={usersList}
-                onAddUser={(u) => {
-                  setUsersList((prev) => [...prev, u]);
-                  toast(`Демо-режим: пользователь @${u.login} добавлен локально.`);
-                }}
-                onToggleRole={(login) => {
-                  setUsersList((prev) =>
-                    prev.map((u) => (u.login === login ? { ...u, role: u.role === "Admin" ? "User" : "Admin" } : u))
-                  );
-                  toast(`Демо-режим: роль пользователя @${login} изменена локально.`);
-                }}
-              />
-            )}
+            {page === "analyses" && <AnalysesPage />}
+            {page === "rules" && <RulesPage />}
+            {page === "account" && <AccountPage user={user} />}
+            {page === "users" && isAdmin && <UsersPage />}
             {page === "settings" && <SettingsPage />}
           </>
         )}
       </main>
 
-      {drawerOpen && (
-        <FindingDrawer
-          finding={selectedFinding}
-          onClose={() => setDrawerOpen(false)}
-          onOpenLocation={() => toast("Демо-режим: переход к локальному файлу будет доступен после подключения проекта.")}
-        />
-      )}
-
       {showNewProject && (
         <NewProjectModal
-          name={newProjectName}
-          url={newProjectUrl}
-          onNameChange={setNewProjectName}
-          onUrlChange={setNewProjectUrl}
           onClose={() => setShowNewProject(false)}
-          onCreate={handleCreateProject}
+          onCreated={(created) => {
+            setShowNewProject(false);
+            setDataRefreshKey((k) => k + 1);
+            openProjectById(created.id, created);
+            toast(`Проект «${created.name}» создан.`);
+          }}
         />
       )}
     </div>

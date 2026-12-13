@@ -1,52 +1,31 @@
 import { Github } from "lucide-react";
-import { useState } from "react";
 import { Avatar } from "../components/Avatar";
 import { PageHeader } from "../components/PageHeader";
+import type { UserDto } from "../types/api";
 
 interface AccountPageProps {
-  displayName: string;
-  username: string;
-  githubConnected: boolean;
-  onSave: (name: string, login: string) => void;
-  onToggleGithub: () => void;
+  user: UserDto;
 }
 
-export function AccountPage({
-  displayName,
-  username,
-  githubConnected,
-  onSave,
-  onToggleGithub
-}: AccountPageProps) {
-  const [nameInput, setNameInput] = useState(displayName);
-  const [loginInput, setLoginInput] = useState(username);
+export function AccountPage({ user }: AccountPageProps) {
+  const initials = user.username.slice(0, 2).toUpperCase();
 
   return (
     <>
-      <PageHeader title="Аккаунт" description="Личная информация и подключение GitHub." />
+      <PageHeader title="Аккаунт" description="Личная информация и подключение интеграций." />
       <div className="account-grid">
         <section className="standard-panel account-card">
           <div className="account-user">
-            <Avatar initials={nameInput.split(" ").map((x) => x[0]).join("").slice(0, 2).toUpperCase()} />
+            <Avatar initials={initials} />
             <div>
-              <h2>{displayName}</h2>
-              <p>@{username}</p>
+              <h2>{user.username}</h2>
+              <p>Роль: {user.roleName}</p>
             </div>
-            <span className="demo-badge">Демо-профиль</span>
+            <span className="visibility">#{user.id}</span>
           </div>
-          <div className="account-fields">
-            <label>
-              Отображаемое имя
-              <input className="field" value={nameInput} onChange={(e) => setNameInput(e.target.value)} />
-            </label>
-            <label>
-              Имя пользователя
-              <input className="field" value={loginInput} onChange={(e) => setLoginInput(e.target.value)} />
-            </label>
-            <button className="gh-button primary" onClick={() => onSave(nameInput.trim() || displayName, loginInput.trim() || username)}>
-              Сохранить
-            </button>
-          </div>
+          <p className="helper" style={{ marginTop: 14 }}>
+            Управление именем пользователя, паролем, GitHub PAT и Telegram-ботом будет подключено на Этапе 6.
+          </p>
         </section>
         <section className="standard-panel account-card">
           <div className="panel-toolbar">
@@ -56,17 +35,19 @@ export function AccountPage({
             </div>
           </div>
           <div className="connected-service">
-            <div className="github-service"><Github size={25} /></div>
+            <div className="github-service">
+              <Github size={25} />
+            </div>
             <div>
               <b>GitHub</b>
-              <small>{githubConnected ? username : "Не подключён"}</small>
+              <small>{user.isGitHubConnected ? "Токен подключён" : "Не подключён"}</small>
             </div>
-            <span className="connected-label" style={{ color: githubConnected ? "var(--green)" : "var(--muted)" }}>
-              {githubConnected ? "Подключён" : "Отключён"}
+            <span
+              className="connected-label"
+              style={{ color: user.isGitHubConnected ? "var(--green)" : "var(--muted)" }}
+            >
+              {user.isGitHubConnected ? "Подключён" : "Отключён"}
             </span>
-            <button className="gh-button" onClick={onToggleGithub}>
-              {githubConnected ? "Отключить" : "Подключить"}
-            </button>
           </div>
         </section>
       </div>

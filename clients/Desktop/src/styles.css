@@ -163,3 +163,60 @@ code,.mono,.analysis-id{font-family:"MedeoMono","Medeo Mono",ui-monospace,SFMono
 }
 .spin{animation:netscope-spin .9s linear infinite}
 @keyframes netscope-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* Stage 3: Overview, Projects CRUD, Commits & Pagination */
+.welcome-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scope-toggle{display:inline-flex;align-items:center;gap:5px}
+.loading-panel{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:28px 18px;color:var(--muted);font-size:12px;
+  border:1px solid var(--border);border-radius:7px;background:var(--surface);
+}
+.repo-slug{font-size:11px;color:var(--muted);font-weight:500}
+.repo-url-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.inline-link{
+  display:inline-flex;align-items:center;gap:4px;border:0;background:none;
+  color:var(--accent);padding:0;font-size:inherit;font-weight:500;
+}
+.inline-link:hover{text-decoration:underline}
+.activity-row-body{min-width:0;flex:1}
+.activity-mark.pending{background:var(--amber-bg);color:var(--amber)}
+.activity-mark.completed{background:var(--green-bg);color:var(--green)}
+.activity-mark.failed{background:var(--red-bg);color:var(--red)}
+.severity-breakdown{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  border-top:1px solid var(--border);padding-top:10px;margin-top:4px;
+}
+.severity-breakdown-row{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  font-size:11px;padding:4px 6px;border-radius:5px;background:var(--surface-soft);
+}
+.severity-breakdown-row b{font-size:12px;color:var(--text)}
+.pagination-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 4px 0;font-size:11px;color:var(--muted);flex-wrap:wrap;
+}
+.repo-panel .pagination-bar{
+  padding:10px 16px;border-top:1px solid var(--border);background:var(--surface-soft);
+}
+.pagination-actions{display:flex;align-items:center;gap:6px}
+.pagination-info b{color:var(--text)}
+.modal-form{display:grid;gap:12px}
+.modal-form label{display:block;font-size:11px;color:var(--muted)}
+.modal-form .helper{margin:0}
+.gh-button.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--border))}
+.gh-button.danger:hover{background:var(--red-bg);border-color:var(--red)}
+.gh-button.danger-solid{background:var(--red);border-color:var(--red);color:#fff}
+.gh-button.danger-solid:hover{background:color-mix(in srgb,var(--red) 86%,#000)}
+.gh-button:disabled{opacity:.6;cursor:not-allowed}
+.sync-summary-banner{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:10px 14px;margin-bottom:14px;border-radius:7px;
+  border:1px solid color-mix(in srgb,var(--green) 40%,var(--border));
+  background:var(--green-bg);color:var(--text);font-size:12px;
+}
+.commit-hash{
+  font-family:"MedeoMono","Medeo Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:11px;color:var(--accent);background:var(--accent-soft);
+  padding:2px 7px;border-radius:5px;white-space:nowrap;
+}

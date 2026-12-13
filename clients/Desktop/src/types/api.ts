@@ -1,14 +1,13 @@
-export type AnalysisStatus = "Pending" | "Running" | "Completed" | "Failed";
-export type Severity = "Critical" | "Error" | "Warning" | "Info";
-export type AnalyzerType = "CSharp" | "Database" | "Sql" | "Security";
-export type HistoryClassification =
-  | "InitialSync"
-  | "RepositoryChanged"
-  | "BranchSwitch"
-  | "FastForward"
-  | "NonFastForwardHistory"
-  | "IndependentHistory"
-  | "InsufficientEvidence";
+import type { components } from "./generated/api.g";
+
+type Schemas = components["schemas"];
+type RequiredFields<T> = { [K in keyof T]-?: T[K] };
+
+export type AnalysisStatus = Schemas["AnalysisStatus"];
+export type Severity = Schemas["Severity"];
+export type AnalyzerType = Schemas["AnalyzerType"];
+export type HistoryClassification = Schemas["HistoryClassification"];
+export type BotNotificationType = Schemas["BotNotificationType"];
 
 export interface PagedResultDto<T> {
   items: T[];
@@ -17,245 +16,53 @@ export interface PagedResultDto<T> {
   pageSize: number;
 }
 
-export interface ProblemDetails {
-  type?: string | null;
-  title?: string | null;
-  status?: number | null;
-  detail?: string | null;
-  instance?: string | null;
-  code?: string | null;
-  traceId?: string | null;
-}
+export type ProblemDetails = Schemas["ProblemDetails"];
+export type ValidationProblemDetails = Schemas["ValidationProblemDetails"];
 
-export interface ValidationProblemDetails extends ProblemDetails {
-  errors?: Record<string, string[]>;
-}
+export type UserDto = RequiredFields<Schemas["UserDto"]>;
+export type AuthResponseDto = RequiredFields<Schemas["AuthResponseDto"]>;
+export type LoginDto = Schemas["LoginDto"];
+export type RegisterDto = Schemas["RegisterDto"];
+export type ChangeUsernameDto = Schemas["ChangeUsernameDto"];
+export type ChangePasswordDto = Schemas["ChangePasswordDto"];
 
-export interface UserDto {
-  id: number;
-  username: string;
-  roleId: number;
-  roleName: string;
-  projectsCount: number;
-  isGitHubConnected: boolean;
-}
+export type GitHubTokenRequestDto = Schemas["GitHubTokenRequestDto"];
+export type GitHubIntegrationStatusDto = RequiredFields<Schemas["GitHubIntegrationStatusDto"]>;
 
-export interface AuthResponseDto {
-  accessToken: string;
-}
+export type BotAccountStatusDto = RequiredFields<Schemas["BotAccountStatusDto"]>;
+export type BotLinkTokenResponseDto = RequiredFields<Schemas["BotLinkTokenResponseDto"]>;
+export type UpdateBotNotificationsDto = Schemas["UpdateBotNotificationsDto"];
 
-export interface LoginDto {
-  username: string;
-  password: string;
-}
+export type ProjectDto = RequiredFields<Schemas["ProjectDto"]>;
+export type CreateProjectDto = Schemas["CreateProjectDto"];
+export type UpdateProjectDto = Schemas["UpdateProjectDto"];
 
-export interface RegisterDto {
-  username: string;
-  password: string;
-}
+export type CommitDto = RequiredFields<Schemas["CommitDto"]>;
+export type CreateCommitDto = Schemas["CreateCommitDto"];
+export type GitHubSyncResultDto = RequiredFields<Schemas["GitHubSyncResultDto"]>;
 
-export interface ChangeUsernameDto {
-  username: string;
-}
-
-export interface ChangePasswordDto {
-  currentPassword: string;
-  newPassword: string;
-}
-
-export interface GitHubTokenRequestDto {
-  token: string;
-}
-
-export interface GitHubIntegrationStatusDto {
-  isConnected: boolean;
-  gitHubUsername: string | null;
-  connectedAt: string | null;
-}
-
-export interface BotAccountStatusDto {
-  isLinked: boolean;
-  botUsername: string | null;
-  isNotificationsEnabled: boolean;
-  linkedAt: string | null;
-}
-
-export interface BotLinkTokenResponseDto {
-  token: string;
-  expiresAt: string;
-  deepLink: string | null;
-}
-
-export interface UpdateBotNotificationsDto {
-  isEnabled: boolean;
-}
-
-export interface ProjectDto {
-  id: number;
-  name: string;
-  repoUrl: string;
-  ownerId: number;
-}
-
-export interface CreateProjectDto {
-  name: string;
-  repoUrl: string;
-}
-
-export interface UpdateProjectDto {
-  name: string;
-  repoUrl: string;
-}
-
-export interface CommitDto {
-  id: number;
-  projectId: number;
-  commitHash: string;
-  commitDate: string;
-  message: string | null;
-  gitHubUrl: string;
-}
-
-export interface CreateCommitDto {
-  commitUrl: string;
-}
-
-export interface GitHubSyncResultDto {
-  added: number;
-  skipped: number;
-  alreadyCurrent: boolean;
-  historyClassification: HistoryClassification | null;
-}
-
-export interface CreateProjectAnalysisDto {
-  commitId?: number | null;
-  commitHash?: string | null;
-}
-
-export interface AnalysisResultDto {
-  id: number;
-  severity: Severity;
-  analyzerType: AnalyzerType;
-  filePath: string;
-  lineNumber: number;
-  rule: string;
-  message: string;
-  recommendation: string | null;
-}
-
-export interface AnalysisDto {
-  id: number;
-  commitId: number;
-  status: AnalysisStatus;
-  createdAt: string;
-  startedAt: string | null;
-  completedAt: string | null;
-  errorMessage: string | null;
+export type CreateProjectAnalysisDto = Schemas["CreateProjectAnalysisDto"];
+export type AnalysisResultDto = RequiredFields<Schemas["AnalysisResultDto"]>;
+export type AnalysisDto = Omit<RequiredFields<Schemas["AnalysisDto"]>, "results"> & {
   results: AnalysisResultDto[];
-}
+};
+export type AnalysisSummaryDto = RequiredFields<Schemas["AnalysisSummaryDto"]>;
+export type GlobalAnalysisListItemDto = RequiredFields<Schemas["GlobalAnalysisListItemDto"]>;
+export type AnalysisResultsQueryDto = Schemas["AnalysisResultsQueryDto"];
 
-export interface AnalysisSummaryDto {
-  id: number;
-  commitId: number;
-  commitHash: string;
-  commitDate: string;
-  status: AnalysisStatus;
-  createdAt: string;
-  startedAt: string | null;
-  completedAt: string | null;
-  errorMessage: string | null;
-}
+export type AnalysisRuleDto = RequiredFields<Schemas["AnalysisRuleDto"]>;
+export type ProjectRuleDto = RequiredFields<Schemas["ProjectRuleDto"]>;
+export type UpdateProjectRuleDto = Schemas["UpdateProjectRuleDto"];
 
-export interface GlobalAnalysisListItemDto {
-  id: number;
-  projectId: number;
-  projectName: string;
-  commitId: number;
-  commitHash: string;
-  commitMessage: string | null;
-  commitDate: string;
-  status: AnalysisStatus;
-  createdAt: string;
-  startedAt: string | null;
-  completedAt: string | null;
-  errorMessage: string | null;
-  findingsCount: number;
-  criticalCount: number;
-  errorCount: number;
-  warningCount: number;
-  infoCount: number;
-}
+export type UpdateUserDto = Schemas["UpdateUserDto"];
+export type UpdateUserRoleDto = Schemas["UpdateUserRoleDto"];
 
-export interface AnalysisResultsQueryDto {
-  severities?: Severity[] | null;
-  sortBy?: "severity" | "lineNumber" | "filePath" | "id" | null;
-  sortOrder?: "asc" | "desc" | null;
-  page?: number;
-  pageSize?: number;
-}
-
-export interface AnalysisRuleDto {
-  id: number;
-  code: string;
-  name: string;
-  description: string | null;
-  analyzerType: AnalyzerType;
-  defaultSeverity: Severity;
-  isActive: boolean;
-}
-
-export interface ProjectRuleDto {
-  id: number;
-  code: string;
-  name: string;
-  description: string | null;
-  analyzerType: AnalyzerType;
-  defaultSeverity: Severity;
-  isActive: boolean;
-  isEnabled: boolean;
-}
-
-export interface UpdateProjectRuleDto {
-  isEnabled: boolean;
-}
-
-export interface UpdateUserDto {
-  username: string;
-}
-
-export interface UpdateUserRoleDto {
-  roleId: number;
-}
-
-export interface DashboardSummaryDto {
-  projectsCount: number;
-  analysesCount: number;
-  activeAnalysesCount: number;
-  totalFindingsCount: number;
-  criticalCount: number;
-  errorCount: number;
-  warningCount: number;
-  infoCount: number;
-}
-
-export interface DashboardProjectItemDto {
-  id: number;
-  name: string;
-  repoUrl: string;
-  ownerId: number;
-  analysesCount: number;
-  latestAnalysisId: number | null;
-  latestAnalysisStatus: AnalysisStatus | null;
-  latestAnalysisAt: string | null;
-  latestFindingsCount: number;
-  latestCriticalCount: number;
-  disabledRulesCount: number;
-  lastSyncedBranch: string | null;
-  lastSyncedAt: string | null;
-}
-
-export interface DashboardOverviewDto {
+export type DashboardSummaryDto = RequiredFields<Schemas["DashboardSummaryDto"]>;
+export type DashboardProjectItemDto = RequiredFields<Schemas["DashboardProjectItemDto"]>;
+export type DashboardOverviewDto = {
   summary: DashboardSummaryDto;
   recentProjects: DashboardProjectItemDto[];
   recentAnalyses: GlobalAnalysisListItemDto[];
-}
+};
+
+export type { components, operations, paths } from "./generated/api.g";
