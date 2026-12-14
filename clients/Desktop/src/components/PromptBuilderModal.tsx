@@ -41,6 +41,7 @@ const ALL_ANALYZERS: readonly AnalyzerType[] = ["CSharp", "Security", "Sql", "Da
 const ALL_SEVERITIES: readonly Severity[] = ["Critical", "Error", "Warning", "Info"];
 const LARGE_PROMPT_TOKEN_THRESHOLD = 6000;
 
+type MainTab = "scope" | "constraints" | "format";
 type SelectionTab = "rules" | "files" | "findings";
 
 interface PromptBuilderModalProps {
@@ -82,6 +83,7 @@ export function PromptBuilderModal({
   const [selectedFiles, setSelectedFiles] = useState<Set<string>>(() => new Set());
   const [excludedFindingIds, setExcludedFindingIds] = useState<Set<number>>(() => new Set());
 
+  const [mainTab, setMainTab] = useState<MainTab>("scope");
   const [selectionTab, setSelectionTab] = useState<SelectionTab>("rules");
   const [ruleSearch, setRuleSearch] = useState("");
   const [fileSearch, setFileSearch] = useState("");
@@ -232,6 +234,11 @@ export function PromptBuilderModal({
     [customPresets]
   );
 
+  const activePreset = useMemo(
+    () => allPresets.find((p) => p.id === activePresetId) ?? null,
+    [allPresets, activePresetId]
+  );
+
   const applyPreset = (preset: PromptPreset) => {
     setActivePresetId(preset.id);
     setConfig(clonePromptConfig(preset.config));
@@ -264,6 +271,13 @@ export function PromptBuilderModal({
     } else {
       setSelectedAnalyzers(new Set(ALL_ANALYZERS));
       setSelectedRules(new Set(findings.map((f) => f.rule)));
+    }
+  };
+
+  const handlePresetSelectChange = (presetId: string) => {
+    const found = allPresets.find((p) => p.id === presetId);
+    if (found) {
+      applyPreset(found);
     }
   };
 
@@ -397,12 +411,48 @@ export function PromptBuilderModal({
     }
   };
 
+  const handleSelectAllCurrentTab = () => {
+    if (selectionTab === "rules") {
+      setSelectedRules(new Set(ruleStats.map((r) => r.rule)));
+    } else if (selectionTab === "files") {
+      setSelectedFiles(new Set(fileStats.map((f) => f.filePath)));
+    } else {
+      setExcludedFindingIds(new Set());
+    }
+  };
+
+  const handleClearCurrentTab = () => {
+    if (selectionTab === "rules") {
+      setSelectedRules(new Set());
+    } else if (selectionTab === "files") {
+      setSelectedFiles(new Set());
+    } else {
+      setExcludedFindingIds(new Set(candidateFindings.map((f) => f.id)));
+    }
+  };
+
+  const modeSummaryLabel =
+    config.mode === "fix"
+      ? "Исправить"
+      : config.mode === "planFirst"
+        ? "Сначала план"
+        : "Только аудит";
+  const gitProtected =
+    config.guardrails.noGitCommit ||
+    config.guardrails.noGitPush ||
+    config.guardrails.noGitDestructive;
+  const testSummaryLabel = config.guardrails.runTests
+    ? `Тесты: ${config.guardrails.testCommand.trim() || "dotnet test"}`
+    : "Без запуска тестов";
+
+  const actionDisabled =
+    loading ||
+    !!error ||
+    (selectedFindings.length === 0 && manualOverride === null) ||
+    displayedPrompt.trim().length === 0;
+
   return (
-    <div
-      className="modal-backdrop"
-      role="presentation"
-      onMouseDown={onClose}
-    >
+    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
       <div
         className="modal modal-wide prompt-builder-modal"
         role="dialog"
@@ -410,40 +460,101 @@ export function PromptBuilderModal({
         aria-label="Конструктор промпта"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="modal-head">
+        <div className="modal-head pb-header">
           <div className="prompt-modal-title">
             <Sparkles size={16} />
             <h3>Конструктор промпта · Анализ #{analysisId}</h3>
           </div>
-          <button type="button" className="header-icon" onClick={onClose} aria-label="Закрыть">
-            <X size={16} />
-          </button>
-        </div>
 
-        <div className="prompt-preset-bar" role="group" aria-label="Пресеты промпта">
-          {allPresets.map((preset) => (
-            <div key={preset.id} className="prompt-preset-chip-wrap">
+          <div className="pb-header-controls">
+            <div className="pb-preset-select-wrap">
+              <select
+                className="select-field pb-preset-select"
+                aria-label="Пресет промпта"
+                value={activePresetId}
+                onChange={(e) => handlePresetSelectChange(e.target.value)}
+                title={activePreset?.description ?? "Своя конфигурация"}
+              >
+                {activePresetId === "" && <option value="">Своя конфигурация</option>}
+                <optgroup label="Встроенные пресеты">
+                  {BUILT_IN_PROMPT_PRESETS.map((preset) => (
+                    <option key={preset.id} value={preset.id}>
+                      {preset.name}
+                    </option>
+                  ))}
+                </optgroup>
+                {customPresets.length > 0 && (
+                  <optgroup label="Пользовательские">
+                    {customPresets.map((preset) => (
+                      <option key={preset.id} value={preset.id}>
+                        {preset.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+
               <button
                 type="button"
-                className={`filter-pill ${activePresetId === preset.id ? "active" : ""}`}
-                onClick={() => applyPreset(preset)}
-                title={preset.description}
+                className="header-icon"
+                aria-label="Сохранить пресет"
+                title="Сохранить пресет"
+                disabled={loading || !!error}
+                onClick={() => setSavingPresetOpen((v) => !v)}
               >
-                {preset.name}
+                <BookmarkPlus size={15} />
               </button>
-              {!preset.isBuiltIn && (
+
+              {activePreset && !activePreset.isBuiltIn && (
                 <button
                   type="button"
-                  className="prompt-preset-delete"
-                  onClick={() => handleDeleteCustomPreset(preset.id)}
-                  aria-label={`Удалить пресет ${preset.name}`}
+                  className="header-icon prompt-preset-delete"
+                  onClick={() => handleDeleteCustomPreset(activePreset.id)}
+                  aria-label={`Удалить пресет ${activePreset.name}`}
                   title="Удалить пресет"
                 >
-                  <Trash2 size={11} />
+                  <Trash2 size={15} />
                 </button>
               )}
+
+              {savingPresetOpen && (
+                <div className="pb-preset-popover" role="region" aria-label="Сохранение пресета">
+                  <input
+                    type="text"
+                    className="field"
+                    placeholder="Название пресета"
+                    value={newPresetName}
+                    onChange={(e) => setNewPresetName(e.target.value)}
+                    aria-label="Название пресета"
+                  />
+                  <div className="pb-preset-popover-actions">
+                    <button
+                      type="button"
+                      className="gh-button compact primary"
+                      disabled={newPresetName.trim().length === 0}
+                      onClick={handleSaveCustomPreset}
+                    >
+                      Сохранить
+                    </button>
+                    <button
+                      type="button"
+                      className="gh-button compact"
+                      onClick={() => {
+                        setSavingPresetOpen(false);
+                        setNewPresetName("");
+                      }}
+                    >
+                      Отмена
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-          ))}
+
+            <button type="button" className="header-icon" onClick={onClose} aria-label="Закрыть">
+              <X size={16} />
+            </button>
+          </div>
         </div>
 
         {loading ? (
@@ -470,11 +581,218 @@ export function PromptBuilderModal({
         ) : (
           <div className="prompt-builder-grid">
             <div className="prompt-builder-controls">
-              <div className="prompt-section">
-                <div className="prompt-row-split">
-                  <div className="export-filter-group">
-                    <label>Режим работы</label>
-                    <div className="filter-pills-wrap">
+              <div className="pb-main-tabs" role="tablist" aria-label="Разделы конструктора">
+                {(
+                  [
+                    ["scope", "Область"],
+                    ["constraints", "Ограничения"],
+                    ["format", "Формат"]
+                  ] as [MainTab, string][]
+                ).map(([tab, label]) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={mainTab === tab}
+                    className={`pb-main-tab ${mainTab === tab ? "active" : ""}`}
+                    onClick={() => setMainTab(tab)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {mainTab === "scope" && (
+                <div className="pb-scope-tab">
+                  <div className="pb-chip-row" role="group" aria-label="Фильтр по критичности">
+                    {ALL_SEVERITIES.map((sev) => (
+                      <button
+                        key={sev}
+                        type="button"
+                        className={`pb-chip ${selectedSeverities.has(sev) ? "active" : "muted"}`}
+                        onClick={() => toggleSeverity(sev)}
+                      >
+                        <span className={`pb-sev-dot ${sev.toLowerCase()}`} aria-hidden="true" />
+                        <span>{sev}</span>
+                        <span className="pb-chip-count">{severityCounts[sev]}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="pb-chip-row" role="group" aria-label="Фильтр по анализаторам">
+                    {ALL_ANALYZERS.map((analyzer) => (
+                      <button
+                        key={analyzer}
+                        type="button"
+                        className={`pb-chip ${selectedAnalyzers.has(analyzer) ? "active" : "muted"}`}
+                        onClick={() => toggleAnalyzer(analyzer)}
+                      >
+                        <span>{analyzer}</span>
+                        <span className="pb-chip-count">{analyzerCounts[analyzer]}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="pb-subtabs-row">
+                    <div className="pb-subtabs" role="tablist" aria-label="Отбор замечаний">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={selectionTab === "rules"}
+                        className={`pb-subtab ${selectionTab === "rules" ? "active" : ""}`}
+                        onClick={() => setSelectionTab("rules")}
+                      >
+                        Правила ({selectedRules.size}/{ruleStats.length})
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={selectionTab === "files"}
+                        className={`pb-subtab ${selectionTab === "files" ? "active" : ""}`}
+                        onClick={() => setSelectionTab("files")}
+                      >
+                        Файлы ({selectedFiles.size}/{fileStats.length})
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={selectionTab === "findings"}
+                        className={`pb-subtab ${selectionTab === "findings" ? "active" : ""}`}
+                        onClick={() => setSelectionTab("findings")}
+                      >
+                        Замечания ({selectedFindings.length}/{candidateFindings.length})
+                      </button>
+                    </div>
+
+                    <div className="pb-subtab-actions">
+                      <button
+                        type="button"
+                        className="pb-text-link"
+                        onClick={handleSelectAllCurrentTab}
+                      >
+                        Все
+                      </button>
+                      <span className="pb-dot-sep" aria-hidden="true">
+                        ·
+                      </span>
+                      <button
+                        type="button"
+                        className="pb-text-link"
+                        onClick={handleClearCurrentTab}
+                      >
+                        Сбросить
+                      </button>
+                    </div>
+                  </div>
+
+                  {selectionTab === "rules" && (
+                    <>
+                      <input
+                        type="text"
+                        className="field"
+                        placeholder="Поиск по коду правила или анализатору..."
+                        value={ruleSearch}
+                        onChange={(e) => setRuleSearch(e.target.value)}
+                        aria-label="Поиск по коду правила"
+                      />
+                      <div
+                        className="pb-checklist-wrap prompt-checklist pb-checklist-rules"
+                        role="group"
+                        aria-label="Правила для промпта"
+                      >
+                        {filteredRuleStats.map((stat) => (
+                          <label key={stat.rule} className="export-rule-item">
+                            <input
+                              type="checkbox"
+                              checked={selectedRules.has(stat.rule)}
+                              onChange={() => toggleRule(stat.rule)}
+                            />
+                            <span className="rule-code">{stat.rule}</span>
+                            <span className="export-rule-meta">
+                              {stat.analyzerType} · {stat.count}
+                            </span>
+                          </label>
+                        ))}
+                        {filteredRuleStats.length === 0 && (
+                          <div className="empty-state" style={{ padding: 12 }}>
+                            Правила не найдены.
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {selectionTab === "files" && (
+                    <>
+                      <input
+                        type="text"
+                        className="field"
+                        placeholder="Поиск по пути файла..."
+                        value={fileSearch}
+                        onChange={(e) => setFileSearch(e.target.value)}
+                        aria-label="Поиск по пути файла"
+                      />
+                      <div
+                        className="pb-checklist-wrap prompt-checklist prompt-checklist-single"
+                        role="group"
+                        aria-label="Файлы для промпта"
+                      >
+                        {filteredFileStats.map((item) => (
+                          <label key={item.filePath} className="export-rule-item">
+                            <input
+                              type="checkbox"
+                              checked={selectedFiles.has(item.filePath)}
+                              onChange={() => toggleFile(item.filePath)}
+                            />
+                            <span className="mono prompt-file-name" title={item.filePath}>
+                              {item.filePath}
+                            </span>
+                            <span className="export-rule-meta">{item.count}</span>
+                          </label>
+                        ))}
+                        {filteredFileStats.length === 0 && (
+                          <div className="empty-state" style={{ padding: 12 }}>
+                            Файлы не найдены.
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {selectionTab === "findings" && (
+                    <div
+                      className="pb-checklist-wrap prompt-checklist prompt-checklist-single"
+                      role="group"
+                      aria-label="Конкретные замечания"
+                    >
+                      {candidateFindings.map((f) => (
+                        <label key={f.id} className="export-rule-item">
+                          <input
+                            type="checkbox"
+                            checked={!excludedFindingIds.has(f.id)}
+                            onChange={() => toggleFinding(f.id)}
+                          />
+                          <span className="rule-code">{f.rule}</span>
+                          <span className="prompt-finding-text" title={f.message}>
+                            {f.filePath}:{f.lineNumber} — {f.message}
+                          </span>
+                        </label>
+                      ))}
+                      {candidateFindings.length === 0 && (
+                        <div className="empty-state" style={{ padding: 12 }}>
+                          Нет замечаний под текущие фильтры.
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {mainTab === "constraints" && (
+                <div className="pb-tab-scroll">
+                  <div className="prompt-section">
+                    <label className="pb-section-label">Режим работы</label>
+                    <div className="pb-segmented" role="group" aria-label="Режим работы">
                       {(
                         [
                           ["fix", "Исправить код"],
@@ -485,7 +803,7 @@ export function PromptBuilderModal({
                         <button
                           key={mode}
                           type="button"
-                          className={`filter-pill ${config.mode === mode ? "active" : ""}`}
+                          className={`pb-segmented-btn ${config.mode === mode ? "active" : ""}`}
                           onClick={() => updateConfig({ mode })}
                         >
                           {label}
@@ -494,19 +812,157 @@ export function PromptBuilderModal({
                     </div>
                   </div>
 
-                  <div className="export-filter-group">
-                    <label>Язык промпта</label>
-                    <div className="filter-pills-wrap">
+                  <div className="prompt-section">
+                    <label className="pb-section-label">Область файлов</label>
+                    <div className="pb-segmented" role="group" aria-label="Область файлов">
                       {(
                         [
-                          ["ru", "RU"],
-                          ["en", "EN"]
+                          ["strictFiles", "Только выбранные"],
+                          ["filesAndTests", "Файлы + тесты"],
+                          ["free", "Весь проект"]
+                        ] as [PromptFileScope, string][]
+                      ).map(([scope, label]) => (
+                        <button
+                          key={scope}
+                          type="button"
+                          className={`pb-segmented-btn ${config.fileScope === scope ? "active" : ""}`}
+                          onClick={() => updateConfig({ fileScope: scope })}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <label className="export-check">
+                      <input
+                        type="checkbox"
+                        checked={config.guardrails.forbidMigrationsAndGenerated}
+                        onChange={(e) =>
+                          updateGuardrail("forbidMigrationsAndGenerated", e.target.checked)
+                        }
+                      />
+                      Не трогать миграции и сгенерированные файлы
+                    </label>
+                  </div>
+
+                  <div className="prompt-section">
+                    <label className="pb-section-label">Git</label>
+                    <div className="pb-check-stack">
+                      <label className="export-check">
+                        <input
+                          type="checkbox"
+                          checked={config.guardrails.noGitCommit}
+                          onChange={(e) => updateGuardrail("noGitCommit", e.target.checked)}
+                        />
+                        Без git commit
+                      </label>
+                      <label className="export-check">
+                        <input
+                          type="checkbox"
+                          checked={config.guardrails.noGitPush}
+                          onChange={(e) => updateGuardrail("noGitPush", e.target.checked)}
+                        />
+                        Без git push
+                      </label>
+                      <label className="export-check">
+                        <input
+                          type="checkbox"
+                          checked={config.guardrails.noGitDestructive}
+                          onChange={(e) => updateGuardrail("noGitDestructive", e.target.checked)}
+                        />
+                        Без stash / restore / reset
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="prompt-section">
+                    <label className="pb-section-label">Качество правок</label>
+                    <div className="pb-check-stack">
+                      <label className="export-check">
+                        <input
+                          type="checkbox"
+                          checked={config.guardrails.minimalDiff}
+                          onChange={(e) => updateGuardrail("minimalDiff", e.target.checked)}
+                        />
+                        Минимальный diff
+                      </label>
+                      <label className="export-check">
+                        <input
+                          type="checkbox"
+                          checked={config.guardrails.noSuppressWarnings}
+                          onChange={(e) => updateGuardrail("noSuppressWarnings", e.target.checked)}
+                        />
+                        Без #pragma / SuppressMessage
+                      </label>
+                      <label className="export-check">
+                        <input
+                          type="checkbox"
+                          checked={config.guardrails.preservePublicApi}
+                          onChange={(e) => updateGuardrail("preservePublicApi", e.target.checked)}
+                        />
+                        Сохранить публичные API
+                      </label>
+                      <label className="export-check">
+                        <input
+                          type="checkbox"
+                          checked={config.guardrails.allowSkipFalsePositives}
+                          onChange={(e) =>
+                            updateGuardrail("allowSkipFalsePositives", e.target.checked)
+                          }
+                        />
+                        Пропуск ложных срабатываний с отчётом
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="prompt-section">
+                    <label className="pb-section-label">Верификация</label>
+                    <div className="pb-check-stack">
+                      <label className="export-check">
+                        <input
+                          type="checkbox"
+                          checked={config.guardrails.runTests}
+                          onChange={(e) => updateGuardrail("runTests", e.target.checked)}
+                        />
+                        Прогнать тесты
+                      </label>
+                      {config.guardrails.runTests && (
+                        <input
+                          type="text"
+                          className="field pb-test-cmd"
+                          value={config.guardrails.testCommand}
+                          onChange={(e) => updateGuardrail("testCommand", e.target.value)}
+                          aria-label="Команда запуска тестов"
+                          placeholder="dotnet test"
+                        />
+                      )}
+                      <label className="export-check">
+                        <input
+                          type="checkbox"
+                          checked={config.guardrails.requireReport}
+                          onChange={(e) => updateGuardrail("requireReport", e.target.checked)}
+                        />
+                        Требовать итоговый отчёт
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {mainTab === "format" && (
+                <div className="pb-tab-scroll">
+                  <div className="prompt-section">
+                    <label className="pb-section-label">Язык промпта</label>
+                    <div className="pb-segmented" role="group" aria-label="Язык промпта">
+                      {(
+                        [
+                          ["ru", "Русский"],
+                          ["en", "English"]
                         ] as [PromptLanguage, string][]
                       ).map(([lang, label]) => (
                         <button
                           key={lang}
                           type="button"
-                          className={`filter-pill ${config.language === lang ? "active" : ""}`}
+                          className={`pb-segmented-btn ${config.language === lang ? "active" : ""}`}
                           onClick={() => updateConfig({ language: lang })}
                         >
                           {label}
@@ -514,427 +970,74 @@ export function PromptBuilderModal({
                       ))}
                     </div>
                   </div>
-                </div>
-              </div>
 
-              <div className="prompt-section">
-                <div className="export-filters-grid">
-                  <div className="export-filter-group">
-                    <label>Анализаторы</label>
-                    <div className="filter-pills-wrap">
-                      {ALL_ANALYZERS.map((analyzer) => (
+                  <div className="prompt-section">
+                    <label className="pb-section-label">Группировка замечаний</label>
+                    <div className="pb-segmented" role="group" aria-label="Группировка замечаний">
+                      {(
+                        [
+                          ["byFile", "По файлам"],
+                          ["bySeverity", "По критичности"],
+                          ["byRule", "По правилам"]
+                        ] as [PromptGrouping, string][]
+                      ).map(([grp, label]) => (
                         <button
-                          key={analyzer}
+                          key={grp}
                           type="button"
-                          className={`filter-pill ${selectedAnalyzers.has(analyzer) ? "active" : ""}`}
-                          onClick={() => toggleAnalyzer(analyzer)}
+                          className={`pb-segmented-btn ${config.grouping === grp ? "active" : ""}`}
+                          onClick={() => updateConfig({ grouping: grp })}
                         >
-                          {analyzer} ({analyzerCounts[analyzer]})
+                          {label}
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  <div className="export-filter-group">
-                    <label>Критичность</label>
-                    <div className="filter-pills-wrap">
-                      {ALL_SEVERITIES.map((sev) => (
-                        <button
-                          key={sev}
-                          type="button"
-                          className={`filter-pill ${selectedSeverities.has(sev) ? "active" : ""}`}
-                          onClick={() => toggleSeverity(sev)}
-                        >
-                          {sev} ({severityCounts[sev]})
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="prompt-tabs-bar">
-                  <div className="filter-pills-wrap" role="tablist" aria-label="Отбор замечаний">
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={selectionTab === "rules"}
-                      className={`filter-pill ${selectionTab === "rules" ? "active" : ""}`}
-                      onClick={() => setSelectionTab("rules")}
-                    >
-                      Правила ({selectedRules.size}/{ruleStats.length})
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={selectionTab === "files"}
-                      className={`filter-pill ${selectionTab === "files" ? "active" : ""}`}
-                      onClick={() => setSelectionTab("files")}
-                    >
-                      Файлы ({selectedFiles.size}/{fileStats.length})
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={selectionTab === "findings"}
-                      className={`filter-pill ${selectionTab === "findings" ? "active" : ""}`}
-                      onClick={() => setSelectionTab("findings")}
-                    >
-                      Замечания ({selectedFindings.length}/{candidateFindings.length})
-                    </button>
-                  </div>
-
-                  {selectionTab === "rules" && (
-                    <div className="filter-pills-wrap">
-                      <button
-                        type="button"
-                        className="gh-button compact"
-                        onClick={() => setSelectedRules(new Set(ruleStats.map((r) => r.rule)))}
-                      >
-                        Все
-                      </button>
-                      <button
-                        type="button"
-                        className="gh-button compact"
-                        onClick={() => setSelectedRules(new Set())}
-                      >
-                        Ни одного
-                      </button>
-                    </div>
-                  )}
-
-                  {selectionTab === "files" && (
-                    <div className="filter-pills-wrap">
-                      <button
-                        type="button"
-                        className="gh-button compact"
-                        onClick={() => setSelectedFiles(new Set(fileStats.map((f) => f.filePath)))}
-                      >
-                        Все
-                      </button>
-                      <button
-                        type="button"
-                        className="gh-button compact"
-                        onClick={() => setSelectedFiles(new Set())}
-                      >
-                        Ни одного
-                      </button>
-                    </div>
-                  )}
-
-                  {selectionTab === "findings" && (
-                    <div className="filter-pills-wrap">
-                      <button
-                        type="button"
-                        className="gh-button compact"
-                        onClick={() => setExcludedFindingIds(new Set())}
-                      >
-                        Все
-                      </button>
-                      <button
-                        type="button"
-                        className="gh-button compact"
-                        onClick={() =>
-                          setExcludedFindingIds(new Set(candidateFindings.map((f) => f.id)))
-                        }
-                      >
-                        Ни одного
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                {selectionTab === "rules" && (
-                  <div className="prompt-tab-panel">
-                    <input
-                      type="text"
-                      className="field"
-                      placeholder="Поиск по коду правила или анализатору..."
-                      value={ruleSearch}
-                      onChange={(e) => setRuleSearch(e.target.value)}
-                      aria-label="Поиск по коду правила"
-                    />
-                    <div className="prompt-checklist" role="group" aria-label="Правила для промпта">
-                      {filteredRuleStats.map((stat) => (
-                        <label key={stat.rule} className="export-rule-item">
-                          <input
-                            type="checkbox"
-                            checked={selectedRules.has(stat.rule)}
-                            onChange={() => toggleRule(stat.rule)}
-                          />
-                          <span className="rule-code">{stat.rule}</span>
-                          <span className="export-rule-meta">
-                            {stat.analyzerType} · {stat.count}
-                          </span>
-                        </label>
-                      ))}
-                      {filteredRuleStats.length === 0 && (
-                        <div className="empty-state" style={{ padding: 10 }}>
-                          Правила не найдены.
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {selectionTab === "files" && (
-                  <div className="prompt-tab-panel">
-                    <input
-                      type="text"
-                      className="field"
-                      placeholder="Поиск по пути файла..."
-                      value={fileSearch}
-                      onChange={(e) => setFileSearch(e.target.value)}
-                      aria-label="Поиск по пути файла"
-                    />
-                    <div
-                      className="prompt-checklist prompt-checklist-single"
-                      role="group"
-                      aria-label="Файлы для промпта"
-                    >
-                      {filteredFileStats.map((item) => (
-                        <label key={item.filePath} className="export-rule-item">
-                          <input
-                            type="checkbox"
-                            checked={selectedFiles.has(item.filePath)}
-                            onChange={() => toggleFile(item.filePath)}
-                          />
-                          <span className="mono prompt-file-name" title={item.filePath}>
-                            {item.filePath}
-                          </span>
-                          <span className="export-rule-meta">{item.count}</span>
-                        </label>
-                      ))}
-                      {filteredFileStats.length === 0 && (
-                        <div className="empty-state" style={{ padding: 10 }}>
-                          Файлы не найдены.
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {selectionTab === "findings" && (
-                  <div
-                    className="prompt-checklist prompt-checklist-single"
-                    role="group"
-                    aria-label="Конкретные замечания"
-                  >
-                    {candidateFindings.map((f) => (
-                      <label key={f.id} className="export-rule-item">
+                  <div className="prompt-section">
+                    <label className="pb-section-label">Детализация</label>
+                    <div className="pb-check-stack">
+                      <label className="export-check">
                         <input
                           type="checkbox"
-                          checked={!excludedFindingIds.has(f.id)}
-                          onChange={() => toggleFinding(f.id)}
+                          checked={config.includeRecommendations}
+                          onChange={(e) =>
+                            updateConfig({ includeRecommendations: e.target.checked })
+                          }
                         />
-                        <span className="rule-code">{f.rule}</span>
-                        <span className="prompt-finding-text" title={f.message}>
-                          {f.filePath}:{f.lineNumber} — {f.message}
-                        </span>
+                        Включать рекомендации NetScope
                       </label>
-                    ))}
-                    {candidateFindings.length === 0 && (
-                      <div className="empty-state" style={{ padding: 10 }}>
-                        Нет замечаний под текущие фильтры.
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div className="prompt-section">
-                <div className="export-filter-group">
-                  <label>Политика по файлам (Scope)</label>
-                  <div className="filter-pills-wrap">
-                    {(
-                      [
-                        ["strictFiles", "Только выбранные файлы"],
-                        ["filesAndTests", "Файлы + тесты"],
-                        ["free", "Весь проект"]
-                      ] as [PromptFileScope, string][]
-                    ).map(([scope, label]) => (
-                      <button
-                        key={scope}
-                        type="button"
-                        className={`filter-pill ${config.fileScope === scope ? "active" : ""}`}
-                        onClick={() => updateConfig({ fileScope: scope })}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <label className="export-check">
-                  <input
-                    type="checkbox"
-                    checked={config.guardrails.forbidMigrationsAndGenerated}
-                    onChange={(e) =>
-                      updateGuardrail("forbidMigrationsAndGenerated", e.target.checked)
-                    }
-                  />
-                  Не трогать миграции и сгенерированные файлы
-                </label>
-              </div>
-
-              <div className="prompt-section">
-                <div className="export-filter-group">
-                  <label>Ограничения (Guardrails)</label>
-                  <div className="prompt-guardrail-group">
-                    <span className="prompt-guardrail-caption">Git:</span>
-                    <label className="export-check">
-                      <input
-                        type="checkbox"
-                        checked={config.guardrails.noGitCommit}
-                        onChange={(e) => updateGuardrail("noGitCommit", e.target.checked)}
-                      />
-                      Без git commit
-                    </label>
-                    <label className="export-check">
-                      <input
-                        type="checkbox"
-                        checked={config.guardrails.noGitPush}
-                        onChange={(e) => updateGuardrail("noGitPush", e.target.checked)}
-                      />
-                      Без git push
-                    </label>
-                    <label className="export-check">
-                      <input
-                        type="checkbox"
-                        checked={config.guardrails.noGitDestructive}
-                        onChange={(e) => updateGuardrail("noGitDestructive", e.target.checked)}
-                      />
-                      Без stash / restore / reset
-                    </label>
+                      <label className="export-check">
+                        <input
+                          type="checkbox"
+                          checked={config.includeDiagnosticCodes}
+                          onChange={(e) =>
+                            updateConfig({ includeDiagnosticCodes: e.target.checked })
+                          }
+                        />
+                        Включать коды диагностик (CS/IDE)
+                      </label>
+                    </div>
                   </div>
 
-                  <div className="prompt-guardrail-group">
-                    <span className="prompt-guardrail-caption">Качество:</span>
-                    <label className="export-check">
-                      <input
-                        type="checkbox"
-                        checked={config.guardrails.minimalDiff}
-                        onChange={(e) => updateGuardrail("minimalDiff", e.target.checked)}
-                      />
-                      Минимальный diff
+                  <div className="prompt-section pb-extra-section">
+                    <label htmlFor="prompt-extra-instructions" className="pb-section-label">
+                      Дополнительные инструкции
                     </label>
-                    <label className="export-check">
-                      <input
-                        type="checkbox"
-                        checked={config.guardrails.noSuppressWarnings}
-                        onChange={(e) => updateGuardrail("noSuppressWarnings", e.target.checked)}
-                      />
-                      Без #pragma / SuppressMessage
-                    </label>
-                    <label className="export-check">
-                      <input
-                        type="checkbox"
-                        checked={config.guardrails.preservePublicApi}
-                        onChange={(e) => updateGuardrail("preservePublicApi", e.target.checked)}
-                      />
-                      Сохранить публичные API
-                    </label>
-                    <label className="export-check">
-                      <input
-                        type="checkbox"
-                        checked={config.guardrails.allowSkipFalsePositives}
-                        onChange={(e) =>
-                          updateGuardrail("allowSkipFalsePositives", e.target.checked)
-                        }
-                      />
-                      Пропуск ложных срабатываний с отчётом
-                    </label>
-                  </div>
-
-                  <div className="prompt-guardrail-group">
-                    <span className="prompt-guardrail-caption">Верификация:</span>
-                    <label className="export-check">
-                      <input
-                        type="checkbox"
-                        checked={config.guardrails.runTests}
-                        onChange={(e) => updateGuardrail("runTests", e.target.checked)}
-                      />
-                      Прогнать тесты
-                    </label>
-                    {config.guardrails.runTests && (
-                      <input
-                        type="text"
-                        className="field prompt-test-cmd"
-                        value={config.guardrails.testCommand}
-                        onChange={(e) => updateGuardrail("testCommand", e.target.value)}
-                        aria-label="Команда запуска тестов"
-                        placeholder="dotnet test"
-                      />
-                    )}
-                    <label className="export-check">
-                      <input
-                        type="checkbox"
-                        checked={config.guardrails.requireReport}
-                        onChange={(e) => updateGuardrail("requireReport", e.target.checked)}
-                      />
-                      Требовать итоговый отчёт
-                    </label>
-                  </div>
-                </div>
-              </div>
-
-              <div className="prompt-section">
-                <div className="export-filter-group">
-                  <label>Группировка и детали</label>
-                  <div className="filter-pills-wrap">
-                    {(
-                      [
-                        ["byFile", "По файлам"],
-                        ["bySeverity", "По критичности"],
-                        ["byRule", "По правилам"]
-                      ] as [PromptGrouping, string][]
-                    ).map(([grp, label]) => (
-                      <button
-                        key={grp}
-                        type="button"
-                        className={`filter-pill ${config.grouping === grp ? "active" : ""}`}
-                        onClick={() => updateConfig({ grouping: grp })}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="export-checkboxes">
-                  <label className="export-check">
-                    <input
-                      type="checkbox"
-                      checked={config.includeRecommendations}
-                      onChange={(e) => updateConfig({ includeRecommendations: e.target.checked })}
+                    <textarea
+                      id="prompt-extra-instructions"
+                      className="field prompt-extra-textarea"
+                      rows={5}
+                      placeholder="Например: соблюдай стиль логирования Serilog и не меняй DTO."
+                      value={config.extraInstructions}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        updateConfig({ extraInstructions: val });
+                        saveExtraInstructions(val);
+                      }}
                     />
-                    Включать рекомендации NetScope
-                  </label>
-                  <label className="export-check">
-                    <input
-                      type="checkbox"
-                      checked={config.includeDiagnosticCodes}
-                      onChange={(e) => updateConfig({ includeDiagnosticCodes: e.target.checked })}
-                    />
-                    Включать коды диагностик (CS/IDE)
-                  </label>
+                  </div>
                 </div>
-
-                <div className="export-filter-group">
-                  <label htmlFor="prompt-extra-instructions">Дополнительные инструкции</label>
-                  <textarea
-                    id="prompt-extra-instructions"
-                    className="field prompt-extra-textarea"
-                    rows={2}
-                    placeholder="Например: соблюдай стиль логирования Serilog и не меняй DTO."
-                    value={config.extraInstructions}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      updateConfig({ extraInstructions: val });
-                      saveExtraInstructions(val);
-                    }}
-                  />
-                </div>
-              </div>
+              )}
             </div>
 
             <div className="prompt-builder-preview">
@@ -952,7 +1055,7 @@ export function PromptBuilderModal({
                       className="gh-button compact"
                       onClick={() => setManualOverride(null)}
                     >
-                      <RotateCcw size={12} /> Вернуть автогенерацию
+                      <RotateCcw size={12} /> Сбросить правки
                     </button>
                   </div>
                 )}
@@ -960,11 +1063,18 @@ export function PromptBuilderModal({
 
               {tokenCount > LARGE_PROMPT_TOKEN_THRESHOLD && (
                 <div className="prompt-token-warning" role="status">
-                  <AlertTriangle size={14} />
-                  <span>
+                  <AlertTriangle size={14} className="pb-warn-icon" />
+                  <span className="pb-warn-text">
                     Большой промпт (~{tokenCount} токенов) — для лучшего качества лучше разбить по
                     файлам или выбрать Critical/Error
                   </span>
+                  <button
+                    type="button"
+                    className="gh-button compact"
+                    onClick={() => setSelectedSeverities(new Set(["Critical", "Error"]))}
+                  >
+                    Оставить Critical + Error
+                  </button>
                 </div>
               )}
 
@@ -979,46 +1089,9 @@ export function PromptBuilderModal({
         )}
 
         <div className="modal-actions prompt-modal-footer">
-          <div className="prompt-footer-left">
-            {!loading && !error && !savingPresetOpen && (
-              <button
-                type="button"
-                className="gh-button compact"
-                onClick={() => setSavingPresetOpen(true)}
-              >
-                <BookmarkPlus size={14} /> Сохранить пресет
-              </button>
-            )}
-            {savingPresetOpen && (
-              <div className="prompt-save-preset-form">
-                <input
-                  type="text"
-                  className="field"
-                  placeholder="Название пресета"
-                  value={newPresetName}
-                  onChange={(e) => setNewPresetName(e.target.value)}
-                  aria-label="Название пресета"
-                />
-                <button
-                  type="button"
-                  className="gh-button compact primary"
-                  disabled={newPresetName.trim().length === 0}
-                  onClick={handleSaveCustomPreset}
-                >
-                  Сохранить
-                </button>
-                <button
-                  type="button"
-                  className="gh-button compact"
-                  onClick={() => {
-                    setSavingPresetOpen(false);
-                    setNewPresetName("");
-                  }}
-                >
-                  Отмена
-                </button>
-              </div>
-            )}
+          <div className="pb-footer-summary">
+            {modeSummaryLabel} · {gitProtected ? "Git защищён" : "Git без ограничений"} ·{" "}
+            {testSummaryLabel}
           </div>
 
           <div className="prompt-footer-right">
@@ -1028,12 +1101,7 @@ export function PromptBuilderModal({
             <button
               type="button"
               className="gh-button"
-              disabled={
-                loading ||
-                !!error ||
-                (selectedFindings.length === 0 && manualOverride === null) ||
-                displayedPrompt.trim().length === 0
-              }
+              disabled={actionDisabled}
               onClick={() => void handleSaveMarkdown()}
             >
               <Download size={14} /> Сохранить .md
@@ -1041,12 +1109,7 @@ export function PromptBuilderModal({
             <button
               type="button"
               className="gh-button primary"
-              disabled={
-                loading ||
-                !!error ||
-                (selectedFindings.length === 0 && manualOverride === null) ||
-                displayedPrompt.trim().length === 0
-              }
+              disabled={actionDisabled}
               onClick={() => void handleCopyPrompt()}
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}

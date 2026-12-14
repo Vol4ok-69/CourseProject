@@ -87,6 +87,8 @@ describe("PromptBuilderModal", () => {
     expect(preview.value).toContain("`CSHARP010`");
     expect(preview.value).toContain("`SEC001`");
 
+    fireEvent.click(screen.getByRole("tab", { name: "Ограничения" }));
+
     const noCommitCheckbox = screen.getByLabelText("Без git commit") as HTMLInputElement;
     expect(noCommitCheckbox.checked).toBe(true);
 
@@ -95,7 +97,9 @@ describe("PromptBuilderModal", () => {
     expect(preview.value).not.toContain("`git commit`");
     expect(preview.value).toContain("`git push`");
 
-    fireEvent.click(screen.getByRole("button", { name: "План перед правками" }));
+    fireEvent.change(screen.getByLabelText("Пресет промпта"), {
+      target: { value: "plan-first" }
+    });
     expect(preview.value).toContain("составь план исправлений без редактирования кода");
     expect(preview.value).toContain("`git commit`");
 
