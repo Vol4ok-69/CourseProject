@@ -404,3 +404,91 @@ code,.mono,.analysis-id{font-family:"MedeoMono","Medeo Mono",ui-monospace,SFMono
   white-space:pre;
 }
 @media(max-width:680px){.export-filters-grid{grid-template-columns:1fr}}
+
+/* PromptBuilderModal */
+.modal.modal-wide.prompt-builder-modal{
+  width:min(1180px,calc(100% - 28px));
+  height:min(86vh,840px);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.prompt-builder-modal .field{margin-top:0}
+.prompt-modal-title{display:flex;align-items:center;gap:8px}
+.prompt-modal-title h3{margin:0}
+.prompt-preset-bar{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+.prompt-preset-chip-wrap{display:inline-flex;align-items:center;gap:2px}
+.prompt-preset-delete{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;border-radius:4px;border:1px solid transparent;
+  background:transparent;color:var(--muted);cursor:pointer;padding:0;
+}
+.prompt-preset-delete:hover{color:var(--red);background:var(--surface-hover)}
+.prompt-builder-grid{
+  flex:1;min-height:0;display:grid;grid-template-columns:minmax(360px,1fr) minmax(380px,1.05fr);gap:14px;
+}
+.prompt-builder-controls{
+  min-height:0;overflow-y:auto;padding-right:6px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.prompt-section{
+  display:grid;gap:8px;padding:10px 12px;border:1px solid var(--border);
+  border-radius:7px;background:var(--surface-soft);
+}
+.prompt-row-split{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.prompt-tabs-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding-top:4px;
+}
+.prompt-tab-panel{display:grid;gap:8px}
+.prompt-checklist{
+  max-height:160px;overflow-y:auto;border:1px solid var(--border);
+  border-radius:6px;background:var(--surface);padding:5px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px;
+}
+.prompt-checklist.prompt-checklist-single{grid-template-columns:1fr}
+.prompt-file-name{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prompt-finding-text{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prompt-guardrail-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.prompt-guardrail-caption{font-size:11px;font-weight:600;color:var(--muted);min-width:86px}
+.prompt-test-cmd{width:190px;padding:4px 8px;font-size:12px}
+.prompt-extra-textarea{resize:vertical;min-height:54px;font-size:12px}
+.prompt-builder-preview{
+  min-height:0;display:flex;flex-direction:column;gap:8px;
+}
+.prompt-preview-header{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.prompt-stats-text{font-size:12px;color:var(--muted)}
+.prompt-stats-text b{color:var(--text)}
+.prompt-manual-bar{display:inline-flex;align-items:center;gap:8px}
+.prompt-manual-badge{
+  font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;
+  border:1px solid var(--accent);color:var(--accent);background:var(--surface-soft);
+}
+.prompt-token-warning{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;
+  border:1px solid rgba(210,153,34,0.45);background:rgba(210,153,34,0.12);
+  color:#d29922;font-size:11px;line-height:1.35;
+}
+.prompt-preview-textarea{
+  flex:1;min-height:220px;resize:none;
+  font-family:"MedeoMono","Medeo Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:12px;line-height:1.5;
+}
+.prompt-modal-footer{
+  justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding-top:8px;border-top:1px solid var(--border);margin-top:0;
+}
+.prompt-footer-left,.prompt-footer-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.prompt-save-preset-form{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.prompt-save-preset-form .field{width:190px;padding:5px 8px;font-size:12px}
+@media(max-width:900px){
+  .modal.modal-wide.prompt-builder-modal{height:min(92vh,920px)}
+  .prompt-builder-grid{grid-template-columns:1fr;overflow-y:auto}
+  .prompt-builder-controls{overflow-y:visible;padding-right:0}
+  .prompt-preview-textarea{min-height:260px}
+}

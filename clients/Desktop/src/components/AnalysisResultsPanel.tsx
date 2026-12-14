@@ -5,13 +5,15 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
-  Loader2
+  Loader2,
+  Sparkles
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { queryAnalysisResults } from "../api/analysesApi";
 import { formatApiError } from "../api/errors";
 import type { AnalysisResultDto, PagedResultDto, Severity } from "../types/api";
 import { ExportFindingsModal } from "./ExportFindingsModal";
+import { PromptBuilderModal } from "./PromptBuilderModal";
 import { SeverityBadge } from "./SeverityBadge";
 
 type SeverityFilter = "All" | Severity;
@@ -48,6 +50,7 @@ export function AnalysisResultsPanel({
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
   const [page, setPage] = useState(1);
   const [exportOpen, setExportOpen] = useState(false);
+  const [promptOpen, setPromptOpen] = useState(false);
 
   const [result, setResult] = useState<PagedResultDto<AnalysisResultDto> | null>(null);
   const [loading, setLoading] = useState(true);
@@ -129,6 +132,14 @@ export function AnalysisResultsPanel({
             onClick={() => setExportOpen(true)}
           >
             <Download size={13} /> Экспорт JSON
+          </button>
+          <button
+            type="button"
+            className="gh-button compact primary"
+            disabled={loading || (severityFilter === "All" && totalCount === 0)}
+            onClick={() => setPromptOpen(true)}
+          >
+            <Sparkles size={13} /> Собрать промпт
           </button>
         </div>
       </div>
@@ -218,6 +229,16 @@ export function AnalysisResultsPanel({
           createdAt={createdAt}
           completedAt={completedAt}
           onClose={() => setExportOpen(false)}
+          onToast={onToast}
+        />
+      )}
+
+      {promptOpen && (
+        <PromptBuilderModal
+          analysisId={analysisId}
+          projectName={projectName}
+          commitHash={commitHash}
+          onClose={() => setPromptOpen(false)}
           onToast={onToast}
         />
       )}
