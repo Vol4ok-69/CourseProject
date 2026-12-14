@@ -385,7 +385,13 @@ export function AnalysesPage({ isAdmin, onOpenProject, onToast }: AnalysesPagePr
           <AnalysisResultsPanel
             analysisId={current.id}
             refreshKey={resultsRefreshKey}
+            projectName={current.projectName}
+            commitHash={current.commitHash}
+            analysisStatus={current.status}
+            createdAt={current.createdAt}
+            completedAt={current.completedAt}
             onSelectFinding={(finding) => setDrawerFinding(finding)}
+            onToast={onToast}
           />
         </div>
       )}

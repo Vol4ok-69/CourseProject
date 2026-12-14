@@ -4,12 +4,14 @@ import {
   ArrowUp,
   ChevronLeft,
   ChevronRight,
+  Download,
   Loader2
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { queryAnalysisResults } from "../api/analysesApi";
 import { formatApiError } from "../api/errors";
 import type { AnalysisResultDto, PagedResultDto, Severity } from "../types/api";
+import { ExportFindingsModal } from "./ExportFindingsModal";
 import { SeverityBadge } from "./SeverityBadge";
 
 type SeverityFilter = "All" | Severity;
@@ -21,18 +23,31 @@ const RESULTS_PAGE_SIZE = 20;
 interface AnalysisResultsPanelProps {
   analysisId: number;
   refreshKey?: number;
+  projectName?: string;
+  commitHash?: string;
+  analysisStatus?: string;
+  createdAt?: string;
+  completedAt?: string | null;
   onSelectFinding: (finding: AnalysisResultDto) => void;
+  onToast?: (message: string) => void;
 }
 
 export function AnalysisResultsPanel({
   analysisId,
   refreshKey = 0,
-  onSelectFinding
+  projectName,
+  commitHash,
+  analysisStatus,
+  createdAt,
+  completedAt,
+  onSelectFinding,
+  onToast
 }: AnalysisResultsPanelProps) {
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>("All");
   const [sortBy, setSortBy] = useState<SortField>("severity");
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
   const [page, setPage] = useState(1);
+  const [exportOpen, setExportOpen] = useState(false);
 
   const [result, setResult] = useState<PagedResultDto<AnalysisResultDto> | null>(null);
   const [loading, setLoading] = useState(true);
@@ -106,6 +121,14 @@ export function AnalysisResultsPanel({
           >
             {sortOrder === "desc" ? <ArrowDown size={13} /> : <ArrowUp size={13} />}
             {sortOrder === "desc" ? "Убыв." : "Возр."}
+          </button>
+          <button
+            type="button"
+            className="gh-button compact"
+            disabled={loading || (severityFilter === "All" && totalCount === 0)}
+            onClick={() => setExportOpen(true)}
+          >
+            <Download size={13} /> Экспорт JSON
           </button>
         </div>
       </div>
@@ -184,6 +207,19 @@ export function AnalysisResultsPanel({
             </div>
           </div>
         </>
+      )}
+
+      {exportOpen && (
+        <ExportFindingsModal
+          analysisId={analysisId}
+          projectName={projectName}
+          commitHash={commitHash}
+          status={analysisStatus}
+          createdAt={createdAt}
+          completedAt={completedAt}
+          onClose={() => setExportOpen(false)}
+          onToast={onToast}
+        />
       )}
     </div>
   );

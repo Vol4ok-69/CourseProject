@@ -1116,7 +1116,13 @@ function ProjectAnalysesTab({
           <AnalysisResultsPanel
             analysisId={selectedSummary.id}
             refreshKey={resultsRefreshKey}
+            projectName={project.name}
+            commitHash={selectedSummary.commitHash}
+            analysisStatus={selectedSummary.status}
+            createdAt={selectedSummary.createdAt}
+            completedAt={selectedSummary.completedAt}
             onSelectFinding={(finding) => setDrawerFinding(finding)}
+            onToast={onToast}
           />
         </section>
       )}
