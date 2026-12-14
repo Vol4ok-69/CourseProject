@@ -14,6 +14,7 @@ obj/
 # Test results
 TestResults/
 *.trx
+logs/
 
 # Coverage
 coverage/

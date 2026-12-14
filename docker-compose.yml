@@ -69,6 +69,10 @@ services:
       Bot__NotificationMaxBatchSize: ${BOT_NOTIFICATION_MAX_BATCH_SIZE:-50}
       Bot__NotificationRetryBaseSeconds: ${BOT_NOTIFICATION_RETRY_BASE_SECONDS:-10}
       Bot__NotificationRetryMaxSeconds: ${BOT_NOTIFICATION_RETRY_MAX_SECONDS:-900}
+      Logging__File__Enabled: ${LOG_FILE_ENABLED:-true}
+      Logging__File__Path: ${LOG_FILE_PATH:-/app/logs/netscope-.log}
+      Logging__File__RollingInterval: ${LOG_ROLLING_INTERVAL:-Hour}
+      Logging__File__RetainedFileCountLimit: ${LOG_RETAINED_FILE_COUNT:-168}
 
     ports:
       - "5000:8080"
@@ -76,6 +80,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - netscope_exchange:/tmp/netscope-database-analyzer
+      - ./logs:/app/logs
 
     group_add:
       - "${DOCKER_GID:-0}"

@@ -717,7 +717,7 @@ public sealed class AnalysisServiceRetryQueueTests
             x => x.Log(
                 LogLevel.Warning,
                 It.IsAny<EventId>(),
-                It.IsAny<It.IsAnyType>(),
+                It.Is<It.IsAnyType>((v, _) => v.ToString()!.Contains("ScheduleRetryAsync вернул false", StringComparison.Ordinal)),
                 It.IsAny<Exception?>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);

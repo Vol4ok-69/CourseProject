@@ -6,6 +6,7 @@ using Application.Interfaces.Repositories;
 using Domain.Entities;
 using Domain.Enums;
 using Microsoft.Extensions.Logging;
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 
 namespace Application.Services;
@@ -111,6 +112,11 @@ public class AnalysisService(
     {
         cancellationToken.ThrowIfCancellationRequested();
 
+        _logger?.LogInformation(
+            "Запуск выполнения анализа {AnalysisId} с токеном {ExecutionToken}.",
+            analysisId,
+            executionToken);
+
         Analysis? analysis;
         try
         {
@@ -120,19 +126,52 @@ public class AnalysisService(
         {
             throw;
         }
-        catch
+        catch (Exception ex)
         {
+            _logger?.LogWarning(
+                ex,
+                "Прерван запуск анализа {AnalysisId} (ExecutionToken: {ExecutionToken}): не удалось загрузить запись анализа из БД.",
+                analysisId,
+                executionToken);
             return false;
         }
 
-        if (analysis == null || analysis.ExecutionToken != executionToken || analysis.Status != AnalysisStatus.Running)
+        if (analysis == null)
         {
+            _logger?.LogWarning(
+                "Запуск анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) отклонён: запись анализа не найдена в БД.",
+                analysisId,
+                executionToken);
+            return false;
+        }
+
+        if (analysis.ExecutionToken != executionToken)
+        {
+            _logger?.LogWarning(
+                "Запуск анализа {AnalysisId} отклонён: несовпадение токена выполнения (ожидался {ExecutionToken}, в БД {ActualToken}).",
+                analysisId,
+                executionToken,
+                analysis.ExecutionToken);
+            return false;
+        }
+
+        if (analysis.Status != AnalysisStatus.Running)
+        {
+            _logger?.LogWarning(
+                "Запуск анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) отклонён: неверный статус {Status}.",
+                analysisId,
+                executionToken,
+                analysis.Status);
             return false;
         }
 
         var guard = await AcquireGuardWithRetryAsync(analysisId, executionToken, cancellationToken);
         if (guard == null)
         {
+            _logger?.LogWarning(
+                "Запуск анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) отклонён: не удалось получить lease guard.",
+                analysisId,
+                executionToken);
             return false;
         }
 
@@ -227,6 +266,10 @@ public class AnalysisService(
         var isInitialOwner = await guard.ValidateOwnershipAsync([(int)AnalysisStatus.Running], cancellationToken);
         if (!isInitialOwner)
         {
+            _logger?.LogWarning(
+                "Потеря владения анализом {AnalysisId} (ExecutionToken: {ExecutionToken}) на этапе initial.",
+                analysis.Id,
+                executionToken);
             return new GuardedExecutionOutcome(false, false, "Не удалось подтвердить начальное владение арендой анализа.", Array.Empty<AnalysisResult>());
         }
 
@@ -259,6 +302,13 @@ public class AnalysisService(
                     "Для выполнения анализа требуется подключение персонального токена GitHub владельца проекта.");
             }
 
+            _logger?.LogInformation(
+                "Начало загрузки и распаковки репозитория для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}, CommitId: {CommitId}).",
+                analysis.Id,
+                executionToken,
+                commit.Id);
+
+            var downloadStopwatch = Stopwatch.StartNew();
             var repositoryPath = await repositorySourceService.DownloadAndExtractAsync(
                 commit.Project.RepoUrl,
                 commit.CommitHash,
@@ -267,6 +317,14 @@ public class AnalysisService(
                 personalAccessToken,
                 guard,
                 linkedCts.Token);
+            downloadStopwatch.Stop();
+
+            _logger?.LogInformation(
+                "Репозиторий для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) подготовлен за {ElapsedMs} мс (каталог готов: {WorkspaceReady}).",
+                analysis.Id,
+                executionToken,
+                downloadStopwatch.ElapsedMilliseconds,
+                !string.IsNullOrWhiteSpace(repositoryPath));
 
             IReadOnlyList<AnalysisRule> rules = [];
             Dictionary<string, AnalysisRule> rulesByCode = new(StringComparer.OrdinalIgnoreCase);
@@ -297,6 +355,15 @@ public class AnalysisService(
                         ruleConfigurations[rule.Code] = effectiveConfig.Value;
                     }
                 }
+
+                var customConfigsCount = settingsByRuleId.Values.Count(s => !string.IsNullOrWhiteSpace(s.Configuration));
+                _logger?.LogInformation(
+                    "Для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) загружены правила: всего {TotalRules}, отключено {DisabledRules}, кастомных конфигураций {CustomConfigs}.",
+                    analysis.Id,
+                    executionToken,
+                    rules.Count,
+                    disabledRuleCodes.Count,
+                    customConfigsCount);
             }
 
             var context = new AnalyzerContext
@@ -332,18 +399,40 @@ public class AnalysisService(
                 {
                     throw;
                 }
-                catch
+                catch (Exception ownershipEx)
                 {
                     ownershipConfirmed = false;
+                    _logger?.LogWarning(
+                        ownershipEx,
+                        "Потеря владения анализом {AnalysisId} (ExecutionToken: {ExecutionToken}) на этапе before analyzer {AnalyzerType} (StopReason: {StopReason}, RenewalEx: {RenewalEx}).",
+                        analysis.Id,
+                        executionToken,
+                        analyzer.Type,
+                        renewalState.StopReason,
+                        renewalState.Exception?.Message);
                     return new GuardedExecutionOutcome(false, false, "Не удалось подтвердить владение арендой перед запуском анализатора.", Array.Empty<AnalysisResult>());
                 }
 
                 if (!isStillOwner)
                 {
                     ownershipConfirmed = false;
+                    _logger?.LogWarning(
+                        renewalState.Exception,
+                        "Потеря владения анализом {AnalysisId} (ExecutionToken: {ExecutionToken}) на этапе before analyzer {AnalyzerType} (StopReason: {StopReason}).",
+                        analysis.Id,
+                        executionToken,
+                        analyzer.Type,
+                        renewalState.StopReason);
                     return new GuardedExecutionOutcome(false, false, "Владение арендой анализа было потеряно перед запуском анализатора.", Array.Empty<AnalysisResult>());
                 }
 
+                _logger?.LogInformation(
+                    "Запуск анализатора {AnalyzerType} для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}).",
+                    analyzer.Type,
+                    analysis.Id,
+                    executionToken);
+
+                var analyzerStopwatch = Stopwatch.StartNew();
                 IReadOnlyList<AnalyzerFinding> findings;
 
                 if (analyzer.Type == AnalyzerType.Database)
@@ -368,6 +457,23 @@ public class AnalysisService(
                             if (status is DatabaseAnalysisExecutionStatus.Success or DatabaseAnalysisExecutionStatus.PartialSuccess)
                             {
                                 usefulWorkCompleted = true;
+                            }
+
+                            if (status is DatabaseAnalysisExecutionStatus.Success or DatabaseAnalysisExecutionStatus.PartialSuccess or DatabaseAnalysisExecutionStatus.InformationSkipped)
+                            {
+                                _logger?.LogInformation(
+                                    "DatabaseAnalyzer завершил работу для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) со статусом {DbExecutionStatus}.",
+                                    analysis.Id,
+                                    executionToken,
+                                    status);
+                            }
+                            else
+                            {
+                                _logger?.LogWarning(
+                                    "DatabaseAnalyzer завершил работу для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) с неблагоприятным статусом {DbExecutionStatus}.",
+                                    analysis.Id,
+                                    executionToken,
+                                    status);
                             }
                         }
                         else
@@ -396,6 +502,12 @@ public class AnalysisService(
                     {
                         // Подтверждённая потеря владения или ошибка проверки владения в цикле renewal
                         ownershipConfirmed = false;
+                        _logger?.LogWarning(
+                            renewalState.Exception,
+                            "Потеря владения анализом {AnalysisId} (ExecutionToken: {ExecutionToken}) во время DatabaseAnalyzer (StopReason: {StopReason}).",
+                            analysis.Id,
+                            executionToken,
+                            renewalState.StopReason);
                         throw;
                     }
                     catch (OperationCanceledException ex)
@@ -403,6 +515,12 @@ public class AnalysisService(
                         // Если остановка вызвана сбоем продления аренды в БД, прерываем конвейер
                         if (renewalState.StopReason is LeaseRenewalStopReason.RenewalException)
                         {
+                            _logger?.LogError(
+                                renewalState.Exception ?? ex,
+                                "DatabaseAnalyzer прерван из-за сбоя продления аренды анализа {AnalysisId} (ExecutionToken: {ExecutionToken}, StopReason: {StopReason}).",
+                                analysis.Id,
+                                executionToken,
+                                renewalState.StopReason);
                             throw;
                         }
 
@@ -416,6 +534,12 @@ public class AnalysisService(
                         if (!isStillOwnerAfterCancel)
                         {
                             ownershipConfirmed = false;
+                            _logger?.LogWarning(
+                                renewalState.Exception ?? ex,
+                                "Потеря владения анализом {AnalysisId} (ExecutionToken: {ExecutionToken}) на этапе after cancel DatabaseAnalyzer (StopReason: {StopReason}).",
+                                analysis.Id,
+                                executionToken,
+                                renewalState.StopReason);
                             throw;
                         }
 
@@ -424,6 +548,12 @@ public class AnalysisService(
                         {
                             throw;
                         }
+
+                        _logger?.LogWarning(
+                            ex,
+                            "Операция DatabaseAnalyzer для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) была отменена без потери владения.",
+                            analysis.Id,
+                            executionToken);
 
                         findings =
                         [
@@ -449,6 +579,12 @@ public class AnalysisService(
                         {
                             throw new OperationCanceledException(linkedCts.Token);
                         }
+
+                        _logger?.LogError(
+                            ex,
+                            "Ошибка при выполнении DatabaseAnalyzer для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}).",
+                            analysis.Id,
+                            executionToken);
 
                         findings =
                         [
@@ -480,6 +616,15 @@ public class AnalysisService(
 
                     usefulWorkCompleted = true;
                 }
+
+                analyzerStopwatch.Stop();
+                _logger?.LogInformation(
+                    "Анализатор {AnalyzerType} завершил работу для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) за {ElapsedMs} мс; найдено замечаний: {FindingsCount}.",
+                    analyzer.Type,
+                    analysis.Id,
+                    executionToken,
+                    analyzerStopwatch.ElapsedMilliseconds,
+                    findings.Count);
 
                 foreach (var finding in findings)
                 {
@@ -587,15 +732,40 @@ public class AnalysisService(
             if (!isStillOwnerBeforeComplete)
             {
                 ownershipConfirmed = false;
+                _logger?.LogWarning(
+                    renewalState.Exception,
+                    "Потеря владения анализом {AnalysisId} (ExecutionToken: {ExecutionToken}) на этапе before complete (StopReason: {StopReason}).",
+                    analysis.Id,
+                    executionToken,
+                    renewalState.StopReason);
                 return new GuardedExecutionOutcome(false, false, "Владение арендой анализа было потеряно перед сохранением результатов.", Array.Empty<AnalysisResult>());
             }
 
             var guardProcessId = guard.ConnectionProcessId;
             var completed = false;
+            var completeStopwatch = Stopwatch.StartNew();
             _recoveryObserver?.OnCommitStarted(analysis.Id, executionToken);
             try
             {
                 completed = await analysisRepository.CompleteAsync(analysis.Id, executionToken, results, guard, CancellationToken.None);
+                completeStopwatch.Stop();
+                if (completed)
+                {
+                    _logger?.LogInformation(
+                        "Анализ {AnalysisId} (ExecutionToken: {ExecutionToken}) завершён в БД: сохранено результатов {ResultsCount} за {ElapsedMs} мс.",
+                        analysis.Id,
+                        executionToken,
+                        results.Count,
+                        completeStopwatch.ElapsedMilliseconds);
+                }
+                else
+                {
+                    _logger?.LogWarning(
+                        "CompleteAsync вернул false для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) за {ElapsedMs} мс.",
+                        analysis.Id,
+                        executionToken,
+                        completeStopwatch.ElapsedMilliseconds);
+                }
             }
             catch (Exception commitEx) when (commitEx is not OperationCanceledException)
             {
@@ -786,6 +956,12 @@ public class AnalysisService(
             if (!isStillOwner)
             {
                 ownershipConfirmed = false;
+                _logger?.LogWarning(
+                    renewalState.Exception ?? ex,
+                    "Потеря владения анализом {AnalysisId} (ExecutionToken: {ExecutionToken}) на этапе after cancel (StopReason: {StopReason}).",
+                    analysis.Id,
+                    executionToken,
+                    renewalState.StopReason);
                 return new GuardedExecutionOutcome(false, false, "Владение задачей анализа было потеряно.", Array.Empty<AnalysisResult>());
             }
 
@@ -914,8 +1090,19 @@ public class AnalysisService(
                         if (cleanedBeforeRetry)
                         {
                             workspaceCleaned = true;
-                            var nextAttemptAt = DateTime.UtcNow + (decision.Delay ?? TimeSpan.FromSeconds(10));
+                            var retryDelay = decision.Delay ?? TimeSpan.FromSeconds(10);
+                            var nextAttemptAt = DateTime.UtcNow + retryDelay;
                             var retryMessage = $"{errorMessage} [Повтор запланирован на {nextAttemptAt:u} UTC: {decision.Reason}]";
+
+                            _logger?.LogWarning(
+                                ex,
+                                "Планируется повтор анализа {AnalysisId} (ExecutionToken: {ExecutionToken}), попытка {AttemptCount}/{MaxAttempts}. Причина: {RetryReason}, задержка: {RetryDelayMs} мс.",
+                                analysis.Id,
+                                executionToken,
+                                analysis.AttemptCount,
+                                analysis.MaxAttempts,
+                                decision.Reason,
+                                retryDelay.TotalMilliseconds);
 
                             var (retryOwnershipConfirmed, retryOutcomeMessage) = await TryScheduleRetryOrRecoverAsync(
                                 analysis.Id,
@@ -935,6 +1122,16 @@ public class AnalysisService(
                             ? $"{errorMessage} [{decision.Reason}]"
                             : errorMessage;
 
+                        _logger?.LogError(
+                            ex,
+                            "Терминальный сбой анализа {AnalysisId} (ExecutionToken: {ExecutionToken}), попытка {AttemptCount}/{MaxAttempts}, PoisonPill={IsPoisonPill}. Сообщение: {FailMessage}",
+                            analysis.Id,
+                            executionToken,
+                            analysis.AttemptCount,
+                            analysis.MaxAttempts,
+                            decision.IsPoisonPill,
+                            failMessage);
+
                         var failed = await analysisRepository.FailAsync(analysis.Id, executionToken, failMessage, guard, CancellationToken.None);
                         if (!failed)
                         {
@@ -948,6 +1145,15 @@ public class AnalysisService(
                 }
                 else
                 {
+                    _logger?.LogError(
+                        ex,
+                        "Терминальный сбой анализа {AnalysisId} (ExecutionToken: {ExecutionToken}), попытка {AttemptCount}/{MaxAttempts}. Сообщение: {FailMessage}",
+                        analysis.Id,
+                        executionToken,
+                        analysis.AttemptCount,
+                        analysis.MaxAttempts,
+                        errorMessage);
+
                     var failed = await analysisRepository.FailAsync(analysis.Id, executionToken, errorMessage, guard, CancellationToken.None);
                     if (!failed)
                     {
@@ -970,6 +1176,12 @@ public class AnalysisService(
             else
             {
                 ownershipConfirmed = false;
+                _logger?.LogWarning(
+                    renewalState.Exception ?? ex,
+                    "Потеря владения анализом {AnalysisId} (ExecutionToken: {ExecutionToken}) при обработке исключения (StopReason: {StopReason}).",
+                    analysis.Id,
+                    executionToken,
+                    renewalState.StopReason);
             }
 
             return new GuardedExecutionOutcome(false, ownershipConfirmed, terminalErrorMessage, Array.Empty<AnalysisResult>());
@@ -984,6 +1196,12 @@ public class AnalysisService(
             // (при потере владения или при невозможности подтвердить владение очистка запрещена)
             if (ownershipConfirmed && !workspaceCleaned)
             {
+                _logger?.LogInformation(
+                    "Выполняется очистка рабочего пространства анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) в блоке finally (OwnershipConfirmed={OwnershipConfirmed}, WorkspaceCleaned={WorkspaceCleaned}).",
+                    analysis.Id,
+                    executionToken,
+                    ownershipConfirmed,
+                    workspaceCleaned);
                 try
                 {
                     using var finallyCleanupTimeoutCts = new CancellationTokenSource(CriticalOperationTimeout);
@@ -1004,6 +1222,15 @@ public class AnalysisService(
                         analysis.Id,
                         executionToken);
                 }
+            }
+            else
+            {
+                _logger?.LogInformation(
+                    "Очистка рабочего пространства анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) в блоке finally пропущена (OwnershipConfirmed={OwnershipConfirmed}, WorkspaceCleaned={WorkspaceCleaned}).",
+                    analysis.Id,
+                    executionToken,
+                    ownershipConfirmed,
+                    workspaceCleaned);
             }
         }
     }
@@ -1330,6 +1557,11 @@ public class AnalysisService(
                 catch (Exception ex)
                 {
                     // Исключение при проверке владения: состояние владения неизвестно
+                    _logger?.LogError(
+                        ex,
+                        "Исключение при проверке владения в цикле продления аренды анализа {AnalysisId} (ExecutionToken: {ExecutionToken}).",
+                        analysisId,
+                        executionToken);
                     renewalState.TrySetTerminalReason(LeaseRenewalStopReason.OwnershipValidationException, ex);
                     linkedCts.Cancel();
                     return;
@@ -1338,6 +1570,10 @@ public class AnalysisService(
                 if (!isOwner)
                 {
                     // Подтверждённая потеря владения
+                    _logger?.LogWarning(
+                        "Проверка владения в цикле продления аренды вернула false для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}).",
+                        analysisId,
+                        executionToken);
                     renewalState.TrySetTerminalReason(LeaseRenewalStopReason.OwnershipLost);
                     linkedCts.Cancel();
                     return;
@@ -1359,6 +1595,11 @@ public class AnalysisService(
                 catch (Exception ex)
                 {
                     // Исключение при вызове RenewLeaseAsync (например, таймаут БД)
+                    _logger?.LogError(
+                        ex,
+                        "Исключение при вызове RenewLeaseAsync для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}).",
+                        analysisId,
+                        executionToken);
                     renewalState.TrySetTerminalReason(LeaseRenewalStopReason.RenewalException, ex);
                     linkedCts.Cancel();
                     return;
@@ -1367,6 +1608,10 @@ public class AnalysisService(
                 if (!renewed)
                 {
                     // Отказ продления аренды в БД (RenewLeaseAsync вернул false: задача в БД изменена или перехвачена)
+                    _logger?.LogWarning(
+                        "RenewLeaseAsync вернул false для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}). Аренда утрачена.",
+                        analysisId,
+                        executionToken);
                     renewalState.TrySetTerminalReason(LeaseRenewalStopReason.OwnershipLost);
                     linkedCts.Cancel();
                     return;

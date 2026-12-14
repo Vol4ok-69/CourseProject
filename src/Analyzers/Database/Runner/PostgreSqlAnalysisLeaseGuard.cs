@@ -1,4 +1,5 @@
 using System.Data;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace DatabaseAnalyzer.Runner;
@@ -12,6 +13,7 @@ public sealed class PostgreSqlAnalysisLeaseGuard : IAnalysisLeaseGuard
 {
     private readonly NpgsqlConnection? _connection;
     private readonly FileStream? _workspaceFileLock;
+    private readonly ILogger? _logger;
     private readonly int? _connectionProcessId;
     private int _disposed;
 
@@ -20,13 +22,15 @@ public sealed class PostgreSqlAnalysisLeaseGuard : IAnalysisLeaseGuard
         Guid executionToken,
         bool isAcquired,
         NpgsqlConnection? connection,
-        FileStream? workspaceFileLock)
+        FileStream? workspaceFileLock,
+        ILogger? logger = null)
     {
         AnalysisId = analysisId;
         ExecutionToken = executionToken;
         IsAcquired = isAcquired;
         _connection = connection;
         _workspaceFileLock = workspaceFileLock;
+        _logger = logger;
 
         try
         {
@@ -81,6 +85,13 @@ public sealed class PostgreSqlAnalysisLeaseGuard : IAnalysisLeaseGuard
     {
         if (_disposed != 0 || !IsAcquired || _connection == null)
         {
+            _logger?.LogWarning(
+                "ValidateOwnershipAsync вернул false для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}): Disposed={IsDisposed}, IsAcquired={IsAcquired}, HasConnection={HasConnection}.",
+                AnalysisId,
+                ExecutionToken,
+                _disposed != 0,
+                IsAcquired,
+                _connection != null);
             return false;
         }
 
@@ -89,11 +100,25 @@ public sealed class PostgreSqlAnalysisLeaseGuard : IAnalysisLeaseGuard
             _workspaceFileLock.SafeFileHandle.IsClosed ||
             _workspaceFileLock.SafeFileHandle.IsInvalid)
         {
+            _logger?.LogWarning(
+                "ValidateOwnershipAsync вернул false для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}): некорректный файловый замок (HasLock={HasLock}, CanRead={CanRead}, IsClosed={IsClosed}, IsInvalid={IsInvalid}).",
+                AnalysisId,
+                ExecutionToken,
+                _workspaceFileLock != null,
+                _workspaceFileLock?.CanRead ?? false,
+                _workspaceFileLock?.SafeFileHandle.IsClosed ?? false,
+                _workspaceFileLock?.SafeFileHandle.IsInvalid ?? false);
             return false;
         }
 
         if (_connection.State != ConnectionState.Open)
         {
+            _logger?.LogWarning(
+                "ValidateOwnershipAsync вернул false для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}): соединение PostgreSQL не открыто (State={ConnectionState}, PID={ConnectionProcessId}).",
+                AnalysisId,
+                ExecutionToken,
+                _connection.State,
+                ConnectionProcessId);
             return false;
         }
 
@@ -131,11 +156,29 @@ public sealed class PostgreSqlAnalysisLeaseGuard : IAnalysisLeaseGuard
             cmd.Parameters.AddWithValue("allowedStatuses", allowedStatuses);
 
             var result = await cmd.ExecuteScalarAsync(cancellationToken);
-            return result is 1 or 1L;
+            var isValid = result is 1 or 1L;
+            if (!isValid)
+            {
+                _logger?.LogWarning(
+                    "ValidateOwnershipAsync вернул false для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}): SQL-проверка advisory lock / статуса вернула {SqlResult} (AllowedStatuses={AllowedStatuses}, PID={ConnectionProcessId}).",
+                    AnalysisId,
+                    ExecutionToken,
+                    result,
+                    allowedStatuses,
+                    ConnectionProcessId);
+            }
+
+            return isValid;
         }
-        catch
+        catch (Exception ex)
         {
             // При сбое сети, обрыве сокета или потере соединения подтверждение владения возвращает false
+            _logger?.LogWarning(
+                ex,
+                "ValidateOwnershipAsync вернул false для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) из-за исключения при SQL-проверке (PID={ConnectionProcessId}).",
+                AnalysisId,
+                ExecutionToken,
+                ConnectionProcessId);
             return false;
         }
     }

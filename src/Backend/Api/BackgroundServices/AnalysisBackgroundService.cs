@@ -1,4 +1,5 @@
-﻿using Application.Interfaces.Repositories;
+﻿using System.Diagnostics;
+using Application.Interfaces.Repositories;
 using Application.Services;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -41,37 +42,73 @@ public sealed class AnalysisBackgroundService(
                     if (acquired != null)
                     {
                         processedAnyTask = true;
+                        var executionToken = acquired.ExecutionToken;
 
                         logger.LogInformation(
-                            "Захвачена задача анализа {AnalysisId} для коммита {CommitId}. ExecutionToken: {ExecutionToken}",
+                            "Захвачена задача анализа {AnalysisId} для коммита {CommitId}. ExecutionToken: {ExecutionToken}, попытка {AttemptCount}/{MaxAttempts}.",
                             acquired.Id,
                             acquired.CommitId,
-                            acquired.ExecutionToken);
+                            executionToken,
+                            acquired.AttemptCount,
+                            acquired.MaxAttempts);
+
+                        if (acquired.AttemptCount >= acquired.MaxAttempts)
+                        {
+                            logger.LogWarning(
+                                "Задача анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) выполняется на пределе лимита попыток ({AttemptCount}/{MaxAttempts}; при сбое возможен перевод в Poison Pill).",
+                                acquired.Id,
+                                executionToken,
+                                acquired.AttemptCount,
+                                acquired.MaxAttempts);
+                        }
+
+                        var stopwatch = Stopwatch.StartNew();
 
                         try
                         {
                             var success = await analysisService.ExecuteAnalysisAsync(
                                 acquired.Id,
-                                acquired.ExecutionToken!.Value,
+                                executionToken!.Value,
                                 stoppingToken);
+
+                            stopwatch.Stop();
 
                             if (success)
                             {
-                                logger.LogInformation("Задача анализа {AnalysisId} успешно выполнена.", acquired.Id);
+                                logger.LogInformation(
+                                    "Задача анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) успешно выполнена за {ElapsedMs} мс.",
+                                    acquired.Id,
+                                    executionToken,
+                                    stopwatch.ElapsedMilliseconds);
                             }
                             else
                             {
-                                logger.LogWarning("Задача анализа {AnalysisId} завершилась неудачей или аренда была утрачена.", acquired.Id);
+                                logger.LogWarning(
+                                    "Задача анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) завершилась неудачей или аренда была утрачена за {ElapsedMs} мс.",
+                                    acquired.Id,
+                                    executionToken,
+                                    stopwatch.ElapsedMilliseconds);
                             }
                         }
                         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                         {
-                            logger.LogInformation("Обработка задачи анализа {AnalysisId} прервана из-за остановки сервиса.", acquired.Id);
+                            stopwatch.Stop();
+                            logger.LogInformation(
+                                "Обработка задачи анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) прервана из-за остановки сервиса ({ElapsedMs} мс).",
+                                acquired.Id,
+                                executionToken,
+                                stopwatch.ElapsedMilliseconds);
                             break;
                         }
                         catch (Exception taskEx)
                         {
-                            logger.LogError(taskEx, "Непредвиденная ошибка при обработке задачи анализа {AnalysisId}.", acquired.Id);
+                            stopwatch.Stop();
+                            logger.LogError(
+                                taskEx,
+                                "Непредвиденная ошибка при обработке задачи анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) через {ElapsedMs} мс.",
+                                acquired.Id,
+                                executionToken,
+                                stopwatch.ElapsedMilliseconds);
                         }
                     }
                 }

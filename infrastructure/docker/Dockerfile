@@ -37,7 +37,9 @@ RUN apt-get update \
     && (getent group docker || groupadd -g 999 docker) \
     && usermod -aG docker app \
     && mkdir -p /tmp/netscope-database-analyzer \
-    && chmod 1777 /tmp/netscope-database-analyzer
+    && chmod 1777 /tmp/netscope-database-analyzer \
+    && mkdir -p /app/logs \
+    && chown -R app:app /app/logs
 
 # Копирование легковесного статического бинарника Docker CLI (без docker daemon и containerd)
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker

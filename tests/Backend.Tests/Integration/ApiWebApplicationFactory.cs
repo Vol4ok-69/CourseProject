@@ -140,6 +140,7 @@ public class ApiWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLi
         builder.UseSetting("Jwt:Audience", TestJwtAudience);
         builder.UseSetting("Cors:AllowedOrigins", "http://localhost:5173,http://localhost:3000");
         builder.UseSetting("Docker:ExchangeVolume", "courseproject-exchange-data");
+        builder.UseSetting("Logging:File:Enabled", "false");
 
         builder.ConfigureAppConfiguration((_, config) =>
         {
@@ -151,7 +152,8 @@ public class ApiWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLi
                 ["Jwt:Issuer"] = TestJwtIssuer,
                 ["Jwt:Audience"] = TestJwtAudience,
                 ["Cors:AllowedOrigins"] = "http://localhost:5173,http://localhost:3000",
-                ["Docker:ExchangeVolume"] = "courseproject-exchange-data"
+                ["Docker:ExchangeVolume"] = "courseproject-exchange-data",
+                ["Logging:File:Enabled"] = "false"
             });
         });
 

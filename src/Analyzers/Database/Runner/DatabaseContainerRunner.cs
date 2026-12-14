@@ -1,10 +1,12 @@
-﻿using System.Text.Json;
+﻿using System.Diagnostics;
+using System.Text.Json;
 using Application.Analyzers;
 using DatabaseAnalyzer.Contracts;
 using DatabaseAnalyzer.Metadata;
 using DatabaseAnalyzer.Process;
 using DatabaseAnalyzer.Roslyn;
 using Domain.Enums;
+using Microsoft.Extensions.Logging;
 
 namespace DatabaseAnalyzer.Runner;
 
@@ -19,17 +21,20 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
     private readonly string _image;
     private readonly IAnalysisLeaseGuardProvider? _leaseGuardProvider;
     private readonly string? _exchangeVolume;
+    private readonly ILogger<DatabaseContainerRunner>? _logger;
 
     public DatabaseContainerRunner(
         IContainerProcessAdapter processAdapter,
         string image = "netscope-database-analyzer:latest",
         IAnalysisLeaseGuardProvider? leaseGuardProvider = null,
-        string? exchangeVolume = null)
+        string? exchangeVolume = null,
+        ILogger<DatabaseContainerRunner>? logger = null)
     {
         _processAdapter = processAdapter ?? throw new ArgumentNullException(nameof(processAdapter));
         _image = image;
         _leaseGuardProvider = leaseGuardProvider;
         _exchangeVolume = exchangeVolume;
+        _logger = logger;
     }
 
     /// <summary>
@@ -101,6 +106,10 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
 
         if (!isOwner)
         {
+            _logger?.LogWarning(
+                "Отказ ValidateOwnershipAsync перед запуском контейнера DatabaseAnalyzer для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}).",
+                analysisId,
+                executionToken);
             return new ContainerAnalysisResult
             {
                 Status = "Cancelled",
@@ -194,10 +203,28 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
                 Timeout = TimeSpan.FromSeconds(60)
             };
 
+            var dbContextCount = inputDoc.Metadata.DbContexts.Count;
+            var entityCount = inputDoc.Metadata.DbContexts.Sum(c => c.Entities.Count);
+            _logger?.LogInformation(
+                "Запуск контейнера DatabaseAnalyzer ({Image}) для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}): DbContexts={DbContextCount}, Entities={EntityCount}, EnabledRules={EnabledRules}.",
+                _image,
+                analysisId,
+                executionToken,
+                dbContextCount,
+                entityCount,
+                string.Join(",", inputDoc.Configuration.EnabledRules));
+
+            var containerStopwatch = Stopwatch.StartNew();
             var execResult = await _processAdapter.RunAsync(runOptions, cancellationToken);
+            containerStopwatch.Stop();
 
             if (execResult.IsTimedOut)
             {
+                _logger?.LogWarning(
+                    "Контейнер DatabaseAnalyzer превысил таймаут для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) через {ElapsedMs} мс.",
+                    analysisId,
+                    executionToken,
+                    containerStopwatch.ElapsedMilliseconds);
                 return new ContainerAnalysisResult
                 {
                     Status = "TimedOut",
@@ -207,6 +234,11 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
 
             if (execResult.IsCancelled)
             {
+                _logger?.LogWarning(
+                    "Контейнер DatabaseAnalyzer был отменён для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) через {ElapsedMs} мс.",
+                    analysisId,
+                    executionToken,
+                    containerStopwatch.ElapsedMilliseconds);
                 return new ContainerAnalysisResult
                 {
                     Status = "Cancelled",
@@ -216,6 +248,11 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
 
             if (execResult.IsOomKilled)
             {
+                _logger?.LogWarning(
+                    "Контейнер DatabaseAnalyzer завершён по лимиту памяти (OOMKilled) для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) через {ElapsedMs} мс.",
+                    analysisId,
+                    executionToken,
+                    containerStopwatch.ElapsedMilliseconds);
                 return new ContainerAnalysisResult
                 {
                     Status = "Failed",
@@ -232,6 +269,12 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
             if (!isOwner)
             {
                 preserveExchangeDirectory = true;
+                _logger?.LogWarning(
+                    "Отказ ValidateOwnershipAsync после завершения контейнера DatabaseAnalyzer для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}, ExitCode={ExitCode}, ElapsedMs={ElapsedMs}).",
+                    analysisId,
+                    executionToken,
+                    execResult.ExitCode,
+                    containerStopwatch.ElapsedMilliseconds);
                 return new ContainerAnalysisResult
                 {
                     Status = "Cancelled",
@@ -241,6 +284,14 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
 
             if (!File.Exists(outputFilePath))
             {
+                var truncatedStdErr = TruncateForLog(execResult.StandardError, 500);
+                _logger?.LogWarning(
+                    "Контейнер DatabaseAnalyzer не создал output.json для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}, ExitCode={ExitCode}, ElapsedMs={ElapsedMs}, StdErr={StdErr}).",
+                    analysisId,
+                    executionToken,
+                    execResult.ExitCode,
+                    containerStopwatch.ElapsedMilliseconds,
+                    truncatedStdErr);
                 return new ContainerAnalysisResult
                 {
                     Status = "Failed",
@@ -298,6 +349,34 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
 
             var diagnostics = outputDoc.Diagnostics.Select(d => $"[{d.Code}] {d.Message}").ToList();
             diagnostics.AddRange(setupDiagnostics);
+
+            if (execResult.ExitCode != 0 || outputDoc.Errors.Count > 0)
+            {
+                _logger?.LogWarning(
+                    "Контейнер DatabaseAnalyzer завершён для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}): ExitCode={ExitCode}, ElapsedMs={ElapsedMs}, Status={OutputStatus}, Findings={FindingsCount}, Diagnostics={DiagnosticsCount}, Errors={ErrorsCount}, StdErr={StdErr}.",
+                    analysisId,
+                    executionToken,
+                    execResult.ExitCode,
+                    containerStopwatch.ElapsedMilliseconds,
+                    outputDoc.Status,
+                    findings.Count,
+                    outputDoc.Diagnostics.Count,
+                    outputDoc.Errors.Count,
+                    TruncateForLog(execResult.StandardError, 500));
+            }
+            else
+            {
+                _logger?.LogInformation(
+                    "Контейнер DatabaseAnalyzer завершён для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}): ExitCode={ExitCode}, ElapsedMs={ElapsedMs}, Status={OutputStatus}, Findings={FindingsCount}, Diagnostics={DiagnosticsCount}, Errors={ErrorsCount}.",
+                    analysisId,
+                    executionToken,
+                    execResult.ExitCode,
+                    containerStopwatch.ElapsedMilliseconds,
+                    outputDoc.Status,
+                    findings.Count,
+                    outputDoc.Diagnostics.Count,
+                    outputDoc.Errors.Count);
+            }
 
             return new ContainerAnalysisResult
             {
@@ -483,6 +562,19 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
         }
 
         return input;
+    }
+
+    private static string TruncateForLog(string? value, int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return string.Empty;
+        }
+
+        var trimmed = value.Trim();
+        return trimmed.Length <= maxLength
+            ? trimmed
+            : trimmed[..maxLength] + "...";
     }
 
     private static DatabaseAnalyzerSourceLocationDto? MapLocation(SourceLocation? loc)

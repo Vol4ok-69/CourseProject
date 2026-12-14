@@ -1,4 +1,5 @@
 
+using Microsoft.Extensions.Logging;
 using Npgsql;
 using System.Data;
 
@@ -12,6 +13,7 @@ public sealed class PostgreSqlAnalysisLeaseGuardProvider : IAnalysisLeaseGuardPr
 {
     private readonly string _connectionString;
     private readonly Application.Interfaces.IWorkspaceFileLockProvider _workspaceFileLockProvider;
+    private readonly ILogger? _logger;
     private int _acquireAttemptCount;
     private int _poolClearCount;
 
@@ -21,13 +23,15 @@ public sealed class PostgreSqlAnalysisLeaseGuardProvider : IAnalysisLeaseGuardPr
 
     public PostgreSqlAnalysisLeaseGuardProvider(
         string connectionString,
-        Application.Interfaces.IWorkspaceFileLockProvider workspaceFileLockProvider)
+        Application.Interfaces.IWorkspaceFileLockProvider workspaceFileLockProvider,
+        ILogger? logger = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
         _connectionString = connectionString;
         _workspaceFileLockProvider = workspaceFileLockProvider
             ?? throw new ArgumentNullException(nameof(workspaceFileLockProvider));
+        _logger = logger;
     }
 
     /// <inheritdoc />
@@ -88,6 +92,11 @@ public sealed class PostgreSqlAnalysisLeaseGuardProvider : IAnalysisLeaseGuardPr
 
             if (!postgresLockAcquired)
             {
+                _logger?.LogWarning(
+                    "Не удалось получить advisory lock в PostgreSQL для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}).",
+                    analysisId,
+                    executionToken);
+
                 await ReleaseResourcesAsync(
                     connection,
                     workspaceFileLock,
@@ -106,6 +115,11 @@ public sealed class PostgreSqlAnalysisLeaseGuardProvider : IAnalysisLeaseGuardPr
 
             if (workspaceFileLock == null)
             {
+                _logger?.LogWarning(
+                    "Не удалось получить файловую блокировку рабочего пространства для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}).",
+                    analysisId,
+                    executionToken);
+
                 await ReleaseResourcesAsync(
                     connection,
                     workspaceFileLock,
@@ -125,7 +139,8 @@ public sealed class PostgreSqlAnalysisLeaseGuardProvider : IAnalysisLeaseGuardPr
                 executionToken,
                 isAcquired: true,
                 connection,
-                workspaceFileLock);
+                workspaceFileLock,
+                _logger);
 
             // Guard принимает владение обоими ресурсами.
             connection = null;
@@ -133,8 +148,14 @@ public sealed class PostgreSqlAnalysisLeaseGuardProvider : IAnalysisLeaseGuardPr
 
             return guard;
         }
-        catch
+        catch (Exception ex)
         {
+            _logger?.LogError(
+                ex,
+                "Ошибка при получении lease guard для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}).",
+                analysisId,
+                executionToken);
+
             await ReleaseResourcesAsync(
                 connection,
                 workspaceFileLock,

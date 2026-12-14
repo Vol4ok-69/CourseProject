@@ -25,6 +25,8 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Serilog;
+using Serilog.Events;
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Reflection;
@@ -34,6 +36,82 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
+
+const string serilogOutputTemplate = "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} {Level:u3}] [{SourceContext}] {Message:lj}{NewLine}{Exception}";
+
+var logLevelSection = builder.Configuration.GetSection("Logging:LogLevel");
+var defaultLogLevel = ParseSerilogLevel(logLevelSection["Default"], LogEventLevel.Information);
+
+var serilogConfig = new LoggerConfiguration()
+    .MinimumLevel.Is(defaultLogLevel)
+    .Enrich.FromLogContext()
+    .WriteTo.Console(outputTemplate: serilogOutputTemplate);
+
+foreach (var levelEntry in logLevelSection.GetChildren())
+{
+    if (string.Equals(levelEntry.Key, "Default", StringComparison.OrdinalIgnoreCase) ||
+        string.IsNullOrWhiteSpace(levelEntry.Value))
+    {
+        continue;
+    }
+
+    serilogConfig.MinimumLevel.Override(
+        levelEntry.Key,
+        ParseSerilogLevel(levelEntry.Value, defaultLogLevel));
+}
+
+if (builder.Configuration.GetValue("Logging:File:Enabled", true))
+{
+    var logFilePath = builder.Configuration["Logging:File:Path"];
+    if (string.IsNullOrWhiteSpace(logFilePath))
+    {
+        logFilePath = "logs/netscope-.log";
+    }
+
+    var rollingIntervalRaw = builder.Configuration["Logging:File:RollingInterval"];
+    var rollingInterval = Enum.TryParse<RollingInterval>(rollingIntervalRaw, ignoreCase: true, out var parsedInterval)
+        ? parsedInterval
+        : RollingInterval.Hour;
+
+    var retainedFileCountLimit = builder.Configuration.GetValue<int?>("Logging:File:RetainedFileCountLimit") ?? 168;
+
+    var logDirectory = Path.GetDirectoryName(Path.GetFullPath(logFilePath));
+    if (!string.IsNullOrWhiteSpace(logDirectory))
+    {
+        Directory.CreateDirectory(logDirectory);
+    }
+
+    serilogConfig.WriteTo.File(
+        path: logFilePath,
+        outputTemplate: serilogOutputTemplate,
+        rollingInterval: rollingInterval,
+        retainedFileCountLimit: retainedFileCountLimit > 0 ? retainedFileCountLimit : null,
+        shared: true);
+}
+
+var serilogLogger = serilogConfig.CreateLogger();
+builder.Logging.ClearProviders();
+builder.Logging.AddSerilog(serilogLogger, dispose: true);
+
+static LogEventLevel ParseSerilogLevel(string? levelName, LogEventLevel fallback)
+{
+    if (string.IsNullOrWhiteSpace(levelName))
+    {
+        return fallback;
+    }
+
+    return levelName.Trim().ToLowerInvariant() switch
+    {
+        "trace" => LogEventLevel.Verbose,
+        "debug" => LogEventLevel.Debug,
+        "information" => LogEventLevel.Information,
+        "warning" => LogEventLevel.Warning,
+        "error" => LogEventLevel.Error,
+        "critical" => LogEventLevel.Fatal,
+        "none" => (LogEventLevel)((int)LogEventLevel.Fatal + 1),
+        _ => fallback
+    };
+}
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Строка подключения 'DefaultConnection' не найдена.");
@@ -63,7 +141,8 @@ builder.Services.AddSingleton<Application.Interfaces.IWorkspaceFileLockProvider>
 builder.Services.AddSingleton<DatabaseAnalyzer.Runner.IAnalysisLeaseGuardProvider>(
     sp => new PostgreSqlAnalysisLeaseGuardProvider(
         connectionString,
-        sp.GetRequiredService<Application.Interfaces.IWorkspaceFileLockProvider>()));
+        sp.GetRequiredService<Application.Interfaces.IWorkspaceFileLockProvider>(),
+        sp.GetRequiredService<ILoggerFactory>().CreateLogger<PostgreSqlAnalysisLeaseGuardProvider>()));
 builder.Services.AddSingleton<Application.Interfaces.IAnalysisLeaseGuardProvider>(sp => sp.GetRequiredService<DatabaseAnalyzer.Runner.IAnalysisLeaseGuardProvider>());
 var exchangeVolume = builder.Configuration["Docker:ExchangeVolume"];
 if (string.IsNullOrWhiteSpace(exchangeVolume))
@@ -75,7 +154,8 @@ builder.Services.AddScoped<IContainerProcessAdapter, DockerCliProcessAdapter>();
 builder.Services.AddScoped<IDatabaseContainerRunner>(sp => new DatabaseContainerRunner(
     processAdapter: sp.GetRequiredService<IContainerProcessAdapter>(),
     leaseGuardProvider: sp.GetService<DatabaseAnalyzer.Runner.IAnalysisLeaseGuardProvider>(),
-    exchangeVolume: exchangeVolume));
+    exchangeVolume: exchangeVolume,
+    logger: sp.GetService<ILogger<DatabaseContainerRunner>>()));
 builder.Services.AddScoped<IAnalyzer>(sp => new DatabaseAnalyzer.DatabaseAnalyzer(
     sp.GetRequiredService<IRoslynMetadataExtractor>())
 {

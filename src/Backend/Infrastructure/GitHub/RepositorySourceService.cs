@@ -4,6 +4,7 @@ using Infrastructure.GitHub.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System.Diagnostics;
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
@@ -92,12 +93,20 @@ public class RepositorySourceService : IRepositorySourceService
         IAnalysisLeaseGuard guard,
         int analysisId,
         Guid executionToken,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        ILogger? logger = null,
+        string stage = "операции с workspace")
     {
         if (!guard.IsAcquired ||
             guard.AnalysisId != analysisId ||
             guard.ExecutionToken != executionToken)
         {
+            logger?.LogWarning(
+                "Отказ проверки владения workspace для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) на шаге '{Stage}': несоответствие guard (IsAcquired={IsAcquired}).",
+                analysisId,
+                executionToken,
+                stage,
+                guard.IsAcquired);
             throw new InvalidOperationException(
                 "Выполнение операции отклонено: владение рабочим пространством не подтверждено.");
         }
@@ -108,6 +117,11 @@ public class RepositorySourceService : IRepositorySourceService
 
         if (!isOwner)
         {
+            logger?.LogWarning(
+                "Отказ ValidateOwnershipAsync для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) на шаге '{Stage}'.",
+                analysisId,
+                executionToken,
+                stage);
             throw new InvalidOperationException(
                 "Выполнение операции отклонено: владение рабочим пространством не подтверждено.");
         }
@@ -117,12 +131,18 @@ public class RepositorySourceService : IRepositorySourceService
         IAnalysisLeaseGuard guard,
         int analysisId,
         Guid executionToken,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        ILogger? logger = null)
     {
         if (!guard.IsAcquired ||
             guard.AnalysisId != analysisId ||
             guard.ExecutionToken != executionToken)
         {
+            logger?.LogWarning(
+                "Отказ проверки владения при очистке workspace для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}): несоответствие guard (IsAcquired={IsAcquired}).",
+                analysisId,
+                executionToken,
+                guard.IsAcquired);
             throw new InvalidOperationException(
                 "Удаление рабочего пространства отклонено: владение не подтверждено.");
         }
@@ -137,6 +157,10 @@ public class RepositorySourceService : IRepositorySourceService
 
         if (!isOwner)
         {
+            logger?.LogWarning(
+                "Отказ ValidateOwnershipAsync при очистке workspace для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}).",
+                analysisId,
+                executionToken);
             throw new InvalidOperationException(
                 "Удаление рабочего пространства отклонено: владение не подтверждено.");
         }
@@ -193,7 +217,9 @@ public class RepositorySourceService : IRepositorySourceService
             guard,
             analysisId,
             executionToken,
-            cancellationToken);
+            cancellationToken,
+            _logger,
+            "до скачивания");
 
         var repository = GitHubRepositoryReference.Parse(repositoryUrl);
 
@@ -206,12 +232,22 @@ public class RepositorySourceService : IRepositorySourceService
             guard,
             analysisId,
             executionToken,
-            cancellationToken);
+            cancellationToken,
+            _logger,
+            "до скачивания (перед созданием каталога)");
         Directory.CreateDirectory(repositoryPath);
 
         try
         {
             var archiveUrl = $"repos/{repository.Owner}/{repository.Name}/zipball/{commitHash}";
+
+            _logger?.LogInformation(
+                "Начало скачивания архива GitHub для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}, CommitHash: {CommitHash}).",
+                analysisId,
+                executionToken,
+                commitHash);
+
+            var downloadStopwatch = Stopwatch.StartNew();
 
             using var request = new HttpRequestMessage(HttpMethod.Get, archiveUrl);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", personalAccessToken);
@@ -233,8 +269,12 @@ public class RepositorySourceService : IRepositorySourceService
                     ex);
             }
 
+            long totalDownloaded = 0;
+            int statusCode;
+
             using (response)
             {
+                statusCode = (int)response.StatusCode;
                 if (!response.IsSuccessStatusCode)
                 {
                     await HandleArchiveErrorResponseAsync(response, cancellationToken);
@@ -250,7 +290,7 @@ public class RepositorySourceService : IRepositorySourceService
                 await using (var networkStream = await response.Content.ReadAsStreamAsync(cancellationToken))
                 {
                     await EnsureWorkspaceOwnershipAsync(
-                        guard, analysisId, executionToken, cancellationToken);
+                        guard, analysisId, executionToken, cancellationToken, _logger, "во время скачивания");
 
                     await using var tempFileStream = new FileStream(
                         tempZipPath,
@@ -261,7 +301,6 @@ public class RepositorySourceService : IRepositorySourceService
                         useAsync: true);
 
                     var downloadBuffer = new byte[81920];
-                    long totalDownloaded = 0;
                     int read;
 
                     while ((read = await networkStream.ReadAsync(
@@ -276,7 +315,7 @@ public class RepositorySourceService : IRepositorySourceService
                         }
 
                         await EnsureWorkspaceOwnershipAsync(
-                            guard, analysisId, executionToken, cancellationToken);
+                            guard, analysisId, executionToken, cancellationToken, _logger, "во время скачивания");
 
                         await tempFileStream.WriteAsync(
                             downloadBuffer.AsMemory(0, read),
@@ -285,9 +324,26 @@ public class RepositorySourceService : IRepositorySourceService
                 }
             }
 
+            downloadStopwatch.Stop();
+            _logger?.LogInformation(
+                "Скачивание архива GitHub для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) завершено за {ElapsedMs} мс (HTTP {StatusCode}, размер {ArchiveBytes} байт).",
+                analysisId,
+                executionToken,
+                downloadStopwatch.ElapsedMilliseconds,
+                statusCode,
+                totalDownloaded);
+
             // Открываем архив и распаковываем его только пока guard подтверждает владение.
             await EnsureWorkspaceOwnershipAsync(
-                guard, analysisId, executionToken, cancellationToken);
+                guard, analysisId, executionToken, cancellationToken, _logger, "до распаковки");
+
+            _logger?.LogInformation(
+                "Начало распаковки архива для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}).",
+                analysisId,
+                executionToken);
+
+            var extractStopwatch = Stopwatch.StartNew();
+            int extractedFilesCount;
 
             await using (var zipFileStream = new FileStream(
                 tempZipPath,
@@ -297,13 +353,21 @@ public class RepositorySourceService : IRepositorySourceService
                 81920,
                 useAsync: true))
             {
-                await ExtractArchiveInternalCoreAsync(
+                extractedFilesCount = await ExtractArchiveInternalCoreAsync(
                     zipFileStream,
                     repositoryPath,
                     cancellationToken,
                     () => EnsureWorkspaceOwnershipAsync(
-                        guard, analysisId, executionToken, cancellationToken));
+                        guard, analysisId, executionToken, cancellationToken, _logger, "во время распаковки"));
             }
+
+            extractStopwatch.Stop();
+            _logger?.LogInformation(
+                "Распаковка архива для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}) завершена за {ElapsedMs} мс (файлов: {ExtractedFileCount}).",
+                analysisId,
+                executionToken,
+                extractStopwatch.ElapsedMilliseconds,
+                extractedFilesCount);
 
             return repositoryPath;
         }
@@ -320,6 +384,13 @@ public class RepositorySourceService : IRepositorySourceService
                     if (isStillOwner)
                     {
                         await CleanupAsync(analysisId, executionToken, guard, CancellationToken.None);
+                    }
+                    else
+                    {
+                        _logger?.LogWarning(
+                            "Отказ ValidateOwnershipAsync при очистке после сбоя скачивания/распаковки для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}).",
+                            analysisId,
+                            executionToken);
                     }
                 }
             }
@@ -418,7 +489,7 @@ public class RepositorySourceService : IRepositorySourceService
             ensureOwnership: null);
     }
 
-    private static async Task ExtractArchiveInternalCoreAsync(
+    private static async Task<int> ExtractArchiveInternalCoreAsync(
         Stream archiveStream,
         string repositoryPath,
         CancellationToken cancellationToken,
@@ -553,6 +624,8 @@ public class RepositorySourceService : IRepositorySourceService
                     cancellationToken);
             }
         }
+
+        return fileCount;
     }
 
     public async Task CleanupAsync(
@@ -599,37 +672,37 @@ public class RepositorySourceService : IRepositorySourceService
         }
 
         await EnsureWorkspaceCleanupOwnershipAsync(
-            activeGuard, analysisId, executionToken, cancellationToken);
+            activeGuard, analysisId, executionToken, cancellationToken, _logger);
 
         if (!Directory.Exists(fullTargetDir))
             return;
 
         await EnsureWorkspaceCleanupOwnershipAsync(
-            activeGuard, analysisId, executionToken, cancellationToken);
+            activeGuard, analysisId, executionToken, cancellationToken, _logger);
 
         var targetDirectoryInfo = new DirectoryInfo(fullTargetDir);
         if (targetDirectoryInfo.Attributes.HasFlag(FileAttributes.ReparsePoint))
             return;
 
         await EnsureWorkspaceCleanupOwnershipAsync(
-            activeGuard, analysisId, executionToken, cancellationToken);
+            activeGuard, analysisId, executionToken, cancellationToken, _logger);
         Directory.Delete(fullTargetDir, recursive: true);
 
         // Пустой каталог анализа удаляется только после отдельных проверок перед
         // Exists, перечислением и Delete. Потеря guard не поглощается.
         await EnsureWorkspaceCleanupOwnershipAsync(
-            activeGuard, analysisId, executionToken, CancellationToken.None);
+            activeGuard, analysisId, executionToken, CancellationToken.None, _logger);
 
         if (Directory.Exists(fullAnalysisParent))
         {
             await EnsureWorkspaceCleanupOwnershipAsync(
-                activeGuard, analysisId, executionToken, CancellationToken.None);
+                activeGuard, analysisId, executionToken, CancellationToken.None, _logger);
 
             var hasEntries = Directory.EnumerateFileSystemEntries(fullAnalysisParent).Any();
             if (!hasEntries)
             {
                 await EnsureWorkspaceCleanupOwnershipAsync(
-                    activeGuard, analysisId, executionToken, CancellationToken.None);
+                    activeGuard, analysisId, executionToken, CancellationToken.None, _logger);
                 Directory.Delete(fullAnalysisParent, recursive: false);
             }
         }
