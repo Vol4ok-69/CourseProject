@@ -15,6 +15,7 @@ public sealed class PostgreSqlAnalysisLeaseGuard : IAnalysisLeaseGuard
     private readonly FileStream? _workspaceFileLock;
     private readonly ILogger? _logger;
     private readonly int? _connectionProcessId;
+    private readonly SemaphoreSlim _connectionLock = new(1, 1);
     private int _disposed;
 
     public PostgreSqlAnalysisLeaseGuard(
@@ -111,24 +112,56 @@ public sealed class PostgreSqlAnalysisLeaseGuard : IAnalysisLeaseGuard
             return false;
         }
 
-        if (_connection.State != ConnectionState.Open)
-        {
-            _logger?.LogWarning(
-                "ValidateOwnershipAsync вернул false для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}): соединение PostgreSQL не открыто (State={ConnectionState}, PID={ConnectionProcessId}).",
-                AnalysisId,
-                ExecutionToken,
-                _connection.State,
-                ConnectionProcessId);
-            return false;
-        }
-
         if (allowedStatuses == null || allowedStatuses.Length == 0)
         {
             allowedStatuses = [1, 2, 3];
         }
 
+        var lockAcquired = false;
         try
         {
+            await _connectionLock.WaitAsync(cancellationToken);
+            lockAcquired = true;
+
+            if (_disposed != 0 || !IsAcquired || _connection == null)
+            {
+                _logger?.LogWarning(
+                    "ValidateOwnershipAsync вернул false для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}): Disposed={IsDisposed}, IsAcquired={IsAcquired}, HasConnection={HasConnection}.",
+                    AnalysisId,
+                    ExecutionToken,
+                    _disposed != 0,
+                    IsAcquired,
+                    _connection != null);
+                return false;
+            }
+
+            if (_workspaceFileLock == null ||
+                !_workspaceFileLock.CanRead ||
+                _workspaceFileLock.SafeFileHandle.IsClosed ||
+                _workspaceFileLock.SafeFileHandle.IsInvalid)
+            {
+                _logger?.LogWarning(
+                    "ValidateOwnershipAsync вернул false для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}): некорректный файловый замок (HasLock={HasLock}, CanRead={CanRead}, IsClosed={IsClosed}, IsInvalid={IsInvalid}).",
+                    AnalysisId,
+                    ExecutionToken,
+                    _workspaceFileLock != null,
+                    _workspaceFileLock?.CanRead ?? false,
+                    _workspaceFileLock?.SafeFileHandle.IsClosed ?? false,
+                    _workspaceFileLock?.SafeFileHandle.IsInvalid ?? false);
+                return false;
+            }
+
+            if (_connection.State != ConnectionState.Open)
+            {
+                _logger?.LogWarning(
+                    "ValidateOwnershipAsync вернул false для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}): соединение PostgreSQL не открыто (State={ConnectionState}, PID={ConnectionProcessId}).",
+                    AnalysisId,
+                    ExecutionToken,
+                    _connection.State,
+                    ConnectionProcessId);
+                return false;
+            }
+
             await using var cmd = _connection.CreateCommand();
             cmd.CommandText = """
                 SELECT CASE
@@ -170,6 +203,16 @@ public sealed class PostgreSqlAnalysisLeaseGuard : IAnalysisLeaseGuard
 
             return isValid;
         }
+        catch (OperationCanceledException ex)
+        {
+            _logger?.LogWarning(
+                ex,
+                "ValidateOwnershipAsync вернул false для анализа {AnalysisId} (ExecutionToken: {ExecutionToken}): операция отменена (PID={ConnectionProcessId}).",
+                AnalysisId,
+                ExecutionToken,
+                ConnectionProcessId);
+            return false;
+        }
         catch (Exception ex)
         {
             // При сбое сети, обрыве сокета или потере соединения подтверждение владения возвращает false
@@ -181,6 +224,13 @@ public sealed class PostgreSqlAnalysisLeaseGuard : IAnalysisLeaseGuard
                 ConnectionProcessId);
             return false;
         }
+        finally
+        {
+            if (lockAcquired)
+            {
+                _connectionLock.Release();
+            }
+        }
     }
 
     /// <inheritdoc />
@@ -191,8 +241,11 @@ public sealed class PostgreSqlAnalysisLeaseGuard : IAnalysisLeaseGuard
             return;
         }
 
+        var lockAcquired = false;
         try
         {
+            lockAcquired = await _connectionLock.WaitAsync(TimeSpan.FromSeconds(5));
+
             if (_connection != null)
             {
                 try
@@ -227,6 +280,11 @@ public sealed class PostgreSqlAnalysisLeaseGuard : IAnalysisLeaseGuard
         }
         finally
         {
+            if (lockAcquired)
+            {
+                _connectionLock.Release();
+            }
+
             if (_workspaceFileLock != null)
             {
                 try

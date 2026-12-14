@@ -115,6 +115,31 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
         Assert.True(await guard.ValidateOwnershipAsync(), "Ownership validation must succeed!");
     }
 
+    [Fact]
+    public async Task LeaseGuard_ConcurrentValidateOwnershipCalls_DoNotThrowOperationInProgressAndAllSucceed()
+    {
+        var token = Guid.NewGuid();
+        var analysis = await CreateTestAnalysisAsync(AnalysisStatus.Running, token, DateTime.UtcNow.AddMinutes(5));
+
+        var provider = new PostgreSqlAnalysisLeaseGuardProvider(fixture.ConnectionString, _fileLockProvider);
+
+        await using var guard = await provider.AcquireGuardAsync(analysis.Id, token);
+
+        Assert.NotNull(guard);
+        Assert.True(guard.IsAcquired);
+
+        var workers = Enumerable.Range(0, 20).Select(_ => Task.Run(async () =>
+        {
+            for (var i = 0; i < 10; i++)
+            {
+                var isOwner = await guard.ValidateOwnershipAsync([(int)AnalysisStatus.Running]);
+                Assert.True(isOwner);
+            }
+        }));
+
+        await Task.WhenAll(workers);
+    }
+
 	[Fact]
 	public async Task AdvisoryLock_FileLockProviderThrows_PostgreSqlLockIsReleased()
 	{
