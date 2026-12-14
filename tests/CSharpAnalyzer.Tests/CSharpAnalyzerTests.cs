@@ -54,7 +54,8 @@ public class CSharpAnalyzerTests
             var context = new AnalyzerContext
             {
                 RepositoryPath = repositoryPath,
-                CommitHash = "test-commit"
+                CommitHash = "test-commit",
+                DisabledRuleCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "CSHARP010" }
             };
 
             var findings = await analyzer.AnalyzeAsync(context);
@@ -109,7 +110,8 @@ public class CSharpAnalyzerTests
             var context = new AnalyzerContext
             {
                 RepositoryPath = repositoryPath,
-                CommitHash = "test-commit"
+                CommitHash = "test-commit",
+                DisabledRuleCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "CSHARP010" }
             };
 
             var findings = await analyzer.AnalyzeAsync(context);

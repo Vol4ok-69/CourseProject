@@ -33,7 +33,7 @@ public static class RuleConfigurationCatalog
 
     private sealed record BoolParameterSpec(string Key, bool DefaultValue) : RuleParameterSpec(Key);
 
-    private sealed record StringArrayParameterSpec(string Key, int MaxItems = MaxStringArrayItems) : RuleParameterSpec(Key);
+    private sealed record StringArrayParameterSpec(string Key, IReadOnlyList<string>? DefaultValue = null, int MaxItems = MaxStringArrayItems) : RuleParameterSpec(Key);
 
     private static readonly Dictionary<string, IReadOnlyList<RuleParameterSpec>> Schemas =
         new(StringComparer.OrdinalIgnoreCase)
@@ -48,6 +48,57 @@ public static class RuleConfigurationCatalog
             [
                 new IntParameterSpec("maxLines", DefaultValue: 90, Min: 10, Max: 2000),
                 new BoolParameterSpec("ignoreBlankAndComments", DefaultValue: true)
+            ],
+            ["CSHARP003"] =
+            [
+                new BoolParameterSpec("ignoreEventHandlers", DefaultValue: true)
+            ],
+            ["CSHARP004"] =
+            [
+                new BoolParameterSpec("onlyInsideAsyncMethods", DefaultValue: true),
+                new BoolParameterSpec("allowInMain", DefaultValue: true)
+            ],
+            ["CSHARP005"] =
+            [
+                new BoolParameterSpec("allowCommentOnly", DefaultValue: false),
+                new StringArrayParameterSpec("ignoredExceptions")
+            ],
+            ["CSHARP006"] =
+            [
+                new IntParameterSpec("maxDepth", DefaultValue: 4, Min: 2, Max: 15)
+            ],
+            ["CSHARP007"] =
+            [
+                new IntParameterSpec("maxComplexity", DefaultValue: 15, Min: 5, Max: 100)
+            ],
+            ["CSHARP008"] =
+            [
+                new IntParameterSpec("maxParameters", DefaultValue: 6, Min: 2, Max: 30),
+                new BoolParameterSpec("ignoreConstructors", DefaultValue: false)
+            ],
+            ["CSHARP009"] =
+            [
+                new BoolParameterSpec("includeWarnings", DefaultValue: false)
+            ],
+            ["CSHARP010"] =
+            [
+                new StringArrayParameterSpec(
+                    "enabledDiagnosticIds",
+                    DefaultValue: ["CS0161", "CS0162", "CS0168", "CS0219", "CS1998"],
+                    MaxItems: 50)
+            ],
+            ["CSHARP011"] =
+            [
+                new IntParameterSpec("targetCSharpVersion", DefaultValue: 12, Min: 12, Max: 14)
+            ],
+            ["CSHARP012"] =
+            [
+                new IntParameterSpec("maxDependencies", DefaultValue: 7, Min: 3, Max: 30)
+            ],
+            ["CSHARP013"] =
+            [
+                new BoolParameterSpec("ignorePrivateMethods", DefaultValue: true),
+                new BoolParameterSpec("ignoreInterfaces", DefaultValue: false)
             ],
             ["SEC001"] =
             [
@@ -78,7 +129,7 @@ public static class RuleConfigurationCatalog
             {
                 IntParameterSpec intSpec => intSpec.DefaultValue,
                 BoolParameterSpec boolSpec => boolSpec.DefaultValue,
-                StringArrayParameterSpec => Array.Empty<string>(),
+                StringArrayParameterSpec arraySpec => arraySpec.DefaultValue ?? [],
                 _ => throw new InvalidOperationException($"Unsupported parameter spec for '{spec.Key}'.")
             };
         }
@@ -111,7 +162,7 @@ public static class RuleConfigurationCatalog
             {
                 IntParameterSpec intSpec => intSpec.DefaultValue,
                 BoolParameterSpec boolSpec => boolSpec.DefaultValue,
-                StringArrayParameterSpec => Array.Empty<string>(),
+                StringArrayParameterSpec arraySpec => arraySpec.DefaultValue ?? [],
                 _ => throw new InvalidOperationException($"Unsupported parameter spec for '{spec.Key}'.")
             };
         }

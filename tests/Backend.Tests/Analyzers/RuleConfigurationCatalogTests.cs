@@ -98,4 +98,35 @@ public class RuleConfigurationCatalogTests
         Assert.False(emptyItem.IsValid);
         Assert.True(emptyItem.Errors.ContainsKey("configuration.excludedPaths"));
     }
+
+    [Fact]
+    public void GetDefaultConfiguration_ReturnsExpectedDefaultsForExpandedCSharpRules()
+    {
+        Assert.True(RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP003")!.Value.GetProperty("ignoreEventHandlers").GetBoolean());
+        Assert.True(RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP004")!.Value.GetProperty("onlyInsideAsyncMethods").GetBoolean());
+        Assert.True(RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP004")!.Value.GetProperty("allowInMain").GetBoolean());
+        Assert.False(RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP005")!.Value.GetProperty("allowCommentOnly").GetBoolean());
+        Assert.Equal(4, RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP006")!.Value.GetProperty("maxDepth").GetInt32());
+        Assert.Equal(15, RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP007")!.Value.GetProperty("maxComplexity").GetInt32());
+        Assert.Equal(6, RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP008")!.Value.GetProperty("maxParameters").GetInt32());
+        Assert.False(RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP009")!.Value.GetProperty("includeWarnings").GetBoolean());
+
+        var cs010 = RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP010")!.Value.GetProperty("enabledDiagnosticIds");
+        Assert.Equal(5, cs010.GetArrayLength());
+
+        Assert.Equal(12, RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP011")!.Value.GetProperty("targetCSharpVersion").GetInt32());
+        Assert.Equal(7, RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP012")!.Value.GetProperty("maxDependencies").GetInt32());
+        Assert.True(RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP013")!.Value.GetProperty("ignorePrivateMethods").GetBoolean());
+        Assert.False(RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP013")!.Value.GetProperty("ignoreInterfaces").GetBoolean());
+
+        var badDepth = RuleConfigurationCatalog.ValidateAndNormalize(
+            "CSHARP006",
+            JsonSerializer.SerializeToElement(new { maxDepth = 1 }));
+        Assert.False(badDepth.IsValid);
+
+        var badCSharpVersion = RuleConfigurationCatalog.ValidateAndNormalize(
+            "CSHARP011",
+            JsonSerializer.SerializeToElement(new { targetCSharpVersion = 10 }));
+        Assert.False(badCSharpVersion.IsValid);
+    }
 }

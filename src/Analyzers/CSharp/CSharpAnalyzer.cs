@@ -1,6 +1,7 @@
 ﻿using Application.Analyzers;
 using CSharpAnalyzer.Rules;
 using Domain.Enums;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
 namespace CSharpAnalyzer;
@@ -23,6 +24,17 @@ public sealed class CSharpAnalyzer : IAnalyzer
 
     private readonly LargeClassRule _largeClassRule = new();
     private readonly LongMethodRule _longMethodRule = new();
+    private readonly CSharp003AsyncVoidRule _asyncVoidRule = new();
+    private readonly CSharp004SyncOverAsyncRule _syncOverAsyncRule = new();
+    private readonly CSharp005EmptyCatchBlockRule _emptyCatchRule = new();
+    private readonly CSharp006DeepNestingRule _deepNestingRule = new();
+    private readonly CSharp007CyclomaticComplexityRule _complexityRule = new();
+    private readonly CSharp008TooManyParametersRule _tooManyParametersRule = new();
+    private readonly CSharp009RoslynSyntaxErrorsRule _syntaxErrorsRule = new();
+    private readonly CSharp010RoslynControlFlowRule _controlFlowRule = new();
+    private readonly CSharp011CollectionInitializationRule _collectionInitRule = new();
+    private readonly CSharp012TooManyConstructorDependenciesRule _ctorDependenciesRule = new();
+    private readonly CSharp013MissingCancellationTokenRule _missingCancellationTokenRule = new();
 
     public AnalyzerType Type => AnalyzerType.CSharp;
 
@@ -42,10 +54,22 @@ public sealed class CSharpAnalyzer : IAnalyzer
             throw new DirectoryNotFoundException($"Repository path not found: {repositoryPath}");
         }
 
-        var checkLargeClass = !context.IsRuleDisabled("CSHARP001");
-        var checkLongMethod = !context.IsRuleDisabled("CSHARP002");
+        var check001 = !context.IsRuleDisabled("CSHARP001");
+        var check002 = !context.IsRuleDisabled("CSHARP002");
+        var check003 = !context.IsRuleDisabled(CSharp003AsyncVoidRule.RuleCode);
+        var check004 = !context.IsRuleDisabled(CSharp004SyncOverAsyncRule.RuleCode);
+        var check005 = !context.IsRuleDisabled(CSharp005EmptyCatchBlockRule.RuleCode);
+        var check006 = !context.IsRuleDisabled(CSharp006DeepNestingRule.RuleCode);
+        var check007 = !context.IsRuleDisabled(CSharp007CyclomaticComplexityRule.RuleCode);
+        var check008 = !context.IsRuleDisabled(CSharp008TooManyParametersRule.RuleCode);
+        var check009 = !context.IsRuleDisabled(CSharp009RoslynSyntaxErrorsRule.RuleCode);
+        var check010 = !context.IsRuleDisabled(CSharp010RoslynControlFlowRule.RuleCode);
+        var check011 = !context.IsRuleDisabled(CSharp011CollectionInitializationRule.RuleCode);
+        var check012 = !context.IsRuleDisabled(CSharp012TooManyConstructorDependenciesRule.RuleCode);
+        var check013 = !context.IsRuleDisabled(CSharp013MissingCancellationTokenRule.RuleCode);
 
-        if (!checkLargeClass && !checkLongMethod)
+        if (!check001 && !check002 && !check003 && !check004 && !check005 && !check006 &&
+            !check007 && !check008 && !check009 && !check010 && !check011 && !check012 && !check013)
         {
             return [];
         }
@@ -57,36 +81,130 @@ public sealed class CSharpAnalyzer : IAnalyzer
         var methodMaxLines = context.GetIntSetting("CSHARP002", "maxLines", LongMethodRule.DefaultMaxLines);
         var methodIgnoreBlankAndComments = context.GetBoolSetting("CSHARP002", "ignoreBlankAndComments", LongMethodRule.DefaultIgnoreBlankAndComments);
 
+        var ignoreEventHandlers = context.GetBoolSetting(CSharp003AsyncVoidRule.RuleCode, "ignoreEventHandlers", CSharp003AsyncVoidRule.DefaultIgnoreEventHandlers);
+
+        var onlyInsideAsyncMethods = context.GetBoolSetting(CSharp004SyncOverAsyncRule.RuleCode, "onlyInsideAsyncMethods", CSharp004SyncOverAsyncRule.DefaultOnlyInsideAsyncMethods);
+        var allowInMain = context.GetBoolSetting(CSharp004SyncOverAsyncRule.RuleCode, "allowInMain", CSharp004SyncOverAsyncRule.DefaultAllowInMain);
+
+        var allowCommentOnly = context.GetBoolSetting(CSharp005EmptyCatchBlockRule.RuleCode, "allowCommentOnly", CSharp005EmptyCatchBlockRule.DefaultAllowCommentOnly);
+        var ignoredExceptions = context.GetStringArraySetting(CSharp005EmptyCatchBlockRule.RuleCode, "ignoredExceptions");
+
+        var maxDepth = context.GetIntSetting(CSharp006DeepNestingRule.RuleCode, "maxDepth", CSharp006DeepNestingRule.DefaultMaxDepth);
+        var maxComplexity = context.GetIntSetting(CSharp007CyclomaticComplexityRule.RuleCode, "maxComplexity", CSharp007CyclomaticComplexityRule.DefaultMaxComplexity);
+
+        var maxParameters = context.GetIntSetting(CSharp008TooManyParametersRule.RuleCode, "maxParameters", CSharp008TooManyParametersRule.DefaultMaxParameters);
+        var ignoreConstructors = context.GetBoolSetting(CSharp008TooManyParametersRule.RuleCode, "ignoreConstructors", CSharp008TooManyParametersRule.DefaultIgnoreConstructors);
+
+        var includeSyntaxWarnings = context.GetBoolSetting(CSharp009RoslynSyntaxErrorsRule.RuleCode, "includeWarnings", CSharp009RoslynSyntaxErrorsRule.DefaultIncludeWarnings);
+        var enabledDiagnosticIds = context.GetStringArraySetting(CSharp010RoslynControlFlowRule.RuleCode, "enabledDiagnosticIds");
+        var targetCSharpVersion = context.GetIntSetting(CSharp011CollectionInitializationRule.RuleCode, "targetCSharpVersion", CSharp011CollectionInitializationRule.DefaultTargetCSharpVersion);
+        var maxDependencies = context.GetIntSetting(CSharp012TooManyConstructorDependenciesRule.RuleCode, "maxDependencies", CSharp012TooManyConstructorDependenciesRule.DefaultMaxDependencies);
+
+        var ignorePrivateMethods = context.GetBoolSetting(CSharp013MissingCancellationTokenRule.RuleCode, "ignorePrivateMethods", CSharp013MissingCancellationTokenRule.DefaultIgnorePrivateMethods);
+        var ignoreInterfaces = context.GetBoolSetting(CSharp013MissingCancellationTokenRule.RuleCode, "ignoreInterfaces", CSharp013MissingCancellationTokenRule.DefaultIgnoreInterfaces);
+
         var findings = new List<AnalyzerFinding>();
+        var treesForControlFlow = check010 ? new List<(SyntaxTree Tree, string RelativePath)>() : null;
 
         foreach (var file in EnumerateSourceFiles(repositoryPath, cancellationToken))
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var sourceCode = await File.ReadAllTextAsync(file, cancellationToken);
-            var tree = CSharpSyntaxTree.ParseText(sourceCode, cancellationToken: cancellationToken);
-            var root = await tree.GetRootAsync(cancellationToken);
-            var relativePath = Path.GetRelativePath(repositoryPath, file);
-
-            if (checkLargeClass)
+            try
             {
-                findings.AddRange(_largeClassRule.Analyze(
-                    root,
-                    relativePath,
-                    classMaxLines,
-                    classIgnoreBlankAndComments,
-                    classIgnoreGeneratedFiles,
-                    sourceCode));
-            }
+                var sourceCode = await File.ReadAllTextAsync(file, cancellationToken);
+                var relativePath = Path.GetRelativePath(repositoryPath, file);
+                var tree = CSharpSyntaxTree.ParseText(sourceCode, path: relativePath, cancellationToken: cancellationToken);
+                var root = await tree.GetRootAsync(cancellationToken);
 
-            if (checkLongMethod)
-            {
-                findings.AddRange(_longMethodRule.Analyze(
-                    root,
-                    relativePath,
-                    methodMaxLines,
-                    methodIgnoreBlankAndComments));
+                if (check001)
+                {
+                    findings.AddRange(_largeClassRule.Analyze(
+                        root,
+                        relativePath,
+                        classMaxLines,
+                        classIgnoreBlankAndComments,
+                        classIgnoreGeneratedFiles,
+                        sourceCode));
+                }
+
+                if (check002)
+                {
+                    findings.AddRange(_longMethodRule.Analyze(
+                        root,
+                        relativePath,
+                        methodMaxLines,
+                        methodIgnoreBlankAndComments));
+                }
+
+                if (check003)
+                {
+                    findings.AddRange(_asyncVoidRule.Analyze(root, relativePath, ignoreEventHandlers, sourceCode));
+                }
+
+                if (check004)
+                {
+                    findings.AddRange(_syncOverAsyncRule.Analyze(root, relativePath, onlyInsideAsyncMethods, allowInMain, sourceCode));
+                }
+
+                if (check005)
+                {
+                    findings.AddRange(_emptyCatchRule.Analyze(root, relativePath, allowCommentOnly, ignoredExceptions, sourceCode));
+                }
+
+                if (check006)
+                {
+                    findings.AddRange(_deepNestingRule.Analyze(root, relativePath, maxDepth, sourceCode));
+                }
+
+                if (check007)
+                {
+                    findings.AddRange(_complexityRule.Analyze(root, relativePath, maxComplexity, sourceCode));
+                }
+
+                if (check008)
+                {
+                    findings.AddRange(_tooManyParametersRule.Analyze(root, relativePath, maxParameters, ignoreConstructors, sourceCode));
+                }
+
+                if (check009)
+                {
+                    findings.AddRange(_syntaxErrorsRule.Analyze(tree, relativePath, includeSyntaxWarnings, sourceCode, cancellationToken));
+                }
+
+                if (check010 && !LineCounter.IsGeneratedFile(relativePath, sourceCode))
+                {
+                    treesForControlFlow!.Add((tree, relativePath));
+                }
+
+                if (check011)
+                {
+                    findings.AddRange(_collectionInitRule.Analyze(root, relativePath, targetCSharpVersion, sourceCode));
+                }
+
+                if (check012)
+                {
+                    findings.AddRange(_ctorDependenciesRule.Analyze(root, relativePath, maxDependencies, sourceCode));
+                }
+
+                if (check013)
+                {
+                    findings.AddRange(_missingCancellationTokenRule.Analyze(root, relativePath, ignorePrivateMethods, ignoreInterfaces, sourceCode));
+                }
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+                // Не останавливаем анализ всего репозитория из-за сбоя чтения/разбора отдельного файла.
+            }
+        }
+
+        if (check010 && treesForControlFlow is { Count: > 0 })
+        {
+            findings.AddRange(_controlFlowRule.AnalyzeBatch(treesForControlFlow, enabledDiagnosticIds, cancellationToken));
         }
 
         return findings;
