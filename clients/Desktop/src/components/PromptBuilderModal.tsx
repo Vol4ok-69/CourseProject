@@ -17,7 +17,9 @@ import { getAnalysisById } from "../api/analysesApi";
 import { formatApiError } from "../api/errors";
 import type { AnalysisResultDto, AnalyzerType, Severity } from "../types/api";
 import { buildExportFilename, copyTextToClipboard, saveTextFile } from "../utils/fileExport";
+import { buildFileTree, filterFileTree } from "../utils/fileTree";
 import { extractRuleStats } from "../utils/findingsExport";
+import { FileTreeSelector } from "./FileTreeSelector";
 import {
   BUILT_IN_PROMPT_PRESETS,
   buildFixPrompt,
@@ -177,13 +179,12 @@ export function PromptBuilderModal({
     );
   }, [ruleStats, ruleSearch]);
 
-  const filteredFileStats = useMemo(() => {
-    const q = fileSearch.trim().toLowerCase();
-    if (!q) {
-      return fileStats;
-    }
-    return fileStats.filter((f) => f.filePath.toLowerCase().includes(q));
-  }, [fileStats, fileSearch]);
+  const fileTree = useMemo(() => buildFileTree(fileStats), [fileStats]);
+
+  const filteredFileTree = useMemo(
+    () => filterFileTree(fileTree, fileSearch),
+    [fileTree, fileSearch]
+  );
 
   const candidateFindings = useMemo(() => {
     return findings.filter((item) => {
@@ -336,13 +337,15 @@ export function PromptBuilderModal({
     });
   };
 
-  const toggleFile = (filePath: string) => {
+  const handleToggleFileGroup = (filePaths: string[], checked: boolean) => {
     setSelectedFiles((prev) => {
       const next = new Set(prev);
-      if (next.has(filePath)) {
-        next.delete(filePath);
-      } else {
-        next.add(filePath);
+      for (const path of filePaths) {
+        if (checked) {
+          next.add(path);
+        } else {
+          next.delete(path);
+        }
       }
       return next;
     });
@@ -727,35 +730,17 @@ export function PromptBuilderModal({
                       <input
                         type="text"
                         className="field"
-                        placeholder="Поиск по пути файла..."
+                        placeholder="Поиск по пути файла или папки..."
                         value={fileSearch}
                         onChange={(e) => setFileSearch(e.target.value)}
                         aria-label="Поиск по пути файла"
                       />
-                      <div
-                        className="pb-checklist-wrap prompt-checklist prompt-checklist-single"
-                        role="group"
-                        aria-label="Файлы для промпта"
-                      >
-                        {filteredFileStats.map((item) => (
-                          <label key={item.filePath} className="export-rule-item">
-                            <input
-                              type="checkbox"
-                              checked={selectedFiles.has(item.filePath)}
-                              onChange={() => toggleFile(item.filePath)}
-                            />
-                            <span className="mono prompt-file-name" title={item.filePath}>
-                              {item.filePath}
-                            </span>
-                            <span className="export-rule-meta">{item.count}</span>
-                          </label>
-                        ))}
-                        {filteredFileStats.length === 0 && (
-                          <div className="empty-state" style={{ padding: 12 }}>
-                            Файлы не найдены.
-                          </div>
-                        )}
-                      </div>
+                      <FileTreeSelector
+                        nodes={filteredFileTree}
+                        selectedFiles={selectedFiles}
+                        searchQuery={fileSearch}
+                        onToggleFiles={handleToggleFileGroup}
+                      />
                     </>
                   )}
 

@@ -109,4 +109,46 @@ describe("PromptBuilderModal", () => {
       expect(onToast).toHaveBeenCalledWith(expect.stringMatching(/Промпт скопирован \(2 замечаний/));
     });
   });
+
+  it("toggles entire folder and updates indeterminate state in Files tree tab", async () => {
+    render(
+      <PromptBuilderModal
+        analysisId={24}
+        projectName="NetScope"
+        commitHash="4fc2c49abcdef"
+        onClose={vi.fn()}
+      />
+    );
+
+    const preview = (await screen.findByLabelText("Предпросмотр промпта")) as HTMLTextAreaElement;
+    expect(preview.value).toContain("src/Services/ProjectService.cs");
+    expect(preview.value).toContain("src/Auth/TokenProvider.cs");
+
+    fireEvent.click(screen.getByRole("tab", { name: /Файлы/ }));
+
+    const srcCheckbox = screen.getByLabelText("Папка src") as HTMLInputElement;
+    expect(srcCheckbox.checked).toBe(true);
+    expect(srcCheckbox.indeterminate).toBe(false);
+
+    fireEvent.click(srcCheckbox);
+    expect(srcCheckbox.checked).toBe(false);
+    expect(preview.value).not.toContain("src/Services/ProjectService.cs");
+    expect(preview.value).not.toContain("src/Auth/TokenProvider.cs");
+
+    fireEvent.click(srcCheckbox);
+    expect(srcCheckbox.checked).toBe(true);
+
+    fireEvent.click(screen.getByLabelText("Развернуть папку src"));
+    fireEvent.click(screen.getByLabelText("Развернуть папку Services"));
+
+    const fileCheckbox = screen.getByLabelText(
+      "Файл src/Services/ProjectService.cs"
+    ) as HTMLInputElement;
+    fireEvent.click(fileCheckbox);
+
+    expect(srcCheckbox.checked).toBe(false);
+    expect(srcCheckbox.indeterminate).toBe(true);
+    expect(preview.value).not.toContain("src/Services/ProjectService.cs");
+    expect(preview.value).toContain("src/Auth/TokenProvider.cs");
+  });
 });
