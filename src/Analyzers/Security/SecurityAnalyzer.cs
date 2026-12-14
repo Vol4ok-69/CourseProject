@@ -22,6 +22,10 @@ public sealed class SecurityAnalyzer : IAnalyzer
     };
 
     private readonly Sec001HardcodedSecretsRule _sec001Rule = new();
+    private readonly Sec006UnsafeDeserializationRule _sec006Rule = new();
+    private readonly Sec007ProcessCommandInjectionRule _sec007Rule = new();
+    private readonly Sec008WeakRandomRule _sec008Rule = new();
+    private readonly Sec009InsecureHttpUrlRule _sec009Rule = new();
     private readonly (string Code, ISecurityRule Rule)[] _otherCsharpRules =
     [
         ("SEC003", new Sec003InsecureCorsRule()),
@@ -56,9 +60,13 @@ public sealed class SecurityAnalyzer : IAnalyzer
 
         var checkSec001 = !context.IsRuleDisabled("SEC001");
         var checkSec002 = !context.IsRuleDisabled("SEC002");
+        var checkSec006 = !context.IsRuleDisabled(Sec006UnsafeDeserializationRule.RuleCode);
+        var checkSec007 = !context.IsRuleDisabled(Sec007ProcessCommandInjectionRule.RuleCode);
+        var checkSec008 = !context.IsRuleDisabled(Sec008WeakRandomRule.RuleCode);
+        var checkSec009 = !context.IsRuleDisabled(Sec009InsecureHttpUrlRule.RuleCode);
         var activeOtherRules = _otherCsharpRules.Where(r => !context.IsRuleDisabled(r.Code)).ToArray();
 
-        if (!checkSec001 && !checkSec002 && activeOtherRules.Length == 0)
+        if (!checkSec001 && !checkSec002 && !checkSec006 && !checkSec007 && !checkSec008 && !checkSec009 && activeOtherRules.Length == 0)
         {
             return findings;
         }
@@ -67,9 +75,15 @@ public sealed class SecurityAnalyzer : IAnalyzer
         var sec001ExcludedPaths = context.GetStringArraySetting("SEC001", "excludedPaths");
         var sec002Placeholders = context.GetStringArraySetting("SEC002", "additionalPlaceholders");
         var sec002ExcludedPaths = context.GetStringArraySetting("SEC002", "excludedPaths");
+        var sec007IgnoreConstantFileName = context.GetBoolSetting(
+            Sec007ProcessCommandInjectionRule.RuleCode,
+            "ignoreConstantFileName",
+            Sec007ProcessCommandInjectionRule.DefaultIgnoreConstantFileName);
+        var sec008Keywords = context.GetStringArraySetting(Sec008WeakRandomRule.RuleCode, "sensitiveKeywords");
+        var sec009AllowedHosts = context.GetStringArraySetting(Sec009InsecureHttpUrlRule.RuleCode, "allowedHosts");
 
         // 1. Анализ C#-файлов
-        if (checkSec001 || activeOtherRules.Length > 0)
+        if (checkSec001 || checkSec006 || checkSec007 || checkSec008 || checkSec009 || activeOtherRules.Length > 0)
         {
             foreach (var file in EnumerateFiles(repositoryPath, "*.cs", cancellationToken))
             {
@@ -86,6 +100,26 @@ public sealed class SecurityAnalyzer : IAnalyzer
                     if (checkSec001)
                     {
                         findings.AddRange(_sec001Rule.Analyze(root, relativePath, sec001Placeholders, sec001ExcludedPaths));
+                    }
+
+                    if (checkSec006)
+                    {
+                        findings.AddRange(_sec006Rule.Analyze(root, relativePath));
+                    }
+
+                    if (checkSec007)
+                    {
+                        findings.AddRange(_sec007Rule.Analyze(root, relativePath, sec007IgnoreConstantFileName));
+                    }
+
+                    if (checkSec008)
+                    {
+                        findings.AddRange(_sec008Rule.Analyze(root, relativePath, sec008Keywords));
+                    }
+
+                    if (checkSec009)
+                    {
+                        findings.AddRange(_sec009Rule.Analyze(root, relativePath, sec009AllowedHosts));
                     }
 
                     foreach (var (_, rule) in activeOtherRules)

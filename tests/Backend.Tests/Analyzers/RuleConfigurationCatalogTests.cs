@@ -129,4 +129,25 @@ public class RuleConfigurationCatalogTests
             JsonSerializer.SerializeToElement(new { targetCSharpVersion = 10 }));
         Assert.False(badCSharpVersion.IsValid);
     }
+
+    [Fact]
+    public void GetDefaultConfiguration_ReturnsExpectedDefaultsForStageB2SecurityAndSqlRules()
+    {
+        Assert.False(RuleConfigurationCatalog.GetDefaultConfiguration("SEC007")!.Value.GetProperty("ignoreConstantFileName").GetBoolean());
+        Assert.Equal(7, RuleConfigurationCatalog.GetDefaultConfiguration("SEC008")!.Value.GetProperty("sensitiveKeywords").GetArrayLength());
+        Assert.Equal(6, RuleConfigurationCatalog.GetDefaultConfiguration("SEC009")!.Value.GetProperty("allowedHosts").GetArrayLength());
+
+        Assert.False(RuleConfigurationCatalog.GetDefaultConfiguration("SQL003")!.Value.GetProperty("allowTruncate").GetBoolean());
+        Assert.Equal(9, RuleConfigurationCatalog.GetDefaultConfiguration("SQL005")!.Value.GetProperty("methodNames").GetArrayLength());
+
+        // Непараметризуемые правила
+        Assert.Null(RuleConfigurationCatalog.GetDefaultConfiguration("SEC006"));
+        Assert.Null(RuleConfigurationCatalog.GetDefaultConfiguration("SQL004"));
+        Assert.Null(RuleConfigurationCatalog.GetDefaultConfiguration("SQL006"));
+
+        var rejectSec006 = RuleConfigurationCatalog.ValidateAndNormalize(
+            "SEC006",
+            JsonSerializer.SerializeToElement(new { any = true }));
+        Assert.False(rejectSec006.IsValid);
+    }
 }

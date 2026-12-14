@@ -109,6 +109,32 @@ public static class RuleConfigurationCatalog
             [
                 new StringArrayParameterSpec("additionalPlaceholders"),
                 new StringArrayParameterSpec("excludedPaths")
+            ],
+            ["SEC007"] =
+            [
+                new BoolParameterSpec("ignoreConstantFileName", DefaultValue: false)
+            ],
+            ["SEC008"] =
+            [
+                new StringArrayParameterSpec(
+                    "sensitiveKeywords",
+                    DefaultValue: ["token", "secret", "key", "password", "salt", "otp", "nonce"])
+            ],
+            ["SEC009"] =
+            [
+                new StringArrayParameterSpec(
+                    "allowedHosts",
+                    DefaultValue: ["localhost", "127.0.0.1", "0.0.0.0", "schemas.microsoft.com", "www.w3.org", "schemas.xmlsoap.org"])
+            ],
+            ["SQL003"] =
+            [
+                new BoolParameterSpec("allowTruncate", DefaultValue: false)
+            ],
+            ["SQL005"] =
+            [
+                new StringArrayParameterSpec(
+                    "methodNames",
+                    DefaultValue: ["SaveChanges", "ToList", "First", "FirstOrDefault", "Single", "SingleOrDefault", "Any", "Count", "Find"])
             ]
         };
 

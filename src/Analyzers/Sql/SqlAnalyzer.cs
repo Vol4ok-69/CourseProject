@@ -1,6 +1,5 @@
 ﻿using Application.Analyzers;
 using Domain.Enums;
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using SqlAnalyzer.Rules;
 
@@ -22,11 +21,12 @@ public sealed class SqlAnalyzer : IAnalyzer
         "artifacts"
     };
 
-    private readonly ISqlRule[] _rules =
-    [
-        new Sql001UnsafeQueryRule(),
-        new Sql002SelectStarRule()
-    ];
+    private readonly Sql001UnsafeQueryRule _sql001Rule = new();
+    private readonly Sql002SelectStarRule _sql002Rule = new();
+    private readonly Sql003UnsafeDeleteUpdateRule _sql003Rule = new();
+    private readonly Sql004PrematureMaterializationRule _sql004Rule = new();
+    private readonly Sql005SyncDbCallInAsyncRule _sql005Rule = new();
+    private readonly Sql006SaveChangesInLoopRule _sql006Rule = new();
 
     public AnalyzerType Type => AnalyzerType.Sql;
 
@@ -49,6 +49,26 @@ public sealed class SqlAnalyzer : IAnalyzer
             throw new DirectoryNotFoundException($"Repository path not found: {repositoryPath}");
         }
 
+        var check001 = !context.IsRuleDisabled("SQL001");
+        var check002 = !context.IsRuleDisabled("SQL002");
+        var check003 = !context.IsRuleDisabled(Sql003UnsafeDeleteUpdateRule.RuleCode);
+        var check004 = !context.IsRuleDisabled(Sql004PrematureMaterializationRule.RuleCode);
+        var check005 = !context.IsRuleDisabled(Sql005SyncDbCallInAsyncRule.RuleCode);
+        var check006 = !context.IsRuleDisabled(Sql006SaveChangesInLoopRule.RuleCode);
+
+        if (!check001 && !check002 && !check003 && !check004 && !check005 && !check006)
+        {
+            return [];
+        }
+
+        var allowTruncate = context.GetBoolSetting(
+            Sql003UnsafeDeleteUpdateRule.RuleCode,
+            "allowTruncate",
+            Sql003UnsafeDeleteUpdateRule.DefaultAllowTruncate);
+        var syncDbMethodNames = context.GetStringArraySetting(
+            Sql005SyncDbCallInAsyncRule.RuleCode,
+            "methodNames");
+
         var findings = new List<AnalyzerFinding>();
 
         foreach (var file in EnumerateSourceFiles(repositoryPath, cancellationToken))
@@ -63,9 +83,34 @@ public sealed class SqlAnalyzer : IAnalyzer
                 var tree = CSharpSyntaxTree.ParseText(sourceCode, cancellationToken: cancellationToken);
                 var root = await tree.GetRootAsync(cancellationToken);
 
-                foreach (var rule in _rules)
+                if (check001)
                 {
-                    findings.AddRange(rule.Analyze(root, relativePath));
+                    findings.AddRange(_sql001Rule.Analyze(root, relativePath));
+                }
+
+                if (check002)
+                {
+                    findings.AddRange(_sql002Rule.Analyze(root, relativePath));
+                }
+
+                if (check003)
+                {
+                    findings.AddRange(_sql003Rule.Analyze(root, relativePath, allowTruncate));
+                }
+
+                if (check004)
+                {
+                    findings.AddRange(_sql004Rule.Analyze(root, relativePath));
+                }
+
+                if (check005)
+                {
+                    findings.AddRange(_sql005Rule.Analyze(root, relativePath, syncDbMethodNames));
+                }
+
+                if (check006)
+                {
+                    findings.AddRange(_sql006Rule.Analyze(root, relativePath));
                 }
             }
             catch (OperationCanceledException)
