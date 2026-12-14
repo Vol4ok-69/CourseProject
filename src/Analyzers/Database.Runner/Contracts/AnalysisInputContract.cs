@@ -32,10 +32,13 @@ public sealed class AnalysisInputContract
 public sealed class ConfigurationDto
 {
     [JsonPropertyName("enabledRules")]
-    public List<string> EnabledRules { get; set; } = ["DB01", "DB02", "DB03", "DB04", "DB05"];
+    public List<string> EnabledRules { get; set; } = ["DB01", "DB02", "DB03", "DB04", "DB05", "DB06", "DB07", "DB08"];
 
     [JsonPropertyName("maxFindings")]
     public int MaxFindings { get; set; } = 1000;
+
+    [JsonPropertyName("ruleConfigurations")]
+    public Dictionary<string, System.Text.Json.JsonElement>? RuleConfigurations { get; set; }
 }
 
 public sealed class MetadataDto
@@ -169,6 +172,9 @@ public sealed class PropertyDto
     [JsonPropertyName("isRequired")]
     public bool IsRequired { get; set; }
 
+    [JsonPropertyName("maxLength")]
+    public int? MaxLength { get; set; }
+
     [JsonPropertyName("location")]
     public SourceLocationDto? Location { get; set; }
 }
@@ -210,6 +216,9 @@ public sealed class ForeignKeyDto
 
     [JsonPropertyName("deleteBehavior")]
     public string? DeleteBehavior { get; set; }
+
+    [JsonPropertyName("isExplicitDeleteBehavior")]
+    public bool IsExplicitDeleteBehavior { get; set; }
 
     [JsonPropertyName("isExplicitName")]
     public bool IsExplicitName { get; set; }

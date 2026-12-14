@@ -10,6 +10,7 @@ namespace DatabaseAnalyzer.Runner.Contracts;
 [JsonSerializable(typeof(AnalysisInputContract))]
 [JsonSerializable(typeof(AnalysisOutputContract))]
 [JsonSerializable(typeof(ConfigurationDto))]
+[JsonSerializable(typeof(Dictionary<string, System.Text.Json.JsonElement>))]
 [JsonSerializable(typeof(MetadataDto))]
 [JsonSerializable(typeof(DbContextDto))]
 [JsonSerializable(typeof(EntityDto))]

@@ -43,6 +43,10 @@
         "maxFindings": {
           "type": "integer",
           "minimum": 1
+        },
+        "ruleConfigurations": {
+          "type": ["object", "null"],
+          "additionalProperties": { "type": "object" }
         }
       }
     },
@@ -188,6 +192,7 @@
         "isShadowProperty": { "type": "boolean" },
         "isConcurrencyToken": { "type": "boolean" },
         "isRequired": { "type": "boolean" },
+        "maxLength": { "type": ["integer", "null"] },
         "location": {
           "oneOf": [
             { "$ref": "#/$defs/SourceLocation" },
@@ -237,6 +242,7 @@
         "navigationToPrincipal": { "type": ["string", "null"] },
         "navigationToDependent": { "type": ["string", "null"] },
         "deleteBehavior": { "type": ["string", "null"] },
+        "isExplicitDeleteBehavior": { "type": "boolean" },
         "isExplicitName": { "type": "boolean" },
         "isNavigationResolved": { "type": "boolean" },
         "location": {

@@ -24,5 +24,7 @@ public sealed class DatabasePropertyMetadata
 
     public string? ClrTypeName { get; init; }
 
+    public int? MaxLength { get; init; }
+
     public SourceLocation? Location { get; init; }
 }

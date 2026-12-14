@@ -150,4 +150,18 @@ public class RuleConfigurationCatalogTests
             JsonSerializer.SerializeToElement(new { any = true }));
         Assert.False(rejectSec006.IsValid);
     }
+
+    [Fact]
+    public void GetDefaultConfiguration_ReturnsExpectedDefaultsForStageB3DatabaseRules()
+    {
+        Assert.Equal(7, RuleConfigurationCatalog.GetDefaultConfiguration("DB06")!.Value.GetProperty("ignorePropertyNames").GetArrayLength());
+        Assert.False(RuleConfigurationCatalog.GetDefaultConfiguration("DB07")!.Value.GetProperty("onlyExplicitCascade").GetBoolean());
+        Assert.Equal(0, RuleConfigurationCatalog.GetDefaultConfiguration("DB07")!.Value.GetProperty("ignoreEntities").GetArrayLength());
+        Assert.Null(RuleConfigurationCatalog.GetDefaultConfiguration("DB08"));
+
+        var rejectDb08 = RuleConfigurationCatalog.ValidateAndNormalize(
+            "DB08",
+            JsonSerializer.SerializeToElement(new { any = true }));
+        Assert.False(rejectDb08.IsValid);
+    }
 }

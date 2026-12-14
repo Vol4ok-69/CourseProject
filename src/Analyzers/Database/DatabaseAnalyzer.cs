@@ -209,12 +209,35 @@ public sealed class DatabaseAnalyzer : IDatabaseAnalyzer
             var analysisId = context.AnalysisId ?? 0;
             var executionToken = context.ExecutionToken ?? Guid.NewGuid();
 
-            var containerResult = await ContainerRunner.RunAnalysisAsync(
-                extraction,
-                analysisId,
-                executionToken,
-                context.LeaseGuard,
-                cancellationToken);
+            var allDatabaseRules = new[] { "DB01", "DB02", "DB03", "DB04", "DB05", "DB06", "DB07", "DB08" };
+            var enabledRules = allDatabaseRules
+                .Where(rule => !context.IsRuleDisabled(rule))
+                .ToArray();
+
+            var dbRuleConfigs = new Dictionary<string, System.Text.Json.JsonElement>(StringComparer.OrdinalIgnoreCase);
+            foreach (var ruleCode in new[] { "DB06", "DB07" })
+            {
+                if (context.RuleConfigurations.TryGetValue(ruleCode, out var configElement))
+                {
+                    dbRuleConfigs[ruleCode] = configElement;
+                }
+            }
+
+            var containerResult = context.DisabledRuleCodes.Count == 0 && dbRuleConfigs.Count == 0
+                ? await ContainerRunner.RunAnalysisAsync(
+                    extraction,
+                    analysisId,
+                    executionToken,
+                    context.LeaseGuard,
+                    cancellationToken)
+                : await ContainerRunner.RunAnalysisAsync(
+                    extraction,
+                    analysisId,
+                    executionToken,
+                    context.LeaseGuard,
+                    enabledRules,
+                    dbRuleConfigs.Count > 0 ? dbRuleConfigs : null,
+                    cancellationToken);
 
             if (string.Equals(containerResult.Status, "Cancelled", StringComparison.OrdinalIgnoreCase))
             {

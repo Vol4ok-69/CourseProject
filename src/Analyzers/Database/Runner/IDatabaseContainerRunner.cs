@@ -27,5 +27,15 @@ public interface IDatabaseContainerRunner
         RoslynModelExtractionResult extraction,
         int analysisId,
         Guid executionToken,
+        Application.Interfaces.IAnalysisLeaseGuard leaseGuard,
+        IReadOnlyList<string>? enabledRules,
+        IReadOnlyDictionary<string, System.Text.Json.JsonElement>? ruleConfigurations,
+        CancellationToken cancellationToken = default) =>
+        RunAnalysisAsync(extraction, analysisId, executionToken, leaseGuard, cancellationToken);
+
+    Task<ContainerAnalysisResult> RunAnalysisAsync(
+        RoslynModelExtractionResult extraction,
+        int analysisId,
+        Guid executionToken,
         CancellationToken cancellationToken = default);
 }

@@ -1,6 +1,6 @@
 # План расширения анализаторов и настройки правил NetScope
 
-**Статус:** утверждён к реализации  
+**Статус:** реализован (Этапы А.1–А.2 и Б.1–Б.3 выполнены и проверены)  
 **Дата подготовки:** 13 декабря 2026 года  
 **Затрагиваемые компоненты:** `src/Backend` (Domain, Application, Infrastructure, Api), `src/Analyzers/*`, `clients/Desktop`, `clients/Cli`, `clients/Bot` (синхронизация контрактов), `tests/*`  
 **Связанные документы:** `docs/Технический регламент.md`, `docs/architecture/database-analyzer-isolation.md`, `docs/plans/netscope_desktop.md`, `docs/CLI-Technical-Standard.md`

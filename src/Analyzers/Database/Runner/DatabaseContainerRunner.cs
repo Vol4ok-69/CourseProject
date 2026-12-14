@@ -64,6 +64,16 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
         int analysisId,
         Guid executionToken,
         Application.Interfaces.IAnalysisLeaseGuard leaseGuard,
+        CancellationToken cancellationToken = default) =>
+        await RunAnalysisAsync(extraction, analysisId, executionToken, leaseGuard, enabledRules: null, ruleConfigurations: null, cancellationToken);
+
+    public async Task<ContainerAnalysisResult> RunAnalysisAsync(
+        RoslynModelExtractionResult extraction,
+        int analysisId,
+        Guid executionToken,
+        Application.Interfaces.IAnalysisLeaseGuard leaseGuard,
+        IReadOnlyList<string>? enabledRules,
+        IReadOnlyDictionary<string, JsonElement>? ruleConfigurations,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(extraction);
@@ -149,7 +159,7 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
             var inputFilePath = Path.Combine(inputDirectory, "input.json");
             var outputFilePath = Path.Combine(outputDirectory, "output.json");
 
-            var inputDoc = BuildInputDocument(extraction, analysisId, executionToken);
+            var inputDoc = BuildInputDocument(extraction, analysisId, executionToken, enabledRules, ruleConfigurations);
             var inputJson = JsonSerializer.Serialize(inputDoc, DatabaseAnalyzerJsonContext.Default.DatabaseAnalyzerInputDocument);
             await File.WriteAllTextAsync(inputFilePath, inputJson, cancellationToken);
 
@@ -339,8 +349,24 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
     public static DatabaseAnalyzerInputDocument BuildInputDocument(
         RoslynModelExtractionResult extraction,
         int analysisId,
-        Guid executionToken)
+        Guid executionToken) =>
+        BuildInputDocument(extraction, analysisId, executionToken, enabledRules: null, ruleConfigurations: null);
+
+    public static DatabaseAnalyzerInputDocument BuildInputDocument(
+        RoslynModelExtractionResult extraction,
+        int analysisId,
+        Guid executionToken,
+        IReadOnlyList<string>? enabledRules,
+        IReadOnlyDictionary<string, JsonElement>? ruleConfigurations)
     {
+        var resolvedEnabledRules = enabledRules is not null
+            ? [.. enabledRules]
+            : new List<string> { "DB01", "DB02", "DB03", "DB04", "DB05", "DB06", "DB07", "DB08" };
+
+        var resolvedRuleConfigurations = ruleConfigurations is { Count: > 0 }
+            ? new Dictionary<string, JsonElement>(ruleConfigurations, StringComparer.OrdinalIgnoreCase)
+            : null;
+
         var input = new DatabaseAnalyzerInputDocument
         {
             SchemaVersion = "1.0",
@@ -350,8 +376,9 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
             MetadataCapabilities = [.. extraction.MetadataCapabilities],
             Configuration = new DatabaseAnalyzerConfigurationDto
             {
-                EnabledRules = ["DB01", "DB02", "DB03", "DB04", "DB05"],
-                MaxFindings = 1000
+                EnabledRules = resolvedEnabledRules,
+                MaxFindings = 1000,
+                RuleConfigurations = resolvedRuleConfigurations
             },
             Metadata = new DatabaseAnalyzerMetadataDto()
         };
@@ -404,6 +431,7 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
                         IsShadowProperty = p.IsShadowProperty,
                         IsConcurrencyToken = p.IsConcurrencyToken,
                         IsRequired = !p.IsNullable,
+                        MaxLength = p.MaxLength,
                         Location = MapLocation(p.Location)
                     })],
                     Keys = [.. entity.Keys.Select(k => new DatabaseAnalyzerKeyDto
@@ -422,6 +450,7 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
                         NavigationToPrincipal = fk.NavigationToPrincipal,
                         NavigationToDependent = fk.NavigationToDependent,
                         DeleteBehavior = fk.DeleteBehavior,
+                        IsExplicitDeleteBehavior = fk.IsExplicitDeleteBehavior,
                         IsExplicitName = fk.IsExplicitName,
                         IsNavigationResolved = fk.IsNavigationResolved,
                         Location = MapLocation(fk.Location)

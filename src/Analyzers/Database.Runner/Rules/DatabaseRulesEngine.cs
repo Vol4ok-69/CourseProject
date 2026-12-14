@@ -1,14 +1,19 @@
+using System.Text.Json;
 using DatabaseAnalyzer.Runner.Contracts;
 
 namespace DatabaseAnalyzer.Runner.Rules;
 
 /// <summary>
-/// Автономный изолированный движок правил DB01–DB05 для выполнения внутри контейнера.
+/// Автономный изолированный движок правил DB01–DB08 для выполнения внутри контейнера.
 /// Реализует нулевой общий код (Zero Shared Code) с бэкендом (ADR-001).
 /// </summary>
 public sealed class DatabaseRulesEngine
 {
-    private static readonly HashSet<string> SupportedRules = ["DB01", "DB02", "DB03", "DB04", "DB05"];
+    private static readonly HashSet<string> SupportedRules =
+        ["DB01", "DB02", "DB03", "DB04", "DB05", "DB06", "DB07", "DB08"];
+
+    private static readonly string[] DefaultDb06IgnorePropertyNames =
+        ["Description", "Content", "Payload", "ErrorMessage", "Configuration", "Message", "Recommendation"];
 
     public AnalysisOutputContract Evaluate(AnalysisInputContract input)
     {
@@ -24,7 +29,9 @@ public sealed class DatabaseRulesEngine
             Status = "Success"
         };
 
-        var enabledRules = new HashSet<string>(input.Configuration.EnabledRules ?? ["DB01", "DB02", "DB03", "DB04", "DB05"], StringComparer.OrdinalIgnoreCase);
+        var enabledRules = new HashSet<string>(
+            input.Configuration.EnabledRules ?? ["DB01", "DB02", "DB03", "DB04", "DB05", "DB06", "DB07", "DB08"],
+            StringComparer.OrdinalIgnoreCase);
         var metadataCaps = new HashSet<string>(input.MetadataCapabilities ?? [], StringComparer.OrdinalIgnoreCase);
 
         // Capabilities negotiation: проверяем наличие базовой возможности CoreRelational
@@ -60,6 +67,9 @@ public sealed class DatabaseRulesEngine
         var entitiesAnalyzedCount = 0;
 
         var processedManyToManyPairs = new HashSet<string>(StringComparer.Ordinal);
+        var db06IgnoreProperties = GetStringArraySetting(input.Configuration.RuleConfigurations, "DB06", "ignorePropertyNames", DefaultDb06IgnorePropertyNames);
+        var db07OnlyExplicitCascade = GetBoolSetting(input.Configuration.RuleConfigurations, "DB07", "onlyExplicitCascade", defaultValue: false);
+        var db07IgnoreEntities = GetStringArraySetting(input.Configuration.RuleConfigurations, "DB07", "ignoreEntities", []);
 
         foreach (var dbContext in input.Metadata.DbContexts)
         {
@@ -106,6 +116,27 @@ public sealed class DatabaseRulesEngine
                 {
                     rulesEvaluatedCount++;
                     EvaluateDb05(entity, effectiveContextId, effectiveEntityId, metadataCaps, findings, diagnostics, ref findingIdSequence, ref output);
+                }
+
+                // DB06: Unbounded String Column
+                if (enabledRules.Contains("DB06"))
+                {
+                    rulesEvaluatedCount++;
+                    EvaluateDb06(entity, effectiveContextId, effectiveEntityId, db06IgnoreProperties, findings, ref findingIdSequence);
+                }
+
+                // DB07: Cascade Delete Warning
+                if (enabledRules.Contains("DB07"))
+                {
+                    rulesEvaluatedCount++;
+                    EvaluateDb07(entity, effectiveContextId, effectiveEntityId, db07OnlyExplicitCascade, db07IgnoreEntities, findings, ref findingIdSequence);
+                }
+
+                // DB08: Foreign Key Type Mismatch
+                if (enabledRules.Contains("DB08"))
+                {
+                    rulesEvaluatedCount++;
+                    EvaluateDb08(entity, dbContext, effectiveContextId, effectiveEntityId, findings, ref findingIdSequence);
                 }
             }
         }
@@ -564,5 +595,332 @@ public sealed class DatabaseRulesEngine
                 });
             }
         }
+    }
+
+    private static void EvaluateDb06(
+        EntityDto entity,
+        string contextId,
+        string entityId,
+        HashSet<string> ignorePropertyNames,
+        List<FindingDto> findings,
+        ref int findingIdSequence)
+    {
+        if (!IsEligibleTableEntity(entity))
+        {
+            return;
+        }
+
+        foreach (var prop in entity.Properties)
+        {
+            if (prop.IsShadowProperty || !IsStringClrType(prop.ClrTypeName))
+            {
+                continue;
+            }
+
+            if (prop.MaxLength is > 0 || ignorePropertyNames.Contains(prop.Name))
+            {
+                continue;
+            }
+
+            findings.Add(new FindingDto
+            {
+                Id = findingIdSequence++,
+                RuleId = "DB06",
+                RuleName = "UnboundedStringColumn",
+                Severity = "Info",
+                Message = $"Строковое свойство '{entity.Name}.{prop.Name}' не имеет ограничения длины ([MaxLength], [StringLength] или .HasMaxLength()).",
+                Recommendation = "Задайте явное ограничение длины строки с помощью [MaxLength(N)] или .HasMaxLength(N), чтобы избежать создания неограниченных столбцов text/nvarchar(max).",
+                ContextId = contextId,
+                EntityId = entityId,
+                TargetEntityName = entity.Name,
+                TargetTable = entity.TableName ?? entity.Name,
+                Location = prop.Location ?? entity.PrimaryLocation
+            });
+        }
+    }
+
+    private static void EvaluateDb07(
+        EntityDto entity,
+        string contextId,
+        string entityId,
+        bool onlyExplicitCascade,
+        HashSet<string> ignoreEntities,
+        List<FindingDto> findings,
+        ref int findingIdSequence)
+    {
+        if (!IsEligibleTableEntity(entity) || entity.HasIncompleteForeignKeys)
+        {
+            return;
+        }
+
+        if (ignoreEntities.Contains(entity.Name))
+        {
+            return;
+        }
+
+        foreach (var fk in entity.ForeignKeys)
+        {
+            if (ignoreEntities.Contains(fk.PrincipalEntityName))
+            {
+                continue;
+            }
+
+            var isCascade = false;
+            if (string.Equals(fk.DeleteBehavior, "Cascade", StringComparison.OrdinalIgnoreCase))
+            {
+                isCascade = !onlyExplicitCascade || fk.IsExplicitDeleteBehavior;
+            }
+            else if (string.IsNullOrWhiteSpace(fk.DeleteBehavior) && !onlyExplicitCascade)
+            {
+                isCascade = HasImplicitRequiredCascade(entity, fk);
+            }
+
+            if (!isCascade)
+            {
+                continue;
+            }
+
+            findings.Add(new FindingDto
+            {
+                Id = findingIdSequence++,
+                RuleId = "DB07",
+                RuleName = "CascadeDeleteWarning",
+                Severity = "Info",
+                Message = $"Внешний ключ '{string.Join(", ", fk.Properties)}' сущности '{entity.Name}' к '{fk.PrincipalEntityName}' использует каскадное удаление (Cascade).",
+                Recommendation = "Убедитесь, что каскадное удаление является осознанным выбором, либо явно задайте .OnDelete(DeleteBehavior.Restrict) / DeleteBehavior.NoAction.",
+                ContextId = contextId,
+                EntityId = entityId,
+                TargetEntityName = entity.Name,
+                TargetTable = entity.TableName ?? entity.Name,
+                Location = fk.Location ?? entity.PrimaryLocation
+            });
+        }
+    }
+
+    private static void EvaluateDb08(
+        EntityDto entity,
+        DbContextDto dbContext,
+        string contextId,
+        string entityId,
+        List<FindingDto> findings,
+        ref int findingIdSequence)
+    {
+        if (!IsEligibleTableEntity(entity) || entity.HasIncompleteForeignKeys)
+        {
+            return;
+        }
+
+        foreach (var fk in entity.ForeignKeys)
+        {
+            var principalEntity = dbContext.Entities.FirstOrDefault(e =>
+                string.Equals(e.Name, fk.PrincipalEntityName, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(e.ClrTypeName, fk.PrincipalEntityName, StringComparison.OrdinalIgnoreCase));
+
+            if (principalEntity is null)
+            {
+                continue;
+            }
+
+            var principalPropertyNames = fk.PrincipalProperties.Count > 0
+                ? fk.PrincipalProperties
+                : principalEntity.Keys.FirstOrDefault(k => k.IsPrimaryKey)?.Properties ?? [];
+
+            if (fk.Properties.Count == 0 || fk.Properties.Count != principalPropertyNames.Count)
+            {
+                continue;
+            }
+
+            for (var i = 0; i < fk.Properties.Count; i++)
+            {
+                var fkPropName = fk.Properties[i];
+                var pkPropName = principalPropertyNames[i];
+
+                var fkProp = entity.Properties.FirstOrDefault(p => string.Equals(p.Name, fkPropName, StringComparison.OrdinalIgnoreCase));
+                var pkProp = principalEntity.Properties.FirstOrDefault(p => string.Equals(p.Name, pkPropName, StringComparison.OrdinalIgnoreCase));
+
+                if (fkProp is null || pkProp is null)
+                {
+                    continue;
+                }
+
+                var fkBaseType = NormalizeBaseClrType(fkProp.ClrTypeName);
+                var pkBaseType = NormalizeBaseClrType(pkProp.ClrTypeName);
+
+                if (string.IsNullOrEmpty(fkBaseType) || string.IsNullOrEmpty(pkBaseType))
+                {
+                    continue;
+                }
+
+                if (!string.Equals(fkBaseType, pkBaseType, StringComparison.OrdinalIgnoreCase))
+                {
+                    findings.Add(new FindingDto
+                    {
+                        Id = findingIdSequence++,
+                        RuleId = "DB08",
+                        RuleName = "ForeignKeyTypeMismatch",
+                        Severity = "Error",
+                        Message = $"Тип свойства внешнего ключа '{entity.Name}.{fkProp.Name}' ({fkProp.ClrTypeName}) не совпадает с типом первичного ключа '{principalEntity.Name}.{pkProp.Name}' ({pkProp.ClrTypeName}).",
+                        Recommendation = "Приведите CLR-типы внешнего ключа и целевого первичного ключа к единому базовому типу (допускается только различие по Nullable<T>).",
+                        ContextId = contextId,
+                        EntityId = entityId,
+                        TargetEntityName = entity.Name,
+                        TargetTable = entity.TableName ?? entity.Name,
+                        Location = fk.Location ?? entity.PrimaryLocation
+                    });
+                    break;
+                }
+            }
+        }
+    }
+
+    private static bool IsEligibleTableEntity(EntityDto entity)
+    {
+        if (entity.HasIncompleteMetadata)
+        {
+            return false;
+        }
+
+        return string.Equals(entity.MappingType, "Table", StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(entity.MappingType, "Unknown", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsStringClrType(string? clrTypeName)
+    {
+        if (string.IsNullOrWhiteSpace(clrTypeName))
+        {
+            return false;
+        }
+
+        var normalized = clrTypeName.Trim().TrimEnd('?');
+        return string.Equals(normalized, "string", StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(normalized, "System.String", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool HasImplicitRequiredCascade(EntityDto entity, ForeignKeyDto fk)
+    {
+        if (fk.Properties.Count == 0)
+        {
+            return false;
+        }
+
+        foreach (var propName in fk.Properties)
+        {
+            var prop = entity.Properties.FirstOrDefault(p => string.Equals(p.Name, propName, StringComparison.OrdinalIgnoreCase));
+            if (prop is null)
+            {
+                return false;
+            }
+
+            if (prop.IsRequired)
+            {
+                continue;
+            }
+
+            var trimmedType = prop.ClrTypeName?.Trim();
+            if (string.IsNullOrWhiteSpace(trimmedType) ||
+                trimmedType.EndsWith("?", StringComparison.Ordinal) ||
+                trimmedType.StartsWith("Nullable<", StringComparison.OrdinalIgnoreCase) ||
+                trimmedType.StartsWith("System.Nullable<", StringComparison.OrdinalIgnoreCase) ||
+                IsStringClrType(trimmedType))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static string NormalizeBaseClrType(string? clrTypeName)
+    {
+        if (string.IsNullOrWhiteSpace(clrTypeName))
+        {
+            return string.Empty;
+        }
+
+        var normalized = clrTypeName.Trim();
+        if (normalized.EndsWith("?", StringComparison.Ordinal))
+        {
+            normalized = normalized[..^1].Trim();
+        }
+
+        if (normalized.StartsWith("System.Nullable<", StringComparison.OrdinalIgnoreCase) && normalized.EndsWith(">", StringComparison.Ordinal))
+        {
+            normalized = normalized["System.Nullable<".Length..^1].Trim();
+        }
+        else if (normalized.StartsWith("Nullable<", StringComparison.OrdinalIgnoreCase) && normalized.EndsWith(">", StringComparison.Ordinal))
+        {
+            normalized = normalized["Nullable<".Length..^1].Trim();
+        }
+
+        if (normalized.StartsWith("System.", StringComparison.OrdinalIgnoreCase))
+        {
+            normalized = normalized["System.".Length..];
+        }
+
+        return normalized switch
+        {
+            "int" or "Int32" => "Int32",
+            "long" or "Int64" => "Int64",
+            "short" or "Int16" => "Int16",
+            "byte" or "Byte" => "Byte",
+            "string" or "String" => "String",
+            "bool" or "Boolean" => "Boolean",
+            "decimal" or "Decimal" => "Decimal",
+            "Guid" => "Guid",
+            _ => normalized
+        };
+    }
+
+    private static HashSet<string> GetStringArraySetting(
+        Dictionary<string, JsonElement>? ruleConfigurations,
+        string ruleCode,
+        string key,
+        string[] defaultValues)
+    {
+        if (ruleConfigurations is null ||
+            !ruleConfigurations.TryGetValue(ruleCode, out var configElement) ||
+            configElement.ValueKind != JsonValueKind.Object ||
+            !configElement.TryGetProperty(key, out var propertyElement) ||
+            propertyElement.ValueKind != JsonValueKind.Array)
+        {
+            return new HashSet<string>(defaultValues, StringComparer.OrdinalIgnoreCase);
+        }
+
+        var result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in propertyElement.EnumerateArray())
+        {
+            if (item.ValueKind == JsonValueKind.String)
+            {
+                var value = item.GetString();
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    result.Add(value.Trim());
+                }
+            }
+        }
+
+        return result;
+    }
+
+    private static bool GetBoolSetting(
+        Dictionary<string, JsonElement>? ruleConfigurations,
+        string ruleCode,
+        string key,
+        bool defaultValue)
+    {
+        if (ruleConfigurations is null ||
+            !ruleConfigurations.TryGetValue(ruleCode, out var configElement) ||
+            configElement.ValueKind != JsonValueKind.Object ||
+            !configElement.TryGetProperty(key, out var propertyElement))
+        {
+            return defaultValue;
+        }
+
+        return propertyElement.ValueKind switch
+        {
+            JsonValueKind.True => true,
+            JsonValueKind.False => false,
+            _ => defaultValue
+        };
     }
 }

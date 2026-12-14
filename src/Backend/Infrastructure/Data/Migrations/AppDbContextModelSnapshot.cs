@@ -191,6 +191,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 0,
                             Code = "CSHARP001",
                             DefaultSeverity = 1,
+                            Description = "Слишком большой класс по числу значимых строк кода.",
                             IsActive = true,
                             Name = "Large Class"
                         },
@@ -200,6 +201,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 0,
                             Code = "CSHARP002",
                             DefaultSeverity = 1,
+                            Description = "Слишком длинный метод по числу значимых строк кода.",
                             IsActive = true,
                             Name = "Long Method"
                         },
@@ -209,6 +211,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 2,
                             Code = "SQL001",
                             DefaultSeverity = 3,
+                            Description = "Небезопасное формирование SQL-запроса через конкатенацию или интерполяцию строк.",
                             IsActive = true,
                             Name = "Unsafe SQL Query"
                         },
@@ -218,6 +221,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 2,
                             Code = "SQL002",
                             DefaultSeverity = 1,
+                            Description = "Использование SELECT * в SQL-запросах вместо явного перечня столбцов.",
                             IsActive = true,
                             Name = "SELECT * Usage"
                         },
@@ -227,6 +231,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 3,
                             Code = "SEC001",
                             DefaultSeverity = 3,
+                            Description = "Жёстко зашитые секреты, пароли или токены в исходном коде.",
                             IsActive = true,
                             Name = "Hardcoded Secrets"
                         },
@@ -236,6 +241,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 3,
                             Code = "SEC002",
                             DefaultSeverity = 3,
+                            Description = "Секретные ключи и строки подключения в открытом виде в файлах конфигурации.",
                             IsActive = true,
                             Name = "Plaintext Config Secrets"
                         },
@@ -245,6 +251,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 3,
                             Code = "SEC003",
                             DefaultSeverity = 2,
+                            Description = "Небезопасная политика CORS с разрешением произвольных источников или небезопасных комбинаций.",
                             IsActive = true,
                             Name = "Insecure CORS"
                         },
@@ -254,6 +261,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 3,
                             Code = "SEC004",
                             DefaultSeverity = 2,
+                            Description = "Использование устаревших или слабых криптографических алгоритмов (MD5, SHA1, DES, RC2).",
                             IsActive = true,
                             Name = "Weak Cryptography"
                         },
@@ -263,6 +271,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 3,
                             Code = "SEC005",
                             DefaultSeverity = 3,
+                            Description = "Отключённая или безусловно одобряющая проверка TLS/SSL-сертификатов.",
                             IsActive = true,
                             Name = "Disabled Certificate Validation"
                         },
@@ -272,6 +281,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "DB01",
                             DefaultSeverity = 1,
+                            Description = "Проверка наличия первичного ключа у табличной сущности EF Core.",
                             IsActive = true,
                             Name = "Database Rule 01"
                         },
@@ -281,6 +291,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "DB02",
                             DefaultSeverity = 1,
+                            Description = "Проверка наличия навигационного свойства к главной сущности во внешнем ключе.",
                             IsActive = true,
                             Name = "Database Rule 02"
                         },
@@ -290,6 +301,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "DB03",
                             DefaultSeverity = 1,
+                            Description = "Обнаружение связей многие-ко-многим в модели EF Core.",
                             IsActive = true,
                             Name = "Database Rule 03"
                         },
@@ -299,6 +311,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "DB04",
                             DefaultSeverity = 1,
+                            Description = "Проверка наличия индекса на столбцах внешнего ключа.",
                             IsActive = true,
                             Name = "Database Rule 04"
                         },
@@ -308,6 +321,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "DB05",
                             DefaultSeverity = 1,
+                            Description = "Обнаружение дублирующихся индексов с одинаковым набором столбцов и фильтром.",
                             IsActive = true,
                             Name = "Database Rule 05"
                         },
@@ -317,6 +331,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "DB_CONTAINER_UNAVAILABLE",
                             DefaultSeverity = 1,
+                            Description = "Изолированный контейнер анализатора БД не подключён или недоступен.",
                             IsActive = true,
                             Name = "Database Container Unavailable"
                         },
@@ -326,6 +341,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "MISSING_DBCONTEXT",
                             DefaultSeverity = 0,
+                            Description = "В анализируемом репозитории не найдено классов DbContext EF Core.",
                             IsActive = true,
                             Name = "Missing DbContext"
                         },
@@ -335,6 +351,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "DB_ROSLYN_WARNING",
                             DefaultSeverity = 1,
+                            Description = "Предупреждение статического извлечения метаданных EF Core через Roslyn.",
                             IsActive = true,
                             Name = "Roslyn Warning"
                         },
@@ -344,6 +361,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "DB_EXTRACTION_ERROR",
                             DefaultSeverity = 2,
+                            Description = "Ошибка статического извлечения метаданных модели EF Core.",
                             IsActive = true,
                             Name = "Model Extraction Error"
                         },
@@ -353,6 +371,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "CONTAINER_ERROR",
                             DefaultSeverity = 2,
+                            Description = "Ошибка выполнения изолированного контейнера анализатора БД.",
                             IsActive = true,
                             Name = "Database Container Error"
                         },
@@ -362,6 +381,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "CONTAINER_TIMEOUT",
                             DefaultSeverity = 2,
+                            Description = "Превышено максимальное время выполнения изолированного контейнера анализатора БД.",
                             IsActive = true,
                             Name = "Database Container Timeout"
                         },
@@ -371,6 +391,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "INTERNAL_ANALYZER_ERROR",
                             DefaultSeverity = 2,
+                            Description = "Внутренняя ошибка координации анализатора БД.",
                             IsActive = true,
                             Name = "Internal Database Analyzer Error"
                         },
@@ -380,6 +401,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "UNSUPPORTED_FLUENT_API",
                             DefaultSeverity = 1,
+                            Description = "Обнаружена неподдерживаемая конструкция Fluent API EF Core.",
                             IsActive = true,
                             Name = "Unsupported Fluent API"
                         },
@@ -389,6 +411,7 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "SYNTAX_ERROR",
                             DefaultSeverity = 2,
+                            Description = "Синтаксическая ошибка в файлах моделей EF Core.",
                             IsActive = true,
                             Name = "Database Model Syntax Error"
                         },
@@ -398,8 +421,229 @@ namespace Infrastructure.Data.Migrations
                             AnalyzerType = 1,
                             Code = "AMBIGUOUS_MODEL",
                             DefaultSeverity = 1,
+                            Description = "Неоднозначное определение модели или сущности EF Core.",
                             IsActive = true,
                             Name = "Ambiguous Database Model"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            AnalyzerType = 0,
+                            Code = "CSHARP003",
+                            DefaultSeverity = 1,
+                            Description = "Объявление async void вне обработчиков событий: исключения не перехватываются вызывающим кодом.",
+                            IsActive = true,
+                            Name = "Async Void Method"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            AnalyzerType = 0,
+                            Code = "CSHARP004",
+                            DefaultSeverity = 1,
+                            Description = "Блокирующие вызовы .Result, .Wait() и .GetAwaiter().GetResult() с риском deadlock.",
+                            IsActive = true,
+                            Name = "Sync Over Async"
+                        },
+                        new
+                        {
+                            Id = 27,
+                            AnalyzerType = 0,
+                            Code = "CSHARP005",
+                            DefaultSeverity = 1,
+                            Description = "Пустой блок catch без обработки, логирования или повторного throw.",
+                            IsActive = true,
+                            Name = "Empty Catch Block"
+                        },
+                        new
+                        {
+                            Id = 28,
+                            AnalyzerType = 0,
+                            Code = "CSHARP006",
+                            DefaultSeverity = 1,
+                            Description = "Чрезмерная глубина вложенности управляющих конструкций.",
+                            IsActive = true,
+                            Name = "Deep Nesting"
+                        },
+                        new
+                        {
+                            Id = 29,
+                            AnalyzerType = 0,
+                            Code = "CSHARP007",
+                            DefaultSeverity = 1,
+                            Description = "Высокая цикломатическая сложность метода.",
+                            IsActive = true,
+                            Name = "High Cyclomatic Complexity"
+                        },
+                        new
+                        {
+                            Id = 30,
+                            AnalyzerType = 0,
+                            Code = "CSHARP008",
+                            DefaultSeverity = 1,
+                            Description = "Слишком большое количество параметров у метода.",
+                            IsActive = true,
+                            Name = "Too Many Parameters"
+                        },
+                        new
+                        {
+                            Id = 31,
+                            AnalyzerType = 0,
+                            Code = "CSHARP009",
+                            DefaultSeverity = 2,
+                            Description = "Синтаксические ошибки компилятора C# из дерева синтаксиса Roslyn.",
+                            IsActive = true,
+                            Name = "Roslyn Syntax Errors"
+                        },
+                        new
+                        {
+                            Id = 32,
+                            AnalyzerType = 0,
+                            Code = "CSHARP010",
+                            DefaultSeverity = 1,
+                            Description = "Диагностики потока управления Roslyn (CS0161, CS0162, CS0168, CS0219, CS1998).",
+                            IsActive = true,
+                            Name = "Roslyn Control Flow Diagnostics"
+                        },
+                        new
+                        {
+                            Id = 33,
+                            AnalyzerType = 0,
+                            Code = "CSHARP011",
+                            DefaultSeverity = 0,
+                            Description = "Упрощение инициализации коллекций с помощью выражений коллекций [].",
+                            IsActive = true,
+                            Name = "Collection Initialization Simplification"
+                        },
+                        new
+                        {
+                            Id = 34,
+                            AnalyzerType = 0,
+                            Code = "CSHARP012",
+                            DefaultSeverity = 1,
+                            Description = "Избыточное число зависимостей в конструкторе класса.",
+                            IsActive = true,
+                            Name = "Too Many Constructor Dependencies"
+                        },
+                        new
+                        {
+                            Id = 35,
+                            AnalyzerType = 0,
+                            Code = "CSHARP013",
+                            DefaultSeverity = 0,
+                            Description = "Отсутствует параметр CancellationToken у асинхронного метода, возвращающего Task/Task<T>.",
+                            IsActive = true,
+                            Name = "Missing CancellationToken"
+                        },
+                        new
+                        {
+                            Id = 36,
+                            AnalyzerType = 3,
+                            Code = "SEC006",
+                            DefaultSeverity = 3,
+                            Description = "Использование небезопасных десериализаторов (BinaryFormatter, TypeNameHandling и др.).",
+                            IsActive = true,
+                            Name = "Unsafe Deserialization"
+                        },
+                        new
+                        {
+                            Id = 37,
+                            AnalyzerType = 3,
+                            Code = "SEC007",
+                            DefaultSeverity = 2,
+                            Description = "Передача динамически формируемых команд или аргументов в Process.Start / ProcessStartInfo.",
+                            IsActive = true,
+                            Name = "Process Command Injection"
+                        },
+                        new
+                        {
+                            Id = 38,
+                            AnalyzerType = 3,
+                            Code = "SEC008",
+                            DefaultSeverity = 1,
+                            Description = "Использование некриптографического System.Random в контексте генерации секретов или токенов.",
+                            IsActive = true,
+                            Name = "Weak Random for Security"
+                        },
+                        new
+                        {
+                            Id = 39,
+                            AnalyzerType = 3,
+                            Code = "SEC009",
+                            DefaultSeverity = 1,
+                            Description = "Использование незашифрованного протокола http:// вместо https:// в строковых URL.",
+                            IsActive = true,
+                            Name = "HTTP Instead of HTTPS"
+                        },
+                        new
+                        {
+                            Id = 40,
+                            AnalyzerType = 2,
+                            Code = "SQL003",
+                            DefaultSeverity = 3,
+                            Description = "Выполнение DELETE или UPDATE без условия WHERE (или TRUNCATE TABLE).",
+                            IsActive = true,
+                            Name = "DELETE/UPDATE Without WHERE"
+                        },
+                        new
+                        {
+                            Id = 41,
+                            AnalyzerType = 2,
+                            Code = "SQL004",
+                            DefaultSeverity = 1,
+                            Description = "Преждевременная материализация (.ToList/.ToArray) до фильтрации или сортировки.",
+                            IsActive = true,
+                            Name = "Premature Materialization"
+                        },
+                        new
+                        {
+                            Id = 42,
+                            AnalyzerType = 2,
+                            Code = "SQL005",
+                            DefaultSeverity = 1,
+                            Description = "Синхронный вызов методов БД или EF Core внутри async-метода.",
+                            IsActive = true,
+                            Name = "Sync DB Call in Async Method"
+                        },
+                        new
+                        {
+                            Id = 43,
+                            AnalyzerType = 2,
+                            Code = "SQL006",
+                            DefaultSeverity = 1,
+                            Description = "Вызов SaveChanges/SaveChangesAsync внутри цикла вместо пакетного сохранения.",
+                            IsActive = true,
+                            Name = "SaveChanges in Loop"
+                        },
+                        new
+                        {
+                            Id = 44,
+                            AnalyzerType = 1,
+                            Code = "DB06",
+                            DefaultSeverity = 0,
+                            Description = "Строковое свойство сущности без ограничения максимальной длины.",
+                            IsActive = true,
+                            Name = "Unbounded String Column"
+                        },
+                        new
+                        {
+                            Id = 45,
+                            AnalyzerType = 1,
+                            Code = "DB07",
+                            DefaultSeverity = 0,
+                            Description = "Обнаружение каскадного удаления (DeleteBehavior.Cascade) во внешнем ключе.",
+                            IsActive = true,
+                            Name = "Cascade Delete Warning"
+                        },
+                        new
+                        {
+                            Id = 46,
+                            AnalyzerType = 1,
+                            Code = "DB08",
+                            DefaultSeverity = 2,
+                            Description = "Несоответствие базового CLR-типа внешнего ключа типу первичного ключа главной сущности.",
+                            IsActive = true,
+                            Name = "Foreign Key Type Mismatch"
                         });
                 });
 

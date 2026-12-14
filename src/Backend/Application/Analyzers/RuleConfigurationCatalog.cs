@@ -135,6 +135,17 @@ public static class RuleConfigurationCatalog
                 new StringArrayParameterSpec(
                     "methodNames",
                     DefaultValue: ["SaveChanges", "ToList", "First", "FirstOrDefault", "Single", "SingleOrDefault", "Any", "Count", "Find"])
+            ],
+            ["DB06"] =
+            [
+                new StringArrayParameterSpec(
+                    "ignorePropertyNames",
+                    DefaultValue: ["Description", "Content", "Payload", "ErrorMessage", "Configuration", "Message", "Recommendation"])
+            ],
+            ["DB07"] =
+            [
+                new BoolParameterSpec("onlyExplicitCascade", DefaultValue: false),
+                new StringArrayParameterSpec("ignoreEntities")
             ]
         };
 

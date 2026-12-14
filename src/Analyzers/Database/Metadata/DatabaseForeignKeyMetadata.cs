@@ -12,6 +12,8 @@ public sealed class DatabaseForeignKeyMetadata
 
     public string? DeleteBehavior { get; init; }
 
+    public bool IsExplicitDeleteBehavior { get; init; }
+
     public string? NavigationToPrincipal { get; init; }
 
     public string? NavigationToDependent { get; init; }

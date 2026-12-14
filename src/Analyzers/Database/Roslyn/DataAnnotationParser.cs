@@ -89,6 +89,7 @@ internal sealed class DataAnnotationParser
             var isKey = false;
             var isRequired = false;
             var isNotMapped = false;
+            int? maxLength = null;
 
             foreach (var attributeList in property.AttributeLists)
             {
@@ -135,6 +136,14 @@ internal sealed class DataAnnotationParser
                             _warnings.Add($"Атрибут '[{attribute.Name}]' свойства '{entity.EntityName}.{propName}' пропущен: не подтверждена принадлежность к System.ComponentModel.DataAnnotations.Schema.");
                         }
                     }
+                    else if (attrName is "MaxLength" or "MaxLengthAttribute" or "StringLength" or "StringLengthAttribute")
+                    {
+                        if (IsKeyAttribute(attribute, fileSyntax) &&
+                            TryExtractPositiveIntArgument(attribute, out var parsedMaxLength))
+                        {
+                            maxLength = parsedMaxLength;
+                        }
+                    }
                 }
             }
 
@@ -143,12 +152,17 @@ internal sealed class DataAnnotationParser
                 continue;
             }
 
+            var existingProp = entity.Properties.FirstOrDefault(p => string.Equals(p.PropertyName, propName, StringComparison.Ordinal));
+
             var propMetadata = new DatabasePropertyMetadata
             {
                 PropertyName = propName,
-                ColumnName = propName,
+                ColumnName = existingProp?.ColumnName ?? propName,
+                ClrTypeName = property.Type.ToString().Trim(),
+                MaxLength = existingProp?.MaxLength ?? maxLength,
                 IsNullable = isNullable && !isRequired,
-                IsPrimaryKey = isKey
+                IsPrimaryKey = isKey || (existingProp?.IsPrimaryKey ?? false),
+                IsConcurrencyToken = existingProp?.IsConcurrencyToken ?? false
             };
 
             entity.AddOrUpdateProperty(propMetadata);
@@ -263,6 +277,7 @@ internal sealed class DataAnnotationParser
                 var isKey = false;
                 var isRequired = false;
                 var isNotMapped = false;
+                int? maxLength = null;
 
                 foreach (var attributeList in property.AttributeLists)
                 {
@@ -291,6 +306,12 @@ internal sealed class DataAnnotationParser
                         {
                             ParseForeignKeyAttribute(attribute, propName, property, entity);
                         }
+                        else if (attrName is "MaxLength" or "MaxLengthAttribute" or "StringLength" or "StringLengthAttribute" &&
+                                 IsKeyAttribute(attribute, resolvedCandidate.FileSyntax) &&
+                                 TryExtractPositiveIntArgument(attribute, out var parsedMaxLength))
+                        {
+                            maxLength = parsedMaxLength;
+                        }
                     }
                 }
 
@@ -299,12 +320,17 @@ internal sealed class DataAnnotationParser
                 continue;
             }
 
+            var existingBaseProp = entity.Properties.FirstOrDefault(p => string.Equals(p.PropertyName, propName, StringComparison.Ordinal));
+
             var propMetadata = new DatabasePropertyMetadata
                 {
                     PropertyName = propName,
-                    ColumnName = propName,
+                    ColumnName = existingBaseProp?.ColumnName ?? propName,
+                    ClrTypeName = property.Type.ToString().Trim(),
+                    MaxLength = existingBaseProp?.MaxLength ?? maxLength,
                     IsNullable = isNullable && !isRequired,
-                    IsPrimaryKey = isKey
+                    IsPrimaryKey = isKey || (existingBaseProp?.IsPrimaryKey ?? false),
+                    IsConcurrencyToken = existingBaseProp?.IsConcurrencyToken ?? false
                 };
 
                 entity.AddOrUpdateProperty(propMetadata);
@@ -543,5 +569,20 @@ internal sealed class DataAnnotationParser
     private bool IsForeignKeyAttribute(AttributeSyntax attribute, ParsedFileSyntax fileSyntax)
     {
         return IsTableAttribute(attribute, fileSyntax);
+    }
+
+    private static bool TryExtractPositiveIntArgument(AttributeSyntax attribute, out int value)
+    {
+        value = 0;
+        var firstArg = attribute.ArgumentList?.Arguments.FirstOrDefault();
+        if (firstArg?.Expression is LiteralExpressionSyntax literal &&
+            literal.Token.Value is int intValue &&
+            intValue > 0)
+        {
+            value = intValue;
+            return true;
+        }
+
+        return false;
     }
 }

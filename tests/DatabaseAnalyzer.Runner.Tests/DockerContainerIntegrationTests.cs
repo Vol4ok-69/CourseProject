@@ -180,8 +180,9 @@ public sealed class DockerContainerIntegrationTests
 
             Assert.NotNull(result);
             Assert.Equal("Success", result.Status);
-            Assert.Single(result.Findings);
-            Assert.Equal("DB01", result.Findings[0].Rule);
+            Assert.Equal(2, result.Findings.Count);
+            Assert.Contains(result.Findings, f => f.Rule == "DB01");
+            Assert.Contains(result.Findings, f => f.Rule == "DB06");
         }
         finally
         {

@@ -465,6 +465,7 @@ internal sealed class FluentApiParser
                     var columnName = propName;
                     var isNullable = false;
                     var isConcurrency = false;
+                    int? maxLength = null;
 
                     while (index + 1 < chain.Count)
                     {
@@ -489,6 +490,17 @@ internal sealed class FluentApiParser
                             isConcurrency = true;
                             index++;
                         }
+                        else if (string.Equals(nextStep.MethodName, "HasMaxLength", StringComparison.Ordinal))
+                        {
+                            if (nextStep.Arguments.Count > 0 &&
+                                nextStep.Arguments[0].Expression is LiteralExpressionSyntax maxLenLiteral &&
+                                maxLenLiteral.Token.Value is int maxLen &&
+                                maxLen > 0)
+                            {
+                                maxLength = maxLen;
+                            }
+                            index++;
+                        }
                         else
                         {
                             break;
@@ -506,6 +518,7 @@ internal sealed class FluentApiParser
                         PropertyName = propName,
                         ColumnName = columnName ?? propName,
                         ClrTypeName = clrTypeName ?? existingProp?.ClrTypeName,
+                        MaxLength = maxLength ?? existingProp?.MaxLength,
                         IsNullable = existingProp?.IsNullable ?? isNullable,
                         IsShadowProperty = isShadow,
                         IsConcurrencyToken = isConcurrency,
@@ -655,7 +668,10 @@ internal sealed class FluentApiParser
         string? navigationBack = null;
         string? inverseEntityGenericType = null;
         var fkProperties = new List<string>();
+        var principalProperties = new List<string>();
         string? dependentEntityOverride = null;
+        string? deleteBehavior = null;
+        var isExplicitDeleteBehavior = false;
 
         while (index + 1 < chain.Count)
         {
@@ -688,6 +704,31 @@ internal sealed class FluentApiParser
                 {
                     fkProperties.AddRange(ExpressionParsingHelper.ExtractPropertyNames(arg.Expression));
                 }
+                index++;
+            }
+            else if (string.Equals(next.MethodName, "HasPrincipalKey", StringComparison.Ordinal))
+            {
+                foreach (var arg in next.Arguments)
+                {
+                    principalProperties.AddRange(ExpressionParsingHelper.ExtractPropertyNames(arg.Expression));
+                }
+                index++;
+            }
+            else if (string.Equals(next.MethodName, "OnDelete", StringComparison.Ordinal))
+            {
+                if (next.Arguments.Count > 0)
+                {
+                    deleteBehavior = ExtractDeleteBehavior(next.Arguments[0].Expression);
+                    if (!string.IsNullOrWhiteSpace(deleteBehavior))
+                    {
+                        isExplicitDeleteBehavior = true;
+                    }
+                }
+                index++;
+            }
+            else if (string.Equals(next.MethodName, "IsRequired", StringComparison.Ordinal) ||
+                     string.Equals(next.MethodName, "HasConstraintName", StringComparison.Ordinal))
+            {
                 index++;
             }
             else
@@ -737,6 +778,9 @@ internal sealed class FluentApiParser
                 Name = fkName,
                 PropertyNames = fkProperties,
                 PrincipalEntityName = principalEntityName,
+                PrincipalPropertyNames = principalProperties,
+                DeleteBehavior = deleteBehavior,
+                IsExplicitDeleteBehavior = isExplicitDeleteBehavior,
                 NavigationToPrincipal = navToPrincipal,
                 NavigationToDependent = navToDependent
             });
@@ -921,6 +965,14 @@ internal sealed class FluentApiParser
         chain.Reverse();
         return chain;
     }
+
+    private static string? ExtractDeleteBehavior(ExpressionSyntax expression) =>
+        expression switch
+        {
+            MemberAccessExpressionSyntax memberAccess => memberAccess.Name.Identifier.ValueText,
+            IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
+            _ => null
+        };
 
     private sealed class ChainStep
     {
