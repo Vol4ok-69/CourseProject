@@ -3,6 +3,7 @@ using Application.DTOs;
 using Application.Exceptions;
 using Application.Services;
 using Domain.Entities;
+using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -217,6 +218,98 @@ public class ProjectAnalysesController(
         {
             return ApiProblemDetails.Create(this, StatusCodes.Status409Conflict, "Конфликт данных", exception.Message, ApiErrorCodes.AnalysisAlreadyQueued);
         }
+    }
+
+    /// <summary>
+    /// Удаляет завершённый или ошибочный анализ проекта по его идентификатору.
+    /// </summary>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
+    /// <param name="analysisId">Идентификатор анализа.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    [HttpDelete("{analysisId:int}", Name = "ProjectAnalyses_Delete")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Delete(
+        string projectSelector,
+        int analysisId,
+        CancellationToken cancellationToken = default)
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userIdClaim is null || !int.TryParse(userIdClaim, out var userId))
+            return Unauthorized();
+
+        var isAdmin = User.IsInRole("Admin");
+        var projectResolution = await projectService.ResolveProjectAsync(projectSelector, userId, isAdmin, cancellationToken);
+        if (!projectResolution.IsSuccess)
+            return ApiProblemDetails.FromResolution(this, projectResolution);
+
+        var projectId = projectResolution.Value!.Id;
+        var outcome = await analysisService.DeleteAsync(analysisId, projectId, cancellationToken);
+
+        return outcome switch
+        {
+            AnalysisDeleteOutcome.Deleted => NoContent(),
+            AnalysisDeleteOutcome.NotFound => ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status404NotFound,
+                "Ресурс не найден",
+                "Анализ не найден.",
+                ApiErrorCodes.AnalysisNotFound),
+            AnalysisDeleteOutcome.InProgress => ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status409Conflict,
+                "Конфликт данных",
+                "Нельзя удалить анализ, пока он находится в очереди или выполняется.",
+                ApiErrorCodes.AnalysisInProgress),
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
+    }
+
+    /// <summary>
+    /// Удаляет все ошибочные анализы (со статусом Failed) указанного проекта.
+    /// </summary>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
+    /// <param name="status">Обязательный фильтр статуса (допускается только Failed).</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Количество удалённых анализов.</returns>
+    [HttpDelete(Name = "ProjectAnalyses_DeleteFailed")]
+    [ProducesResponseType(typeof(DeleteAnalysesResultDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<DeleteAnalysesResultDto>> DeleteFailed(
+        string projectSelector,
+        [FromQuery] AnalysisStatus? status = null,
+        CancellationToken cancellationToken = default)
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userIdClaim is null || !int.TryParse(userIdClaim, out var userId))
+            return Unauthorized();
+
+        var isAdmin = User.IsInRole("Admin");
+        var projectResolution = await projectService.ResolveProjectAsync(projectSelector, userId, isAdmin, cancellationToken);
+        if (!projectResolution.IsSuccess)
+            return ApiProblemDetails.FromResolution(this, projectResolution);
+
+        if (status != AnalysisStatus.Failed)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Ошибка валидации",
+                "Для массовой очистки укажите параметр status=Failed.",
+                ApiErrorCodes.ValidationFailed);
+        }
+
+        var projectId = projectResolution.Value!.Id;
+        var deletedCount = await analysisService.DeleteFailedByProjectAsync(projectId, cancellationToken);
+        return Ok(new DeleteAnalysesResultDto(deletedCount));
     }
 
     private static AnalysisDto MapToDto(Domain.Entities.Analysis analysis)

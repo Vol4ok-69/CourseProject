@@ -1647,4 +1647,125 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
             throw;
         }
     }
+
+    public async Task<AnalysisDeleteOutcome> DeleteTerminalAsync(
+        int analysisId,
+        int? projectId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var existing = await context.Analyses
+            .AsNoTracking()
+            .Where(a => a.Id == analysisId && (!projectId.HasValue || a.Commit.ProjectId == projectId.Value))
+            .Select(a => new { a.Id, a.Status })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (existing is null)
+        {
+            return AnalysisDeleteOutcome.NotFound;
+        }
+
+        if (existing.Status is not (AnalysisStatus.Completed or AnalysisStatus.Failed))
+        {
+            return AnalysisDeleteOutcome.InProgress;
+        }
+
+        int affected;
+        if (context.Database.IsNpgsql())
+        {
+            var pId = new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = analysisId };
+
+            if (projectId.HasValue)
+            {
+                var pProjectId = new NpgsqlParameter("projectId", NpgsqlDbType.Integer) { Value = projectId.Value };
+                const string sqlWithProject = """
+                    DELETE FROM "Analyses"
+                    WHERE "Id" = @id
+                      AND "Status" IN (2, 3)
+                      AND EXISTS (
+                          SELECT 1 FROM "Commits"
+                          WHERE "Commits"."Id" = "Analyses"."CommitId"
+                            AND "Commits"."ProjectId" = @projectId
+                      )
+                      AND NOT EXISTS (
+                          SELECT 1 FROM pg_locks
+                          WHERE locktype = 'advisory'
+                            AND classid = hashtext('netscope_analysis_workspace')
+                            AND objid = "Analyses"."Id"
+                            AND objsubid = 2
+                            AND granted = true
+                      );
+                    """;
+                affected = await context.Database.ExecuteSqlRawAsync(sqlWithProject, [pId, pProjectId], cancellationToken);
+            }
+            else
+            {
+                const string sql = """
+                    DELETE FROM "Analyses"
+                    WHERE "Id" = @id
+                      AND "Status" IN (2, 3)
+                      AND NOT EXISTS (
+                          SELECT 1 FROM pg_locks
+                          WHERE locktype = 'advisory'
+                            AND classid = hashtext('netscope_analysis_workspace')
+                            AND objid = "Analyses"."Id"
+                            AND objsubid = 2
+                            AND granted = true
+                      );
+                    """;
+                affected = await context.Database.ExecuteSqlRawAsync(sql, [pId], cancellationToken);
+            }
+        }
+        else
+        {
+            affected = await context.Analyses
+                .Where(a =>
+                    a.Id == analysisId &&
+                    (!projectId.HasValue || a.Commit.ProjectId == projectId.Value) &&
+                    (a.Status == AnalysisStatus.Completed || a.Status == AnalysisStatus.Failed))
+                .ExecuteDeleteAsync(cancellationToken);
+        }
+
+        if (affected > 0)
+        {
+            return AnalysisDeleteOutcome.Deleted;
+        }
+
+        var stillExists = await context.Analyses
+            .AsNoTracking()
+            .AnyAsync(a => a.Id == analysisId && (!projectId.HasValue || a.Commit.ProjectId == projectId.Value), cancellationToken);
+
+        return stillExists ? AnalysisDeleteOutcome.InProgress : AnalysisDeleteOutcome.NotFound;
+    }
+
+    public async Task<int> DeleteFailedByProjectAsync(
+        int projectId,
+        CancellationToken cancellationToken = default)
+    {
+        if (context.Database.IsNpgsql())
+        {
+            var pProjectId = new NpgsqlParameter("projectId", NpgsqlDbType.Integer) { Value = projectId };
+            const string sql = """
+                DELETE FROM "Analyses"
+                WHERE "Status" = 3
+                  AND EXISTS (
+                      SELECT 1 FROM "Commits"
+                      WHERE "Commits"."Id" = "Analyses"."CommitId"
+                        AND "Commits"."ProjectId" = @projectId
+                  )
+                  AND NOT EXISTS (
+                      SELECT 1 FROM pg_locks
+                      WHERE locktype = 'advisory'
+                        AND classid = hashtext('netscope_analysis_workspace')
+                        AND objid = "Analyses"."Id"
+                        AND objsubid = 2
+                        AND granted = true
+                  );
+                """;
+            return await context.Database.ExecuteSqlRawAsync(sql, [pProjectId], cancellationToken);
+        }
+
+        return await context.Analyses
+            .Where(a => a.Commit.ProjectId == projectId && a.Status == AnalysisStatus.Failed)
+            .ExecuteDeleteAsync(cancellationToken);
+    }
 }

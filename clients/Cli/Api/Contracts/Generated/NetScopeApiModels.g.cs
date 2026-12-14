@@ -1005,6 +1005,21 @@ namespace NetScope.Cli.Api.Contracts
     }
 
     /// <summary>
+    /// Результат массового удаления анализов проекта.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DeleteAnalysesResultDto
+    {
+
+        /// <summary>
+        /// Количество удалённых анализов.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("deletedCount")]
+        public int? DeletedCount { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Статус интеграции учетной записи с внешним сервисом GitHub.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]

@@ -65,6 +65,9 @@ public static class ApiErrorCodes
     /// <summary>Анализ для данного коммита уже находится в очереди или выполняется.</summary>
     public const string AnalysisAlreadyQueued = "ANALYSIS_ALREADY_QUEUED";
 
+    /// <summary>Нельзя удалить анализ, пока он находится в очереди или выполняется.</summary>
+    public const string AnalysisInProgress = "ANALYSIS_IN_PROGRESS";
+
     /// <summary>Синхронизация проекта с GitHub уже выполняется.</summary>
     public const string SyncAlreadyInProgress = "SYNC_ALREADY_IN_PROGRESS";
 

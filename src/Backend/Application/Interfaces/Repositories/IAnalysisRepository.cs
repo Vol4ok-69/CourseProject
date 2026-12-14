@@ -201,4 +201,22 @@ public interface IAnalysisRepository
     Task<(Analysis? Analysis, int? ProcessId)> GetAnalysisWithProcessIdAsync(
         int id,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Атомарно удаляет анализ в терминальном статусе (Completed или Failed),
+    /// если для него не удерживается активный PostgreSQL advisory lock.
+    /// </summary>
+    Task<Application.Services.AnalysisDeleteOutcome> DeleteTerminalAsync(
+        int analysisId,
+        int? projectId = null,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult(Application.Services.AnalysisDeleteOutcome.Deleted);
+
+    /// <summary>
+    /// Атомарно удаляет все ошибочные анализы (Failed) указанного проекта без активного advisory lock.
+    /// </summary>
+    Task<int> DeleteFailedByProjectAsync(
+        int projectId,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult(0);
 }

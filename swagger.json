@@ -3500,6 +3500,70 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "GlobalAnalyses"
+        ],
+        "summary": "Удаляет завершённый или ошибочный анализ по его идентификатору с проверкой прав доступа к проекту.",
+        "operationId": "GlobalAnalyses_DeleteAnalysis",
+        "parameters": [
+          {
+            "name": "analysisId",
+            "in": "path",
+            "description": "Идентификатор анализа.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/analysis-results/{resultId}": {
@@ -3897,6 +3961,99 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "ProjectAnalyses"
+        ],
+        "summary": "Удаляет все ошибочные анализы (со статусом Failed) указанного проекта.",
+        "operationId": "ProjectAnalyses_DeleteFailed",
+        "parameters": [
+          {
+            "name": "projectSelector",
+            "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Обязательный фильтр статуса (допускается только Failed).",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/AnalysisStatus"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Результат массового удаления анализов проекта.",
+                  "$ref": "#/components/schemas/DeleteAnalysesResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/projects/{projectSelector}/analyses/latest": {
@@ -4021,6 +4178,89 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ProjectAnalyses"
+        ],
+        "summary": "Удаляет завершённый или ошибочный анализ проекта по его идентификатору.",
+        "operationId": "ProjectAnalyses_Delete",
+        "parameters": [
+          {
+            "name": "projectSelector",
+            "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "analysisId",
+            "in": "path",
+            "description": "Идентификатор анализа.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "400": {
             "description": "Bad Request",
@@ -5936,6 +6176,18 @@
         },
         "additionalProperties": false,
         "description": "Агрегированные показатели сводной панели (dashboard).\nСчётчики замечаний рассчитываются строго по последнему анализу каждого доступного проекта."
+      },
+      "DeleteAnalysesResultDto": {
+        "type": "object",
+        "properties": {
+          "deletedCount": {
+            "type": "integer",
+            "description": "Количество удалённых анализов.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Результат массового удаления анализов проекта."
       },
       "GitHubIntegrationStatusDto": {
         "type": "object",

@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
+  deleteFailedProjectAnalyses,
+  deleteProjectAnalysis,
   enqueueProjectAnalysis,
   getProjectAnalysisById,
   listProjectAnalyses
@@ -775,6 +777,10 @@ function ProjectAnalysesTab({
   const [selectedDetails, setSelectedDetails] = useState<AnalysisDto | null>(null);
   const [resultsRefreshKey, setResultsRefreshKey] = useState(0);
   const [drawerFinding, setDrawerFinding] = useState<AnalysisResultDto | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AnalysisSummaryDto | null>(null);
+  const [confirmClearFailed, setConfirmClearFailed] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const pollingRef = useRef(false);
   const previousStatusRef = useRef<Map<number, string>>(new Map());
@@ -898,6 +904,49 @@ function ProjectAnalysesTab({
   }, [hasActive, loadAnalyses]);
 
   const activeErrorMessage = selectedDetails?.errorMessage ?? selectedSummary?.errorMessage ?? null;
+  const hasFailed = items.some((a) => a.status === "Failed");
+
+  const handleConfirmDeleteSingle = async () => {
+    if (!deleteTarget) {
+      return;
+    }
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteProjectAnalysis(String(project.id), deleteTarget.id);
+      const removedId = deleteTarget.id;
+      setDeleteTarget(null);
+      if (selectedAnalysisId === removedId) {
+        setSelectedAnalysisId(null);
+        setSelectedDetails(null);
+      }
+      await loadAnalyses(false);
+      onToast(`Анализ #${removedId} удалён`);
+    } catch (err) {
+      setDeleteError(formatApiError(err));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleConfirmClearFailed = async () => {
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const res = await deleteFailedProjectAnalyses(String(project.id));
+      setConfirmClearFailed(false);
+      if (selectedSummary?.status === "Failed") {
+        setSelectedAnalysisId(null);
+        setSelectedDetails(null);
+      }
+      await loadAnalyses(false);
+      onToast(`Удалено ошибочных анализов: ${res.deletedCount}`);
+    } catch (err) {
+      setDeleteError(formatApiError(err));
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
     <>
@@ -915,6 +964,19 @@ function ProjectAnalysesTab({
             </p>
           </div>
           <div className="welcome-actions">
+            {hasFailed && (
+              <button
+                type="button"
+                className="gh-button danger"
+                onClick={() => {
+                  setDeleteError(null);
+                  setConfirmClearFailed(true);
+                }}
+                disabled={loading || deleting}
+              >
+                <Trash2 size={14} /> Очистить ошибочные
+              </button>
+            )}
             <button
               type="button"
               className="gh-button"
@@ -946,29 +1008,55 @@ function ProjectAnalysesTab({
         ) : (
           <>
             <div className="analysis-list">
-              {items.map((a) => (
-                <button
-                  type="button"
-                  className={`analysis-list-row selectable ${selectedAnalysisId === a.id ? "selected" : ""}`}
-                  key={a.id}
-                  onClick={() => setSelectedAnalysisId(a.id)}
-                >
-                  <div className="analysis-id">#{a.id}</div>
-                  <div className="analysis-list-main">
-                    <b>
-                      Коммит <code className="commit-hash">{shortCommitHash(a.commitHash)}</code>
-                    </b>
-                    <small>
-                      Создан: {formatDateTime(a.createdAt)}
-                      {a.completedAt ? ` · Завершён: ${formatDateTime(a.completedAt)}` : ""}
-                    </small>
-                    {a.status === "Failed" && a.errorMessage && (
-                      <small className="analysis-row-error">{a.errorMessage}</small>
-                    )}
+              {items.map((a) => {
+                const isActive = a.status === "Pending" || a.status === "Running";
+                return (
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    className={`analysis-list-row selectable ${selectedAnalysisId === a.id ? "selected" : ""}`}
+                    key={a.id}
+                    onClick={() => setSelectedAnalysisId(a.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedAnalysisId(a.id);
+                      }
+                    }}
+                  >
+                    <div className="analysis-id">#{a.id}</div>
+                    <div className="analysis-list-main">
+                      <b>
+                        Коммит <code className="commit-hash">{shortCommitHash(a.commitHash)}</code>
+                      </b>
+                      <small>
+                        Создан: {formatDateTime(a.createdAt)}
+                        {a.completedAt ? ` · Завершён: ${formatDateTime(a.completedAt)}` : ""}
+                      </small>
+                      {a.status === "Failed" && a.errorMessage && (
+                        <small className="analysis-row-error">{a.errorMessage}</small>
+                      )}
+                    </div>
+                    <div className="analysis-status-cell">
+                      <StatusBadge value={a.status} />
+                      <button
+                        type="button"
+                        className="header-icon danger-icon"
+                        title={isActive ? "Нельзя удалить активный анализ" : "Удалить анализ"}
+                        aria-label={`Удалить анализ #${a.id}`}
+                        disabled={isActive || deleting}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDeleteError(null);
+                          setDeleteTarget(a);
+                        }}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
-                  <StatusBadge value={a.status} />
-                </button>
-              ))}
+                );
+              })}
               {items.length === 0 && (
                 <div className="empty-state">
                   Для этого проекта ещё не запускались анализы. Нажмите «Запустить анализ».
@@ -1044,6 +1132,115 @@ function ProjectAnalysesTab({
           onClose={() => setDrawerFinding(null)}
           onToast={onToast}
         />
+      )}
+
+      {deleteTarget && (
+        <div className="modal-backdrop" onMouseDown={() => !deleting && setDeleteTarget(null)}>
+          <div className="modal" onMouseDown={(e) => e.stopPropagation()}>
+            <div className="modal-head">
+              <div>
+                <span className="eyebrow">УДАЛЕНИЕ АНАЛИЗА</span>
+                <h2>Удалить анализ #{deleteTarget.id}?</h2>
+              </div>
+              <button
+                type="button"
+                className="header-icon"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                aria-label="Закрыть"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <p className="helper" style={{ fontSize: 12 }}>
+              Будет удалён анализ <b>#{deleteTarget.id}</b> для коммита{" "}
+              <code className="commit-hash">{shortCommitHash(deleteTarget.commitHash)}</code> (статус:{" "}
+              <b>{deleteTarget.status}</b>) и все его замечания.
+            </p>
+
+            {deleteError && (
+              <div className="alert-error" role="alert" style={{ marginTop: 12 }}>
+                <AlertCircle size={16} />
+                <span>{deleteError}</span>
+              </div>
+            )}
+
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="gh-button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+              >
+                Отмена
+              </button>
+              <button
+                type="button"
+                className="gh-button danger-solid"
+                onClick={() => void handleConfirmDeleteSingle()}
+                disabled={deleting}
+              >
+                {deleting && <Loader2 size={13} className="spin" />}
+                Удалить анализ
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmClearFailed && (
+        <div className="modal-backdrop" onMouseDown={() => !deleting && setConfirmClearFailed(false)}>
+          <div className="modal" onMouseDown={(e) => e.stopPropagation()}>
+            <div className="modal-head">
+              <div>
+                <span className="eyebrow">ОЧИСТКА ОШИБОЧНЫХ АНАЛИЗОВ</span>
+                <h2>Удалить все ошибочные анализы?</h2>
+              </div>
+              <button
+                type="button"
+                className="header-icon"
+                onClick={() => setConfirmClearFailed(false)}
+                disabled={deleting}
+                aria-label="Закрыть"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <p className="helper" style={{ fontSize: 12 }}>
+              Все анализы проекта <b>{project.name}</b> со статусом <b>Failed</b> будут удалены без
+              возможности восстановления. Завершённые и выполняющиеся анализы не будут затронуты.
+            </p>
+
+            {deleteError && (
+              <div className="alert-error" role="alert" style={{ marginTop: 12 }}>
+                <AlertCircle size={16} />
+                <span>{deleteError}</span>
+              </div>
+            )}
+
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="gh-button"
+                onClick={() => setConfirmClearFailed(false)}
+                disabled={deleting}
+              >
+                Отмена
+              </button>
+              <button
+                type="button"
+                className="gh-button danger-solid"
+                onClick={() => void handleConfirmClearFailed()}
+                disabled={deleting}
+              >
+                {deleting && <Loader2 size={13} className="spin" />}
+                Очистить ошибочные
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );

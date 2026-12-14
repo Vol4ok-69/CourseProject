@@ -55,6 +55,7 @@ export type AnalysisDto = Omit<RequiredFields<Schemas["AnalysisDto"]>, "results"
 export type AnalysisSummaryDto = RequiredFields<Schemas["AnalysisSummaryDto"]>;
 export type GlobalAnalysisListItemDto = RequiredFields<Schemas["GlobalAnalysisListItemDto"]>;
 export type AnalysisResultsQueryDto = Schemas["AnalysisResultsQueryDto"];
+export type DeleteAnalysesResultDto = RequiredFields<Schemas["DeleteAnalysesResultDto"]>;
 
 export type AnalysisRuleDto = RequiredFields<Schemas["AnalysisRuleDto"]>;
 export type ProjectRuleDto = Omit<

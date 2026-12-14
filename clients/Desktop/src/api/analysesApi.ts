@@ -5,6 +5,7 @@ import type {
   AnalysisStatus,
   AnalysisSummaryDto,
   CreateProjectAnalysisDto,
+  DeleteAnalysesResultDto,
   GlobalAnalysisListItemDto,
   PagedResultDto
 } from "../types/api";
@@ -103,4 +104,25 @@ export function queryAnalysisResults(
     `/api/analyses/${analysisId}/results`,
     query
   );
+}
+
+export function deleteProjectAnalysis(
+  projectSelector: string,
+  analysisId: number
+): Promise<void> {
+  return apiClient.del<void>(
+    `/api/projects/${encodeSelector(projectSelector)}/analyses/${analysisId}`
+  );
+}
+
+export function deleteFailedProjectAnalyses(
+  projectSelector: string
+): Promise<DeleteAnalysesResultDto> {
+  return apiClient.del<DeleteAnalysesResultDto>(
+    `/api/projects/${encodeSelector(projectSelector)}/analyses?status=Failed`
+  );
+}
+
+export function deleteGlobalAnalysis(analysisId: number): Promise<void> {
+  return apiClient.del<void>(`/api/analyses/${analysisId}`);
 }

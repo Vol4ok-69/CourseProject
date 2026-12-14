@@ -206,6 +206,14 @@ app.Configure(config =>
         branch.AddCommand<AnalysesGetByIdCommand>("get-by-id")
             .WithDescription("Показывает любой анализ по его ID без указания проекта.");
 
+        branch.AddCommand<AnalysesDeleteCommand>("delete")
+            .WithDescription("Удаляет завершённый или ошибочный анализ проекта.")
+            .WithExample("analyses", "delete", "1", "42", "--yes");
+
+        branch.AddCommand<AnalysesClearFailedCommand>("clear-failed")
+            .WithDescription("Удаляет все ошибочные (Failed) анализы проекта.")
+            .WithExample("analyses", "clear-failed", "1", "--yes");
+
         branch.AddBranch("results", resultsBranch =>
         {
             resultsBranch.SetDescription("Управление результатами анализа.");

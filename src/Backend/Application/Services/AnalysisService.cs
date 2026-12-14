@@ -1935,6 +1935,48 @@ public class AnalysisService(
     }
 
     /// <summary>
+    /// Удаляет анализ в терминальном статусе (Completed или Failed).
+    /// </summary>
+    /// <param name="analysisId">Идентификатор анализа.</param>
+    /// <param name="projectId">Опциональный идентификатор проекта для проверки принадлежности.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Исход операции удаления.</returns>
+    public async Task<AnalysisDeleteOutcome> DeleteAsync(
+        int analysisId,
+        int? projectId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var outcome = await analysisRepository.DeleteTerminalAsync(analysisId, projectId, cancellationToken);
+
+        if (outcome == AnalysisDeleteOutcome.Deleted)
+        {
+            _logger?.LogInformation("Удалён анализ {AnalysisId} (ProjectId: {ProjectId}).", analysisId, projectId);
+        }
+        else if (outcome == AnalysisDeleteOutcome.InProgress)
+        {
+            _logger?.LogWarning(
+                "Отклонено удаление активного анализа {AnalysisId} (ProjectId: {ProjectId}): анализ находится в очереди, выполняется или удерживает advisory lock.",
+                analysisId,
+                projectId);
+        }
+
+        return outcome;
+    }
+
+    /// <summary>
+    /// Удаляет все ошибочные анализы (Failed) указанного проекта.
+    /// </summary>
+    /// <param name="projectId">Идентификатор проекта.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Количество удалённых анализов.</returns>
+    public async Task<int> DeleteFailedByProjectAsync(int projectId, CancellationToken cancellationToken = default)
+    {
+        var deletedCount = await analysisRepository.DeleteFailedByProjectAsync(projectId, cancellationToken);
+        _logger?.LogInformation("Удалено ошибочных анализов проекта {ProjectId}: {DeletedCount}.", projectId, deletedCount);
+        return deletedCount;
+    }
+
+    /// <summary>
     /// Формирует безопасное и усечённое описание ошибки выполнения анализа для сохранения в БД.
     /// </summary>
     /// <param name="exception">Исключение, возникшее при анализе.</param>

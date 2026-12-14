@@ -85,7 +85,8 @@ export type paths = {
         get: operations["GlobalAnalyses_GetAnalysisById"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Удаляет завершённый или ошибочный анализ по его идентификатору с проверкой прав доступа к проекту. */
+        delete: operations["GlobalAnalyses_DeleteAnalysis"];
         options?: never;
         head?: never;
         patch?: never;
@@ -519,7 +520,8 @@ export type paths = {
         put?: never;
         /** Создаёт задачу анализа на уровне проекта. */
         post: operations["ProjectAnalyses_Create"];
-        delete?: never;
+        /** Удаляет все ошибочные анализы (со статусом Failed) указанного проекта. */
+        delete: operations["ProjectAnalyses_DeleteFailed"];
         options?: never;
         head?: never;
         patch?: never;
@@ -536,7 +538,8 @@ export type paths = {
         get: operations["ProjectAnalyses_GetById"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Удаляет завершённый или ошибочный анализ проекта по его идентификатору. */
+        delete: operations["ProjectAnalyses_Delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1214,6 +1217,14 @@ export type components = {
              * @description Количество замечаний уровня Warning в последних анализах.
              */
             warningCount?: number;
+        };
+        /** @description Результат массового удаления анализов проекта. */
+        DeleteAnalysesResultDto: {
+            /**
+             * Format: int32
+             * @description Количество удалённых анализов.
+             */
+            deletedCount?: number;
         };
         /** @description Статус интеграции учетной записи с внешним сервисом GitHub. */
         GitHubIntegrationStatusDto: {
@@ -1998,6 +2009,63 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GlobalAnalyses_DeleteAnalysis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Идентификатор анализа. */
+                analysisId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3966,6 +4034,77 @@ export interface operations {
             };
         };
     };
+    ProjectAnalyses_DeleteFailed: {
+        parameters: {
+            query?: {
+                /** @description Обязательный фильтр статуса (допускается только Failed). */
+                status?: components["schemas"]["AnalysisStatus"];
+            };
+            header?: never;
+            path: {
+                /** @description Селектор проекта (числовой ID или имя проекта). */
+                projectSelector: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteAnalysesResultDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ProjectAnalyses_GetById: {
         parameters: {
             query?: never;
@@ -3988,6 +4127,74 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AnalysisDto"];
                 };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ProjectAnalyses_Delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Идентификатор анализа. */
+                analysisId: number;
+                /** @description Селектор проекта (числовой ID или имя проекта). */
+                projectSelector: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Bad Request */
             400: {

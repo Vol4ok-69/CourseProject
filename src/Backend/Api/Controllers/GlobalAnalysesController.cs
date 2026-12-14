@@ -155,6 +155,70 @@ public class GlobalAnalysesController(
     }
 
     /// <summary>
+    /// Удаляет завершённый или ошибочный анализ по его идентификатору с проверкой прав доступа к проекту.
+    /// </summary>
+    /// <param name="analysisId">Идентификатор анализа.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    [HttpDelete("api/analyses/{analysisId:int}", Name = "GlobalAnalyses_Delete")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DeleteAnalysis(
+        int analysisId,
+        CancellationToken cancellationToken = default)
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userIdClaim is null || !int.TryParse(userIdClaim, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var projectId = await analysisService.GetProjectIdByAnalysisIdAsync(analysisId, cancellationToken);
+        if (projectId is null)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status404NotFound,
+                "Ресурс не найден",
+                "Анализ не найден.",
+                ApiErrorCodes.AnalysisNotFound);
+        }
+
+        var isAdmin = User.IsInRole("Admin");
+        var projectResolution = await projectService.ResolveProjectAsync(
+            projectId.Value.ToString(CultureInfo.InvariantCulture),
+            userId,
+            isAdmin,
+            cancellationToken);
+
+        if (!projectResolution.IsSuccess)
+        {
+            return ApiProblemDetails.FromResolution(this, projectResolution);
+        }
+
+        var outcome = await analysisService.DeleteAsync(analysisId, projectId.Value, cancellationToken);
+        return outcome switch
+        {
+            AnalysisDeleteOutcome.Deleted => NoContent(),
+            AnalysisDeleteOutcome.NotFound => ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status404NotFound,
+                "Ресурс не найден",
+                "Анализ не найден.",
+                ApiErrorCodes.AnalysisNotFound),
+            AnalysisDeleteOutcome.InProgress => ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status409Conflict,
+                "Конфликт данных",
+                "Нельзя удалить анализ, пока он находится в очереди или выполняется.",
+                ApiErrorCodes.AnalysisInProgress),
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
+    }
+
+    /// <summary>
     /// Возвращает отдельный результат анализа по его идентификатору с проверкой прав доступа к проекту.
     /// </summary>
     /// <param name="resultId">Идентификатор результата анализа.</param>
