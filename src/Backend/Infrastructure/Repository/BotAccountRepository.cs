@@ -1,11 +1,11 @@
 using System.Data;
-using Application.Interfaces.Repositories;
-using Domain.Entities;
-using Infrastructure.Data;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace Infrastructure.Repository;
+namespace NetScope.Backend.Infrastructure.Repository;
 
 public class BotAccountRepository(AppDbContext context) : IBotAccountRepository
 {

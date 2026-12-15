@@ -1,4 +1,4 @@
-namespace Api.Common;
+namespace NetScope.Backend.Api.Common;
 
 /// <summary>
 /// Содержит стабильные машиночитаемые коды ошибок API в формате SCREAMING_SNAKE_CASE.

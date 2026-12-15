@@ -1,8 +1,8 @@
-using Application.Analyzers;
+using NetScope.Backend.Application.Analyzers;
 using System.Text.Json;
 using Xunit;
 
-namespace Backend.Tests.Analyzers;
+namespace NetScope.Backend.Tests.Analyzers;
 
 public class RuleConfigurationCatalogTests
 {

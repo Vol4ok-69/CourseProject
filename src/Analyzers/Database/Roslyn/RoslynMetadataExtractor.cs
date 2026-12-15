@@ -1,6 +1,6 @@
-using DatabaseAnalyzer.Metadata;
+using NetScope.Analyzers.DatabaseAnalyzer.Metadata;
 
-namespace DatabaseAnalyzer.Roslyn;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
 
 /// <summary>
 /// Реализация безопасного экстрактора метаданных EF Core на базе RoslynModelInspector.

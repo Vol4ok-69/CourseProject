@@ -1,7 +1,7 @@
-﻿using Application.Analyzers;
+using NetScope.Backend.Application.Analyzers;
 using Microsoft.CodeAnalysis;
 
-namespace SqlAnalyzer.Rules;
+namespace NetScope.Analyzers.SqlAnalyzer.Rules;
 
 public interface ISqlRule
 {

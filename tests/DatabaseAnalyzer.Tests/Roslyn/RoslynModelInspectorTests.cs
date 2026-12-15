@@ -1,6 +1,6 @@
-using DatabaseAnalyzer.Roslyn;
+using NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
 
-namespace DatabaseAnalyzer.Tests.Roslyn;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Tests.Roslyn;
 
 public static class StaticConstructorExecutionTracker
 {

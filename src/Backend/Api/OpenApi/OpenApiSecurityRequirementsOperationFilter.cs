@@ -1,10 +1,10 @@
-using Api.Authentication;
-using Api.Controllers;
+using NetScope.Backend.Api.Authentication;
+using NetScope.Backend.Api.Controllers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
-namespace Api.OpenApi;
+namespace NetScope.Backend.Api.OpenApi;
 
 /// <summary>
 /// Обеспечивает корректную спецификацию требований безопасности и обязательных служебных заголовков:

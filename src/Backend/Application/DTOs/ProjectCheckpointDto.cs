@@ -1,4 +1,4 @@
-namespace Application.DTOs;
+namespace NetScope.Backend.Application.DTOs;
 
 /// <summary>
 /// Новые параметры контрольной точки синхронизации проекта.

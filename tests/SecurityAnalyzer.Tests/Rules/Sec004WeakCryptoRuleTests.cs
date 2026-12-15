@@ -1,9 +1,9 @@
-﻿using Domain.Enums;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.CodeAnalysis.CSharp;
-using SecurityAnalyzer.Rules;
+using NetScope.Analyzers.SecurityAnalyzer.Rules;
 using Xunit;
 
-namespace SecurityAnalyzer.Tests.Rules;
+namespace NetScope.Analyzers.SecurityAnalyzer.Tests.Rules;
 
 public sealed class Sec004WeakCryptoRuleTests
 {

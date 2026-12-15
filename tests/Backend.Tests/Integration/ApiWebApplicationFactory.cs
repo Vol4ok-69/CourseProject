@@ -1,7 +1,7 @@
-using Api.BackgroundServices;
-using Application.Interfaces;
-using Domain.Entities;
-using Infrastructure.Data;
+using NetScope.Backend.Api.BackgroundServices;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Infrastructure.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -19,7 +19,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Xunit;
 
-namespace Backend.Tests.Integration;
+namespace NetScope.Backend.Tests.Integration;
 
 /// <summary>
 /// Тестовая фабрика приложения на базе WebApplicationFactory для интеграционного тестирования HTTP-конвейера.

@@ -1,15 +1,15 @@
-using Application.Analyzers;
-using Application.Exceptions;
-using Application.DTOs;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
-using Domain.Entities;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Сервис постановки в очередь, выполнения и чтения результатов анализа коммитов.

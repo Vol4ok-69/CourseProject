@@ -3,11 +3,11 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
-using Application.DTOs;
-using Application.Services;
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +15,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace Backend.Tests.Integration;
+namespace NetScope.Backend.Tests.Integration;
 
 public sealed class BotAccountControllerIntegrationTests : IClassFixture<ApiWebApplicationFactory>
 {

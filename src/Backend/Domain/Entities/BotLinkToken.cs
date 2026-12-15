@@ -1,4 +1,4 @@
-namespace Domain.Entities;
+namespace NetScope.Backend.Domain.Entities;
 
 /// <summary>
 /// Одноразовый токен привязки аккаунта NetScope к Bot-клиенту (хранится в виде хеша).

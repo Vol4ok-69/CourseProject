@@ -1,7 +1,7 @@
-using Application.Interfaces;
+using NetScope.Backend.Application.Interfaces;
 using System.Collections.Concurrent;
 
-namespace Infrastructure.Services;
+namespace NetScope.Backend.Infrastructure.Services;
 
 /// <summary>
 /// Потокобезопасная реализация координатора синхронизации проектов в памяти процесса.

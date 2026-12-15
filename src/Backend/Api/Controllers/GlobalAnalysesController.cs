@@ -1,14 +1,14 @@
 using System.Globalization;
 using System.Security.Claims;
-using Api.Common;
-using Application.DTOs;
-using Application.Services;
-using Domain.Entities;
-using Domain.Enums;
+using NetScope.Backend.Api.Common;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Controllers;
+namespace NetScope.Backend.Api.Controllers;
 
 /// <summary>
 /// Глобальный доступ к анализам и результатам анализа по их идентификаторам, а также серверная фильтрация результатов.

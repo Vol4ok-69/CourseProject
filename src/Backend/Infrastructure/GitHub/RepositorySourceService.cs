@@ -1,6 +1,6 @@
-using Application.Exceptions;
-using Application.Interfaces;
-using Infrastructure.GitHub.Models;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Infrastructure.GitHub.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -10,7 +10,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 
-namespace Infrastructure.GitHub;
+namespace NetScope.Backend.Infrastructure.GitHub;
 
 public class RepositorySourceService : IRepositorySourceService
 {

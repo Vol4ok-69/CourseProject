@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 
-namespace Api.Authentication;
+namespace NetScope.Backend.Api.Authentication;
 
 /// <summary>
 /// Параметры схемы аутентификации <see cref="BotApiKeyAuthenticationDefaults.AuthenticationScheme"/>.

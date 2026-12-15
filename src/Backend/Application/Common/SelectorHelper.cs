@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Application.Common;
+namespace NetScope.Backend.Application.Common;
 
 /// <summary>
 /// Вспомогательные методы для декодирования и нормализации селекторов проектов, коммитов и URL GitHub.

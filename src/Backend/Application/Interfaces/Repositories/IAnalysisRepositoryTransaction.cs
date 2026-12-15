@@ -1,4 +1,4 @@
-namespace Application.Interfaces.Repositories;
+namespace NetScope.Backend.Application.Interfaces.Repositories;
 
 /// <summary>
 /// Представляет транзакционную область блокировки для постановки анализа в очередь.

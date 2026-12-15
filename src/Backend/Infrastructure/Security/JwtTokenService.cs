@@ -1,12 +1,12 @@
-using Application.Interfaces;
-using Domain.Entities;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Domain.Entities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 
-namespace Infrastructure.Security;
+namespace NetScope.Backend.Infrastructure.Security;
 
 public class JwtTokenService(IConfiguration configuration) : ITokenService
 {

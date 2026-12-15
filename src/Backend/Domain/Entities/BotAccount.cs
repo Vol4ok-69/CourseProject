@@ -1,4 +1,4 @@
-namespace Domain.Entities;
+namespace NetScope.Backend.Domain.Entities;
 
 /// <summary>
 /// Привязка учётной записи пользователя NetScope к аккаунту внешнего Bot-клиента.

@@ -1,10 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace Infrastructure.Data.Migrations
+namespace NetScope.Backend.Infrastructure.Data.Migrations
 {
     /// <inheritdoc />
     public partial class AddExpandedAnalyzerRules : Migration

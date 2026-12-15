@@ -1,8 +1,8 @@
-﻿using Application.Analyzers;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Domain.Enums;
 using Xunit;
 
-namespace SqlAnalyzer.Tests;
+namespace NetScope.Analyzers.SqlAnalyzer.Tests;
 
 public sealed class SqlAnalyzerTests
 {

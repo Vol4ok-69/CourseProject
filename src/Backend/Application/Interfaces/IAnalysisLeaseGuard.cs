@@ -1,4 +1,4 @@
-namespace Application.Interfaces;
+namespace NetScope.Backend.Application.Interfaces;
 
 /// <summary>
 /// Представляет активную защитную область владения задачей анализа и её рабочим каталогом.

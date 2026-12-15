@@ -1,11 +1,11 @@
 using System.Text.Json;
-using Application.Analyzers;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.CodeAnalysis.CSharp;
-using SecurityAnalyzer.Rules;
+using NetScope.Analyzers.SecurityAnalyzer.Rules;
 using Xunit;
 
-namespace SecurityAnalyzer.Tests;
+namespace NetScope.Analyzers.SecurityAnalyzer.Tests;
 
 public class ExpandedSecurityRulesTests
 {

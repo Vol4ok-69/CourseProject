@@ -1,6 +1,6 @@
-﻿using Application.Interfaces;
+using NetScope.Backend.Application.Interfaces;
 
-namespace Infrastructure.Security;
+namespace NetScope.Backend.Infrastructure.Security;
 
 public class PasswordHasher : IPasswordHasher
 {

@@ -1,13 +1,13 @@
-using Application.DTOs;
-using Application.Exceptions;
-using Domain.Entities;
-using Infrastructure.Data;
-using Infrastructure.Repository;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Infrastructure.Data;
+using NetScope.Backend.Infrastructure.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Xunit;
 
-namespace Backend.Tests.Integration;
+namespace NetScope.Backend.Tests.Integration;
 
 public sealed class PostgreSqlGitHubSyncIntegrationTests : IClassFixture<PostgreSqlFixture>
 {

@@ -1,13 +1,13 @@
 using System.Data;
-using Application.Interfaces.Repositories;
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using NpgsqlTypes;
 
-namespace Infrastructure.Repository;
+namespace NetScope.Backend.Infrastructure.Repository;
 
 public class BotNotificationRepository(AppDbContext context) : IBotNotificationRepository
 {

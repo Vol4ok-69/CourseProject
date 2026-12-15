@@ -1,6 +1,6 @@
-using Domain.Enums;
+using NetScope.Backend.Domain.Enums;
 
-namespace Application.DTOs;
+namespace NetScope.Backend.Application.DTOs;
 
 /// <summary>
 /// Краткие сведения об анализе проекта в истории анализов (без детальных замечаний проверок).

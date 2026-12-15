@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using DatabaseAnalyzer.Process;
+using NetScope.Analyzers.DatabaseAnalyzer.Process;
 
-namespace DatabaseAnalyzer.Runner.Tests;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner.Tests;
 
 public sealed class DockerFactAttribute : FactAttribute
 {

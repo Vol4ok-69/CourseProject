@@ -1,8 +1,8 @@
-﻿using Application.Analyzers;
-using DatabaseAnalyzer.Mapping;
-using DatabaseAnalyzer.Metadata;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.DatabaseAnalyzer.Mapping;
+using NetScope.Analyzers.DatabaseAnalyzer.Metadata;
 
-namespace DatabaseAnalyzer.Providers;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Providers;
 
 public sealed class EfCoreMetadataProvider(
     IDatabaseProjectResolver projectResolver,

@@ -1,10 +1,10 @@
-﻿using Application.Analyzers;
-using CSharpAnalyzer.Rules;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.CSharpAnalyzer.Rules;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
-namespace CSharpAnalyzer;
+namespace NetScope.Analyzers.CSharpAnalyzer;
 
 public sealed class CSharpAnalyzer : IAnalyzer
 {

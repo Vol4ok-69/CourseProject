@@ -1,6 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
-namespace DatabaseAnalyzer.Tests.Fixtures;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Tests.Fixtures;
 
 public sealed class TestDbContext(DbContextOptions<TestDbContext> options) : DbContext(options)
 {

@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
-namespace Backend.Tests.Integration;
+namespace NetScope.Backend.Tests.Integration;
 
 /// <summary>
 /// Представление разобранного сообщения PostgreSQL wire protocol 3.0.

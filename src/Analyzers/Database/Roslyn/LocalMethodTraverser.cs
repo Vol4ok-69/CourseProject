@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace DatabaseAnalyzer.Roslyn;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
 
 internal sealed class LocalMethodTraverser
 {

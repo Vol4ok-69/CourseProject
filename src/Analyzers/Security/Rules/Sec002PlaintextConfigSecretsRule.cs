@@ -1,10 +1,10 @@
-﻿using Application.Analyzers;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Domain.Enums;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace SecurityAnalyzer.Rules;
+namespace NetScope.Analyzers.SecurityAnalyzer.Rules;
 
 /// <summary>
 /// SEC002: Поиск открытых секретов и паролей в файлах конфигурации (appsettings*.json).

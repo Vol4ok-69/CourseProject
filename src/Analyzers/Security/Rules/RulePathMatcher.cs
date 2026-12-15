@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace SecurityAnalyzer.Rules;
+namespace NetScope.Analyzers.SecurityAnalyzer.Rules;
 
 internal static class RulePathMatcher
 {

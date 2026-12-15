@@ -1,10 +1,10 @@
-namespace DatabaseAnalyzer.Runner;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner;
 
 /// <summary>
 /// Фабрика защитных областей владения задачей анализа на базе PostgreSQL advisory locks.
-/// Наследует общий контракт из Application.Interfaces.
+/// Наследует общий контракт из NetScope.Backend.Application.Interfaces.
 /// </summary>
-public interface IAnalysisLeaseGuardProvider : Application.Interfaces.IAnalysisLeaseGuardProvider
+public interface IAnalysisLeaseGuardProvider : NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuardProvider
 {
     /// <summary>
     /// Захватывает эксклюзивную блокировку для указанного анализа и токена выполнения.
@@ -14,7 +14,7 @@ public interface IAnalysisLeaseGuardProvider : Application.Interfaces.IAnalysisL
         Guid executionToken,
         CancellationToken cancellationToken = default);
 
-    async Task<Application.Interfaces.IAnalysisLeaseGuard> Application.Interfaces.IAnalysisLeaseGuardProvider.AcquireGuardAsync(
+    async Task<NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuard> NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuardProvider.AcquireGuardAsync(
         int analysisId,
         Guid executionToken,
         CancellationToken cancellationToken)

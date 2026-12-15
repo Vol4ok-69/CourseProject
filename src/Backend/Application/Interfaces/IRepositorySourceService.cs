@@ -1,4 +1,4 @@
-namespace Application.Interfaces;
+namespace NetScope.Backend.Application.Interfaces;
 
 /// <summary>
 /// Предоставляет операции для безопасной загрузки, проверки квот и распаковки исходного кода репозитория GitHub.

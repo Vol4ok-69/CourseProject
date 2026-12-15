@@ -1,4 +1,4 @@
-namespace Application.Common;
+namespace NetScope.Backend.Application.Common;
 
 /// <summary>
 /// Результат разрешения строкового селектора сущности (по ID, имени, URL или кодированному селектору).

@@ -1,10 +1,10 @@
-﻿using System.Diagnostics;
-using Application.Interfaces.Repositories;
-using Application.Services;
+using System.Diagnostics;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Api.BackgroundServices;
+namespace NetScope.Backend.Api.BackgroundServices;
 
 /// <summary>
 /// Фоновый сервис долговечной очереди анализа.

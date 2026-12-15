@@ -1,9 +1,9 @@
 using System.Globalization;
-using Application.Analyzers;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.CodeAnalysis;
 
-namespace CSharpAnalyzer.Rules;
+namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 
 /// <summary>
 /// CSHARP009: Синтаксические ошибки (и при необходимости предупреждения) компилятора Roslyn.

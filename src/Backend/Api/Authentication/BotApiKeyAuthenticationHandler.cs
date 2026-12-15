@@ -3,12 +3,12 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using Api.Common;
+using NetScope.Backend.Api.Common;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
-namespace Api.Authentication;
+namespace NetScope.Backend.Api.Authentication;
 
 /// <summary>
 /// Обработчик сервисной аутентификации внешнего Bot-клиента по заголовку <c>X-NetScope-Bot-Key</c>.

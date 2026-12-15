@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace DatabaseAnalyzer.Contracts;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Contracts;
 
 public sealed class DatabaseAnalyzerInputDocument
 {

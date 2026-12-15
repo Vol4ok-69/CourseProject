@@ -1,9 +1,9 @@
 using System.Data.Common;
 using System.Net;
-using Application.Exceptions;
-using Application.Interfaces;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Реализация политики классификации ошибок анализа и расчёта задержки повтора.

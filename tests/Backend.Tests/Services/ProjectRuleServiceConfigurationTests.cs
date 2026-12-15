@@ -1,13 +1,13 @@
-using Application.DTOs;
-using Application.Interfaces.Repositories;
-using Application.Services;
-using Domain.Entities;
-using Domain.Enums;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
 using Moq;
 using System.Text.Json;
 using Xunit;
 
-namespace Backend.Tests.Services;
+namespace NetScope.Backend.Tests.Services;
 
 public class ProjectRuleServiceConfigurationTests
 {

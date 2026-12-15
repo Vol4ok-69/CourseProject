@@ -1,4 +1,4 @@
-namespace Application.Exceptions;
+namespace NetScope.Backend.Application.Exceptions;
 
 /// <summary>
 /// Исключение, возникающее при попытке удалить или понизить роль последнего администратора системы.

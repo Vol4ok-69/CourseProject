@@ -1,7 +1,7 @@
-﻿using Application.Analyzers;
-using DatabaseAnalyzer.Providers;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.DatabaseAnalyzer.Providers;
 
-namespace DatabaseAnalyzer.Tests.Providers;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Tests.Providers;
 
 public sealed class EfCoreDatabaseProjectResolverTests
 {

@@ -1,4 +1,4 @@
-using Api.Common;
+using NetScope.Backend.Api.Common;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http;
@@ -9,7 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class JwtLoggingTests
 {

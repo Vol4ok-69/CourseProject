@@ -1,9 +1,9 @@
-using Domain.Entities;
-using Domain.Enums;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Infrastructure.Data.Configurations;
+namespace NetScope.Backend.Infrastructure.Data.Configurations;
 
 /// <summary>
 /// Конфигурация EF Core для FK-справочника целостности схемы PostgreSQL <c>AnalysisStatuses</c>.

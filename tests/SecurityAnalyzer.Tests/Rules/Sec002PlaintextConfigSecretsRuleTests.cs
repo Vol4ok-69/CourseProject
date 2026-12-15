@@ -1,8 +1,8 @@
-﻿using Domain.Enums;
-using SecurityAnalyzer.Rules;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Analyzers.SecurityAnalyzer.Rules;
 using Xunit;
 
-namespace SecurityAnalyzer.Tests.Rules;
+namespace NetScope.Analyzers.SecurityAnalyzer.Tests.Rules;
 
 public sealed class Sec002PlaintextConfigSecretsRuleTests
 {

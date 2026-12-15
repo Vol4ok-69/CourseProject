@@ -1,9 +1,9 @@
-using Application.DTOs;
-using Application.Exceptions;
-using Application.Interfaces.Repositories;
-using Domain.Entities;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Entities;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Сервис управления учётными записями пользователей и их ролями.

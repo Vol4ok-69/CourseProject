@@ -1,4 +1,4 @@
-namespace DatabaseAnalyzer.Runner;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner;
 
 /// <summary>
 /// Интерфейс валидации актуального владения задачей анализа (TD-003 lease check).

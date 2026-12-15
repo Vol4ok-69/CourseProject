@@ -1,8 +1,8 @@
-using Infrastructure.Data;
+using NetScope.Backend.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace Api.Health;
+namespace NetScope.Backend.Api.Health;
 
 /// <summary>
 /// Проверка готовности и доступности базы данных PostgreSQL для эндпоинта /health.

@@ -1,8 +1,8 @@
-﻿using CSharpAnalyzer.Rules;
+using NetScope.Analyzers.CSharpAnalyzer.Rules;
 using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
 
-namespace CSharpAnalyzer.Tests;
+namespace NetScope.Analyzers.CSharpAnalyzer.Tests;
 
 public class LargeClassRuleTests
 {

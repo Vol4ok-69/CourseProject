@@ -1,11 +1,11 @@
-using Application.DTOs;
-using Application.Exceptions;
-using Application.Interfaces.Repositories;
-using Domain.Entities;
-using Infrastructure.Data;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Infrastructure.Repository;
+namespace NetScope.Backend.Infrastructure.Repository;
 
 public class CommitRepository(AppDbContext context) : ICommitRepository
 {

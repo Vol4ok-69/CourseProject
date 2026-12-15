@@ -1,11 +1,11 @@
-﻿using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Xunit;
 
-namespace Backend.Tests.Integration;
+namespace NetScope.Backend.Tests.Integration;
 
 public sealed class PostgreSqlAnalysisMigrationTests : IClassFixture<PostgreSqlFixture>
 {

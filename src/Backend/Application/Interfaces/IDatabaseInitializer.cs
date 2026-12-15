@@ -1,4 +1,4 @@
-namespace Application.Interfaces;
+namespace NetScope.Backend.Application.Interfaces;
 
 /// <summary>
 /// Интерфейс безопасной начальной инициализации базы данных при старте приложения.

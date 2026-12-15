@@ -1,8 +1,8 @@
-using Api.Common;
-using Application.DTOs;
-using Application.Exceptions;
-using Application.Interfaces;
-using Application.Services;
+using NetScope.Backend.Api.Common;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Security.Claims;
 
-namespace Api.Controllers;
+namespace NetScope.Backend.Api.Controllers;
 
 /// <summary>
 /// Предоставляет операции для регистрации и аутентификации пользователей.

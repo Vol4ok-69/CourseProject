@@ -1,9 +1,9 @@
-using Application.Common;
-using Application.Exceptions;
-using Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Common;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Прикладной сервис разрешения внешнего идентификатора пользователя Bot (<c>BotUserId</c>)

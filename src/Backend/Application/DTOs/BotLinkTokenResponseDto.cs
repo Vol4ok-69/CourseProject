@@ -1,4 +1,4 @@
-namespace Application.DTOs;
+namespace NetScope.Backend.Application.DTOs;
 
 /// <summary>
 /// Результат создания одноразового токена привязки Bot-аккаунта.

@@ -1,8 +1,8 @@
-using Application.DTOs;
+using NetScope.Backend.Application.DTOs;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
-namespace Api.OpenApi;
+namespace NetScope.Backend.Api.OpenApi;
 
 /// <summary>
 /// Обеспечивает корректную спецификацию обязательности поля RoleId в схеме UpdateUserRoleDto:

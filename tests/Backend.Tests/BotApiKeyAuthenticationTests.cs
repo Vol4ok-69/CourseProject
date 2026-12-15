@@ -2,8 +2,8 @@ using System.Net;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Threading.RateLimiting;
-using Api.Authentication;
-using Api.Common;
+using NetScope.Backend.Api.Authentication;
+using NetScope.Backend.Api.Common;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -16,7 +16,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class BotApiKeyAuthenticationTests
 {

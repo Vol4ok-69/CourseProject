@@ -1,9 +1,9 @@
 using System.Buffers.Binary;
 using System.Text;
-using Backend.Tests.Integration;
+using NetScope.Backend.Tests.Integration;
 using Xunit;
 
-namespace Backend.Tests.Unit;
+namespace NetScope.Backend.Tests.Unit;
 
 public sealed class PostgreSqlProtocolParserTests
 {

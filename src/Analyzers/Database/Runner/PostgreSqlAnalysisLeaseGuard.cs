@@ -2,7 +2,7 @@ using System.Data;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
-namespace DatabaseAnalyzer.Runner;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner;
 
 /// <summary>
 /// Реализация lease guard на базе shared session-level advisory lock PostgreSQL (TD-003).

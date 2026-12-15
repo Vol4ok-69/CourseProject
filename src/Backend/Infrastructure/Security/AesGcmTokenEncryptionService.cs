@@ -1,8 +1,8 @@
-using Application.Interfaces;
+using NetScope.Backend.Application.Interfaces;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Infrastructure.Security;
+namespace NetScope.Backend.Infrastructure.Security;
 
 /// <summary>
 /// Реализация сервиса шифрования конфиденциальных токенов по алгоритму AES-256-GCM

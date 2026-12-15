@@ -1,8 +1,8 @@
-using Application.Analyzers;
-using DatabaseAnalyzer.Metadata;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.DatabaseAnalyzer.Metadata;
+using NetScope.Backend.Domain.Enums;
 
-namespace DatabaseAnalyzer.Rules;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Rules;
 
 /// <summary>
 /// Вычислитель правил реляционной модели DB01–DB05 над объектом DatabaseMetadata.

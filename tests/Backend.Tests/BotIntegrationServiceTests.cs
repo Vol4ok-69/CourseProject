@@ -1,13 +1,13 @@
-using Application.Configuration;
-using Application.Exceptions;
-using Application.Interfaces.Repositories;
-using Application.Services;
-using Domain.Entities;
+using NetScope.Backend.Application.Configuration;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class BotIntegrationServiceTests
 {

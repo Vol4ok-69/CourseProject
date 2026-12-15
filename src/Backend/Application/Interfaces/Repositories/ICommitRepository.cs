@@ -1,7 +1,7 @@
-using Application.DTOs;
-using Domain.Entities;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Domain.Entities;
 
-namespace Application.Interfaces.Repositories;
+namespace NetScope.Backend.Application.Interfaces.Repositories;
 
 /// <summary>
 /// Репозиторий для управления коммитами проектов и пакетного сохранения результатов синхронизации с GitHub.

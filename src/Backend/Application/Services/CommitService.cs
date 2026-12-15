@@ -1,12 +1,12 @@
 using System.Globalization;
-using Application.Common;
-using Application.DTOs;
-using Application.Exceptions;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
-using Domain.Entities;
+using NetScope.Backend.Application.Common;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Entities;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Сервис управления коммитами проектов и разрешения строковых селекторов коммитов.

@@ -1,4 +1,4 @@
-namespace Application.Interfaces;
+namespace NetScope.Backend.Application.Interfaces;
 
 /// <summary>
 /// Предоставляет методы двустороннего симметричного шифрования и расшифровки конфиденциальных токенов.

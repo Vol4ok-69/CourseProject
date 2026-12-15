@@ -1,6 +1,6 @@
-using Domain.Entities;
+using NetScope.Backend.Domain.Entities;
 
-namespace Application.Interfaces.Repositories;
+namespace NetScope.Backend.Application.Interfaces.Repositories;
 
 /// <summary>
 /// Репозиторий для управления учётными записями пользователей.

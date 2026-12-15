@@ -1,11 +1,11 @@
 using System.Text.RegularExpressions;
-using Application.Analyzers;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace SecurityAnalyzer.Rules;
+namespace NetScope.Analyzers.SecurityAnalyzer.Rules;
 
 /// <summary>
 /// SEC009: Обнаружение незашифрованных HTTP-ссылок (http://) вместо HTTPS.

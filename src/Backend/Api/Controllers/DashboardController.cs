@@ -1,10 +1,10 @@
 using System.Security.Claims;
-using Application.DTOs;
-using Application.Services;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Controllers;
+namespace NetScope.Backend.Api.Controllers;
 
 /// <summary>
 /// Предоставляет агрегированную сводку для главной страницы (dashboard) клиента.

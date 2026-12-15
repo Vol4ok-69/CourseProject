@@ -1,15 +1,15 @@
-using Application.Interfaces.Repositories;
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
-using Infrastructure.Repository;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
+using NetScope.Backend.Infrastructure.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Testcontainers.PostgreSql;
 using Xunit;
 
-namespace Backend.Tests.Integration;
+namespace NetScope.Backend.Tests.Integration;
 
 public sealed class PostgreSqlBotIntegrationTests : IClassFixture<PostgreSqlFixture>
 {

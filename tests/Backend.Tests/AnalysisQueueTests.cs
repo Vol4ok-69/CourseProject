@@ -1,12 +1,12 @@
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
-using Infrastructure.Repository;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
+using NetScope.Backend.Infrastructure.Repository;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class AnalysisQueueTests : IDisposable
 {

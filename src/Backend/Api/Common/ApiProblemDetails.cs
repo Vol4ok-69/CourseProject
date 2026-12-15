@@ -1,9 +1,9 @@
-using Application.Common;
+using NetScope.Backend.Application.Common;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
-namespace Api.Common;
+namespace NetScope.Backend.Api.Common;
 
 /// <summary>
 /// Фабрика для создания ответов с ошибками в формате Problem Details (RFC 9457).

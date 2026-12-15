@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Application.Enums;
+namespace NetScope.Backend.Application.Enums;
 
 /// <summary>
 /// Классификация изменения истории коммитов относительно предыдущей контрольной точки.

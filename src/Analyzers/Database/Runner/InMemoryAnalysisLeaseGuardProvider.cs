@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace DatabaseAnalyzer.Runner;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner;
 
 /// <summary>
 /// Реализация поставщика lease guard для тестовых сред и сценариев без PostgreSQL (TD-003).

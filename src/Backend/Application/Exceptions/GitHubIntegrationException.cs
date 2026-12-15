@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace Application.Exceptions;
+namespace NetScope.Backend.Application.Exceptions;
 
 /// <summary>
 /// Категория ограничения запросов GitHub API (Rate Limit).

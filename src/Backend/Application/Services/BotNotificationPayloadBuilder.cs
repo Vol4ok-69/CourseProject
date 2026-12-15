@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Domain.Entities;
-using Domain.Enums;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Агрегированная сводка результатов успешно завершённого анализа для Payload уведомления Bot.

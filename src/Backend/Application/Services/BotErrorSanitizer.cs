@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Единый санитайзер технических сообщений об ошибках для исходящих уведомлений Bot.

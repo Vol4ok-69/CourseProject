@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace DatabaseAnalyzer.Runner.Contracts;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner.Contracts;
 
 [JsonSourceGenerationOptions(
     WriteIndented = false,

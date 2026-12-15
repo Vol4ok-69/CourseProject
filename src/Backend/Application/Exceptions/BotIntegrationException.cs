@@ -1,4 +1,4 @@
-namespace Application.Exceptions;
+namespace NetScope.Backend.Application.Exceptions;
 
 /// <summary>
 /// Категория ошибки прикладной логики интеграции Bot.

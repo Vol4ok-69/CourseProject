@@ -1,4 +1,4 @@
-namespace Application.DTOs;
+namespace NetScope.Backend.Application.DTOs;
 
 /// <summary>
 /// Содержит метаданные репозитория GitHub и его текущей отслеживаемой ветки.

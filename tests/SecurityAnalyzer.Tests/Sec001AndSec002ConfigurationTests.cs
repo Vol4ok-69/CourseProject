@@ -1,10 +1,10 @@
-using Application.Analyzers;
+using NetScope.Backend.Application.Analyzers;
 using Microsoft.CodeAnalysis.CSharp;
-using SecurityAnalyzer.Rules;
+using NetScope.Analyzers.SecurityAnalyzer.Rules;
 using System.Text.Json;
 using Xunit;
 
-namespace SecurityAnalyzer.Tests;
+namespace NetScope.Analyzers.SecurityAnalyzer.Tests;
 
 public class Sec001AndSec002ConfigurationTests
 {

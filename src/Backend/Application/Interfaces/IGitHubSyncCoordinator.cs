@@ -1,4 +1,4 @@
-namespace Application.Interfaces;
+namespace NetScope.Backend.Application.Interfaces;
 
 /// <summary>
 /// Координатор синхронизации проектов, предотвращающий параллельные запуски для одного и того же проекта в рамках процесса.

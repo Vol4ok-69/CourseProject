@@ -1,8 +1,8 @@
-using Domain.Entities;
+using NetScope.Backend.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Infrastructure.Data.Configurations;
+namespace NetScope.Backend.Infrastructure.Data.Configurations;
 
 public class BotAccountConfiguration : IEntityTypeConfiguration<BotAccount>
 {

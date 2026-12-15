@@ -1,6 +1,6 @@
-using Application.DTOs;
+using NetScope.Backend.Application.DTOs;
 
-namespace Application.Interfaces;
+namespace NetScope.Backend.Application.Interfaces;
 
 /// <summary>
 /// Сервис взаимодействия с REST API GitHub для получения метаданных репозиториев и истории коммитов.

@@ -1,9 +1,9 @@
-using Application.DTOs;
-using Domain.Entities;
-using Application.Enums;
-using Application.Interfaces.Repositories;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Application.Enums;
+using NetScope.Backend.Application.Interfaces.Repositories;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Классификатор истории коммитов GitHub для определения необходимости полной или инкрементальной синхронизации.

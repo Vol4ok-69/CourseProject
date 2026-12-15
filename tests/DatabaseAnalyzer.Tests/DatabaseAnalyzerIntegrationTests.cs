@@ -1,15 +1,15 @@
-using Application.Analyzers;
-using DatabaseAnalyzer.Mapping;
-using DatabaseAnalyzer.Providers;
-using DatabaseAnalyzer.Rules;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.DatabaseAnalyzer.Mapping;
+using NetScope.Analyzers.DatabaseAnalyzer.Providers;
+using NetScope.Analyzers.DatabaseAnalyzer.Rules;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Moq;
 using Xunit;
 
-namespace DatabaseAnalyzer.Tests;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Tests;
 
 [Collection("SampleEfProject")]
 public sealed class DatabaseAnalyzerIntegrationTests

@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Infrastructure.Data.Migrations
+namespace NetScope.Backend.Infrastructure.Data.Migrations
 {
     /// <inheritdoc />
     public partial class AddCommitProvenanceAndProjectSyncCheckpoint : Migration

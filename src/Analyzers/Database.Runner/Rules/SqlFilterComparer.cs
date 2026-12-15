@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace DatabaseAnalyzer.Runner.Rules;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner.Rules;
 
 /// <summary>
 /// Безопасный и консервативный компаратор SQL-фильтров индексов.

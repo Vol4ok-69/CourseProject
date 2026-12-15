@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Application.Configuration;
+namespace NetScope.Backend.Application.Configuration;
 
 /// <summary>
 /// Параметры конфигурации интеграции Backend с внешним Bot-клиентом.

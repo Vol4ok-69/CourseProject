@@ -1,12 +1,12 @@
-using Api.Common;
-using Application.DTOs;
-using Application.Exceptions;
-using Application.Services;
+using NetScope.Backend.Api.Common;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace Api.Controllers;
+namespace NetScope.Backend.Api.Controllers;
 
 /// <summary>
 /// Управление анализами коммитов проектов.

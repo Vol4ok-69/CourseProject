@@ -1,11 +1,11 @@
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public class DomainLookupSchemaTests
 {

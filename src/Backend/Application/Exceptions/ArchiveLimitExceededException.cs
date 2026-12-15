@@ -1,4 +1,4 @@
-namespace Application.Exceptions;
+namespace NetScope.Backend.Application.Exceptions;
 
 /// <summary>
 /// Исключение, возникающее при превышении допустимых квот размера архива или извлекаемых файлов.

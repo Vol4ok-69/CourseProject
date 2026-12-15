@@ -1,10 +1,10 @@
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class BotIntegrationModelTests
 {

@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 using System.Security.Claims;
 using System.Text.Json;
 
-namespace Api.Common;
+namespace NetScope.Backend.Api.Common;
 
 /// <summary>
 /// Предоставляет обработчики событий JWT-аутентификации со структурированным логированием.
@@ -17,7 +17,7 @@ public sealed class ApiJwtEvents(ILogger<ApiJwtEvents> logger) : JwtBearerEvents
     /// <summary>
     /// Категория логгера для событий JWT-аутентификации.
     /// </summary>
-    public const string LoggerCategory = "Api.Common.ApiJwtEvents";
+    public const string LoggerCategory = "NetScope.Backend.Api.Common.ApiJwtEvents";
 
     /// <summary>
     /// Обрабатывает событие сбоя аутентификации JWT.

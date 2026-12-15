@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
-using Application.Exceptions;
+using NetScope.Backend.Application.Exceptions;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Парсер заголовков ограничений частоты запросов GitHub REST API и RFC 9110.

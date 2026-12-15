@@ -1,14 +1,14 @@
-using Application.Analyzers;
-using DatabaseAnalyzer.Metadata;
-using DatabaseAnalyzer.Roslyn;
-using DatabaseAnalyzer.Rules;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.DatabaseAnalyzer.Metadata;
+using NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
+using NetScope.Analyzers.DatabaseAnalyzer.Rules;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Xunit;
-using DbAnalyzer = DatabaseAnalyzer.DatabaseAnalyzer;
+using DbAnalyzer = NetScope.Analyzers.DatabaseAnalyzer.DatabaseAnalyzer;
 
-namespace DatabaseAnalyzer.Tests.Roslyn;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Tests.Roslyn;
 
 /// <summary>
 /// Тесты безопасного конвейера извлечения метаданных EF Core и отключения in-process проверок DB01–DB05 (TD-001 Этап 1).
@@ -121,7 +121,7 @@ public sealed class RoslynDatabaseAnalyzerSafePipelineTests : IDisposable
         var findings = await analyzer.AnalyzeAsync(context);
 
         Assert.NotNull(findings);
-        Assert.Equal(Application.Analyzers.DatabaseAnalysisExecutionStatus.InformationSkipped, analyzer.ExecutionStatus);
+        Assert.Equal(NetScope.Backend.Application.Analyzers.DatabaseAnalysisExecutionStatus.InformationSkipped, analyzer.ExecutionStatus);
         Assert.Contains(findings, f => f.Rule == DbAnalyzer.MissingDbContextRule);
         Assert.DoesNotContain(findings, f => f.Rule == DbAnalyzer.ContainerUnavailableRule);
 

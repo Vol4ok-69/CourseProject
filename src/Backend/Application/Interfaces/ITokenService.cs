@@ -1,6 +1,6 @@
-﻿using Domain.Entities;
+using NetScope.Backend.Domain.Entities;
 
-namespace Application.Interfaces;
+namespace NetScope.Backend.Application.Interfaces;
 
 /// <summary>
 /// Сервис генерации JWT-токенов для аутентификации пользователей.

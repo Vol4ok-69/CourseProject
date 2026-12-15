@@ -1,7 +1,7 @@
-using Application.DTOs;
-using Application.Exceptions;
-using Application.Interfaces;
-using Infrastructure.GitHub.Models;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Infrastructure.GitHub.Models;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -9,7 +9,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace Infrastructure.GitHub;
+namespace NetScope.Backend.Infrastructure.GitHub;
 
 public class GitHubService(HttpClient httpClient) : IGitHubService
 {

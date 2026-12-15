@@ -1,23 +1,23 @@
 using System.Data.Common;
 using System.IO;
 using System.Net.Sockets;
-using Application.Analyzers;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
-using Application.Services;
-using DatabaseAnalyzer.Runner;
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
-using Infrastructure.Repository;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
+using NetScope.Backend.Infrastructure.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Moq;
 using Npgsql;
 using Xunit;
-using IAnalysisLeaseGuard = Application.Interfaces.IAnalysisLeaseGuard;
+using IAnalysisLeaseGuard = NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuard;
 
-namespace Backend.Tests.Integration;
+namespace NetScope.Backend.Tests.Integration;
 
 /// <summary>
 /// Наблюдатель диагностических событий для проверки выполнения recovery branch в тестах.

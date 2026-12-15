@@ -1,4 +1,4 @@
-﻿namespace Infrastructure.GitHub.Models;
+namespace NetScope.Backend.Infrastructure.GitHub.Models;
 
 public class GitHubCommitResponse
 {

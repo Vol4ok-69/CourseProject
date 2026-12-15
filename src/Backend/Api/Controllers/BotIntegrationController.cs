@@ -1,16 +1,16 @@
 using System.Globalization;
-using Api.Authentication;
-using Api.Common;
-using Application.Common;
-using Application.DTOs;
-using Application.Exceptions;
-using Application.Services;
-using Domain.Entities;
+using NetScope.Backend.Api.Authentication;
+using NetScope.Backend.Api.Common;
+using NetScope.Backend.Application.Common;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace Api.Controllers;
+namespace NetScope.Backend.Api.Controllers;
 
 /// <summary>
 /// Предоставляет сервисные интеграционные эндпоинты для Bot-клиента NetScope.

@@ -1,22 +1,22 @@
-using Api.Authentication;
-using Api.BackgroundServices;
-using Api.Common;
-using Api.Health;
-using Api.OpenApi;
-using Application.Analyzers;
-using Application.Configuration;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
-using Application.Services;
-using CSharpAnalyzer;
-using DatabaseAnalyzer;
-using DatabaseAnalyzer.Process;
-using DatabaseAnalyzer.Roslyn;
-using DatabaseAnalyzer.Runner;
-using Infrastructure.Data;
-using Infrastructure.GitHub;
-using Infrastructure.Repository;
-using Infrastructure.Security;
+using NetScope.Backend.Api.Authentication;
+using NetScope.Backend.Api.BackgroundServices;
+using NetScope.Backend.Api.Common;
+using NetScope.Backend.Api.Health;
+using NetScope.Backend.Api.OpenApi;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Application.Configuration;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
+using NetScope.Analyzers.CSharpAnalyzer;
+using NetScope.Analyzers.DatabaseAnalyzer;
+using NetScope.Analyzers.DatabaseAnalyzer.Process;
+using NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner;
+using NetScope.Backend.Infrastructure.Data;
+using NetScope.Backend.Infrastructure.GitHub;
+using NetScope.Backend.Infrastructure.Repository;
+using NetScope.Backend.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
@@ -130,20 +130,20 @@ builder.Services.AddScoped<IBotNotificationRepository, BotNotificationRepository
 builder.Services.AddScoped<IDashboardReadRepository, DashboardReadRepository>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
-builder.Services.AddScoped<IAnalyzer, CSharpAnalyzer.CSharpAnalyzer>();
+builder.Services.AddScoped<IAnalyzer, NetScope.Analyzers.CSharpAnalyzer.CSharpAnalyzer>();
 builder.Services.AddScoped<RoslynModelInspector>();
 builder.Services.AddScoped<IRoslynMetadataExtractor, RoslynMetadataExtractor>();
 var analysisStoragePath = builder.Configuration["Storage:AnalysisPath"];
 
-builder.Services.AddSingleton<Application.Interfaces.IWorkspaceFileLockProvider>(
-    _ => new Infrastructure.Storage.WorkspaceFileLockProvider(analysisStoragePath));
+builder.Services.AddSingleton<NetScope.Backend.Application.Interfaces.IWorkspaceFileLockProvider>(
+    _ => new NetScope.Backend.Infrastructure.Storage.WorkspaceFileLockProvider(analysisStoragePath));
 
-builder.Services.AddSingleton<DatabaseAnalyzer.Runner.IAnalysisLeaseGuardProvider>(
+builder.Services.AddSingleton<NetScope.Analyzers.DatabaseAnalyzer.Runner.IAnalysisLeaseGuardProvider>(
     sp => new PostgreSqlAnalysisLeaseGuardProvider(
         connectionString,
-        sp.GetRequiredService<Application.Interfaces.IWorkspaceFileLockProvider>(),
+        sp.GetRequiredService<NetScope.Backend.Application.Interfaces.IWorkspaceFileLockProvider>(),
         sp.GetRequiredService<ILoggerFactory>().CreateLogger<PostgreSqlAnalysisLeaseGuardProvider>()));
-builder.Services.AddSingleton<Application.Interfaces.IAnalysisLeaseGuardProvider>(sp => sp.GetRequiredService<DatabaseAnalyzer.Runner.IAnalysisLeaseGuardProvider>());
+builder.Services.AddSingleton<NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuardProvider>(sp => sp.GetRequiredService<NetScope.Analyzers.DatabaseAnalyzer.Runner.IAnalysisLeaseGuardProvider>());
 var exchangeVolume = builder.Configuration["Docker:ExchangeVolume"];
 if (string.IsNullOrWhiteSpace(exchangeVolume))
 {
@@ -153,16 +153,16 @@ if (string.IsNullOrWhiteSpace(exchangeVolume))
 builder.Services.AddScoped<IContainerProcessAdapter, DockerCliProcessAdapter>();
 builder.Services.AddScoped<IDatabaseContainerRunner>(sp => new DatabaseContainerRunner(
     processAdapter: sp.GetRequiredService<IContainerProcessAdapter>(),
-    leaseGuardProvider: sp.GetService<DatabaseAnalyzer.Runner.IAnalysisLeaseGuardProvider>(),
+    leaseGuardProvider: sp.GetService<NetScope.Analyzers.DatabaseAnalyzer.Runner.IAnalysisLeaseGuardProvider>(),
     exchangeVolume: exchangeVolume,
     logger: sp.GetService<ILogger<DatabaseContainerRunner>>()));
-builder.Services.AddScoped<IAnalyzer>(sp => new DatabaseAnalyzer.DatabaseAnalyzer(
+builder.Services.AddScoped<IAnalyzer>(sp => new NetScope.Analyzers.DatabaseAnalyzer.DatabaseAnalyzer(
     sp.GetRequiredService<IRoslynMetadataExtractor>())
 {
     ContainerRunner = sp.GetService<IDatabaseContainerRunner>()
 });
-builder.Services.AddScoped<IAnalyzer, SqlAnalyzer.SqlAnalyzer>();
-builder.Services.AddScoped<IAnalyzer, SecurityAnalyzer.SecurityAnalyzer>();
+builder.Services.AddScoped<IAnalyzer, NetScope.Analyzers.SqlAnalyzer.SqlAnalyzer>();
+builder.Services.AddScoped<IAnalyzer, NetScope.Analyzers.SecurityAnalyzer.SecurityAnalyzer>();
 builder.Services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("Database", tags: ["ready"]);
 
@@ -208,12 +208,12 @@ builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<CommitService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ProjectService>();
-builder.Services.AddSingleton<IGitHubSyncCoordinator, Infrastructure.Services.GitHubSyncCoordinator>();
+builder.Services.AddSingleton<IGitHubSyncCoordinator, NetScope.Backend.Infrastructure.Services.GitHubSyncCoordinator>();
 builder.Services.AddScoped<GitHubSyncService>();
 builder.Services.AddSingleton<IAnalysisRetryPolicy, AnalysisRetryPolicy>();
 builder.Services.AddScoped<AnalysisService>();
 builder.Services.AddScoped<ProjectRuleService>();
-builder.Services.AddScoped<IAnalysisCleanupService, Infrastructure.Storage.AnalysisCleanupService>();
+builder.Services.AddScoped<IAnalysisCleanupService, NetScope.Backend.Infrastructure.Storage.AnalysisCleanupService>();
 builder.Services.AddScoped<IGitHubCredentialService, GitHubCredentialService>();
 var botTokenLifetimeMinutes = builder.Configuration.GetValue<int?>("Bot:LinkTokenLifetimeMinutes");
 var botUsername = builder.Configuration["Bot:Username"];

@@ -1,9 +1,9 @@
-using Application.Interfaces;
+using NetScope.Backend.Application.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Api.BackgroundServices;
+namespace NetScope.Backend.Api.BackgroundServices;
 
 /// <summary>
 /// Фоновый сервис периодической безопасной очистки устаревших рабочих каталогов (TD-003).

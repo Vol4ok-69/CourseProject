@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis;
 
-namespace CSharpAnalyzer.Rules;
+namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 
 internal static class LineCounter
 {

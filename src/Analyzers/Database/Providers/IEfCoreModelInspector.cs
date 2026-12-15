@@ -1,6 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Metadata;
 
-namespace DatabaseAnalyzer.Providers;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Providers;
 
 public interface IEfCoreModelInspector
 {

@@ -1,12 +1,12 @@
 using System.ComponentModel.DataAnnotations;
-using Application.DTOs;
-using Application.Interfaces.Repositories;
-using Application.Services;
-using Domain.Entities;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
 using Moq;
 using Xunit;
 
-namespace Backend.Tests.Unit;
+namespace NetScope.Backend.Tests.Unit;
 
 public sealed class CommitServiceTests
 {

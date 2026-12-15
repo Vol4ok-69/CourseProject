@@ -1,4 +1,4 @@
-namespace Application.DTOs;
+namespace NetScope.Backend.Application.DTOs;
 
 /// <summary>
 /// Статус интеграции учетной записи с внешним сервисом GitHub.

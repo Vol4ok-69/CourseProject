@@ -1,4 +1,4 @@
-namespace Application.Exceptions;
+namespace NetScope.Backend.Application.Exceptions;
 
 /// <summary>
 /// Причина неполноты графа истории коммитов.

@@ -1,4 +1,4 @@
-namespace Application.Interfaces;
+namespace NetScope.Backend.Application.Interfaces;
 
 /// <summary>
 /// Предоставляет межпроцессные файловые блокировки рабочего пространства анализа.

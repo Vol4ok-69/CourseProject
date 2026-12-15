@@ -1,12 +1,12 @@
-using Domain.Entities;
-using Infrastructure.Data;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Respawn;
 using Testcontainers.PostgreSql;
 using Xunit;
 
-namespace Backend.Tests.Integration;
+namespace NetScope.Backend.Tests.Integration;
 
 /// <summary>
 /// Фикстура для управления жизненным циклом тестового контейнера PostgreSQL и сброса состояния БД.

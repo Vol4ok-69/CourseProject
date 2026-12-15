@@ -1,10 +1,10 @@
-﻿using Domain.Entities;
-using Infrastructure.Data;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Infrastructure.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
-namespace DatabaseAnalyzer.Tests.Configurations;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Tests.Configurations;
 
 public sealed class AppDbContextUniqueIndexTests
 {

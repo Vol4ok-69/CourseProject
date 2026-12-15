@@ -5,7 +5,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace Infrastructure.Data.Migrations
+namespace NetScope.Backend.Infrastructure.Data.Migrations
 {
     /// <inheritdoc />
     public partial class AddDomainLookupsRulesAndCommitMetadata : Migration

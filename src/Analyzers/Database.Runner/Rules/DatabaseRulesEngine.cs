@@ -1,7 +1,7 @@
 using System.Text.Json;
-using DatabaseAnalyzer.Runner.Contracts;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner.Contracts;
 
-namespace DatabaseAnalyzer.Runner.Rules;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner.Rules;
 
 /// <summary>
 /// Автономный изолированный движок правил DB01–DB08 для выполнения внутри контейнера.

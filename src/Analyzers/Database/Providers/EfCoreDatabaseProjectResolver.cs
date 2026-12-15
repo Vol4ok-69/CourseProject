@@ -1,8 +1,8 @@
-﻿using Application.Analyzers;
+using NetScope.Backend.Application.Analyzers;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
-namespace DatabaseAnalyzer.Providers;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Providers;
 
 public sealed class EfCoreDatabaseProjectResolver : IDatabaseProjectResolver
 {

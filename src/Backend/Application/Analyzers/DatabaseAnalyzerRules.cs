@@ -1,4 +1,4 @@
-namespace Application.Analyzers;
+namespace NetScope.Backend.Application.Analyzers;
 
 /// <summary>
 /// Идентификаторы правил и диагностических категорий DatabaseAnalyzer в соответствии с ADR-001.

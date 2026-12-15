@@ -1,10 +1,10 @@
-using Application.DTOs;
-using Application.Interfaces.Repositories;
-using Domain.Enums;
-using Infrastructure.Data;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Infrastructure.Repository;
+namespace NetScope.Backend.Infrastructure.Repository;
 
 /// <summary>
 /// Реализация чтения агрегированной сводки для главной страницы (dashboard) без N+1 запросов.

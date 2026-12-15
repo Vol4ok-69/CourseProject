@@ -1,15 +1,15 @@
-using Application.Analyzers;
-using Application.Exceptions;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
-using Application.Services;
-using Domain.Entities;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace CSharpAnalyzer.Tests;
+namespace NetScope.Analyzers.CSharpAnalyzer.Tests;
 
 public class AnalysisServiceTests
 {

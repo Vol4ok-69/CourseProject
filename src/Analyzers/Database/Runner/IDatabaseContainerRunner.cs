@@ -1,7 +1,7 @@
-using Application.Analyzers;
-using DatabaseAnalyzer.Roslyn;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
 
-namespace DatabaseAnalyzer.Runner;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner;
 
 public sealed class ContainerAnalysisResult
 {
@@ -20,14 +20,14 @@ public interface IDatabaseContainerRunner
         RoslynModelExtractionResult extraction,
         int analysisId,
         Guid executionToken,
-        Application.Interfaces.IAnalysisLeaseGuard leaseGuard,
+        NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuard leaseGuard,
         CancellationToken cancellationToken = default);
 
     Task<ContainerAnalysisResult> RunAnalysisAsync(
         RoslynModelExtractionResult extraction,
         int analysisId,
         Guid executionToken,
-        Application.Interfaces.IAnalysisLeaseGuard leaseGuard,
+        NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuard leaseGuard,
         IReadOnlyList<string>? enabledRules,
         IReadOnlyDictionary<string, System.Text.Json.JsonElement>? ruleConfigurations,
         CancellationToken cancellationToken = default) =>

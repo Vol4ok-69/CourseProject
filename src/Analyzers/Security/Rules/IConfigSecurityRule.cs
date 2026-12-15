@@ -1,6 +1,6 @@
-﻿using Application.Analyzers;
+using NetScope.Backend.Application.Analyzers;
 
-namespace SecurityAnalyzer.Rules;
+namespace NetScope.Analyzers.SecurityAnalyzer.Rules;
 
 public interface IConfigSecurityRule
 {

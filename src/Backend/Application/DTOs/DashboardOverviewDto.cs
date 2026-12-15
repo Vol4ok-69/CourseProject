@@ -1,6 +1,6 @@
-using Domain.Enums;
+using NetScope.Backend.Domain.Enums;
 
-namespace Application.DTOs;
+namespace NetScope.Backend.Application.DTOs;
 
 /// <summary>
 /// Агрегированные показатели сводной панели (dashboard).

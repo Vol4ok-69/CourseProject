@@ -1,15 +1,15 @@
-using Application.Configuration;
-using Application.Exceptions;
-using Application.Interfaces.Repositories;
-using Application.Services;
-using Domain.Entities;
-using Infrastructure.Data;
-using Infrastructure.Repository;
+using NetScope.Backend.Application.Configuration;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Infrastructure.Data;
+using NetScope.Backend.Infrastructure.Repository;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class BotAccessServiceTests
 {

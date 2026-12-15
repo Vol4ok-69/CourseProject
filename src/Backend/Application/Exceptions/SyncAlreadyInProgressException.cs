@@ -1,4 +1,4 @@
-namespace Application.Exceptions;
+namespace NetScope.Backend.Application.Exceptions;
 
 /// <summary>
 /// Исключение, возникающее при попытке запустить синхронизацию проекта, для которого уже выполняется синхронизация.

@@ -1,6 +1,6 @@
-using Domain.Enums;
+using NetScope.Backend.Domain.Enums;
 
-namespace Domain.Entities;
+namespace NetScope.Backend.Domain.Entities;
 
 /// <summary>
 /// Запись исходящей очереди уведомлений для доставки внешним Bot-клиентом.

@@ -1,9 +1,9 @@
-using DatabaseAnalyzer.Mapping;
-using DatabaseAnalyzer.Tests.Fixtures;
+using NetScope.Analyzers.DatabaseAnalyzer.Mapping;
+using NetScope.Analyzers.DatabaseAnalyzer.Tests.Fixtures;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
-namespace DatabaseAnalyzer.Tests.Mapping;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Tests.Mapping;
 
 public sealed class EfCoreMetadataMapperTests
 {

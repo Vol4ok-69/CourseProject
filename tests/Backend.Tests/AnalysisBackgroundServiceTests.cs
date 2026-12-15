@@ -1,17 +1,17 @@
-﻿using DatabaseAnalyzer.Runner;
-using IAnalysisLeaseGuard = Application.Interfaces.IAnalysisLeaseGuard;
-using Api.BackgroundServices;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
-using Application.Services;
-using Domain.Entities;
-using Domain.Enums;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner;
+using IAnalysisLeaseGuard = NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuard;
+using NetScope.Backend.Api.BackgroundServices;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class AnalysisBackgroundServiceTests
 {

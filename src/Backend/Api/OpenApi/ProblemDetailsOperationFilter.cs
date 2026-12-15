@@ -1,7 +1,7 @@
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
-namespace Api.OpenApi;
+namespace NetScope.Backend.Api.OpenApi;
 
 /// <summary>
 /// Настраивает медиатип application/problem+json для ответов, схема которых

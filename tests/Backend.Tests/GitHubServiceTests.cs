@@ -1,12 +1,12 @@
-using Api.Common;
-using Api.Controllers;
-using Application.Exceptions;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
-using Application.Services;
-using Domain.Entities;
-using Infrastructure.GitHub;
-using Infrastructure.GitHub.Models;
+using NetScope.Backend.Api.Common;
+using NetScope.Backend.Api.Controllers;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Infrastructure.GitHub;
+using NetScope.Backend.Infrastructure.GitHub.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -17,7 +17,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class GitHubServiceTests
 {

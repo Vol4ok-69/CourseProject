@@ -1,4 +1,4 @@
-namespace Api.Authentication;
+namespace NetScope.Backend.Api.Authentication;
 
 /// <summary>
 /// Константы схемы сервисной аутентификации и политики авторизации Bot-клиента.

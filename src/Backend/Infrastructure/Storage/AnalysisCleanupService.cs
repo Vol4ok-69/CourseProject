@@ -1,11 +1,11 @@
-﻿using System.Data;
+using System.Data;
 using System.Globalization;
-using Application.Interfaces;
+using NetScope.Backend.Application.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
-namespace Infrastructure.Storage;
+namespace NetScope.Backend.Infrastructure.Storage;
 
 /// <summary>
 /// Реализация безопасной фоновой очистки устаревших рабочих каталогов анализов (TD-003).

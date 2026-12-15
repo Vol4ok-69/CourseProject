@@ -1,10 +1,10 @@
 using System.Text.Json;
-using Application.Analyzers;
-using Application.DTOs;
-using Application.Interfaces.Repositories;
-using Domain.Entities;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Entities;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Результат обновления настроек правила проекта.

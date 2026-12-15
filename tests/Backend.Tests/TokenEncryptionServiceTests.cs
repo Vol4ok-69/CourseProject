@@ -1,14 +1,14 @@
-using Application.Interfaces;
-using Domain.Entities;
-using Infrastructure.Data;
-using Infrastructure.Security;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Infrastructure.Data;
+using NetScope.Backend.Infrastructure.Security;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using System.Text;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class TokenEncryptionServiceTests
 {

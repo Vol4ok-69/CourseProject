@@ -1,4 +1,4 @@
-﻿namespace Application.Interfaces;
+namespace NetScope.Backend.Application.Interfaces;
 
 /// <summary>
 /// Сервис хэширования и проверки паролей пользователей.

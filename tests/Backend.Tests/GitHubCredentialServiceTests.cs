@@ -1,14 +1,14 @@
-using Application.Exceptions;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
-using Domain.Entities;
-using Infrastructure.GitHub;
-using Infrastructure.Security;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Infrastructure.GitHub;
+using NetScope.Backend.Infrastructure.Security;
 using Moq;
 using System.Security.Cryptography;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class GitHubCredentialServiceTests
 {

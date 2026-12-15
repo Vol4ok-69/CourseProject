@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using Application.Enums;
+using NetScope.Backend.Application.Enums;
 
-namespace Application.DTOs;
+namespace NetScope.Backend.Application.DTOs;
 
 /// <summary>
 /// Результат синхронизации коммитов проекта с GitHub.

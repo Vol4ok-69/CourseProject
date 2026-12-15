@@ -1,6 +1,6 @@
-using Application.Exceptions;
+using NetScope.Backend.Application.Exceptions;
 
-namespace Infrastructure.GitHub.Models;
+namespace NetScope.Backend.Infrastructure.GitHub.Models;
 
 public record GitHubRepositoryReference(string Owner, string Name)
 {

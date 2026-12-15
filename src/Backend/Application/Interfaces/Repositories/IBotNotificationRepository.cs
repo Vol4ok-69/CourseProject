@@ -1,7 +1,7 @@
-using Domain.Entities;
-using Domain.Enums;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
 
-namespace Application.Interfaces.Repositories;
+namespace NetScope.Backend.Application.Interfaces.Repositories;
 
 /// <summary>
 /// Запись захваченного уведомления из Outbox вместе с актуальными реквизитами получателя.

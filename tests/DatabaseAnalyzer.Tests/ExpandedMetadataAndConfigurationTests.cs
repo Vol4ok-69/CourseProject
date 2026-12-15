@@ -1,11 +1,11 @@
 using System.Text.Json;
-using Application.Analyzers;
-using DatabaseAnalyzer.Roslyn;
-using DatabaseAnalyzer.Runner;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner;
 using Moq;
-using AppLeaseGuard = Application.Interfaces.IAnalysisLeaseGuard;
+using AppLeaseGuard = NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuard;
 
-namespace DatabaseAnalyzer.Tests;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Tests;
 
 public sealed class ExpandedMetadataAndConfigurationTests
 {

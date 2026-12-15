@@ -1,4 +1,4 @@
-﻿namespace Domain.Enums;
+namespace NetScope.Backend.Domain.Enums;
 
 public enum AnalyzerType
 {

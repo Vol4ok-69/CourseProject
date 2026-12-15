@@ -1,11 +1,11 @@
 using System.Text.Json;
-using Application.Analyzers;
-using CSharpAnalyzer.Rules;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.CSharpAnalyzer.Rules;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
 
-namespace CSharpAnalyzer.Tests;
+namespace NetScope.Analyzers.CSharpAnalyzer.Tests;
 
 public class ExpandedRulesTests
 {

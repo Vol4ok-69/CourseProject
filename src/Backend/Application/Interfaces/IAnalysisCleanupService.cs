@@ -1,4 +1,4 @@
-namespace Application.Interfaces;
+namespace NetScope.Backend.Application.Interfaces;
 
 /// <summary>
 /// Сервис безопасной очистки устаревших и сиротских рабочих каталогов анализов (TD-003).

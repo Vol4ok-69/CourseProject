@@ -1,7 +1,7 @@
-﻿using Application.Analyzers;
+using NetScope.Backend.Application.Analyzers;
 using Xunit;
 
-namespace CSharpAnalyzer.Tests;
+namespace NetScope.Analyzers.CSharpAnalyzer.Tests;
 
 public class CSharpAnalyzerTests
 {

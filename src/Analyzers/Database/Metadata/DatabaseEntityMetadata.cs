@@ -1,6 +1,6 @@
-using DatabaseAnalyzer.Roslyn;
+using NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
 
-namespace DatabaseAnalyzer.Metadata;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Metadata;
 
 public sealed class DatabaseEntityMetadata
 {

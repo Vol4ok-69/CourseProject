@@ -1,4 +1,4 @@
-namespace Application.Exceptions;
+namespace NetScope.Backend.Application.Exceptions;
 
 /// <summary>
 /// Исключение, возникающее при попытке повторно запустить анализ коммита, для которого уже есть активная задача.

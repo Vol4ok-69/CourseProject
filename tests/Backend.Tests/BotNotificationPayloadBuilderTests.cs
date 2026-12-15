@@ -1,10 +1,10 @@
 using System.Text.Json;
-using Application.Services;
-using Domain.Entities;
-using Domain.Enums;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class BotNotificationPayloadBuilderTests
 {

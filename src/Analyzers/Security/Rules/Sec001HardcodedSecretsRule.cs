@@ -1,11 +1,11 @@
-﻿using Application.Analyzers;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Text.RegularExpressions;
 
-namespace SecurityAnalyzer.Rules;
+namespace NetScope.Analyzers.SecurityAnalyzer.Rules;
 
 /// <summary>
 /// SEC001: Поиск захардкоженных секретов и паролей в исходном коде C#.

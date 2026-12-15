@@ -1,16 +1,16 @@
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.EntityFrameworkCore;
-using DatabaseAnalyzer.Mapping;
-using Application.Analyzers;
-using DatabaseAnalyzer;
-using DatabaseAnalyzer.Metadata;
-using DatabaseAnalyzer.Providers;
-using DatabaseAnalyzer.Roslyn;
-using DatabaseAnalyzer.Rules;
-using Domain.Enums;
+using NetScope.Analyzers.DatabaseAnalyzer.Mapping;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.DatabaseAnalyzer;
+using NetScope.Analyzers.DatabaseAnalyzer.Metadata;
+using NetScope.Analyzers.DatabaseAnalyzer.Providers;
+using NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
+using NetScope.Analyzers.DatabaseAnalyzer.Rules;
+using NetScope.Backend.Domain.Enums;
 using Moq;
 
-namespace DatabaseAnalyzer.Tests;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Tests;
 
 public sealed class DatabaseAnalyzerTests
 {

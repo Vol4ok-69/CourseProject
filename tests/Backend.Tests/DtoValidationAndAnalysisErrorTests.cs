@@ -1,14 +1,14 @@
-using Api.Common;
-using Api.Controllers;
-using Application.DTOs;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
-using Application.Services;
-using DatabaseAnalyzer.Runner;
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
-using Infrastructure.Repository;
+using NetScope.Backend.Api.Common;
+using NetScope.Backend.Api.Controllers;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
+using NetScope.Backend.Infrastructure.Repository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
@@ -20,7 +20,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class DtoValidationAndAnalysisErrorTests
 {

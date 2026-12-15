@@ -1,7 +1,7 @@
-using Infrastructure.Storage;
+using NetScope.Backend.Infrastructure.Storage;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class WorkspaceFileLockProviderTests : IDisposable
 {

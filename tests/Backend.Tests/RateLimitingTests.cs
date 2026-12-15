@@ -1,5 +1,5 @@
-using Api.Common;
-using Api.Controllers;
+using NetScope.Backend.Api.Common;
+using NetScope.Backend.Api.Controllers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +12,7 @@ using System.Text.Json;
 using System.Threading.RateLimiting;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class RateLimitingTests
 {

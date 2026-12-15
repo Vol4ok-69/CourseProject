@@ -1,7 +1,7 @@
-using Application.DTOs;
-using Application.Interfaces.Repositories;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Interfaces.Repositories;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Сервис формирования агрегированной сводки для главной страницы (dashboard).

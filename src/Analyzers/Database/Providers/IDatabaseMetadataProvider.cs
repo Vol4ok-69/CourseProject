@@ -1,7 +1,7 @@
-﻿using Application.Analyzers;
-using DatabaseAnalyzer.Metadata;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.DatabaseAnalyzer.Metadata;
 
-namespace DatabaseAnalyzer.Providers;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Providers;
 
 public interface IDatabaseMetadataProvider
 {

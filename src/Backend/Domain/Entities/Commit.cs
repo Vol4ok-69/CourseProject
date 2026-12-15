@@ -1,4 +1,4 @@
-﻿namespace Domain.Entities;
+namespace NetScope.Backend.Domain.Entities;
 
 public class Commit
 {

@@ -1,17 +1,17 @@
-using Infrastructure.Storage;
+using NetScope.Backend.Infrastructure.Storage;
 using System.Data;
-using DatabaseAnalyzer.Runner;
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
-using Infrastructure.Repository;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
+using NetScope.Backend.Infrastructure.Repository;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Xunit;
-using Application.Interfaces;
+using NetScope.Backend.Application.Interfaces;
 using Moq;
 
-namespace Backend.Tests.Integration;
+namespace NetScope.Backend.Tests.Integration;
 
 /// <summary>
 /// �������� �������������� ����� PostgreSQL session-level advisory locks (TD-003).

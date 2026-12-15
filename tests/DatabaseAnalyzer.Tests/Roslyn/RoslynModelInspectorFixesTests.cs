@@ -1,12 +1,12 @@
-using Application.Analyzers;
-using DatabaseAnalyzer;
-using DatabaseAnalyzer.Metadata;
-using DatabaseAnalyzer.Providers;
-using DatabaseAnalyzer.Roslyn;
-using DatabaseAnalyzer.Rules;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.DatabaseAnalyzer;
+using NetScope.Analyzers.DatabaseAnalyzer.Metadata;
+using NetScope.Analyzers.DatabaseAnalyzer.Providers;
+using NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
+using NetScope.Analyzers.DatabaseAnalyzer.Rules;
 using Moq;
 
-namespace DatabaseAnalyzer.Tests.Roslyn;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Tests.Roslyn;
 
 public sealed class RoslynModelInspectorFixesTests
 {

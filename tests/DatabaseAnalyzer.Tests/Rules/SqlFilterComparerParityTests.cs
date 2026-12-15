@@ -1,6 +1,6 @@
-using DatabaseAnalyzer.Rules;
+using NetScope.Analyzers.DatabaseAnalyzer.Rules;
 
-namespace DatabaseAnalyzer.Tests.Rules;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Tests.Rules;
 
 public sealed class SqlFilterComparerParityTests
 {

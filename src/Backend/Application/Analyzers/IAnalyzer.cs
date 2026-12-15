@@ -1,6 +1,6 @@
-﻿using Domain.Enums;
+using NetScope.Backend.Domain.Enums;
 
-namespace Application.Analyzers;
+namespace NetScope.Backend.Application.Analyzers;
 
 /// <summary>
 /// Базовый контракт статического анализатора кода, БД или конфигурации.

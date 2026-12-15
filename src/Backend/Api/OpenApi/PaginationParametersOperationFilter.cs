@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
-namespace Api.OpenApi;
+namespace NetScope.Backend.Api.OpenApi;
 
 /// <summary>
 /// Документирует параметры пагинации (page, pageSize):

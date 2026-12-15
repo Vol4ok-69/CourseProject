@@ -1,10 +1,10 @@
-using Application.Analyzers;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace SqlAnalyzer.Rules;
+namespace NetScope.Analyzers.SqlAnalyzer.Rules;
 
 /// <summary>
 /// SQL005: Обнаружение синхронных обращений к БД (EF Core) внутри async-методов.

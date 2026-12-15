@@ -1,4 +1,4 @@
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Исход попытки удаления задачи анализа.

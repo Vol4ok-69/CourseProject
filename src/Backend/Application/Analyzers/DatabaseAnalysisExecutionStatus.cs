@@ -1,4 +1,4 @@
-namespace Application.Analyzers;
+namespace NetScope.Backend.Application.Analyzers;
 
 /// <summary>
 /// Типизированный статус выполнения анализатора базы данных в соответствии с ADR-001 / TD-002.

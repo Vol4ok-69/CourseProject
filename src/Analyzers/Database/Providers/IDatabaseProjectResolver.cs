@@ -1,6 +1,6 @@
-﻿using Application.Analyzers;
+using NetScope.Backend.Application.Analyzers;
 
-namespace DatabaseAnalyzer.Providers;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Providers;
 
 public interface IDatabaseProjectResolver
 {

@@ -1,18 +1,18 @@
-using IAnalysisLeaseGuard = Application.Interfaces.IAnalysisLeaseGuard;
-using IAnalysisLeaseGuardProvider = Application.Interfaces.IAnalysisLeaseGuardProvider;
-using Application.Analyzers;
-using Application.Exceptions;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
-using Application.Services;
-using DatabaseAnalyzer.Runner;
-using Domain.Entities;
-using Domain.Enums;
+using IAnalysisLeaseGuard = NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuard;
+using IAnalysisLeaseGuardProvider = NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuardProvider;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace Backend.Tests.Unit;
+namespace NetScope.Backend.Tests.Unit;
 
 public sealed class AnalysisServiceRetryQueueTests
 {

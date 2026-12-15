@@ -1,6 +1,6 @@
-using Application.DTOs;
+using NetScope.Backend.Application.DTOs;
 
-namespace Application.Interfaces.Repositories;
+namespace NetScope.Backend.Application.Interfaces.Repositories;
 
 /// <summary>
 /// Контракт чтения агрегированной сводки для главной страницы (dashboard).

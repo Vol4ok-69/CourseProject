@@ -1,6 +1,6 @@
-using Application.Interfaces;
+using NetScope.Backend.Application.Interfaces;
 
-namespace Infrastructure.Storage;
+namespace NetScope.Backend.Infrastructure.Storage;
 
 /// <summary>
 /// Реализация межпроцессных блокировок рабочего пространства через FileShare.

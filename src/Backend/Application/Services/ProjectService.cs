@@ -1,10 +1,10 @@
 using System.Globalization;
-using Application.Common;
-using Application.DTOs;
-using Application.Interfaces.Repositories;
-using Domain.Entities;
+using NetScope.Backend.Application.Common;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Entities;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Сервис управления проектами и разрешения строковых селекторов проектов с проверкой прав доступа.

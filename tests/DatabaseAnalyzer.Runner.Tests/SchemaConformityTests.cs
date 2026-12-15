@@ -1,8 +1,8 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using System.Text.Json.Nodes;
-using DatabaseAnalyzer.Runner.Contracts;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner.Contracts;
 
-namespace DatabaseAnalyzer.Runner.Tests;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner.Tests;
 
 public sealed class SchemaConformityTests
 {

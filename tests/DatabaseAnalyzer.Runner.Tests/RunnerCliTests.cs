@@ -1,8 +1,8 @@
-﻿using System.Text.Json;
-using DatabaseAnalyzer.Runner;
-using DatabaseAnalyzer.Runner.Contracts;
+using System.Text.Json;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner.Contracts;
 
-namespace DatabaseAnalyzer.Runner.Tests;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner.Tests;
 
 public sealed class RunnerCliTests
 {

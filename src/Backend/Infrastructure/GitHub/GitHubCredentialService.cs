@@ -1,8 +1,8 @@
-using Application.DTOs;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
 
-namespace Infrastructure.GitHub;
+namespace NetScope.Backend.Infrastructure.GitHub;
 
 /// <summary>
 /// Реализует операции управления персональными учетными данными GitHub пользователей.

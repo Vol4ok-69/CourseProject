@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Application.Interfaces;
+using NetScope.Backend.Application.Interfaces;
 
-namespace Application.Analyzers;
+namespace NetScope.Backend.Application.Analyzers;
 
 /// <summary>
 /// Контекст выполнения анализатора для конкретного коммита и репозитория.

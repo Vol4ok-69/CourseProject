@@ -1,13 +1,13 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using Application.Configuration;
-using Application.DTOs;
-using Application.Exceptions;
-using Application.Interfaces.Repositories;
-using Domain.Enums;
+using NetScope.Backend.Application.Configuration;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Прикладной сервис управления исходящей очередью уведомлений Bot (захват, подтверждение доставки и повторная обработка).

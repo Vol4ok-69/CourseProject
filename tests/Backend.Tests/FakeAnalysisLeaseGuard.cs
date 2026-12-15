@@ -1,6 +1,6 @@
-using Application.Interfaces;
+using NetScope.Backend.Application.Interfaces;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class FakeAnalysisLeaseGuard : IAnalysisLeaseGuard
 {

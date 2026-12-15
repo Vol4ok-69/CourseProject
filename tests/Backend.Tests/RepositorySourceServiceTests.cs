@@ -1,13 +1,13 @@
-using Application.Exceptions;
-using Application.Interfaces;
-using Infrastructure.GitHub;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Infrastructure.GitHub;
 using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class RepositorySourceServiceTests
 {

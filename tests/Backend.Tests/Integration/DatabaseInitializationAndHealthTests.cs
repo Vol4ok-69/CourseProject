@@ -1,7 +1,7 @@
-using Api.Health;
-using Application.DTOs;
-using Domain.Entities;
-using Infrastructure.Data;
+using NetScope.Backend.Api.Health;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -10,7 +10,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Xunit;
 
-namespace Backend.Tests.Integration;
+namespace NetScope.Backend.Tests.Integration;
 
 /// <summary>
 /// Интеграционные тесты компонента инициализации базы данных DatabaseInitializer и эндпоинта /health.

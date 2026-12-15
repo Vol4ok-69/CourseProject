@@ -1,4 +1,4 @@
-namespace DatabaseAnalyzer.Metadata;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Metadata;
 
 public sealed class DatabaseIndexMetadata
 {

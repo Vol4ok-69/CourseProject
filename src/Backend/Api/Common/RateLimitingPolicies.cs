@@ -1,4 +1,4 @@
-namespace Api.Common;
+namespace NetScope.Backend.Api.Common;
 
 /// <summary>
 /// Содержит имена политик ограничения частоты запросов (Rate Limiting).

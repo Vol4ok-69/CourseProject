@@ -1,9 +1,9 @@
-using Application.Interfaces.Repositories;
-using Domain.Entities;
-using Domain.Enums;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
 using Moq;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 internal static class TestAnalysisRuleCatalog
 {

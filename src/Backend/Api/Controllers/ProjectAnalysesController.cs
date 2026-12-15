@@ -1,14 +1,14 @@
-using Api.Common;
-using Application.DTOs;
-using Application.Exceptions;
-using Application.Services;
-using Domain.Entities;
-using Domain.Enums;
+using NetScope.Backend.Api.Common;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace Api.Controllers;
+namespace NetScope.Backend.Api.Controllers;
 
 /// <summary>
 /// Контроллер для работы с анализами на уровне проекта.

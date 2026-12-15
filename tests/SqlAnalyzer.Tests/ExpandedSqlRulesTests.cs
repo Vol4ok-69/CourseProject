@@ -1,11 +1,11 @@
 using System.Text.Json;
-using Application.Analyzers;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.CodeAnalysis.CSharp;
-using SqlAnalyzer.Rules;
+using NetScope.Analyzers.SqlAnalyzer.Rules;
 using Xunit;
 
-namespace SqlAnalyzer.Tests;
+namespace NetScope.Analyzers.SqlAnalyzer.Tests;
 
 public class ExpandedSqlRulesTests
 {

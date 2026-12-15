@@ -1,8 +1,8 @@
 using System.Text.Json;
-using DatabaseAnalyzer.Runner.Contracts;
-using DatabaseAnalyzer.Runner.Rules;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner.Contracts;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner.Rules;
 
-namespace DatabaseAnalyzer.Runner;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner;
 
 public static class Program
 {

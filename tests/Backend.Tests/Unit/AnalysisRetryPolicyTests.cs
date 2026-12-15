@@ -1,10 +1,10 @@
 using System.Net;
-using Application.Exceptions;
-using Application.Services;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Services;
 using Npgsql;
 using Xunit;
 
-namespace Backend.Tests.Unit;
+namespace NetScope.Backend.Tests.Unit;
 
 public sealed class AnalysisRetryPolicyTests
 {

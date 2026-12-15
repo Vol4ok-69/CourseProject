@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Application.Analyzers;
+namespace NetScope.Backend.Application.Analyzers;
 
 /// <summary>
 /// Результат валидации и нормализации JSON-конфигурации проектного правила.

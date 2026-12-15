@@ -1,8 +1,8 @@
-﻿using Microsoft.CodeAnalysis.CSharp;
-using SqlAnalyzer.Rules;
+using Microsoft.CodeAnalysis.CSharp;
+using NetScope.Analyzers.SqlAnalyzer.Rules;
 using Xunit;
 
-namespace SqlAnalyzer.Tests.Rules;
+namespace NetScope.Analyzers.SqlAnalyzer.Tests.Rules;
 
 public sealed class Sql001UnsafeQueryRuleTests
 {

@@ -1,8 +1,8 @@
-using DatabaseAnalyzer.Metadata;
+using NetScope.Analyzers.DatabaseAnalyzer.Metadata;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace DatabaseAnalyzer.Roslyn;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
 
 internal sealed class DataAnnotationParser
 {

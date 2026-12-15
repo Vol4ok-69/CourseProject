@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
-namespace Api.OpenApi;
+namespace NetScope.Backend.Api.OpenApi;
 
 /// <summary>
 /// Дополняет схемы ProblemDetails и ValidationProblemDetails свойствами расширений

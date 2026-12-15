@@ -1,11 +1,11 @@
-﻿using Application.Analyzers;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Text.RegularExpressions;
 
-namespace SqlAnalyzer.Rules;
+namespace NetScope.Analyzers.SqlAnalyzer.Rules;
 
 public sealed class Sql002SelectStarRule : ISqlRule
 {

@@ -1,19 +1,19 @@
 using System.Text.Json;
-using Application.Analyzers;
-using Application.Configuration;
-using Application.Interfaces;
-using Application.Services;
-using DatabaseAnalyzer.Runner;
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
-using Infrastructure.Repository;
-using Infrastructure.Storage;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Application.Configuration;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Services;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
+using NetScope.Backend.Infrastructure.Repository;
+using NetScope.Backend.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;
 
-namespace Backend.Tests.Integration;
+namespace NetScope.Backend.Tests.Integration;
 
 public sealed class PostgreSqlAnalysisBotOutboxIntegrationTests : IClassFixture<PostgreSqlFixture>, IAsyncLifetime
 {

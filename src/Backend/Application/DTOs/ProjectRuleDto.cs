@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Domain.Enums;
+using NetScope.Backend.Domain.Enums;
 
-namespace Application.DTOs;
+namespace NetScope.Backend.Application.DTOs;
 
 /// <summary>
 /// Представляет правило анализа вместе с его текущей настройкой для проекта.

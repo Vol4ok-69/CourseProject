@@ -1,9 +1,9 @@
-using Domain.Entities;
+using NetScope.Backend.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Npgsql.EntityFrameworkCore.PostgreSQL;
 
-namespace Infrastructure.Data.Configurations;
+namespace NetScope.Backend.Infrastructure.Data.Configurations;
 
 public class UserConfiguration : IEntityTypeConfiguration<User>
 {

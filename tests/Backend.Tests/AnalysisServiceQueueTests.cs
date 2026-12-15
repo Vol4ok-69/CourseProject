@@ -1,24 +1,24 @@
-using IAnalysisLeaseGuard = Application.Interfaces.IAnalysisLeaseGuard;
-using IAnalysisLeaseGuardProvider = Application.Interfaces.IAnalysisLeaseGuardProvider;
-using DatabaseAnalyzer.Runner;
+using IAnalysisLeaseGuard = NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuard;
+using IAnalysisLeaseGuardProvider = NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuardProvider;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner;
 using System.Reflection;
-using Application.Exceptions;
-﻿using Application.Analyzers;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
-using Application.Services;
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
-using Infrastructure.Repository;
-using Infrastructure.Storage;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
+using NetScope.Backend.Infrastructure.Repository;
+using NetScope.Backend.Infrastructure.Storage;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Moq;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class AnalysisServiceQueueTests
 {
@@ -2098,10 +2098,10 @@ public sealed class AnalysisServiceQueueTests
             sourceService.Setup(x => x.DownloadAndExtractAsync(It.IsAny<string>(), It.IsAny<string>(), 126, token, "ghp_test_token", It.IsAny<IAnalysisLeaseGuard>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(tempRepoPath);
 
-            var mockExtractor = new Mock<DatabaseAnalyzer.Roslyn.IRoslynMetadataExtractor>();
+            var mockExtractor = new Mock<NetScope.Analyzers.DatabaseAnalyzer.Roslyn.IRoslynMetadataExtractor>();
 
             // Создаём реальный экземпляр DatabaseAnalyzer
-            var realAnalyzer = new DatabaseAnalyzer.DatabaseAnalyzer(mockExtractor.Object);
+            var realAnalyzer = new NetScope.Analyzers.DatabaseAnalyzer.DatabaseAnalyzer(mockExtractor.Object);
 
             // Проверяем начальное состояние до запуска
             Assert.Equal(DatabaseAnalysisExecutionStatus.NotStarted, realAnalyzer.ExecutionStatus);
@@ -2109,7 +2109,7 @@ public sealed class AnalysisServiceQueueTests
             // Настройка экстрактора: нет контекстов данных
             mockExtractor
                 .Setup(x => x.ExtractAsync(tempRepoPath, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new DatabaseAnalyzer.Roslyn.RoslynModelExtractionResult());
+                .ReturnsAsync(new NetScope.Analyzers.DatabaseAnalyzer.Roslyn.RoslynModelExtractionResult());
 
             var csMock = new Mock<IAnalyzer>();
             csMock.SetupGet(a => a.Type).Returns(AnalyzerType.CSharp);

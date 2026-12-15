@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace DatabaseAnalyzer.Process;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Process;
 
 public sealed partial class DockerCliProcessAdapter : IContainerProcessAdapter
 {

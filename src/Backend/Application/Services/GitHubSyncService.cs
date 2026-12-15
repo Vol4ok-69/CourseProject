@@ -1,11 +1,11 @@
-using Application.DTOs;
-using Application.Enums;
-using Application.Exceptions;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
-using Domain.Entities;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Enums;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Entities;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Сервис синхронизации коммитов проекта с GitHub с инкрементальным обходом графа (Streaming DAG).

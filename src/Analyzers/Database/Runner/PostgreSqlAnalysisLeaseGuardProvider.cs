@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using Npgsql;
 using System.Data;
 
-namespace DatabaseAnalyzer.Runner;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner;
 
 /// <summary>
 /// Поставщик охранных блокировок на базе PostgreSQL session-level advisory locks
@@ -12,7 +12,7 @@ namespace DatabaseAnalyzer.Runner;
 public sealed class PostgreSqlAnalysisLeaseGuardProvider : IAnalysisLeaseGuardProvider
 {
     private readonly string _connectionString;
-    private readonly Application.Interfaces.IWorkspaceFileLockProvider _workspaceFileLockProvider;
+    private readonly NetScope.Backend.Application.Interfaces.IWorkspaceFileLockProvider _workspaceFileLockProvider;
     private readonly ILogger? _logger;
     private int _acquireAttemptCount;
     private int _poolClearCount;
@@ -23,7 +23,7 @@ public sealed class PostgreSqlAnalysisLeaseGuardProvider : IAnalysisLeaseGuardPr
 
     public PostgreSqlAnalysisLeaseGuardProvider(
         string connectionString,
-        Application.Interfaces.IWorkspaceFileLockProvider workspaceFileLockProvider,
+        NetScope.Backend.Application.Interfaces.IWorkspaceFileLockProvider workspaceFileLockProvider,
         ILogger? logger = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);

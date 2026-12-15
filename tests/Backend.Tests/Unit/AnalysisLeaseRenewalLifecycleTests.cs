@@ -1,15 +1,15 @@
 using System.Collections.Concurrent;
 using System.Data.Common;
-using Application.Analyzers;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
-using Application.Services;
-using Domain.Entities;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
 using Moq;
 using Xunit;
 
-namespace Backend.Tests.Unit;
+namespace NetScope.Backend.Tests.Unit;
 
 public sealed class AnalysisLeaseRenewalLifecycleTests
 {

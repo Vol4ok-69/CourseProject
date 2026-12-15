@@ -5,7 +5,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <RootNamespace>DatabaseAnalyzer.Runner</RootNamespace>
+    <RootNamespace>NetScope.Analyzers.DatabaseAnalyzer.Runner</RootNamespace>
     <AssemblyName>NetScope.DatabaseAnalyzer.Runner</AssemblyName>
   </PropertyGroup>
 

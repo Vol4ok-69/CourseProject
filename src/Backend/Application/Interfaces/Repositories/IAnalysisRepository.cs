@@ -1,8 +1,8 @@
-using Application.DTOs;
-using Domain.Entities;
-using Domain.Enums;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
 
-namespace Application.Interfaces.Repositories;
+namespace NetScope.Backend.Application.Interfaces.Repositories;
 
 /// <summary>
 /// Репозиторий для управления задачами анализа и их результатами.

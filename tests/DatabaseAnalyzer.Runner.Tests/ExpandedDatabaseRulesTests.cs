@@ -1,8 +1,8 @@
 using System.Text.Json;
-using DatabaseAnalyzer.Runner.Contracts;
-using DatabaseAnalyzer.Runner.Rules;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner.Contracts;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner.Rules;
 
-namespace DatabaseAnalyzer.Runner.Tests;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner.Tests;
 
 public sealed class ExpandedDatabaseRulesTests
 {

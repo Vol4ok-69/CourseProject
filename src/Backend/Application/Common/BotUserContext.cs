@@ -1,4 +1,4 @@
-namespace Application.Common;
+namespace NetScope.Backend.Application.Common;
 
 /// <summary>
 /// Актуальный контекст пользователя NetScope, разрешённый по активной привязке Bot-аккаунта.

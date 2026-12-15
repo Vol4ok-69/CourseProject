@@ -1,4 +1,4 @@
-namespace Application.Interfaces;
+namespace NetScope.Backend.Application.Interfaces;
 
 /// <summary>
 /// Фабрика защитных областей владения задачей анализа на базе PostgreSQL advisory locks (TD-003).

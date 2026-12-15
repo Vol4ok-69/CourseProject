@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace DatabaseAnalyzer.Process;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Process;
 
 /// <summary>
 /// Адаптер локального запуска процесса Runner.

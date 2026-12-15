@@ -1,6 +1,6 @@
-using Application.Interfaces;
-using Domain.Enums;
-using Infrastructure.GitHub;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.GitHub;
 using Microsoft.Extensions.Configuration;
 using Moq;
 using System.IO.Compression;
@@ -8,7 +8,7 @@ using System.Net;
 using System.Net.Http;
 using Xunit;
 
-namespace CSharpAnalyzer.Tests;
+namespace NetScope.Analyzers.CSharpAnalyzer.Tests;
 
 public class RepositorySourceServiceTests : IDisposable
 {

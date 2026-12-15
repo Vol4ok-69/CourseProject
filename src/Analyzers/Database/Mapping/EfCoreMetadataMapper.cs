@@ -1,8 +1,8 @@
-using DatabaseAnalyzer.Metadata;
+using NetScope.Analyzers.DatabaseAnalyzer.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 
-namespace DatabaseAnalyzer.Mapping;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Mapping;
 
 public sealed class EfCoreMetadataMapper
 {

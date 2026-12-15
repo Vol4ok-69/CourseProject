@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using Api.Authentication;
-using Application.DTOs;
-using Application.Services;
+using NetScope.Backend.Api.Authentication;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -14,7 +14,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace Backend.Tests.Integration;
+namespace NetScope.Backend.Tests.Integration;
 
 public sealed class BotServiceAuthCompatibilityIntegrationTests : IClassFixture<ApiWebApplicationFactory>
 {

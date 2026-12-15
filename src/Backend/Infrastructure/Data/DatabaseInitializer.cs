@@ -1,11 +1,11 @@
-using Application.Interfaces;
-using Domain.Entities;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using System.Net.Sockets;
 
-namespace Infrastructure.Data;
+namespace NetScope.Backend.Infrastructure.Data;
 
 /// <summary>
 /// Компонент безопасной и идемпотентной инициализации базы данных PostgreSQL:

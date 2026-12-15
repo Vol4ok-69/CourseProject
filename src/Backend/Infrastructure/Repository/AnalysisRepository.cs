@@ -1,10 +1,10 @@
-using Application.DTOs;
-using Application.Interfaces;
-using Application.Interfaces.Repositories;
-using Application.Services;
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -13,7 +13,7 @@ using Npgsql;
 using NpgsqlTypes;
 using System.Data;
 
-namespace Infrastructure.Repository;
+namespace NetScope.Backend.Infrastructure.Repository;
 
 public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
 {

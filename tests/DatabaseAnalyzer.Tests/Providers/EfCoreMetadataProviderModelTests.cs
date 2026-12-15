@@ -1,7 +1,7 @@
-﻿using DatabaseAnalyzer.Tests.Fixtures;
+using NetScope.Analyzers.DatabaseAnalyzer.Tests.Fixtures;
 using Microsoft.EntityFrameworkCore;
 
-namespace DatabaseAnalyzer.Tests.Providers;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Tests.Providers;
 
 public sealed class EfCoreMetadataProviderModelTests
 {

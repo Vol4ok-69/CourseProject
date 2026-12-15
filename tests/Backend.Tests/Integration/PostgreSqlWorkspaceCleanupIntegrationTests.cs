@@ -4,25 +4,25 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using Microsoft.Extensions.Logging;
-using Application.Interfaces;
-using IAnalysisLeaseGuard = Application.Interfaces.IAnalysisLeaseGuard;
-using DatabaseAnalyzer.Runner;
-using DatabaseAnalyzer.Roslyn;
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
-using Infrastructure.GitHub;
-using Infrastructure.Repository;
-using Infrastructure.Storage;
+using NetScope.Backend.Application.Interfaces;
+using IAnalysisLeaseGuard = NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuard;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner;
+using NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
+using NetScope.Backend.Infrastructure.GitHub;
+using NetScope.Backend.Infrastructure.Repository;
+using NetScope.Backend.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
 using Moq;
-using Application.Analyzers;
-using Application.Services;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Application.Services;
 using Xunit;
 
-namespace Backend.Tests.Integration;
+namespace NetScope.Backend.Tests.Integration;
 
 /// <summary>
 /// Реальные интеграционные тесты безопасного владения и очистки рабочих каталогов (TD-003).
@@ -1987,7 +1987,7 @@ public sealed class PostgreSqlWorkspaceCleanupIntegrationTests(PostgreSqlFixture
         var token = Guid.NewGuid();
         var analysis = await CreateTestAnalysisAsync(AnalysisStatus.Running, token);
 
-        var guardProviderMock = new Mock<DatabaseAnalyzer.Runner.IAnalysisLeaseGuardProvider>();
+        var guardProviderMock = new Mock<NetScope.Analyzers.DatabaseAnalyzer.Runner.IAnalysisLeaseGuardProvider>();
         guardProviderMock.Setup(p => p.AcquireGuardAsync(It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .Throws(new InvalidOperationException("DatabaseContainerRunner must NOT call AcquireGuardAsync!"));
 
@@ -1995,9 +1995,9 @@ public sealed class PostgreSqlWorkspaceCleanupIntegrationTests(PostgreSqlFixture
         await using var activeGuard = await realProvider.AcquireGuardAsync(analysis.Id, token);
         Assert.True(activeGuard.IsAcquired);
 
-        var mockProcessAdapter = new Mock<DatabaseAnalyzer.Process.IContainerProcessAdapter>();
-        mockProcessAdapter.Setup(p => p.RunAsync(It.IsAny<DatabaseAnalyzer.Process.ContainerRunOptions>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new DatabaseAnalyzer.Process.ProcessExecutionResult { ExitCode = 0 });
+        var mockProcessAdapter = new Mock<NetScope.Analyzers.DatabaseAnalyzer.Process.IContainerProcessAdapter>();
+        mockProcessAdapter.Setup(p => p.RunAsync(It.IsAny<NetScope.Analyzers.DatabaseAnalyzer.Process.ContainerRunOptions>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new NetScope.Analyzers.DatabaseAnalyzer.Process.ProcessExecutionResult { ExitCode = 0 });
 
         var runner = new DatabaseContainerRunner(
             mockProcessAdapter.Object,
@@ -2029,9 +2029,9 @@ public sealed class PostgreSqlWorkspaceCleanupIntegrationTests(PostgreSqlFixture
         await using var activeGuard = await realProvider.AcquireGuardAsync(analysis.Id, token);
         Assert.True(activeGuard.IsAcquired);
 
-        var mockProcessAdapter = new Mock<DatabaseAnalyzer.Process.IContainerProcessAdapter>();
-        mockProcessAdapter.Setup(p => p.RunAsync(It.IsAny<DatabaseAnalyzer.Process.ContainerRunOptions>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new DatabaseAnalyzer.Process.ProcessExecutionResult { ExitCode = 137, IsCancelled = true });
+        var mockProcessAdapter = new Mock<NetScope.Analyzers.DatabaseAnalyzer.Process.IContainerProcessAdapter>();
+        mockProcessAdapter.Setup(p => p.RunAsync(It.IsAny<NetScope.Analyzers.DatabaseAnalyzer.Process.ContainerRunOptions>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new NetScope.Analyzers.DatabaseAnalyzer.Process.ProcessExecutionResult { ExitCode = 137, IsCancelled = true });
 
         var runner = new DatabaseContainerRunner(mockProcessAdapter.Object);
 
@@ -2211,7 +2211,7 @@ public sealed class PostgreSqlWorkspaceCleanupIntegrationTests(PostgreSqlFixture
         Assert.False(Directory.Exists(expectedDir), "Каталог не должен создаваться при отсутствии guard!");
 
         // 2. DatabaseContainerRunner без guard возвращает Failed и не запускает процесс
-        var mockAdapter = new Mock<DatabaseAnalyzer.Process.IContainerProcessAdapter>();
+        var mockAdapter = new Mock<NetScope.Analyzers.DatabaseAnalyzer.Process.IContainerProcessAdapter>();
         var runner = new DatabaseContainerRunner(mockAdapter.Object);
 
         var extraction = new RoslynModelExtractionResult
@@ -2223,7 +2223,7 @@ public sealed class PostgreSqlWorkspaceCleanupIntegrationTests(PostgreSqlFixture
         var containerResult = await runner.RunAnalysisAsync(extraction, analysis.Id, token, leaseGuard: null!);
         Assert.Equal("Failed", containerResult.Status);
         Assert.Contains("Active workspace lease guard is missing", containerResult.ErrorMessage);
-        mockAdapter.Verify(p => p.RunAsync(It.IsAny<DatabaseAnalyzer.Process.ContainerRunOptions>(), It.IsAny<CancellationToken>()), Times.Never);
+        mockAdapter.Verify(p => p.RunAsync(It.IsAny<NetScope.Analyzers.DatabaseAnalyzer.Process.ContainerRunOptions>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     #endregion

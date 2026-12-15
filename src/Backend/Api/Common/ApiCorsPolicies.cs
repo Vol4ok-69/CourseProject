@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 
-namespace Api.Common;
+namespace NetScope.Backend.Api.Common;
 
 /// <summary>
 /// Содержит константы и параметры конфигурации политики CORS приложения.

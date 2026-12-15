@@ -1,11 +1,11 @@
 using System.Text.Json;
-using DatabaseAnalyzer.Contracts;
-using DatabaseAnalyzer.Metadata;
-using DatabaseAnalyzer.Process;
-using DatabaseAnalyzer.Roslyn;
-using DatabaseAnalyzer.Runner;
+using NetScope.Analyzers.DatabaseAnalyzer.Contracts;
+using NetScope.Analyzers.DatabaseAnalyzer.Metadata;
+using NetScope.Analyzers.DatabaseAnalyzer.Process;
+using NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner;
 
-namespace DatabaseAnalyzer.Runner.Tests;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner.Tests;
 
 public sealed class ContainerRunnerSecurityTests
 {

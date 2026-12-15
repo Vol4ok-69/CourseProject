@@ -1,10 +1,10 @@
 using System.Globalization;
-using Application.Analyzers;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
-namespace CSharpAnalyzer.Rules;
+namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 
 /// <summary>
 /// CSHARP010: Диагностики потока управления из легковесной in-memory CSharpCompilation

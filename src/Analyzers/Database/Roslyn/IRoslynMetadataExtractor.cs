@@ -1,6 +1,6 @@
-using DatabaseAnalyzer.Metadata;
+using NetScope.Analyzers.DatabaseAnalyzer.Metadata;
 
-namespace DatabaseAnalyzer.Roslyn;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
 
 /// <summary>
 /// Интерфейс статического извлечения метаданных моделей Entity Framework Core через Roslyn (ADR-001).

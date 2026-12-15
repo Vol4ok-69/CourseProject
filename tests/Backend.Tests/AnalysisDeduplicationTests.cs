@@ -1,15 +1,15 @@
-using DatabaseAnalyzer.Runner;
-using Api.Common;
-using Api.Controllers;
-using Application.Analyzers;
-using Application.DTOs;
-using Application.Exceptions;
-using Application.Interfaces;
-using Application.Services;
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Data;
-using Infrastructure.Repository;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner;
+using NetScope.Backend.Api.Common;
+using NetScope.Backend.Api.Controllers;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces;
+using NetScope.Backend.Application.Services;
+using NetScope.Backend.Domain.Entities;
+using NetScope.Backend.Domain.Enums;
+using NetScope.Backend.Infrastructure.Data;
+using NetScope.Backend.Infrastructure.Repository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
@@ -18,7 +18,7 @@ using Moq;
 using System.Security.Claims;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class AnalysisDeduplicationTests
 {

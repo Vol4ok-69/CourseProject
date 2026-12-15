@@ -1,7 +1,7 @@
-﻿using Domain.Entities;
+using NetScope.Backend.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace Infrastructure.Data;
+namespace NetScope.Backend.Infrastructure.Data;
 
 public class AppDbContext : DbContext
 {

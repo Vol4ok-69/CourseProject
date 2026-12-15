@@ -1,13 +1,13 @@
 using System.Security.Cryptography;
 using System.Text;
-using Application.Configuration;
-using Application.DTOs;
-using Application.Exceptions;
-using Application.Interfaces.Repositories;
-using Domain.Entities;
+using NetScope.Backend.Application.Configuration;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Interfaces.Repositories;
+using NetScope.Backend.Domain.Entities;
 using Microsoft.Extensions.Logging;
 
-namespace Application.Services;
+namespace NetScope.Backend.Application.Services;
 
 /// <summary>
 /// Прикладной сервис управления привязкой учётных записей NetScope к Bot-клиенту и одноразовыми токенами привязки.

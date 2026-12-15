@@ -1,9 +1,9 @@
-using Application.Analyzers;
-using DatabaseAnalyzer.Roslyn;
-using DatabaseAnalyzer.Runner;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
+using NetScope.Analyzers.DatabaseAnalyzer.Runner;
+using NetScope.Backend.Domain.Enums;
 
-namespace DatabaseAnalyzer;
+namespace NetScope.Analyzers.DatabaseAnalyzer;
 
 /// <summary>
 /// Анализатор базы данных.

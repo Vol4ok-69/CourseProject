@@ -1,9 +1,9 @@
-﻿using Application.Analyzers;
-using DatabaseAnalyzer.Mapping;
-using DatabaseAnalyzer.Providers;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.DatabaseAnalyzer.Mapping;
+using NetScope.Analyzers.DatabaseAnalyzer.Providers;
 using Moq;
 
-namespace DatabaseAnalyzer.Tests.Providers;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Tests.Providers;
 
 public sealed class EfCoreMetadataProviderTests
 {

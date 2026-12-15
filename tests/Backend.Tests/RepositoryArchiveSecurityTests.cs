@@ -1,10 +1,10 @@
-using Application.Exceptions;
-using Infrastructure.GitHub;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Infrastructure.GitHub;
 using System.IO.Compression;
 using System.Text;
 using Xunit;
 
-namespace Backend.Tests;
+namespace NetScope.Backend.Tests;
 
 public sealed class RepositoryArchiveSecurityTests : IDisposable
 {

@@ -1,14 +1,14 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Text.Json;
-using Application.Analyzers;
-using DatabaseAnalyzer.Contracts;
-using DatabaseAnalyzer.Metadata;
-using DatabaseAnalyzer.Process;
-using DatabaseAnalyzer.Roslyn;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Analyzers.DatabaseAnalyzer.Contracts;
+using NetScope.Analyzers.DatabaseAnalyzer.Metadata;
+using NetScope.Analyzers.DatabaseAnalyzer.Process;
+using NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
-namespace DatabaseAnalyzer.Runner;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Runner;
 
 /// <summary>
 /// Исполнитель анализа базы данных в изолированном контейнере.
@@ -68,7 +68,7 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
         RoslynModelExtractionResult extraction,
         int analysisId,
         Guid executionToken,
-        Application.Interfaces.IAnalysisLeaseGuard leaseGuard,
+        NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuard leaseGuard,
         CancellationToken cancellationToken = default) =>
         await RunAnalysisAsync(extraction, analysisId, executionToken, leaseGuard, enabledRules: null, ruleConfigurations: null, cancellationToken);
 
@@ -76,7 +76,7 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
         RoslynModelExtractionResult extraction,
         int analysisId,
         Guid executionToken,
-        Application.Interfaces.IAnalysisLeaseGuard leaseGuard,
+        NetScope.Backend.Application.Interfaces.IAnalysisLeaseGuard leaseGuard,
         IReadOnlyList<string>? enabledRules,
         IReadOnlyDictionary<string, JsonElement>? ruleConfigurations,
         CancellationToken cancellationToken = default)

@@ -1,10 +1,10 @@
-using Application.Analyzers;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace CSharpAnalyzer.Rules;
+namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 
 /// <summary>
 /// CSHARP003: Обнаружение методов и локальных функций с сигнатурой async void.

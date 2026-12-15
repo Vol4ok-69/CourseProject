@@ -1,12 +1,12 @@
 using System.Security.Claims;
-using Api.Common;
-using Application.DTOs;
-using Application.Exceptions;
-using Application.Services;
+using NetScope.Backend.Api.Common;
+using NetScope.Backend.Application.DTOs;
+using NetScope.Backend.Application.Exceptions;
+using NetScope.Backend.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Controllers;
+namespace NetScope.Backend.Api.Controllers;
 
 /// <summary>
 /// Предоставляет пользовательские операции управления привязкой учётной записи NetScope к Bot-клиенту.

@@ -1,9 +1,9 @@
-﻿using Application.Analyzers;
-using Domain.Enums;
+using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Domain.Enums;
 using Microsoft.CodeAnalysis.CSharp;
-using SqlAnalyzer.Rules;
+using NetScope.Analyzers.SqlAnalyzer.Rules;
 
-namespace SqlAnalyzer;
+namespace NetScope.Analyzers.SqlAnalyzer;
 
 public sealed class SqlAnalyzer : IAnalyzer
 {

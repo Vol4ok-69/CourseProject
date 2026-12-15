@@ -1,8 +1,8 @@
-using DatabaseAnalyzer.Providers;
+using NetScope.Analyzers.DatabaseAnalyzer.Providers;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
-namespace DatabaseAnalyzer.Tests.Providers;
+namespace NetScope.Analyzers.DatabaseAnalyzer.Tests.Providers;
 
 [Collection("SampleEfProject")]
 public sealed class EfCoreModelInspectorTests
