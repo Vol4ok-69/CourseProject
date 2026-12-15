@@ -162,6 +162,44 @@ public static class RuleConfigurationCatalog
     public static bool HasConfiguration(string ruleCode) =>
         !string.IsNullOrWhiteSpace(ruleCode) && Schemas.ContainsKey(ruleCode);
 
+    /// <summary>Возвращает целочисленное значение параметра по умолчанию для указанного правила.</summary>
+    /// <param name="ruleCode">Код правила анализа.</param>
+    /// <param name="key">Ключ параметра.</param>
+    public static int GetDefaultInt(string ruleCode, string key) =>
+        GetSpec<IntParameterSpec>(ruleCode, key).DefaultValue;
+
+    /// <summary>Возвращает логическое значение параметра по умолчанию для указанного правила.</summary>
+    /// <param name="ruleCode">Код правила анализа.</param>
+    /// <param name="key">Ключ параметра.</param>
+    public static bool GetDefaultBool(string ruleCode, string key) =>
+        GetSpec<BoolParameterSpec>(ruleCode, key).DefaultValue;
+
+    /// <summary>Возвращает строковый массив по умолчанию для указанного правила.</summary>
+    /// <param name="ruleCode">Код правила анализа.</param>
+    /// <param name="key">Ключ параметра.</param>
+    public static IReadOnlyList<string> GetDefaultStringArray(string ruleCode, string key) =>
+        GetSpec<StringArrayParameterSpec>(ruleCode, key).DefaultValue ?? [];
+
+    private static TSpec GetSpec<TSpec>(string ruleCode, string key)
+        where TSpec : RuleParameterSpec
+    {
+        if (string.IsNullOrWhiteSpace(ruleCode) || !Schemas.TryGetValue(ruleCode, out var specs))
+        {
+            throw new KeyNotFoundException($"Rule '{ruleCode}' does not have a configuration schema.");
+        }
+
+        var spec = specs.FirstOrDefault(s => string.Equals(s.Key, key, StringComparison.Ordinal))
+            ?? throw new KeyNotFoundException($"Parameter '{key}' is not defined for rule '{ruleCode}'.");
+
+        if (spec is not TSpec typedSpec)
+        {
+            throw new InvalidOperationException(
+                $"Parameter '{key}' of rule '{ruleCode}' has type '{spec.GetType().Name}', expected '{typeof(TSpec).Name}'.");
+        }
+
+        return typedSpec;
+    }
+
     /// <summary>Возвращает JSON-конфигурацию по умолчанию для указанного правила.</summary>
     /// <param name="ruleCode">Код правила анализа.</param>
     public static JsonElement? GetDefaultConfiguration(string ruleCode)

@@ -4,7 +4,7 @@ using Xunit;
 
 namespace NetScope.Analyzers.CSharpAnalyzer.Tests;
 
-public class LongMethodRuleTests
+public class CSharp002LongMethodRuleTests
 {
     [Fact]
     public void Analyze_ShouldReportLongMethod()
@@ -24,7 +24,7 @@ public class LongMethodRuleTests
         var tree = CSharpSyntaxTree.ParseText(source);
         var root = tree.GetRoot();
 
-        var rule = new LongMethodRule();
+        var rule = new CSharp002LongMethodRule();
 
         var findings = rule.Analyze(root, "TestClass.cs");
 
@@ -52,7 +52,7 @@ public class LongMethodRuleTests
         var tree = CSharpSyntaxTree.ParseText(source);
         var root = tree.GetRoot();
 
-        var rule = new LongMethodRule();
+        var rule = new CSharp002LongMethodRule();
 
         var findings = rule.Analyze(root, "TestClass.cs");
 
@@ -79,7 +79,7 @@ public class LongMethodRuleTests
 
         var tree = CSharpSyntaxTree.ParseText(source);
         var root = tree.GetRoot();
-        var rule = new LongMethodRule();
+        var rule = new CSharp002LongMethodRule();
 
         Assert.Empty(rule.Analyze(root, "TestClass.cs"));
         Assert.Single(rule.Analyze(root, "TestClass.cs", maxLines: 90, ignoreBlankAndComments: false));
@@ -102,7 +102,7 @@ public class LongMethodRuleTests
 
         var tree = CSharpSyntaxTree.ParseText(source);
         var root = tree.GetRoot();
-        var rule = new LongMethodRule();
+        var rule = new CSharp002LongMethodRule();
 
         Assert.Single(rule.Analyze(root, "TestClass.cs", maxLines: 15));
         Assert.Empty(rule.Analyze(root, "TestClass.cs", maxLines: 30));
@@ -124,7 +124,7 @@ public class LongMethodRuleTests
         var tree = CSharpSyntaxTree.ParseText(source);
         var root = tree.GetRoot();
 
-        var rule = new LongMethodRule();
+        var rule = new CSharp002LongMethodRule();
 
         var findings = rule.Analyze(root, "TestClass.cs");
 

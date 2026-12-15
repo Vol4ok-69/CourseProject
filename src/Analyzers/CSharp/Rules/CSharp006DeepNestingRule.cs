@@ -11,14 +11,16 @@ namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 public sealed class CSharp006DeepNestingRule
 {
     public const string RuleCode = "CSHARP006";
-    public const int DefaultMaxDepth = 4;
+    public static readonly int DefaultMaxDepth =
+        RuleConfigurationCatalog.GetDefaultInt(RuleCode, "maxDepth");
 
     public IReadOnlyList<AnalyzerFinding> Analyze(
         SyntaxNode root,
         string filePath,
-        int maxDepth = DefaultMaxDepth,
+        int? maxDepth = null,
         string? sourceCode = null)
     {
+        var effectiveMaxDepth = maxDepth ?? DefaultMaxDepth;
         if (LineCounter.IsGeneratedFile(filePath, sourceCode))
         {
             return [];
@@ -50,7 +52,7 @@ public sealed class CSharp006DeepNestingRule
             };
 
             var (maxFound, deepestNode) = ComputeMaxDepth(body, currentDepth: 0);
-            if (maxFound <= maxDepth)
+            if (maxFound <= effectiveMaxDepth)
             {
                 continue;
             }
@@ -63,7 +65,7 @@ public sealed class CSharp006DeepNestingRule
                 LineNumber = pos.Line + 1,
                 ColumnNumber = pos.Character + 1,
                 Rule = RuleCode,
-                Message = $"Метод/конструктор '{name}' имеет глубину вложенности {maxFound} (порог: {maxDepth}).",
+                Message = $"Метод/конструктор '{name}' имеет глубину вложенности {maxFound} (порог: {effectiveMaxDepth}).",
                 Severity = Severity.Warning,
                 Recommendation = "Упростите структуру кода с помощью ранних возвратов (guard clauses) или выделения подметодов."
             });

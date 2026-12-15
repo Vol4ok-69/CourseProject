@@ -13,7 +13,8 @@ namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 public sealed class CSharp011CollectionInitializationRule
 {
     public const string RuleCode = "CSHARP011";
-    public const int DefaultTargetCSharpVersion = 12;
+    public static readonly int DefaultTargetCSharpVersion =
+        RuleConfigurationCatalog.GetDefaultInt(RuleCode, "targetCSharpVersion");
 
     private static readonly HashSet<string> SimplifiableCollections = new(StringComparer.Ordinal)
     {
@@ -25,10 +26,11 @@ public sealed class CSharp011CollectionInitializationRule
     public IReadOnlyList<AnalyzerFinding> Analyze(
         SyntaxNode root,
         string filePath,
-        int targetCSharpVersion = DefaultTargetCSharpVersion,
+        int? targetCSharpVersion = null,
         string? sourceCode = null)
     {
-        if (targetCSharpVersion < 12 || LineCounter.IsGeneratedFile(filePath, sourceCode))
+        var effectiveTargetCSharpVersion = targetCSharpVersion ?? DefaultTargetCSharpVersion;
+        if (effectiveTargetCSharpVersion < 12 || LineCounter.IsGeneratedFile(filePath, sourceCode))
         {
             return [];
         }

@@ -4,6 +4,10 @@ using NetScope.Analyzers.DatabaseAnalyzer.Metadata;
 
 namespace NetScope.Analyzers.DatabaseAnalyzer.Providers;
 
+/// <summary>
+/// Legacy/test-only: провайдер метаданных EF Core через сборку проекта.
+/// Не регистрируется в production DI согласно ADR-001; сохранён для регрессионных тестов в <c>DatabaseAnalyzer.Tests</c>.
+/// </summary>
 public sealed class EfCoreMetadataProvider(
     IDatabaseProjectResolver projectResolver,
     IEfCoreModelInspector modelInspector,

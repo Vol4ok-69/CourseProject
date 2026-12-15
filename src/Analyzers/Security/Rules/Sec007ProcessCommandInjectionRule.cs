@@ -12,7 +12,8 @@ namespace NetScope.Analyzers.SecurityAnalyzer.Rules;
 public sealed class Sec007ProcessCommandInjectionRule : ISecurityRule
 {
     public const string RuleCode = "SEC007";
-    public const bool DefaultIgnoreConstantFileName = false;
+    public static readonly bool DefaultIgnoreConstantFileName =
+        RuleConfigurationCatalog.GetDefaultBool(RuleCode, "ignoreConstantFileName");
 
     private static readonly HashSet<string> ShellNames = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -32,8 +33,9 @@ public sealed class Sec007ProcessCommandInjectionRule : ISecurityRule
     public IReadOnlyList<AnalyzerFinding> Analyze(
         SyntaxNode root,
         string filePath,
-        bool ignoreConstantFileName = DefaultIgnoreConstantFileName)
+        bool? ignoreConstantFileName = null)
     {
+        var effectiveIgnoreConstantFileName = ignoreConstantFileName ?? DefaultIgnoreConstantFileName;
         var findings = new List<AnalyzerFinding>();
         var reportedPositions = new HashSet<(int Line, int Column)>();
 
@@ -68,7 +70,7 @@ public sealed class Sec007ProcessCommandInjectionRule : ISecurityRule
 
             if (args.Count >= 2 && IsDynamicExpression(args[1].Expression, invocation))
             {
-                if (ShouldIgnoreDynamicArguments(fileNameExpr, ignoreConstantFileName))
+                if (ShouldIgnoreDynamicArguments(fileNameExpr, effectiveIgnoreConstantFileName))
                 {
                     continue;
                 }
@@ -122,7 +124,7 @@ public sealed class Sec007ProcessCommandInjectionRule : ISecurityRule
             }
             else if (argumentsExpr is not null && IsDynamicExpression(argumentsExpr, creation))
             {
-                if (fileNameExpr is not null && ShouldIgnoreDynamicArguments(fileNameExpr, ignoreConstantFileName))
+                if (fileNameExpr is not null && ShouldIgnoreDynamicArguments(fileNameExpr, effectiveIgnoreConstantFileName))
                 {
                     continue;
                 }

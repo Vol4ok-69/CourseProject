@@ -118,7 +118,26 @@ public class RuleConfigurationCatalogTests
         Assert.Equal(7, RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP012")!.Value.GetProperty("maxDependencies").GetInt32());
         Assert.True(RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP013")!.Value.GetProperty("ignorePrivateMethods").GetBoolean());
         Assert.False(RuleConfigurationCatalog.GetDefaultConfiguration("CSHARP013")!.Value.GetProperty("ignoreInterfaces").GetBoolean());
+    }
 
+    [Fact]
+    public void TypedDefaultHelpers_ReturnExpectedValuesAndThrowOnInvalidLookup()
+    {
+        Assert.Equal(800, RuleConfigurationCatalog.GetDefaultInt("CSHARP001", "maxLines"));
+        Assert.True(RuleConfigurationCatalog.GetDefaultBool("CSHARP001", "ignoreBlankAndComments"));
+        Assert.Equal(
+            ["CS0161", "CS0162", "CS0168", "CS0219", "CS1998"],
+            RuleConfigurationCatalog.GetDefaultStringArray("CSHARP010", "enabledDiagnosticIds"));
+        Assert.Empty(RuleConfigurationCatalog.GetDefaultStringArray("SEC001", "excludedPaths"));
+
+        Assert.Throws<KeyNotFoundException>(() => RuleConfigurationCatalog.GetDefaultInt("UNKNOWN_RULE", "maxLines"));
+        Assert.Throws<KeyNotFoundException>(() => RuleConfigurationCatalog.GetDefaultInt("CSHARP001", "unknownKey"));
+        Assert.Throws<InvalidOperationException>(() => RuleConfigurationCatalog.GetDefaultBool("CSHARP001", "maxLines"));
+    }
+
+    [Fact]
+    public void ValidateAndNormalize_RejectsOutOfRangeDepthAndCSharpVersion()
+    {
         var badDepth = RuleConfigurationCatalog.ValidateAndNormalize(
             "CSHARP006",
             JsonSerializer.SerializeToElement(new { maxDepth = 1 }));

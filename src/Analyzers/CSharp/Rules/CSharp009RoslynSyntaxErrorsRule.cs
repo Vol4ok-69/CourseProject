@@ -11,15 +11,17 @@ namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 public sealed class CSharp009RoslynSyntaxErrorsRule
 {
     public const string RuleCode = "CSHARP009";
-    public const bool DefaultIncludeWarnings = false;
+    public static readonly bool DefaultIncludeWarnings =
+        RuleConfigurationCatalog.GetDefaultBool(RuleCode, "includeWarnings");
 
     public IReadOnlyList<AnalyzerFinding> Analyze(
         SyntaxTree tree,
         string filePath,
-        bool includeWarnings = DefaultIncludeWarnings,
+        bool? includeWarnings = null,
         string? sourceCode = null,
         CancellationToken cancellationToken = default)
     {
+        var effectiveIncludeWarnings = includeWarnings ?? DefaultIncludeWarnings;
         if (LineCounter.IsGeneratedFile(filePath, sourceCode))
         {
             return [];
@@ -32,7 +34,7 @@ public sealed class CSharp009RoslynSyntaxErrorsRule
             var isError = diagnostic.Severity == DiagnosticSeverity.Error;
             var isWarning = diagnostic.Severity == DiagnosticSeverity.Warning;
 
-            if (!isError && !(includeWarnings && isWarning))
+            if (!isError && !(effectiveIncludeWarnings && isWarning))
             {
                 continue;
             }

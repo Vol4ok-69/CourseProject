@@ -5,10 +5,15 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 
-public class LongMethodRule
+public class CSharp002LongMethodRule
 {
-    public const int DefaultMaxLines = 90;
-    public const bool DefaultIgnoreBlankAndComments = true;
+    public const string RuleCode = "CSHARP002";
+
+    public static readonly int DefaultMaxLines =
+        RuleConfigurationCatalog.GetDefaultInt(RuleCode, "maxLines");
+
+    public static readonly bool DefaultIgnoreBlankAndComments =
+        RuleConfigurationCatalog.GetDefaultBool(RuleCode, "ignoreBlankAndComments");
 
     public IReadOnlyList<AnalyzerFinding> Analyze(SyntaxNode root, string filePath) =>
         Analyze(root, filePath, DefaultMaxLines, DefaultIgnoreBlankAndComments);
@@ -16,17 +21,19 @@ public class LongMethodRule
     public IReadOnlyList<AnalyzerFinding> Analyze(
         SyntaxNode root,
         string filePath,
-        int maxLines = DefaultMaxLines,
-        bool ignoreBlankAndComments = DefaultIgnoreBlankAndComments)
+        int? maxLines = null,
+        bool? ignoreBlankAndComments = null)
     {
+        var effectiveMaxLines = maxLines ?? DefaultMaxLines;
+        var effectiveIgnoreBlankAndComments = ignoreBlankAndComments ?? DefaultIgnoreBlankAndComments;
         var findings = new List<AnalyzerFinding>();
         var methods = root.DescendantNodes().OfType<MethodDeclarationSyntax>();
 
         foreach (var method in methods)
         {
-            var lineCount = LineCounter.CountLines(method, ignoreBlankAndComments);
+            var lineCount = LineCounter.CountLines(method, effectiveIgnoreBlankAndComments);
 
-            if (lineCount <= maxLines)
+            if (lineCount <= effectiveMaxLines)
             {
                 continue;
             }
@@ -40,7 +47,7 @@ public class LongMethodRule
                 FilePath = filePath,
                 LineNumber = startLine,
                 ColumnNumber = startColumn,
-                Rule = "CSHARP002",
+                Rule = RuleCode,
                 Message = $"Метод '{method.Identifier.Text}' содержит {lineCount} строк.",
                 Severity = Severity.Warning,
                 Recommendation = $"Разделить метод '{method.Identifier.Text}' на несколько методов с более узкой ответственностью."

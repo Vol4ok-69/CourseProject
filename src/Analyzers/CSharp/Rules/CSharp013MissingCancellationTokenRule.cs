@@ -12,8 +12,10 @@ namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 public sealed class CSharp013MissingCancellationTokenRule
 {
     public const string RuleCode = "CSHARP013";
-    public const bool DefaultIgnorePrivateMethods = true;
-    public const bool DefaultIgnoreInterfaces = false;
+    public static readonly bool DefaultIgnorePrivateMethods =
+        RuleConfigurationCatalog.GetDefaultBool(RuleCode, "ignorePrivateMethods");
+    public static readonly bool DefaultIgnoreInterfaces =
+        RuleConfigurationCatalog.GetDefaultBool(RuleCode, "ignoreInterfaces");
 
     private static readonly HashSet<string> IgnoredMethodNames = new(StringComparer.Ordinal)
     {
@@ -36,10 +38,13 @@ public sealed class CSharp013MissingCancellationTokenRule
     public IReadOnlyList<AnalyzerFinding> Analyze(
         SyntaxNode root,
         string filePath,
-        bool ignorePrivateMethods = DefaultIgnorePrivateMethods,
-        bool ignoreInterfaces = DefaultIgnoreInterfaces,
+        bool? ignorePrivateMethods = null,
+        bool? ignoreInterfaces = null,
         string? sourceCode = null)
     {
+        var effectiveIgnorePrivateMethods = ignorePrivateMethods ?? DefaultIgnorePrivateMethods;
+        var effectiveIgnoreInterfaces = ignoreInterfaces ?? DefaultIgnoreInterfaces;
+
         if (LineCounter.IsGeneratedFile(filePath, sourceCode))
         {
             return [];
@@ -50,7 +55,7 @@ public sealed class CSharp013MissingCancellationTokenRule
         foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
         {
             var isInterfaceMethod = method.Parent is InterfaceDeclarationSyntax;
-            if (isInterfaceMethod && ignoreInterfaces)
+            if (isInterfaceMethod && effectiveIgnoreInterfaces)
             {
                 continue;
             }
@@ -80,7 +85,7 @@ public sealed class CSharp013MissingCancellationTokenRule
                 continue;
             }
 
-            if (!isInterfaceMethod && ignorePrivateMethods && IsPrivateMethod(method))
+            if (!isInterfaceMethod && effectiveIgnorePrivateMethods && IsPrivateMethod(method))
             {
                 continue;
             }

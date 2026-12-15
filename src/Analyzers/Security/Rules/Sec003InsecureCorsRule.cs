@@ -13,6 +13,8 @@ namespace NetScope.Analyzers.SecurityAnalyzer.Rules;
 /// </summary>
 public sealed class Sec003InsecureCorsRule : ISecurityRule
 {
+    public const string RuleCode = "SEC003";
+
     public IReadOnlyList<AnalyzerFinding> Analyze(SyntaxNode root, string filePath)
     {
         var findings = new List<AnalyzerFinding>();

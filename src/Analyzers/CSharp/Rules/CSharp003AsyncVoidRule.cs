@@ -12,14 +12,16 @@ namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 public sealed class CSharp003AsyncVoidRule
 {
     public const string RuleCode = "CSHARP003";
-    public const bool DefaultIgnoreEventHandlers = true;
+    public static readonly bool DefaultIgnoreEventHandlers =
+        RuleConfigurationCatalog.GetDefaultBool(RuleCode, "ignoreEventHandlers");
 
     public IReadOnlyList<AnalyzerFinding> Analyze(
         SyntaxNode root,
         string filePath,
-        bool ignoreEventHandlers = DefaultIgnoreEventHandlers,
+        bool? ignoreEventHandlers = null,
         string? sourceCode = null)
     {
+        var effectiveIgnoreEventHandlers = ignoreEventHandlers ?? DefaultIgnoreEventHandlers;
         if (LineCounter.IsGeneratedFile(filePath, sourceCode))
         {
             return [];
@@ -34,7 +36,7 @@ public sealed class CSharp003AsyncVoidRule
                 continue;
             }
 
-            if (ignoreEventHandlers && IsEventHandlerSignature(method.ParameterList))
+            if (effectiveIgnoreEventHandlers && IsEventHandlerSignature(method.ParameterList))
             {
                 continue;
             }
@@ -59,7 +61,7 @@ public sealed class CSharp003AsyncVoidRule
                 continue;
             }
 
-            if (ignoreEventHandlers && IsEventHandlerSignature(localFunc.ParameterList))
+            if (effectiveIgnoreEventHandlers && IsEventHandlerSignature(localFunc.ParameterList))
             {
                 continue;
             }

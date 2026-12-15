@@ -12,14 +12,16 @@ namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 public sealed class CSharp007CyclomaticComplexityRule
 {
     public const string RuleCode = "CSHARP007";
-    public const int DefaultMaxComplexity = 15;
+    public static readonly int DefaultMaxComplexity =
+        RuleConfigurationCatalog.GetDefaultInt(RuleCode, "maxComplexity");
 
     public IReadOnlyList<AnalyzerFinding> Analyze(
         SyntaxNode root,
         string filePath,
-        int maxComplexity = DefaultMaxComplexity,
+        int? maxComplexity = null,
         string? sourceCode = null)
     {
+        var effectiveMaxComplexity = maxComplexity ?? DefaultMaxComplexity;
         if (LineCounter.IsGeneratedFile(filePath, sourceCode))
         {
             return [];
@@ -51,7 +53,7 @@ public sealed class CSharp007CyclomaticComplexityRule
             };
 
             var complexity = 1 + CountDecisionPoints(body);
-            if (complexity <= maxComplexity)
+            if (complexity <= effectiveMaxComplexity)
             {
                 continue;
             }
@@ -70,7 +72,7 @@ public sealed class CSharp007CyclomaticComplexityRule
                 LineNumber = pos.Line + 1,
                 ColumnNumber = pos.Character + 1,
                 Rule = RuleCode,
-                Message = $"Метод/конструктор '{name}' имеет цикломатическую сложность {complexity} (порог: {maxComplexity}).",
+                Message = $"Метод/конструктор '{name}' имеет цикломатическую сложность {complexity} (порог: {effectiveMaxComplexity}).",
                 Severity = Severity.Warning,
                 Recommendation = "Разбейте метод на более простые функции, чтобы снизить количество ветвлений и упростить тестирование."
             });

@@ -32,18 +32,24 @@ public sealed class LocalProcessAdapter : IContainerProcessAdapter
             };
         }
 
-        var delayArg = options.TestDelayMs > 0 ? $" --test-delay-ms {options.TestDelayMs}" : string.Empty;
-        var arguments = $"\"{runnerDll}\" --input \"{Path.GetFullPath(options.InputFilePath)}\" --output \"{Path.GetFullPath(options.OutputFilePath)}\"{delayArg}";
-
         var psi = new ProcessStartInfo
         {
             FileName = "dotnet",
-            Arguments = arguments,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true
         };
+        psi.ArgumentList.Add(runnerDll);
+        psi.ArgumentList.Add("--input");
+        psi.ArgumentList.Add(Path.GetFullPath(options.InputFilePath));
+        psi.ArgumentList.Add("--output");
+        psi.ArgumentList.Add(Path.GetFullPath(options.OutputFilePath));
+        if (options.TestDelayMs > 0)
+        {
+            psi.ArgumentList.Add("--test-delay-ms");
+            psi.ArgumentList.Add(options.TestDelayMs.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
 
         using var process = new System.Diagnostics.Process { StartInfo = psi };
         process.Start();

@@ -5,6 +5,10 @@ using System.Reflection;
 
 namespace NetScope.Analyzers.DatabaseAnalyzer.Providers;
 
+/// <summary>
+/// Legacy/test-only: инспектор скомпилированной модели EF Core через <c>dotnet build</c> и <c>Assembly.LoadFrom</c>.
+/// Не регистрируется в production DI согласно ADR-001; сохранён для регрессионных тестов в <c>DatabaseAnalyzer.Tests</c>.
+/// </summary>
 public sealed class EfCoreModelInspector : IEfCoreModelInspector
 {
     public async Task<IModel> InspectAsync(DatabaseProjectResolution resolution, CancellationToken cancellationToken = default)
@@ -104,13 +108,14 @@ public sealed class EfCoreModelInspector : IEfCoreModelInspector
         var startInfo = new System.Diagnostics.ProcessStartInfo
         {
             FileName = "dotnet",
-            Arguments = $"build \"{projectPath}\"",
             WorkingDirectory = Path.GetDirectoryName(projectPath)!,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true
         };
+        startInfo.ArgumentList.Add("build");
+        startInfo.ArgumentList.Add(projectPath);
 
         using var process = new System.Diagnostics.Process
         {
@@ -142,13 +147,15 @@ public sealed class EfCoreModelInspector : IEfCoreModelInspector
         var startInfo = new System.Diagnostics.ProcessStartInfo
         {
             FileName = "dotnet",
-            Arguments = $"msbuild \"{projectPath}\" -getProperty:TargetFramework",
             WorkingDirectory = Path.GetDirectoryName(projectPath)!,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true
         };
+        startInfo.ArgumentList.Add("msbuild");
+        startInfo.ArgumentList.Add(projectPath);
+        startInfo.ArgumentList.Add("-getProperty:TargetFramework");
 
         using var process = new System.Diagnostics.Process
         {

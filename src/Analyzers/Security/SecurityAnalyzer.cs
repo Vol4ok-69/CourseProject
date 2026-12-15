@@ -28,9 +28,9 @@ public sealed class SecurityAnalyzer : IAnalyzer
     private readonly Sec009InsecureHttpUrlRule _sec009Rule = new();
     private readonly (string Code, ISecurityRule Rule)[] _otherCsharpRules =
     [
-        ("SEC003", new Sec003InsecureCorsRule()),
-        ("SEC004", new Sec004WeakCryptoRule()),
-        ("SEC005", new Sec005DisabledCertificateValidationRule())
+        (Sec003InsecureCorsRule.RuleCode, new Sec003InsecureCorsRule()),
+        (Sec004WeakCryptoRule.RuleCode, new Sec004WeakCryptoRule()),
+        (Sec005DisabledCertificateValidationRule.RuleCode, new Sec005DisabledCertificateValidationRule())
     ];
 
     private readonly Sec002PlaintextConfigSecretsRule _configRule = new();
@@ -58,8 +58,8 @@ public sealed class SecurityAnalyzer : IAnalyzer
 
         var findings = new List<AnalyzerFinding>();
 
-        var checkSec001 = !context.IsRuleDisabled("SEC001");
-        var checkSec002 = !context.IsRuleDisabled("SEC002");
+        var checkSec001 = !context.IsRuleDisabled(Sec001HardcodedSecretsRule.RuleCode);
+        var checkSec002 = !context.IsRuleDisabled(Sec002PlaintextConfigSecretsRule.RuleCode);
         var checkSec006 = !context.IsRuleDisabled(Sec006UnsafeDeserializationRule.RuleCode);
         var checkSec007 = !context.IsRuleDisabled(Sec007ProcessCommandInjectionRule.RuleCode);
         var checkSec008 = !context.IsRuleDisabled(Sec008WeakRandomRule.RuleCode);
@@ -71,10 +71,10 @@ public sealed class SecurityAnalyzer : IAnalyzer
             return findings;
         }
 
-        var sec001Placeholders = context.GetStringArraySetting("SEC001", "additionalPlaceholders");
-        var sec001ExcludedPaths = context.GetStringArraySetting("SEC001", "excludedPaths");
-        var sec002Placeholders = context.GetStringArraySetting("SEC002", "additionalPlaceholders");
-        var sec002ExcludedPaths = context.GetStringArraySetting("SEC002", "excludedPaths");
+        var sec001Placeholders = context.GetStringArraySetting(Sec001HardcodedSecretsRule.RuleCode, "additionalPlaceholders");
+        var sec001ExcludedPaths = context.GetStringArraySetting(Sec001HardcodedSecretsRule.RuleCode, "excludedPaths");
+        var sec002Placeholders = context.GetStringArraySetting(Sec002PlaintextConfigSecretsRule.RuleCode, "additionalPlaceholders");
+        var sec002ExcludedPaths = context.GetStringArraySetting(Sec002PlaintextConfigSecretsRule.RuleCode, "excludedPaths");
         var sec007IgnoreConstantFileName = context.GetBoolSetting(
             Sec007ProcessCommandInjectionRule.RuleCode,
             "ignoreConstantFileName",

@@ -4,6 +4,10 @@ using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace NetScope.Analyzers.DatabaseAnalyzer.Mapping;
 
+/// <summary>
+/// Legacy/test-only: маппер runtime-модели EF Core в <see cref="DatabaseMetadata"/>.
+/// Не регистрируется в production DI согласно ADR-001; сохранён для регрессионных тестов в <c>DatabaseAnalyzer.Tests</c>.
+/// </summary>
 public sealed class EfCoreMetadataMapper
 {
     public DatabaseMetadata Map(IModel model)

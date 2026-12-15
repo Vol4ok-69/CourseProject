@@ -8,6 +8,8 @@ namespace NetScope.Analyzers.SecurityAnalyzer.Rules;
 
 public sealed class Sec004WeakCryptoRule : ISecurityRule
 {
+    public const string RuleCode = "SEC004";
+
     private static readonly HashSet<string> WeakAlgorithmTypes = new(StringComparer.Ordinal)
     {
         "MD5",

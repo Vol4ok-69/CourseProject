@@ -83,8 +83,10 @@ public class ExpandedSqlRulesTests
                 var first = _context.Users.AsNoTracking().FirstOrDefault();
                 _context.SaveChanges();
 
-                // In-memory коллекция — не должно срабатывать
+                // In-memory коллекция и локальный кэш/трекер EF Core — не должно срабатывать
                 var local = inMemoryItems.ToList();
+                var cached = _context.Analyses.Local.FirstOrDefault();
+                var tracked = _context.ChangeTracker.Entries<Commit>().ToList();
                 await Task.CompletedTask;
             }
 

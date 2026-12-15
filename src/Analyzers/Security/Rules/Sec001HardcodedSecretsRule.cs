@@ -13,6 +13,8 @@ namespace NetScope.Analyzers.SecurityAnalyzer.Rules;
 /// </summary>
 public sealed class Sec001HardcodedSecretsRule : ISecurityRule
 {
+    public const string RuleCode = "SEC001";
+
     private static readonly Regex PemPrivateKeyRegex = new(
         @"-----BEGIN\s+(?:RSA\s+|EC\s+|OPENSSH\s+|DSA\s+)?PRIVATE\s+KEY-----",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);

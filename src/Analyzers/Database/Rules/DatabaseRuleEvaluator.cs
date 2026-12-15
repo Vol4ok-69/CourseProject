@@ -5,8 +5,8 @@ using NetScope.Backend.Domain.Enums;
 namespace NetScope.Analyzers.DatabaseAnalyzer.Rules;
 
 /// <summary>
-/// Вычислитель правил реляционной модели DB01–DB05 над объектом DatabaseMetadata.
-/// Содержит чистую логику проверки схемы, предназначенную для изолированного контейнера (ADR-001).
+/// Legacy/test-only вычислитель правил реляционной модели DB01–DB05 над объектом <see cref="DatabaseMetadata"/>.
+/// В production не регистрируется (логика правил выполняется в изолированном контейнере <c>Database.Runner</c> по ADR-001); сохранён для регрессионных тестов в <c>DatabaseAnalyzer.Tests</c>.
 /// </summary>
 public static class DatabaseRuleEvaluator
 {

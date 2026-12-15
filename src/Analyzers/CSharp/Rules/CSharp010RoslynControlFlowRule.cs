@@ -15,13 +15,7 @@ public sealed class CSharp010RoslynControlFlowRule
     public const string RuleCode = "CSHARP010";
 
     public static readonly IReadOnlyList<string> DefaultEnabledDiagnosticIds =
-    [
-        "CS0161",
-        "CS0162",
-        "CS0168",
-        "CS0219",
-        "CS1998"
-    ];
+        RuleConfigurationCatalog.GetDefaultStringArray(RuleCode, "enabledDiagnosticIds");
 
     private static readonly Lazy<MetadataReference[]> BclReferences = new(LoadBclReferences);
 

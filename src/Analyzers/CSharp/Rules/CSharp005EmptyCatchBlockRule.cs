@@ -12,15 +12,17 @@ namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 public sealed class CSharp005EmptyCatchBlockRule
 {
     public const string RuleCode = "CSHARP005";
-    public const bool DefaultAllowCommentOnly = false;
+    public static readonly bool DefaultAllowCommentOnly =
+        RuleConfigurationCatalog.GetDefaultBool(RuleCode, "allowCommentOnly");
 
     public IReadOnlyList<AnalyzerFinding> Analyze(
         SyntaxNode root,
         string filePath,
-        bool allowCommentOnly = DefaultAllowCommentOnly,
+        bool? allowCommentOnly = null,
         IReadOnlyList<string>? ignoredExceptions = null,
         string? sourceCode = null)
     {
+        var effectiveAllowCommentOnly = allowCommentOnly ?? DefaultAllowCommentOnly;
         if (LineCounter.IsGeneratedFile(filePath, sourceCode))
         {
             return [];
@@ -36,7 +38,7 @@ public sealed class CSharp005EmptyCatchBlockRule
                 continue;
             }
 
-            if (allowCommentOnly && HasCommentTrivia(catchClause.Block))
+            if (effectiveAllowCommentOnly && HasCommentTrivia(catchClause.Block))
             {
                 continue;
             }

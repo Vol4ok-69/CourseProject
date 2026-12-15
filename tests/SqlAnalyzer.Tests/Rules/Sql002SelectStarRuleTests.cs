@@ -9,14 +9,15 @@ public sealed class Sql002SelectStarRuleTests
     private readonly Sql002SelectStarRule _rule = new();
 
     [Fact]
-    public void FromSqlRaw_WithSelectStar_ReturnsInfo()
+    public void SqlQueryRaw_WithSelectStar_ReturnsInfo_AndFromSqlRawIsIgnored()
     {
         var source = """
         public class UserRepository
         {
             public void GetUsers(AppDbContext db)
             {
-                var users = db.Users.FromSqlRaw("SELECT * FROM Users").ToList();
+                var users = db.Database.SqlQueryRaw<UserDto>("SELECT * FROM Users").ToList();
+                var entities = db.Users.FromSqlRaw("SELECT * FROM Users").ToList();
             }
         }
         """;
@@ -30,14 +31,14 @@ public sealed class Sql002SelectStarRuleTests
     }
 
     [Fact]
-    public void FromSqlRaw_WithSelectStarCaseInsensitive_ReturnsInfo()
+    public void SqlQueryRaw_WithSelectStarCaseInsensitive_ReturnsInfo()
     {
         var source = """
         public class UserRepository
         {
             public void GetUsers(AppDbContext db)
             {
-                var users = db.Users.FromSqlRaw("select * from Users").ToList();
+                var users = db.Database.SqlQueryRaw<UserDto>("select * from Users").ToList();
             }
         }
         """;
@@ -50,14 +51,14 @@ public sealed class Sql002SelectStarRuleTests
     }
 
     [Fact]
-    public void FromSqlRaw_WithSelectAliasStar_ReturnsInfo()
+    public void SqlQueryRaw_WithSelectAliasStar_ReturnsInfo()
     {
         var source = """
         public class UserRepository
         {
             public void GetUsers(AppDbContext db)
             {
-                var users = db.Users.FromSqlRaw("SELECT u.* FROM Users u").ToList();
+                var users = db.Database.SqlQueryRaw<UserDto>("SELECT u.* FROM Users u").ToList();
             }
         }
         """;
@@ -70,14 +71,14 @@ public sealed class Sql002SelectStarRuleTests
     }
 
     [Fact]
-    public void FromSqlRaw_WithSelectQuotedAliasStar_ReturnsInfo()
+    public void SqlQueryRaw_WithSelectQuotedAliasStar_ReturnsInfo()
     {
         var source = """
         public class UserRepository
         {
             public void GetUsers(AppDbContext db)
             {
-                var users = db.Users.FromSqlRaw("SELECT \"u\".* FROM Users u").ToList();
+                var users = db.Database.SqlQueryRaw<UserDto>("SELECT \"u\".* FROM Users u").ToList();
             }
         }
         """;
@@ -90,7 +91,7 @@ public sealed class Sql002SelectStarRuleTests
     }
 
     [Fact]
-    public void FromSqlInterpolated_WithSelectStar_ReturnsInfo()
+    public void FromSqlInterpolated_WithSelectStar_DoesNotReturnInfo()
     {
         var source = """
         public class UserRepository
@@ -105,8 +106,7 @@ public sealed class Sql002SelectStarRuleTests
         var root = CSharpSyntaxTree.ParseText(source).GetRoot();
         var findings = _rule.Analyze(root, "UserRepository.cs");
 
-        Assert.Single(findings);
-        Assert.Equal("SQL002", findings[0].Rule);
+        Assert.Empty(findings);
     }
 
     [Fact]
@@ -150,14 +150,14 @@ public sealed class Sql002SelectStarRuleTests
     }
 
     [Fact]
-    public void FromSqlRaw_WithSubqueryInColumns_HavingSelectStar_ReturnsInfo()
+    public void SqlQueryRaw_WithSubqueryInColumns_HavingSelectStar_ReturnsInfo()
     {
         var source = """
         public class UserRepository
         {
             public void GetUsers(AppDbContext db)
             {
-                var users = db.Users.FromSqlRaw("SELECT u.Id, (SELECT * FROM Details d WHERE d.UserId = u.Id) FROM Users u").ToList();
+                var users = db.Database.SqlQueryRaw<UserDto>("SELECT u.Id, (SELECT * FROM Details d WHERE d.UserId = u.Id) FROM Users u").ToList();
             }
         }
         """;
@@ -170,14 +170,14 @@ public sealed class Sql002SelectStarRuleTests
     }
 
     [Fact]
-    public void FromSqlRaw_WithSubqueryInFrom_HavingSelectStar_ReturnsInfo()
+    public void SqlQueryRaw_WithSubqueryInFrom_HavingSelectStar_ReturnsInfo()
     {
         var source = """
         public class UserRepository
         {
             public void GetUsers(AppDbContext db)
             {
-                var users = db.Users.FromSqlRaw("SELECT Id FROM (SELECT * FROM Users) AS u").ToList();
+                var users = db.Database.SqlQueryRaw<UserDto>("SELECT Id FROM (SELECT * FROM Users) AS u").ToList();
             }
         }
         """;
@@ -247,7 +247,7 @@ public sealed class Sql002SelectStarRuleTests
     }
 
     [Fact]
-    public void FromSqlRaw_WithClassLevelConstQuery_ReturnsInfo()
+    public void SqlQueryRaw_WithClassLevelConstQuery_ReturnsInfo()
     {
         var source = """
         public class UserRepository
@@ -256,7 +256,7 @@ public sealed class Sql002SelectStarRuleTests
 
             public void GetUsers(AppDbContext db)
             {
-                var users = db.Users.FromSqlRaw(Query).ToList();
+                var users = db.Database.SqlQueryRaw<UserDto>(Query).ToList();
             }
         }
         """;
@@ -269,7 +269,7 @@ public sealed class Sql002SelectStarRuleTests
     }
 
     [Fact]
-    public void FromSqlRaw_WithReassignedLocalVariableConcatenation_ReturnsInfo()
+    public void SqlQueryRaw_WithReassignedLocalVariableConcatenation_ReturnsInfo()
     {
         var source = """
         public class UserRepository
@@ -278,7 +278,7 @@ public sealed class Sql002SelectStarRuleTests
             {
                 string sql = "SELECT * ";
                 sql += "FROM Users";
-                var users = db.Users.FromSqlRaw(sql).ToList();
+                var users = db.Database.SqlQueryRaw<UserDto>(sql).ToList();
             }
         }
         """;

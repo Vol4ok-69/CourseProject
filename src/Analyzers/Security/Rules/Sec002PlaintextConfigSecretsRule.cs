@@ -14,6 +14,8 @@ namespace NetScope.Analyzers.SecurityAnalyzer.Rules;
 /// </summary>
 public sealed class Sec002PlaintextConfigSecretsRule : IConfigSecurityRule
 {
+    public const string RuleCode = "SEC002";
+
     private static readonly Regex ConnectionStringPasswordRegex = new(
         @"(?:(?:Host|Server|Data\s+Source|Database)\s*=.*?;.*?\b(?:Password|Pwd)\s*=\s*(?<pwd>[^;""'\s]+)|\b(?:Password|Pwd)\s*=\s*(?<pwd>[^;""'\s]+)\s*;.*?\b(?:Host|Server|Data\s+Source|Database)\s*=)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);

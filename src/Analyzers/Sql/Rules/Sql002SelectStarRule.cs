@@ -9,10 +9,10 @@ namespace NetScope.Analyzers.SqlAnalyzer.Rules;
 
 public sealed class Sql002SelectStarRule : ISqlRule
 {
+    public const string RuleCode = "SQL002";
+
     private static readonly HashSet<string> TargetMethodNames = new(StringComparer.Ordinal)
     {
-        "FromSqlRaw",
-        "FromSqlInterpolated",
         "SqlQueryRaw",
         "SqlQuery"
     };

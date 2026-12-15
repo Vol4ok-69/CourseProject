@@ -62,6 +62,7 @@ public sealed class SqlAnalyzerTests
                     public void Run(AppDbContext db, string name)
                     {
                         var users = db.Users.FromSqlRaw($"SELECT * FROM Users WHERE Name = '{name}'").ToList();
+                        var rawUsers = db.Database.SqlQueryRaw<UserDto>("SELECT * FROM Users").ToList();
                     }
                 }
                 """);
@@ -74,6 +75,7 @@ public sealed class SqlAnalyzerTests
                     public void Run(AppDbContext db, string name)
                     {
                         var users = db.Users.FromSqlRaw($"SELECT * FROM Users WHERE Name = '{name}'").ToList();
+                        var rawUsers = db.Database.SqlQueryRaw<UserDto>("SELECT * FROM Users").ToList();
                     }
                 }
                 """);
@@ -120,7 +122,7 @@ public sealed class SqlAnalyzerTests
                 {
                     public void Run(AppDbContext db)
                     {
-                        var users = db.Users.FromSqlRaw("SELECT * FROM Users").ToList();
+                        var users = db.Database.SqlQueryRaw<UserDto>("SELECT * FROM Users").ToList();
                     }
                 }
                 """);

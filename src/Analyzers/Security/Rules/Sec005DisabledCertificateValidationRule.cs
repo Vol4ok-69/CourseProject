@@ -13,6 +13,8 @@ namespace NetScope.Analyzers.SecurityAnalyzer.Rules;
 /// </summary>
 public sealed class Sec005DisabledCertificateValidationRule : ISecurityRule
 {
+    public const string RuleCode = "SEC005";
+
     private const string CustomValidationPropertyName = "ServerCertificateCustomValidationCallback";
     private const string ServicePointValidationPropertyName = "ServerCertificateValidationCallback";
     private const string ServicePointManagerTypeName = "ServicePointManager";

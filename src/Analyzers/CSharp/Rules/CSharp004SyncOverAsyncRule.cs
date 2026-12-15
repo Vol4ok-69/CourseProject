@@ -12,16 +12,20 @@ namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 public sealed class CSharp004SyncOverAsyncRule
 {
     public const string RuleCode = "CSHARP004";
-    public const bool DefaultOnlyInsideAsyncMethods = true;
-    public const bool DefaultAllowInMain = true;
+    public static readonly bool DefaultOnlyInsideAsyncMethods =
+        RuleConfigurationCatalog.GetDefaultBool(RuleCode, "onlyInsideAsyncMethods");
+    public static readonly bool DefaultAllowInMain =
+        RuleConfigurationCatalog.GetDefaultBool(RuleCode, "allowInMain");
 
     public IReadOnlyList<AnalyzerFinding> Analyze(
         SyntaxNode root,
         string filePath,
-        bool onlyInsideAsyncMethods = DefaultOnlyInsideAsyncMethods,
-        bool allowInMain = DefaultAllowInMain,
+        bool? onlyInsideAsyncMethods = null,
+        bool? allowInMain = null,
         string? sourceCode = null)
     {
+        var effectiveOnlyInsideAsyncMethods = onlyInsideAsyncMethods ?? DefaultOnlyInsideAsyncMethods;
+        var effectiveAllowInMain = allowInMain ?? DefaultAllowInMain;
         if (LineCounter.IsGeneratedFile(filePath, sourceCode))
         {
             return [];
@@ -36,7 +40,7 @@ public sealed class CSharp004SyncOverAsyncRule
                 memberAccess.Name.Identifier.Text == "Result" &&
                 node.Parent is not InvocationExpressionSyntax)
             {
-                TryReport(memberAccess, ".Result", findings, reportedPositions, onlyInsideAsyncMethods, allowInMain, filePath);
+                TryReport(memberAccess, ".Result", findings, reportedPositions, effectiveOnlyInsideAsyncMethods, effectiveAllowInMain, filePath);
                 continue;
             }
 
@@ -47,14 +51,14 @@ public sealed class CSharp004SyncOverAsyncRule
 
                 if (methodName == "Wait")
                 {
-                    TryReport(invocation, ".Wait()", findings, reportedPositions, onlyInsideAsyncMethods, allowInMain, filePath);
+                    TryReport(invocation, ".Wait()", findings, reportedPositions, effectiveOnlyInsideAsyncMethods, effectiveAllowInMain, filePath);
                 }
                 else if (methodName == "GetResult" &&
                          invokedMember.Expression is InvocationExpressionSyntax innerInvocation &&
                          innerInvocation.Expression is MemberAccessExpressionSyntax innerMember &&
                          innerMember.Name.Identifier.Text == "GetAwaiter")
                 {
-                    TryReport(invocation, ".GetAwaiter().GetResult()", findings, reportedPositions, onlyInsideAsyncMethods, allowInMain, filePath);
+                    TryReport(invocation, ".GetAwaiter().GetResult()", findings, reportedPositions, effectiveOnlyInsideAsyncMethods, effectiveAllowInMain, filePath);
                 }
             }
         }

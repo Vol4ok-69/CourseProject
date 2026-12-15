@@ -49,8 +49,8 @@ public sealed class SqlAnalyzer : IAnalyzer
             throw new DirectoryNotFoundException($"Repository path not found: {repositoryPath}");
         }
 
-        var check001 = !context.IsRuleDisabled("SQL001");
-        var check002 = !context.IsRuleDisabled("SQL002");
+        var check001 = !context.IsRuleDisabled(Sql001UnsafeQueryRule.RuleCode);
+        var check002 = !context.IsRuleDisabled(Sql002SelectStarRule.RuleCode);
         var check003 = !context.IsRuleDisabled(Sql003UnsafeDeleteUpdateRule.RuleCode);
         var check004 = !context.IsRuleDisabled(Sql004PrematureMaterializationRule.RuleCode);
         var check005 = !context.IsRuleDisabled(Sql005SyncDbCallInAsyncRule.RuleCode);

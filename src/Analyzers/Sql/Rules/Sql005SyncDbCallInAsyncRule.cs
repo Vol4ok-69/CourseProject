@@ -14,17 +14,7 @@ public sealed class Sql005SyncDbCallInAsyncRule : ISqlRule
     public const string RuleCode = "SQL005";
 
     public static readonly IReadOnlyList<string> DefaultMethodNames =
-    [
-        "SaveChanges",
-        "ToList",
-        "First",
-        "FirstOrDefault",
-        "Single",
-        "SingleOrDefault",
-        "Any",
-        "Count",
-        "Find"
-    ];
+        RuleConfigurationCatalog.GetDefaultStringArray(RuleCode, "methodNames");
 
     private static readonly HashSet<string> EfChainMarkers = new(StringComparer.Ordinal)
     {
@@ -147,6 +137,10 @@ public sealed class Sql005SyncDbCallInAsyncRule : ISqlRule
             switch (current)
             {
                 case InvocationExpressionSyntax inv when inv.Expression is MemberAccessExpressionSyntax ma:
+                    if (ma.Name.Identifier.Text is "Local" or "ChangeTracker" or "Entries")
+                    {
+                        return false;
+                    }
                     if (EfChainMarkers.Contains(ma.Name.Identifier.Text))
                     {
                         return true;
@@ -155,6 +149,10 @@ public sealed class Sql005SyncDbCallInAsyncRule : ISqlRule
                     break;
 
                 case MemberAccessExpressionSyntax ma:
+                    if (ma.Name.Identifier.Text is "Local" or "ChangeTracker" or "Entries")
+                    {
+                        return false;
+                    }
                     if (DbContextIdentifiers.Contains(ma.Expression.ToString()))
                     {
                         return true;

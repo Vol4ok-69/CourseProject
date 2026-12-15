@@ -5,11 +5,18 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 
-public class LargeClassRule
+public class CSharp001LargeClassRule
 {
-    public const int DefaultMaxLines = 800;
-    public const bool DefaultIgnoreBlankAndComments = true;
-    public const bool DefaultIgnoreGeneratedFiles = true;
+    public const string RuleCode = "CSHARP001";
+
+    public static readonly int DefaultMaxLines =
+        RuleConfigurationCatalog.GetDefaultInt(RuleCode, "maxLines");
+
+    public static readonly bool DefaultIgnoreBlankAndComments =
+        RuleConfigurationCatalog.GetDefaultBool(RuleCode, "ignoreBlankAndComments");
+
+    public static readonly bool DefaultIgnoreGeneratedFiles =
+        RuleConfigurationCatalog.GetDefaultBool(RuleCode, "ignoreGeneratedFiles");
 
     public IReadOnlyList<AnalyzerFinding> Analyze(SyntaxNode root, string filePath) =>
         Analyze(
@@ -23,12 +30,16 @@ public class LargeClassRule
     public IReadOnlyList<AnalyzerFinding> Analyze(
         SyntaxNode root,
         string filePath,
-        int maxLines = DefaultMaxLines,
-        bool ignoreBlankAndComments = DefaultIgnoreBlankAndComments,
-        bool ignoreGeneratedFiles = DefaultIgnoreGeneratedFiles,
+        int? maxLines = null,
+        bool? ignoreBlankAndComments = null,
+        bool? ignoreGeneratedFiles = null,
         string? sourceCode = null)
     {
-        if (ignoreGeneratedFiles && LineCounter.IsGeneratedFile(filePath, sourceCode ?? root.SyntaxTree?.GetText().ToString()))
+        var effectiveMaxLines = maxLines ?? DefaultMaxLines;
+        var effectiveIgnoreBlankAndComments = ignoreBlankAndComments ?? DefaultIgnoreBlankAndComments;
+        var effectiveIgnoreGeneratedFiles = ignoreGeneratedFiles ?? DefaultIgnoreGeneratedFiles;
+
+        if (effectiveIgnoreGeneratedFiles && LineCounter.IsGeneratedFile(filePath, sourceCode ?? root.SyntaxTree?.GetText().ToString()))
         {
             return [];
         }
@@ -38,9 +49,9 @@ public class LargeClassRule
 
         foreach (var classDeclaration in classes)
         {
-            var lineCount = LineCounter.CountLines(classDeclaration, ignoreBlankAndComments);
+            var lineCount = LineCounter.CountLines(classDeclaration, effectiveIgnoreBlankAndComments);
 
-            if (lineCount <= maxLines)
+            if (lineCount <= effectiveMaxLines)
             {
                 continue;
             }

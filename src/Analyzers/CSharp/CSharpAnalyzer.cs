@@ -22,8 +22,8 @@ public sealed class CSharpAnalyzer : IAnalyzer
         "artifacts"
     };
 
-    private readonly LargeClassRule _largeClassRule = new();
-    private readonly LongMethodRule _longMethodRule = new();
+    private readonly CSharp001LargeClassRule _largeClassRule = new();
+    private readonly CSharp002LongMethodRule _longMethodRule = new();
     private readonly CSharp003AsyncVoidRule _asyncVoidRule = new();
     private readonly CSharp004SyncOverAsyncRule _syncOverAsyncRule = new();
     private readonly CSharp005EmptyCatchBlockRule _emptyCatchRule = new();
@@ -54,8 +54,8 @@ public sealed class CSharpAnalyzer : IAnalyzer
             throw new DirectoryNotFoundException($"Repository path not found: {repositoryPath}");
         }
 
-        var check001 = !context.IsRuleDisabled("CSHARP001");
-        var check002 = !context.IsRuleDisabled("CSHARP002");
+        var check001 = !context.IsRuleDisabled(CSharp001LargeClassRule.RuleCode);
+        var check002 = !context.IsRuleDisabled(CSharp002LongMethodRule.RuleCode);
         var check003 = !context.IsRuleDisabled(CSharp003AsyncVoidRule.RuleCode);
         var check004 = !context.IsRuleDisabled(CSharp004SyncOverAsyncRule.RuleCode);
         var check005 = !context.IsRuleDisabled(CSharp005EmptyCatchBlockRule.RuleCode);
@@ -74,12 +74,12 @@ public sealed class CSharpAnalyzer : IAnalyzer
             return [];
         }
 
-        var classMaxLines = context.GetIntSetting("CSHARP001", "maxLines", LargeClassRule.DefaultMaxLines);
-        var classIgnoreBlankAndComments = context.GetBoolSetting("CSHARP001", "ignoreBlankAndComments", LargeClassRule.DefaultIgnoreBlankAndComments);
-        var classIgnoreGeneratedFiles = context.GetBoolSetting("CSHARP001", "ignoreGeneratedFiles", LargeClassRule.DefaultIgnoreGeneratedFiles);
+        var classMaxLines = context.GetIntSetting(CSharp001LargeClassRule.RuleCode, "maxLines", CSharp001LargeClassRule.DefaultMaxLines);
+        var classIgnoreBlankAndComments = context.GetBoolSetting(CSharp001LargeClassRule.RuleCode, "ignoreBlankAndComments", CSharp001LargeClassRule.DefaultIgnoreBlankAndComments);
+        var classIgnoreGeneratedFiles = context.GetBoolSetting(CSharp001LargeClassRule.RuleCode, "ignoreGeneratedFiles", CSharp001LargeClassRule.DefaultIgnoreGeneratedFiles);
 
-        var methodMaxLines = context.GetIntSetting("CSHARP002", "maxLines", LongMethodRule.DefaultMaxLines);
-        var methodIgnoreBlankAndComments = context.GetBoolSetting("CSHARP002", "ignoreBlankAndComments", LongMethodRule.DefaultIgnoreBlankAndComments);
+        var methodMaxLines = context.GetIntSetting(CSharp002LongMethodRule.RuleCode, "maxLines", CSharp002LongMethodRule.DefaultMaxLines);
+        var methodIgnoreBlankAndComments = context.GetBoolSetting(CSharp002LongMethodRule.RuleCode, "ignoreBlankAndComments", CSharp002LongMethodRule.DefaultIgnoreBlankAndComments);
 
         var ignoreEventHandlers = context.GetBoolSetting(CSharp003AsyncVoidRule.RuleCode, "ignoreEventHandlers", CSharp003AsyncVoidRule.DefaultIgnoreEventHandlers);
 

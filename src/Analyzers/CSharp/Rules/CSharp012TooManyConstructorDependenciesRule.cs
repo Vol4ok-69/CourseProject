@@ -11,14 +11,16 @@ namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 public sealed class CSharp012TooManyConstructorDependenciesRule
 {
     public const string RuleCode = "CSHARP012";
-    public const int DefaultMaxDependencies = 7;
+    public static readonly int DefaultMaxDependencies =
+        RuleConfigurationCatalog.GetDefaultInt(RuleCode, "maxDependencies");
 
     public IReadOnlyList<AnalyzerFinding> Analyze(
         SyntaxNode root,
         string filePath,
-        int maxDependencies = DefaultMaxDependencies,
+        int? maxDependencies = null,
         string? sourceCode = null)
     {
+        var effectiveMaxDependencies = maxDependencies ?? DefaultMaxDependencies;
         if (LineCounter.IsGeneratedFile(filePath, sourceCode))
         {
             return [];
@@ -30,7 +32,7 @@ public sealed class CSharp012TooManyConstructorDependenciesRule
         foreach (var ctor in root.DescendantNodes().OfType<ConstructorDeclarationSyntax>())
         {
             var count = ctor.ParameterList.Parameters.Count;
-            if (count <= maxDependencies)
+            if (count <= effectiveMaxDependencies)
             {
                 continue;
             }
@@ -42,7 +44,7 @@ public sealed class CSharp012TooManyConstructorDependenciesRule
                 LineNumber = pos.Line + 1,
                 ColumnNumber = pos.Character + 1,
                 Rule = RuleCode,
-                Message = $"Конструктор '{ctor.Identifier.Text}' принимает {count} зависимостей (порог: {maxDependencies}).",
+                Message = $"Конструктор '{ctor.Identifier.Text}' принимает {count} зависимостей (порог: {effectiveMaxDependencies}).",
                 Severity = Severity.Warning,
                 Recommendation = "Разделите класс на более компактные компоненты с чёткой зоной ответственности (принцип SRP)."
             });
@@ -57,7 +59,7 @@ public sealed class CSharp012TooManyConstructorDependenciesRule
             }
 
             var parameterList = typeDecl.ParameterList;
-            if (parameterList is null || parameterList.Parameters.Count <= maxDependencies)
+            if (parameterList is null || parameterList.Parameters.Count <= effectiveMaxDependencies)
             {
                 continue;
             }
@@ -70,7 +72,7 @@ public sealed class CSharp012TooManyConstructorDependenciesRule
                 LineNumber = pos.Line + 1,
                 ColumnNumber = pos.Character + 1,
                 Rule = RuleCode,
-                Message = $"Primary constructor типа '{typeDecl.Identifier.Text}' принимает {count} зависимостей (порог: {maxDependencies}).",
+                Message = $"Primary constructor типа '{typeDecl.Identifier.Text}' принимает {count} зависимостей (порог: {effectiveMaxDependencies}).",
                 Severity = Severity.Warning,
                 Recommendation = "Разделите класс или запись на более компактные компоненты с меньшим числом зависимостей."
             });

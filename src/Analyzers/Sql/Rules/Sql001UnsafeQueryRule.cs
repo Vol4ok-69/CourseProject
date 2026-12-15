@@ -8,6 +8,8 @@ namespace NetScope.Analyzers.SqlAnalyzer.Rules;
 
 public sealed class Sql001UnsafeQueryRule : ISqlRule
 {
+    public const string RuleCode = "SQL001";
+
     private static readonly HashSet<string> TargetMethodNames = new(StringComparer.Ordinal)
     {
         "FromSqlRaw",

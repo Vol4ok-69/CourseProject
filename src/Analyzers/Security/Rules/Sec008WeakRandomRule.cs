@@ -13,15 +13,7 @@ public sealed class Sec008WeakRandomRule : ISecurityRule
     public const string RuleCode = "SEC008";
 
     public static readonly IReadOnlyList<string> DefaultSensitiveKeywords =
-    [
-        "token",
-        "secret",
-        "key",
-        "password",
-        "salt",
-        "otp",
-        "nonce"
-    ];
+        RuleConfigurationCatalog.GetDefaultStringArray(RuleCode, "sensitiveKeywords");
 
     public IReadOnlyList<AnalyzerFinding> Analyze(SyntaxNode root, string filePath) =>
         Analyze(root, filePath, DefaultSensitiveKeywords);

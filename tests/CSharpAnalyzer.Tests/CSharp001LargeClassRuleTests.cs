@@ -4,7 +4,7 @@ using Xunit;
 
 namespace NetScope.Analyzers.CSharpAnalyzer.Tests;
 
-public class LargeClassRuleTests
+public class CSharp001LargeClassRuleTests
 {
     [Fact]
     public void Analyze_ShouldReportLargeClass()
@@ -19,7 +19,7 @@ public class LargeClassRuleTests
         var tree = CSharpSyntaxTree.ParseText(source);
         var root = tree.GetRoot();
 
-        var rule = new LargeClassRule();
+        var rule = new CSharp001LargeClassRule();
 
         var findings = rule.Analyze(root, "TestClass.cs");
 
@@ -42,7 +42,7 @@ public class LargeClassRuleTests
         var tree = CSharpSyntaxTree.ParseText(source);
         var root = tree.GetRoot();
 
-        var rule = new LargeClassRule();
+        var rule = new CSharp001LargeClassRule();
 
         var findings = rule.Analyze(root, "TestClass.cs");
 
@@ -66,7 +66,7 @@ public class LargeClassRuleTests
 
         var tree = CSharpSyntaxTree.ParseText(source);
         var root = tree.GetRoot();
-        var rule = new LargeClassRule();
+        var rule = new CSharp001LargeClassRule();
 
         Assert.Empty(rule.Analyze(root, "TestClass.cs"));
         Assert.Single(rule.Analyze(root, "TestClass.cs", maxLines: 800, ignoreBlankAndComments: false));
@@ -85,7 +85,7 @@ public class LargeClassRuleTests
 
         var tree = CSharpSyntaxTree.ParseText(source);
         var root = tree.GetRoot();
-        var rule = new LargeClassRule();
+        var rule = new CSharp001LargeClassRule();
 
         Assert.Empty(rule.Analyze(root, "Sample.cs", sourceCode: source));
         Assert.Empty(rule.Analyze(root, "Sample.g.cs"));
@@ -105,7 +105,7 @@ public class LargeClassRuleTests
 
         var tree = CSharpSyntaxTree.ParseText(source);
         var root = tree.GetRoot();
-        var rule = new LargeClassRule();
+        var rule = new CSharp001LargeClassRule();
 
         Assert.Single(rule.Analyze(root, "TestClass.cs", maxLines: 50));
         Assert.Empty(rule.Analyze(root, "TestClass.cs", maxLines: 100));
@@ -124,7 +124,7 @@ public class LargeClassRuleTests
         var tree = CSharpSyntaxTree.ParseText(source);
         var root = tree.GetRoot();
 
-        var rule = new LargeClassRule();
+        var rule = new CSharp001LargeClassRule();
 
         var findings = rule.Analyze(root, "TestClass.cs");
 

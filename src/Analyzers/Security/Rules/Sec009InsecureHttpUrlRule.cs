@@ -15,14 +15,7 @@ public sealed class Sec009InsecureHttpUrlRule : ISecurityRule
     public const string RuleCode = "SEC009";
 
     public static readonly IReadOnlyList<string> DefaultAllowedHosts =
-    [
-        "localhost",
-        "127.0.0.1",
-        "0.0.0.0",
-        "schemas.microsoft.com",
-        "www.w3.org",
-        "schemas.xmlsoap.org"
-    ];
+        RuleConfigurationCatalog.GetDefaultStringArray(RuleCode, "allowedHosts");
 
     private static readonly Regex HttpUrlRegex = new(
         @"http://(?<host>[A-Za-z0-9.\-]+)(?::\d+)?",

@@ -11,16 +11,20 @@ namespace NetScope.Analyzers.CSharpAnalyzer.Rules;
 public sealed class CSharp008TooManyParametersRule
 {
     public const string RuleCode = "CSHARP008";
-    public const int DefaultMaxParameters = 6;
-    public const bool DefaultIgnoreConstructors = false;
+    public static readonly int DefaultMaxParameters =
+        RuleConfigurationCatalog.GetDefaultInt(RuleCode, "maxParameters");
+    public static readonly bool DefaultIgnoreConstructors =
+        RuleConfigurationCatalog.GetDefaultBool(RuleCode, "ignoreConstructors");
 
     public IReadOnlyList<AnalyzerFinding> Analyze(
         SyntaxNode root,
         string filePath,
-        int maxParameters = DefaultMaxParameters,
-        bool ignoreConstructors = DefaultIgnoreConstructors,
+        int? maxParameters = null,
+        bool? ignoreConstructors = null,
         string? sourceCode = null)
     {
+        var effectiveMaxParameters = maxParameters ?? DefaultMaxParameters;
+        var effectiveIgnoreConstructors = ignoreConstructors ?? DefaultIgnoreConstructors;
         if (LineCounter.IsGeneratedFile(filePath, sourceCode))
         {
             return [];
@@ -31,7 +35,7 @@ public sealed class CSharp008TooManyParametersRule
         foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
         {
             var count = method.ParameterList.Parameters.Count;
-            if (count <= maxParameters)
+            if (count <= effectiveMaxParameters)
             {
                 continue;
             }
@@ -43,18 +47,18 @@ public sealed class CSharp008TooManyParametersRule
                 LineNumber = pos.Line + 1,
                 ColumnNumber = pos.Character + 1,
                 Rule = RuleCode,
-                Message = $"Метод '{method.Identifier.Text}' принимает {count} параметров (порог: {maxParameters}).",
+                Message = $"Метод '{method.Identifier.Text}' принимает {count} параметров (порог: {effectiveMaxParameters}).",
                 Severity = Severity.Warning,
                 Recommendation = "Сгруппируйте связанные параметры в отдельный объект запроса/опций (Parameter Object) или разделите ответственность метода."
             });
         }
 
-        if (!ignoreConstructors)
+        if (!effectiveIgnoreConstructors)
         {
             foreach (var ctor in root.DescendantNodes().OfType<ConstructorDeclarationSyntax>())
             {
                 var count = ctor.ParameterList.Parameters.Count;
-                if (count <= maxParameters)
+                if (count <= effectiveMaxParameters)
                 {
                     continue;
                 }
@@ -66,7 +70,7 @@ public sealed class CSharp008TooManyParametersRule
                     LineNumber = pos.Line + 1,
                     ColumnNumber = pos.Character + 1,
                     Rule = RuleCode,
-                    Message = $"Конструктор '{ctor.Identifier.Text}' принимает {count} параметров (порог: {maxParameters}).",
+                    Message = $"Конструктор '{ctor.Identifier.Text}' принимает {count} параметров (порог: {effectiveMaxParameters}).",
                     Severity = Severity.Warning,
                     Recommendation = "Уменьшите число параметров конструктора, сгруппировав зависимости или разделив класс по принципу единственной ответственности."
                 });

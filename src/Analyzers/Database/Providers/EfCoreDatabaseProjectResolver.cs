@@ -4,6 +4,10 @@ using System.Xml.Linq;
 
 namespace NetScope.Analyzers.DatabaseAnalyzer.Providers;
 
+/// <summary>
+/// Legacy/test-only: резолвер проектов EF Core по <c>.csproj</c> и файлам контекста.
+/// Не регистрируется в production DI согласно ADR-001; сохранён для регрессионных тестов в <c>DatabaseAnalyzer.Tests</c>.
+/// </summary>
 public sealed class EfCoreDatabaseProjectResolver : IDatabaseProjectResolver
 {
     private static readonly Regex DbContextDeclarationRegex = new(
