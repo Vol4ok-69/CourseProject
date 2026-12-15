@@ -4,6 +4,7 @@ using NetScope.Cli.Commands.Analyses.Results;
 using NetScope.Cli.Commands.Auth;
 using NetScope.Cli.Commands.Bot;
 using NetScope.Cli.Commands.Commits;
+using NetScope.Cli.Commands.Dashboard;
 using NetScope.Cli.Commands.GitHub;
 using NetScope.Cli.Commands.Projects;
 using NetScope.Cli.Commands.Projects.Rules;
@@ -192,6 +193,11 @@ app.Configure(config =>
             .WithDescription("Создаёт запись нового коммита для проекта.");
     });
 
+    config.AddCommand<DashboardCommand>("dashboard")
+        .WithDescription("Показывает сводную панель (проекты, анализы, критичность замечаний).")
+        .WithExample("dashboard")
+        .WithExample("dashboard", "--all", "--output", "json");
+
     config.AddBranch("analyses", branch =>
     {
         branch.SetDescription("Управление анализами проекта.");
@@ -201,6 +207,11 @@ app.Configure(config =>
 
         branch.AddCommand<AnalysesListCommand>("list")
             .WithDescription("Выводит историю анализов проекта.");
+
+        branch.AddCommand<AnalysesListAllCommand>("list-all")
+            .WithDescription("Выводит глобальный список анализов с фильтрацией и пагинацией.")
+            .WithExample("analyses", "list-all", "--status", "Completed", "--page", "1", "--page-size", "20")
+            .WithExample("analyses", "list-all", "--project", "5", "--all");
 
         branch.AddCommand<AnalysesLatestCommand>("latest")
             .WithDescription("Показывает последний анализ проекта.");
@@ -215,9 +226,18 @@ app.Configure(config =>
             .WithDescription("Удаляет завершённый или ошибочный анализ проекта.")
             .WithExample("analyses", "delete", "1", "42", "--yes");
 
+        branch.AddCommand<AnalysesDeleteByIdCommand>("delete-by-id")
+            .WithDescription("Удаляет завершённый или ошибочный анализ по его ID без указания проекта.")
+            .WithExample("analyses", "delete-by-id", "42", "--yes");
+
         branch.AddCommand<AnalysesClearFailedCommand>("clear-failed")
             .WithDescription("Удаляет все ошибочные (Failed) анализы проекта.")
             .WithExample("analyses", "clear-failed", "1", "--yes");
+
+        branch.AddCommand<AnalysesExportCommand>("export")
+            .WithDescription("Экспортирует замечания анализа в JSON (совместимый с NetScope Desktop).")
+            .WithExample("analyses", "export", "42", "--group", "by-file", "--out", "findings.json")
+            .WithExample("analyses", "export", "42", "--severity", "Critical,Error", "--no-meta", "--compact");
 
         branch.AddBranch("results", resultsBranch =>
         {

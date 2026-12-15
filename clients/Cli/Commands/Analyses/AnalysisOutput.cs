@@ -150,6 +150,62 @@ internal static class AnalysisOutput
             $"Page: {page ?? 1}, PageSize: {pageSize ?? items.Count}, TotalCount: {totalCount ?? items.Count}");
     }
 
+    public static void WriteGlobalList(string outputFormat, GlobalAnalysisListItemDtoPagedResultDto pageResult)
+    {
+        if (outputFormat == "json")
+        {
+            Console.WriteLine(CliJson.Serialize(pageResult));
+            return;
+        }
+
+        var items = pageResult.Items?.ToList() ?? [];
+        if (items.Count == 0)
+        {
+            Console.WriteLine("Анализы не найдены.");
+        }
+        else
+        {
+            var table = new Table()
+                .Border(TableBorder.Rounded)
+                .Title("Все анализы")
+                .AddColumn("ID")
+                .AddColumn("Проект")
+                .AddColumn("Коммит")
+                .AddColumn("Статус")
+                .AddColumn("Замечания (C/E/W/I)")
+                .AddColumn("Создан");
+
+            foreach (var item in items)
+            {
+                var commitShort = string.IsNullOrWhiteSpace(item.CommitHash)
+                    ? string.Empty
+                    : (item.CommitHash.Length > 7 ? item.CommitHash[..7] : item.CommitHash);
+
+                var counts = $"{item.CriticalCount ?? 0}/{item.ErrorCount ?? 0}/{item.WarningCount ?? 0}/{item.InfoCount ?? 0}";
+                var projectLabel = !string.IsNullOrWhiteSpace(item.ProjectName)
+                    ? $"{item.ProjectName} (#{item.ProjectId?.ToString(CultureInfo.InvariantCulture) ?? "?"})"
+                    : item.ProjectId?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+
+                table.AddRow(
+                    Markup.Escape(item.Id?.ToString(CultureInfo.InvariantCulture) ?? string.Empty),
+                    Markup.Escape(projectLabel),
+                    Markup.Escape(commitShort),
+                    Markup.Escape(item.Status?.ToString() ?? string.Empty),
+                    Markup.Escape(counts),
+                    Markup.Escape(FormatDate(item.CreatedAt)));
+            }
+
+            AnsiConsole.Write(table);
+        }
+
+        var currentPage = Math.Max(1, pageResult.Page ?? 1);
+        var currentPageSize = Math.Max(1, pageResult.PageSize ?? (items.Count > 0 ? items.Count : 20));
+        var totalCount = Math.Max(0, pageResult.TotalCount ?? items.Count);
+        var totalPages = totalCount == 0 ? 1 : (int)Math.Ceiling((double)totalCount / currentPageSize);
+
+        Console.WriteLine($"Страница {currentPage} из {totalPages}, всего {totalCount}");
+    }
+
     private static string FormatSeveritySummary(IReadOnlyList<AnalysisResultDto> results)
     {
         var critical = 0;
