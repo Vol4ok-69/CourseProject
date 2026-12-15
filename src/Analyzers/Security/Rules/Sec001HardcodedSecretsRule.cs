@@ -224,11 +224,11 @@ public sealed class Sec001HardcodedSecretsRule : ISecurityRule
         var trimmed = value.Trim();
 
         // Проверка шаблонных заполнителей и переменных окружения: ${VAR}, #{VAR}#, %VAR%, <password>, {token}
-        if ((trimmed.StartsWith("${") && trimmed.EndsWith("}")) ||
-            (trimmed.StartsWith("#{") && trimmed.EndsWith("}#")) ||
-            (trimmed.StartsWith("%") && trimmed.EndsWith("%")) ||
-            (trimmed.StartsWith("<") && trimmed.EndsWith(">")) ||
-            (trimmed.StartsWith("{") && trimmed.EndsWith("}")))
+        if ((trimmed.StartsWith("${", StringComparison.Ordinal) && trimmed.EndsWith('}')) ||
+            (trimmed.StartsWith("#{", StringComparison.Ordinal) && trimmed.EndsWith("}#", StringComparison.Ordinal)) ||
+            (trimmed.StartsWith('%') && trimmed.EndsWith('%')) ||
+            (trimmed.StartsWith('<') && trimmed.EndsWith('>')) ||
+            (trimmed.StartsWith('{') && trimmed.EndsWith('}')))
         {
             return false;
         }

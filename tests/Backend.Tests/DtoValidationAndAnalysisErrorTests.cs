@@ -540,7 +540,7 @@ public sealed class DtoValidationAndAnalysisErrorTests
     public void AnalysisService_SanitizeErrorMessage_DetectsSensitiveDataInInnerExceptions()
     {
         var inner = new InvalidOperationException("Database error: password=supersecret");
-        var outer = new Exception("Processing failed", inner);
+        var outer = new InvalidOperationException("Processing failed", inner);
 
         var sanitized = AnalysisService.SanitizeErrorMessage(outer);
 

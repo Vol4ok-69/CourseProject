@@ -818,7 +818,7 @@ public sealed class DatabaseRulesEngine
 
             var trimmedType = prop.ClrTypeName?.Trim();
             if (string.IsNullOrWhiteSpace(trimmedType) ||
-                trimmedType.EndsWith("?", StringComparison.Ordinal) ||
+                trimmedType.EndsWith('?') ||
                 trimmedType.StartsWith("Nullable<", StringComparison.OrdinalIgnoreCase) ||
                 trimmedType.StartsWith("System.Nullable<", StringComparison.OrdinalIgnoreCase) ||
                 IsStringClrType(trimmedType))
@@ -838,16 +838,16 @@ public sealed class DatabaseRulesEngine
         }
 
         var normalized = clrTypeName.Trim();
-        if (normalized.EndsWith("?", StringComparison.Ordinal))
+        if (normalized.EndsWith('?'))
         {
             normalized = normalized[..^1].Trim();
         }
 
-        if (normalized.StartsWith("System.Nullable<", StringComparison.OrdinalIgnoreCase) && normalized.EndsWith(">", StringComparison.Ordinal))
+        if (normalized.StartsWith("System.Nullable<", StringComparison.OrdinalIgnoreCase) && normalized.EndsWith('>'))
         {
             normalized = normalized["System.Nullable<".Length..^1].Trim();
         }
-        else if (normalized.StartsWith("Nullable<", StringComparison.OrdinalIgnoreCase) && normalized.EndsWith(">", StringComparison.Ordinal))
+        else if (normalized.StartsWith("Nullable<", StringComparison.OrdinalIgnoreCase) && normalized.EndsWith('>'))
         {
             normalized = normalized["Nullable<".Length..^1].Trim();
         }

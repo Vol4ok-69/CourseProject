@@ -94,7 +94,7 @@ public sealed class DockerContainerIntegrationTests
         var imageId = (await proc.StandardOutput.ReadToEndAsync()).Trim();
         await proc.WaitForExitAsync();
 
-        if (string.IsNullOrWhiteSpace(imageId) || !imageId.StartsWith("sha256:"))
+        if (string.IsNullOrWhiteSpace(imageId) || !imageId.StartsWith("sha256:", StringComparison.Ordinal))
         {
             return;
         }

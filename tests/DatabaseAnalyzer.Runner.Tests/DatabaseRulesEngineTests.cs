@@ -1528,7 +1528,7 @@ public sealed class DatabaseRulesEngineTests
             // 4. Десериализация JSON на стороне Runner в контракт AnalysisInputContract
             var runnerContract = System.Text.Json.JsonSerializer.Deserialize<AnalysisInputContract>(
                 json,
-                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                System.Text.Json.JsonSerializerOptions.Web);
             Assert.NotNull(runnerContract);
 
             // 5. Выполнение движка правил Runner

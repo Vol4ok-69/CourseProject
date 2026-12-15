@@ -372,7 +372,7 @@ public sealed class DatabaseAnalyzerIntegrationTests
         {
             // Отключаем автоматическое создание индексов для внешних ключей конвенцией EF Core,
             // чтобы смоделировать случай отсутствия индекса для правила DB04.
-            configurationBuilder.Conventions.Remove(typeof(ForeignKeyIndexConvention));
+            configurationBuilder.Conventions.Remove<ForeignKeyIndexConvention>();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

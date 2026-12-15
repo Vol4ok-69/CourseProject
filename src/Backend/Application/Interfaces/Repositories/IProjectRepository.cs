@@ -1,5 +1,7 @@
 using Domain.Entities;
 
+namespace Application.Interfaces.Repositories;
+
 /// <summary>
 /// Репозиторий для управления проектами.
 /// </summary>
@@ -25,21 +27,25 @@ public interface IProjectRepository
     /// <returns>Список найденных проектов.</returns>
     Task<IReadOnlyList<Project>> FindByNormalizedRepoUrlAsync(string normalizedRepoUrl, int? ownerId = null, CancellationToken cancellationToken = default);
 
-    /// <summary>Возвращает список всех проектов в системе.</summary>
+    /// <summary>Возвращает страницу проектов в системе.</summary>
+    /// <param name="page">Номер страницы (начиная с 1).</param>
+    /// <param name="pageSize">Размер страницы.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
-    /// <returns>Список всех проектов.</returns>
+    /// <returns>Список проектов и общее количество записей.</returns>
     Task<(IReadOnlyList<Project> Items, int TotalCount)> GetAllAsync(int page, int pageSize, CancellationToken cancellationToken = default);
 
     /// <summary>Возвращает список проектов, принадлежащих указанному владельцу.</summary>
     /// <param name="ownerId">Идентификатор владельца.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Список проектов владельца.</returns>
-    /// <summary>Возвращает список проектов, принадлежащих указанному владельцу.</summary>
-    /// <param name="ownerId">Идентификатор владельца.</param>
-    /// <param name="cancellationToken">Токен отмены операции.</param>
-    /// <returns>Список проектов владельца.</returns>
     Task<IReadOnlyList<Project>> GetByOwnerIdAsync(int ownerId, CancellationToken cancellationToken = default);
 
+    /// <summary>Возвращает страницу проектов, принадлежащих указанному владельцу.</summary>
+    /// <param name="ownerId">Идентификатор владельца.</param>
+    /// <param name="page">Номер страницы (начиная с 1).</param>
+    /// <param name="pageSize">Размер страницы.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Список проектов владельца и общее количество записей.</returns>
     Task<(IReadOnlyList<Project> Items, int TotalCount)> GetByOwnerIdAsync(int ownerId, int page, int pageSize, CancellationToken cancellationToken = default);
 
     /// <summary>

@@ -47,7 +47,7 @@ public sealed class GitHubSyncExceptionMappingIntegrationTests(ApiWebApplication
         var body = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("INTERNAL_SQL_SECRET_TOKEN_STACK", body);
 
-        var problem = JsonSerializer.Deserialize<ProblemDetails>(body, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        var problem = JsonSerializer.Deserialize<ProblemDetails>(body, JsonSerializerOptions.Web);
         Assert.NotNull(problem);
         Assert.Equal(409, problem.Status);
         Assert.Equal(ApiErrorCodes.SyncCheckpointChanged, GetErrorCode(problem));
@@ -76,7 +76,7 @@ public sealed class GitHubSyncExceptionMappingIntegrationTests(ApiWebApplication
         Assert.DoesNotContain("SECRET_INTERNAL_HASH_OR_STACK", body);
         Assert.DoesNotContain("deadbeef1234", body);
 
-        var problem = JsonSerializer.Deserialize<ProblemDetails>(body, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        var problem = JsonSerializer.Deserialize<ProblemDetails>(body, JsonSerializerOptions.Web);
         Assert.NotNull(problem);
         Assert.Equal(502, problem.Status);
         Assert.Equal(ApiErrorCodes.GitHubIncompleteHistory, GetErrorCode(problem));

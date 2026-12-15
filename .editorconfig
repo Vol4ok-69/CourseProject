@@ -1,0 +1,68 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{ts,tsx,js,jsx,mjs,json,yml,yaml,md,css,html}]
+indent_size = 2
+
+[*.{ps1,psm1}]
+charset = utf-8-bom
+
+[*.cs]
+indent_size = 4
+
+# --- Отключение шума анализаторов .NET для прикладного решения ---
+
+# Source-generated LoggerMessage избыточен для прикладного сервиса и CLI/Bot
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+
+# Форматирование строк с локализованными сообщениями и пользовательским выводом
+dotnet_diagnostic.CA1304.severity = none
+dotnet_diagnostic.CA1305.severity = none
+dotnet_diagnostic.CA1311.severity = none
+
+# Библиотечные и вкусовые правила, не применимые к прикладному коду
+dotnet_diagnostic.CA1000.severity = none
+dotnet_diagnostic.CA1051.severity = none
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA1720.severity = none
+dotnet_diagnostic.CA1822.severity = none
+dotnet_diagnostic.CA1859.severity = none
+
+# Выражения коллекций и упрощение инициализации не требуются как обязательные предупреждения
+dotnet_diagnostic.IDE0028.severity = none
+
+[tests/**.cs]
+# Стандартный стиль именования xUnit-тестов (Method_Scenario_ExpectedResult)
+dotnet_diagnostic.CA1707.severity = none
+
+# В тестах допустимо не пробрасывать CancellationToken в каждую проверку, не вызывать ConfigureAwait, передавать массивы-литералы в assert-методы и моделировать системные исключения
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.CA2201.severity = none
+
+[clients/{Cli,Bot}/**.cs]
+# Консольные приложения и бот могут иметь внутренние типы и не требуют ConfigureAwait(false)
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.CA2007.severity = none
+
+[src/Backend/Infrastructure/Data/Migrations/**.cs]
+# Существующие миграции EF Core не изменяются вручную
+dotnet_diagnostic.CA1825.severity = none
+dotnet_diagnostic.CA1861.severity = none
+
+[src/Backend/Infrastructure/Repository/**.cs]
+# В LINQ-запросах EF Core к БД .ToLower() транслируется в SQL LOWER(...), в отличие от StringComparison
+dotnet_diagnostic.CA1862.severity = none
+
+[src/Backend/Application/Services/{AnalysisService,GitHubHistoryClassifier}.cs]
+# CancellationToken предшествует необязательному параметру для совместимости с существующими вызовами
+dotnet_diagnostic.CA1068.severity = none

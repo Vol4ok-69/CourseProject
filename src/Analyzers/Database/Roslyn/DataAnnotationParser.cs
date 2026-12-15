@@ -213,7 +213,7 @@ internal sealed class DataAnnotationParser
             if (string.IsNullOrWhiteSpace(baseTypeName) ||
                 string.Equals(baseTypeName, "object", StringComparison.Ordinal) ||
                 _allInterfaceNames.Contains(baseTypeName) ||
-                (baseTypeName.StartsWith("I", StringComparison.Ordinal) && baseTypeName.Length > 1 && char.IsUpper(baseTypeName[1])))
+                (baseTypeName.StartsWith('I') && baseTypeName.Length > 1 && char.IsUpper(baseTypeName[1])))
             {
                 // Пропускаем object, подтверждённые интерфейсы проекта и вероятные интерфейсы
                 continue;

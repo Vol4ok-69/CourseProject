@@ -441,10 +441,7 @@ public class AnalysisService(
                     {
                         findings = await analyzer.AnalyzeAsync(context, linkedCts.Token);
 
-                        if (cancellationToken.IsCancellationRequested)
-                        {
-                            throw new OperationCanceledException(cancellationToken);
-                        }
+                        cancellationToken.ThrowIfCancellationRequested();
 
                         if (linkedCts.IsCancellationRequested || renewalState.IsTerminal)
                         {
@@ -570,10 +567,7 @@ public class AnalysisService(
                     }
                     catch (Exception ex)
                     {
-                        if (cancellationToken.IsCancellationRequested)
-                        {
-                            throw new OperationCanceledException(cancellationToken);
-                        }
+                        cancellationToken.ThrowIfCancellationRequested();
 
                         if (linkedCts.IsCancellationRequested || renewalState.IsTerminal)
                         {
@@ -604,10 +598,7 @@ public class AnalysisService(
                 {
                     findings = await analyzer.AnalyzeAsync(context, linkedCts.Token);
 
-                    if (cancellationToken.IsCancellationRequested)
-                    {
-                        throw new OperationCanceledException(cancellationToken);
-                    }
+                    cancellationToken.ThrowIfCancellationRequested();
 
                     if (linkedCts.IsCancellationRequested || renewalState.IsTerminal)
                     {

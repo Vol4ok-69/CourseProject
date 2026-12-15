@@ -156,7 +156,7 @@ public sealed class PostgreSqlLoopbackFaultProxy : IAsyncDisposable
                         int read;
                         try
                         {
-                            read = await clientStream.ReadAsync(buffer, 0, buffer.Length, sessionToken);
+                            read = await clientStream.ReadAsync(buffer, sessionToken);
                         }
                         catch
                         {
@@ -173,7 +173,7 @@ public sealed class PostgreSqlLoopbackFaultProxy : IAsyncDisposable
                             if (clientParser.TryReadStartupMessage(out var startupMsg))
                             {
                                 isStartupComplete = true;
-                                await serverStream.WriteAsync(startupMsg!, 0, startupMsg!.Length, sessionToken);
+                                await serverStream.WriteAsync(startupMsg!, sessionToken);
                                 await serverStream.FlushAsync(sessionToken);
                             }
                             else
@@ -207,7 +207,7 @@ public sealed class PostgreSqlLoopbackFaultProxy : IAsyncDisposable
                             }
 
                             var frameBytes = msg!.ToBytes();
-                            await serverStream.WriteAsync(frameBytes, 0, frameBytes.Length, sessionToken);
+                            await serverStream.WriteAsync(frameBytes, sessionToken);
                             await serverStream.FlushAsync(sessionToken);
                         }
                     }
@@ -234,7 +234,7 @@ public sealed class PostgreSqlLoopbackFaultProxy : IAsyncDisposable
                         int read;
                         try
                         {
-                            read = await serverStream.ReadAsync(buffer, 0, buffer.Length, sessionToken);
+                            read = await serverStream.ReadAsync(buffer, sessionToken);
                         }
                         catch
                         {
@@ -270,7 +270,7 @@ public sealed class PostgreSqlLoopbackFaultProxy : IAsyncDisposable
                             }
 
                             var frameBytes = msg!.ToBytes();
-                            await clientStream.WriteAsync(frameBytes, 0, frameBytes.Length, sessionToken);
+                            await clientStream.WriteAsync(frameBytes, sessionToken);
                             await clientStream.FlushAsync(sessionToken);
                         }
                     }

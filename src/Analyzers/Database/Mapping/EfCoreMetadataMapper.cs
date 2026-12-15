@@ -73,7 +73,7 @@ public sealed class EfCoreMetadataMapper
         (
             index => new DatabaseIndexMetadata
             {
-                Name = index.GetDatabaseName() ?? index.Properties.First().Name,
+                Name = index.GetDatabaseName() ?? index.Properties[0].Name,
                 PropertyNames = [.. index.Properties.Select(property => property.Name)],
                 IsUnique = index.IsUnique
             }

@@ -13,6 +13,11 @@ namespace Infrastructure.GitHub;
 
 public class GitHubService(HttpClient httpClient) : IGitHubService
 {
+    private static readonly JsonSerializerOptions GitHubCommitJsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
+
     public async Task<GitHubCommitInfo?> GetCommitAsync(
         string repositoryUrl,
         string sha,
@@ -266,10 +271,7 @@ public class GitHubService(HttpClient httpClient) : IGitHubService
                 {
                     pageCommits = JsonSerializer.Deserialize<List<GitHubCommitResponse>>(
                         json,
-                        new JsonSerializerOptions
-                        {
-                            PropertyNameCaseInsensitive = true
-                        });
+                        GitHubCommitJsonOptions);
                 }
                 catch (Exception ex)
                 {

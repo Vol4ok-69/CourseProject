@@ -24,7 +24,10 @@ public static class Program
             }
             else if (string.Equals(args[i], "--test-delay-ms", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
             {
-                int.TryParse(args[++i], out testDelayMs);
+                if (!int.TryParse(args[++i], out testDelayMs))
+                {
+                    testDelayMs = 0;
+                }
             }
         }
 

@@ -11,20 +11,29 @@ namespace Application.Services;
 /// </summary>
 public sealed class ProjectRuleUpdateResult
 {
+    /// <summary>Признак того, что проект или правило не найдены.</summary>
     public bool IsNotFound { get; init; }
 
+    /// <summary>Признак ошибки валидации входных параметров.</summary>
     public bool IsValidationFailed { get; init; }
 
+    /// <summary>Обновлённое DTO правила проекта при успешном сохранении.</summary>
     public ProjectRuleDto? Rule { get; init; }
 
+    /// <summary>Словарь ошибок валидации по полям.</summary>
     public IReadOnlyDictionary<string, string[]> ValidationErrors { get; init; } =
         new Dictionary<string, string[]>();
 
+    /// <summary>Создаёт результат для отсутствующего проекта или правила.</summary>
     public static ProjectRuleUpdateResult NotFound() => new() { IsNotFound = true };
 
+    /// <summary>Создаёт результат с ошибками валидации.</summary>
+    /// <param name="errors">Словарь ошибок по ключам параметров.</param>
     public static ProjectRuleUpdateResult ValidationFailure(IReadOnlyDictionary<string, string[]> errors) =>
         new() { IsValidationFailed = true, ValidationErrors = errors };
 
+    /// <summary>Создаёт успешный результат обновления правила.</summary>
+    /// <param name="rule">Обновлённые настройки правила.</param>
     public static ProjectRuleUpdateResult Success(ProjectRuleDto rule) => new() { Rule = rule };
 }
 

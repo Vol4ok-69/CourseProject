@@ -279,11 +279,11 @@ public sealed class Sec002PlaintextConfigSecretsRule : IConfigSecurityRule
         var trimmed = value.Trim();
 
         // Переменные окружения или шаблоны: ${VAR}, #{VAR}#, %VAR%, <PLACEHOLDER>, {PLACEHOLDER}
-        if ((trimmed.StartsWith("${") && trimmed.EndsWith("}")) ||
-            (trimmed.StartsWith("#{") && trimmed.EndsWith("}#")) ||
-            (trimmed.StartsWith("%") && trimmed.EndsWith("%")) ||
-            (trimmed.StartsWith("<") && trimmed.EndsWith(">")) ||
-            (trimmed.StartsWith("{") && trimmed.EndsWith("}")))
+        if ((trimmed.StartsWith("${", StringComparison.Ordinal) && trimmed.EndsWith('}')) ||
+            (trimmed.StartsWith("#{", StringComparison.Ordinal) && trimmed.EndsWith("}#", StringComparison.Ordinal)) ||
+            (trimmed.StartsWith('%') && trimmed.EndsWith('%')) ||
+            (trimmed.StartsWith('<') && trimmed.EndsWith('>')) ||
+            (trimmed.StartsWith('{') && trimmed.EndsWith('}')))
         {
             return false;
         }

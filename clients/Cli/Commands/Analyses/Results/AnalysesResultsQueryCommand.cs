@@ -112,7 +112,7 @@ public sealed class AnalysesResultsQueryCommand : AsyncCommand<AnalysesResultsQu
                 PageSize = settings.PageSize
             };
 
-            var body = new StringContent(
+            using var body = new StringContent(
                 JsonSerializer.Serialize(query, QueryBodyOptions),
                 Encoding.UTF8,
                 "application/json");

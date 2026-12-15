@@ -1525,7 +1525,7 @@ public sealed class AnalysisServiceQueueTests
     public void SanitizeErrorMessage_MasksSensitiveData_InInnerException()
     {
         var innerException = new InvalidOperationException("Failed to connect: password=secret_password_123");
-        var rootException = new ApplicationException("Outer operation failed", innerException);
+        var rootException = new InvalidOperationException("Outer operation failed", innerException);
 
         var sanitized = AnalysisService.SanitizeErrorMessage(rootException);
 
@@ -3317,12 +3317,12 @@ public sealed class AnalysisServiceQueueTests
 
             guardProvider2
                 .Setup(p => p.AcquireGuardAsync(It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-                .Returns<int, Guid, CancellationToken>(async (analysisId, _, _) =>
+                .Returns<int, Guid, CancellationToken>(async (analysisId, _, ct) =>
                 {
                     await using var competingContext = new AppDbContext(options);
                     await competingContext.Analyses
                         .Where(a => a.Id == analysisId)
-                        .ExecuteUpdateAsync(s => s.SetProperty(a => a.ExecutionToken, foreignToken));
+                        .ExecuteUpdateAsync(s => s.SetProperty(a => a.ExecutionToken, foreignToken), ct);
                     return unacquiredGuard.Object;
                 });
 

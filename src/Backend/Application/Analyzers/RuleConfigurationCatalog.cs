@@ -7,15 +7,22 @@ namespace Application.Analyzers;
 /// </summary>
 public sealed class RuleConfigurationValidationResult
 {
+    /// <summary>Признак отсутствия ошибок валидации.</summary>
     public bool IsValid => Errors.Count == 0;
 
+    /// <summary>Нормализованный JSON конфигурации при успешной валидации.</summary>
     public string? CanonicalJson { get; init; }
 
+    /// <summary>Словарь ошибок валидации по ключам параметров.</summary>
     public IReadOnlyDictionary<string, string[]> Errors { get; init; } = new Dictionary<string, string[]>();
 
+    /// <summary>Создаёт успешный результат валидации с нормализованным JSON.</summary>
+    /// <param name="canonicalJson">Каноническое JSON-представление конфигурации.</param>
     public static RuleConfigurationValidationResult Success(string canonicalJson) =>
         new() { CanonicalJson = canonicalJson };
 
+    /// <summary>Создаёт результат с ошибками валидации.</summary>
+    /// <param name="errors">Словарь ошибок по ключам параметров.</param>
     public static RuleConfigurationValidationResult Failure(Dictionary<string, string[]> errors) =>
         new() { Errors = errors };
 }
@@ -25,6 +32,7 @@ public sealed class RuleConfigurationValidationResult
 /// </summary>
 public static class RuleConfigurationCatalog
 {
+    /// <summary>Максимально допустимое число элементов в строковом массиве параметров.</summary>
     public const int MaxStringArrayItems = 100;
 
     private abstract record RuleParameterSpec(string Key);
@@ -149,9 +157,13 @@ public static class RuleConfigurationCatalog
             ]
         };
 
+    /// <summary>Проверяет, поддерживает ли правило настраиваемую JSON-конфигурацию.</summary>
+    /// <param name="ruleCode">Код правила анализа.</param>
     public static bool HasConfiguration(string ruleCode) =>
         !string.IsNullOrWhiteSpace(ruleCode) && Schemas.ContainsKey(ruleCode);
 
+    /// <summary>Возвращает JSON-конфигурацию по умолчанию для указанного правила.</summary>
+    /// <param name="ruleCode">Код правила анализа.</param>
     public static JsonElement? GetDefaultConfiguration(string ruleCode)
     {
         if (string.IsNullOrWhiteSpace(ruleCode) || !Schemas.TryGetValue(ruleCode, out var specs))
@@ -174,6 +186,8 @@ public static class RuleConfigurationCatalog
         return JsonSerializer.SerializeToElement(values);
     }
 
+    /// <summary>Разбирает сохранённую JSON-строку конфигурации правила.</summary>
+    /// <param name="savedConfigurationJson">Сериализованный JSON конфигурации.</param>
     public static JsonElement? ParseConfiguration(string? savedConfigurationJson)
     {
         if (string.IsNullOrWhiteSpace(savedConfigurationJson))
@@ -185,6 +199,9 @@ public static class RuleConfigurationCatalog
         return document.RootElement.Clone();
     }
 
+    /// <summary>Вычисляет эффективную конфигурацию правила с подстановкой значений по умолчанию.</summary>
+    /// <param name="ruleCode">Код правила анализа.</param>
+    /// <param name="savedConfigurationJson">Сохранённая JSON-конфигурация проекта.</param>
     public static JsonElement? GetEffectiveConfiguration(string ruleCode, string? savedConfigurationJson)
     {
         if (string.IsNullOrWhiteSpace(ruleCode) || !Schemas.TryGetValue(ruleCode, out var specs))
@@ -263,6 +280,9 @@ public static class RuleConfigurationCatalog
         return JsonSerializer.SerializeToElement(merged);
     }
 
+    /// <summary>Валидирует и нормализует JSON-конфигурацию правила по его схеме.</summary>
+    /// <param name="ruleCode">Код правила анализа.</param>
+    /// <param name="configuration">Входной JSON-объект конфигурации.</param>
     public static RuleConfigurationValidationResult ValidateAndNormalize(string ruleCode, JsonElement configuration)
     {
         var errors = new Dictionary<string, List<string>>(StringComparer.Ordinal);

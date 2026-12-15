@@ -48,8 +48,8 @@ public sealed class PostgreSqlProtocolParser
     public const int MaxAllowedMessageLength = 16 * 1024 * 1024; // 16 MB
 
     private byte[] _buffer = new byte[8192];
-    private int _start = 0;
-    private int _length = 0;
+    private int _start;
+    private int _length;
 
     public int AvailableBytes => _length;
 

@@ -42,6 +42,7 @@ public class RepositorySourceServiceTests : IDisposable
 
     public void Dispose()
     {
+        GC.SuppressFinalize(this);
         if (Directory.Exists(_testStorageRoot))
         {
             try

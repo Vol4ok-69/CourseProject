@@ -636,7 +636,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                     {
                         if (poisonPillTransaction != null)
                         {
-                            await poisonPillTransaction.RollbackAsync();
+                            await poisonPillTransaction.RollbackAsync(CancellationToken.None);
                         }
 
                         context.ChangeTracker.Clear();

@@ -55,9 +55,17 @@ public class AnalyzerContext
     public IReadOnlyDictionary<string, JsonElement> RuleConfigurations { get; init; } =
         new Dictionary<string, JsonElement>(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Проверяет, отключено ли указанное правило для проекта.</summary>
+    /// <param name="ruleCode">Код правила анализа.</param>
+    /// <returns><c>true</c>, если правило отключено; иначе <c>false</c>.</returns>
     public bool IsRuleDisabled(string ruleCode) =>
         !string.IsNullOrWhiteSpace(ruleCode) && DisabledRuleCodes.Contains(ruleCode);
 
+    /// <summary>Возвращает целочисленный параметр конфигурации правила или значение по умолчанию.</summary>
+    /// <param name="ruleCode">Код правила анализа.</param>
+    /// <param name="key">Ключ параметра.</param>
+    /// <param name="defaultValue">Значение по умолчанию.</param>
+    /// <returns>Значение параметра.</returns>
     public int GetIntSetting(string ruleCode, string key, int defaultValue)
     {
         if (!TryGetProperty(ruleCode, key, out var value))
@@ -70,6 +78,11 @@ public class AnalyzerContext
             : defaultValue;
     }
 
+    /// <summary>Возвращает логический параметр конфигурации правила или значение по умолчанию.</summary>
+    /// <param name="ruleCode">Код правила анализа.</param>
+    /// <param name="key">Ключ параметра.</param>
+    /// <param name="defaultValue">Значение по умолчанию.</param>
+    /// <returns>Значение параметра.</returns>
     public bool GetBoolSetting(string ruleCode, string key, bool defaultValue)
     {
         if (!TryGetProperty(ruleCode, key, out var value))
@@ -85,6 +98,10 @@ public class AnalyzerContext
         };
     }
 
+    /// <summary>Возвращает строковый массив параметров конфигурации правила.</summary>
+    /// <param name="ruleCode">Код правила анализа.</param>
+    /// <param name="key">Ключ параметра.</param>
+    /// <returns>Список непустых строковых значений.</returns>
     public IReadOnlyList<string> GetStringArraySetting(string ruleCode, string key)
     {
         if (!TryGetProperty(ruleCode, key, out var value) || value.ValueKind != JsonValueKind.Array)

@@ -661,7 +661,7 @@ internal sealed class FluentApiParser
         if (startStep.Arguments.Count > 0)
         {
             var props = ExpressionParsingHelper.ExtractPropertyNames(startStep.Arguments[0].Expression);
-            navigationToOther = props.FirstOrDefault();
+            navigationToOther = props.Count > 0 ? props[0] : null;
         }
 
         string? inverseMethod = null;
@@ -689,7 +689,7 @@ internal sealed class FluentApiParser
                 if (next.Arguments.Count > 0)
                 {
                     var props = ExpressionParsingHelper.ExtractPropertyNames(next.Arguments[0].Expression);
-                    navigationBack = props.FirstOrDefault();
+                    navigationBack = props.Count > 0 ? props[0] : null;
                 }
                 index++;
             }

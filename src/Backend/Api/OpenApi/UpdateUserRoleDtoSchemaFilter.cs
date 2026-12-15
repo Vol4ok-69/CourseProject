@@ -25,10 +25,7 @@ public sealed class UpdateUserRoleDtoSchemaFilter : ISchemaFilter
         if (context.Type == typeof(UpdateUserRoleDto) && schema is OpenApiSchema concreteSchema)
         {
             concreteSchema.Required ??= new HashSet<string>();
-            if (!concreteSchema.Required.Contains("roleId"))
-            {
-                concreteSchema.Required.Add("roleId");
-            }
+            concreteSchema.Required.Add("roleId");
         }
     }
 }

@@ -1466,7 +1466,7 @@ public sealed class DatabaseAnalyzerTests
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
-            configurationBuilder.Conventions.Remove(typeof(ForeignKeyIndexConvention));
+            configurationBuilder.Conventions.Remove<ForeignKeyIndexConvention>();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -1507,7 +1507,7 @@ public sealed class DatabaseAnalyzerTests
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
-            configurationBuilder.Conventions.Remove(typeof(ForeignKeyIndexConvention));
+            configurationBuilder.Conventions.Remove<ForeignKeyIndexConvention>();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -1551,7 +1551,7 @@ public sealed class DatabaseAnalyzerTests
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
-            configurationBuilder.Conventions.Remove(typeof(ForeignKeyIndexConvention));
+            configurationBuilder.Conventions.Remove<ForeignKeyIndexConvention>();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -1581,7 +1581,7 @@ public sealed class DatabaseAnalyzerTests
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
-            configurationBuilder.Conventions.Remove(typeof(ForeignKeyIndexConvention));
+            configurationBuilder.Conventions.Remove<ForeignKeyIndexConvention>();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -1616,7 +1616,7 @@ public sealed class DatabaseAnalyzerTests
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
-            configurationBuilder.Conventions.Remove(typeof(ForeignKeyIndexConvention));
+            configurationBuilder.Conventions.Remove<ForeignKeyIndexConvention>();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

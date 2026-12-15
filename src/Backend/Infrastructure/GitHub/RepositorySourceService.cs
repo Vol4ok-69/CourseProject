@@ -68,7 +68,8 @@ public class RepositorySourceService : IRepositorySourceService
         "LPT\u00B9", "LPT\u00B2", "LPT\u00B3"
     };
 
-    private static readonly char[] InvalidWindowsSegmentChars = ['<', '>', ':', '"', '|', '?', '*'];
+    private static readonly System.Buffers.SearchValues<char> InvalidWindowsSegmentChars =
+        System.Buffers.SearchValues.Create(['<', '>', ':', '"', '|', '?', '*']);
 
     private readonly record struct ValidatedArchiveEntry(
         ZipArchiveEntry Entry,
@@ -356,9 +357,9 @@ public class RepositorySourceService : IRepositorySourceService
                 extractedFilesCount = await ExtractArchiveInternalCoreAsync(
                     zipFileStream,
                     repositoryPath,
-                    cancellationToken,
                     () => EnsureWorkspaceOwnershipAsync(
-                        guard, analysisId, executionToken, cancellationToken, _logger, "во время распаковки"));
+                        guard, analysisId, executionToken, cancellationToken, _logger, "во время распаковки"),
+                    cancellationToken);
             }
 
             extractStopwatch.Stop();
@@ -485,15 +486,15 @@ public class RepositorySourceService : IRepositorySourceService
         return ExtractArchiveInternalCoreAsync(
             archiveStream,
             repositoryPath,
-            cancellationToken,
-            ensureOwnership: null);
+            ensureOwnership: null,
+            cancellationToken);
     }
 
     private static async Task<int> ExtractArchiveInternalCoreAsync(
         Stream archiveStream,
         string repositoryPath,
-        CancellationToken cancellationToken,
-        Func<Task>? ensureOwnership)
+        Func<Task>? ensureOwnership,
+        CancellationToken cancellationToken)
     {
         using var archive = new ZipArchive(archiveStream, ZipArchiveMode.Read, leaveOpen: true);
 
@@ -839,7 +840,7 @@ public class RepositorySourceService : IRepositorySourceService
 
     private static void ValidateRawArchivePath(string rawName)
     {
-        if (string.IsNullOrWhiteSpace(rawName) || rawName.IndexOf('\0') >= 0)
+        if (string.IsNullOrWhiteSpace(rawName) || rawName.Contains('\0'))
         {
             throw new InvalidOperationException("Некорректное или пустое имя записи в архиве.");
         }
@@ -874,7 +875,7 @@ public class RepositorySourceService : IRepositorySourceService
                     "Недопустимое имя записи в архиве: завершающая точка или пробел.");
             }
 
-            if (segment.IndexOf(':') >= 0)
+            if (segment.Contains(':'))
             {
                 throw new InvalidOperationException(
                     "Обнаружена попытка выхода за пределы целевой директории (Zip Slip): недопустимый символ ':' в имени записи архива.");

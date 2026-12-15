@@ -46,7 +46,7 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
                     renewalCancelled.TrySetResult();
                 });
 
-                await allowRenewalFinish.Task.WaitAsync(TestTimeout);
+                await allowRenewalFinish.Task.WaitAsync(TestTimeout, CancellationToken.None);
                 events.Enqueue("renewal_finished");
                 return true;
             });
@@ -56,7 +56,7 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
         analyzer1.Setup(x => x.AnalyzeAsync(It.IsAny<AnalyzerContext>(), It.IsAny<CancellationToken>()))
             .Returns<AnalyzerContext, CancellationToken>(async (_, _) =>
             {
-                await renewalEntered.Task.WaitAsync(TestTimeout);
+                await renewalEntered.Task.WaitAsync(TestTimeout, CancellationToken.None);
                 Volatile.Write(ref ownershipLost, true);
                 return [];
             });
@@ -72,12 +72,12 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
             CancellationToken.None,
             TimeSpan.FromMilliseconds(30));
 
-        await renewalCancelled.Task.WaitAsync(TestTimeout);
+        await renewalCancelled.Task.WaitAsync(TestTimeout, CancellationToken.None);
         Assert.False(executeTask.IsCompleted);
         Assert.Equal(0, guard.DisposeCount);
 
         allowRenewalFinish.TrySetResult();
-        var result = await executeTask.WaitAsync(TestTimeout);
+        var result = await executeTask.WaitAsync(TestTimeout, CancellationToken.None);
 
         Assert.False(result);
         Assert.Equal(1, guard.DisposeCount);
@@ -127,7 +127,7 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
                     renewalCancelled.TrySetResult();
                 });
 
-                await allowRenewalFinish.Task.WaitAsync(TestTimeout);
+                await allowRenewalFinish.Task.WaitAsync(TestTimeout, CancellationToken.None);
                 events.Enqueue("renewal_finished");
                 return true;
             });
@@ -137,7 +137,7 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
         analyzer1.Setup(x => x.AnalyzeAsync(It.IsAny<AnalyzerContext>(), It.IsAny<CancellationToken>()))
             .Returns<AnalyzerContext, CancellationToken>(async (_, _) =>
             {
-                await renewalEntered.Task.WaitAsync(TestTimeout);
+                await renewalEntered.Task.WaitAsync(TestTimeout, CancellationToken.None);
                 Volatile.Write(ref shouldThrowOnValidate, true);
                 return [];
             });
@@ -153,12 +153,12 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
             CancellationToken.None,
             TimeSpan.FromMilliseconds(30));
 
-        await renewalCancelled.Task.WaitAsync(TestTimeout);
+        await renewalCancelled.Task.WaitAsync(TestTimeout, CancellationToken.None);
         Assert.False(executeTask.IsCompleted);
         Assert.Equal(0, guard.DisposeCount);
 
         allowRenewalFinish.TrySetResult();
-        var result = await executeTask.WaitAsync(TestTimeout);
+        var result = await executeTask.WaitAsync(TestTimeout, CancellationToken.None);
 
         Assert.False(result);
         Assert.Equal(1, guard.DisposeCount);
@@ -198,7 +198,7 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
                     renewalCancelled.TrySetResult();
                 });
 
-                await allowRenewalFinish.Task.WaitAsync(TestTimeout);
+                await allowRenewalFinish.Task.WaitAsync(TestTimeout, CancellationToken.None);
                 events.Enqueue("renewal_finished");
                 return true;
             });
@@ -213,7 +213,7 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
         analyzer.Setup(x => x.AnalyzeAsync(It.IsAny<AnalyzerContext>(), It.IsAny<CancellationToken>()))
             .Returns<AnalyzerContext, CancellationToken>(async (_, _) =>
             {
-                await renewalEntered.Task.WaitAsync(TestTimeout);
+                await renewalEntered.Task.WaitAsync(TestTimeout, CancellationToken.None);
                 throw new InvalidOperationException("Original analyzer failure");
             });
 
@@ -225,12 +225,12 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
             CancellationToken.None,
             TimeSpan.FromMilliseconds(30));
 
-        await renewalCancelled.Task.WaitAsync(TestTimeout);
+        await renewalCancelled.Task.WaitAsync(TestTimeout, CancellationToken.None);
         Assert.False(executeTask.IsCompleted);
         Assert.Equal(0, guard.DisposeCount);
 
         allowRenewalFinish.TrySetResult();
-        var result = await executeTask.WaitAsync(TestTimeout);
+        var result = await executeTask.WaitAsync(TestTimeout, CancellationToken.None);
 
         Assert.False(result);
         Assert.Equal(1, guard.DisposeCount);
@@ -271,7 +271,7 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
                     renewalCancelled.TrySetResult();
                 });
 
-                await allowRenewalFinish.Task.WaitAsync(TestTimeout);
+                await allowRenewalFinish.Task.WaitAsync(TestTimeout, CancellationToken.None);
                 events.Enqueue("renewal_finished");
                 return true;
             });
@@ -281,7 +281,7 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
         analyzer.Setup(x => x.AnalyzeAsync(It.IsAny<AnalyzerContext>(), It.IsAny<CancellationToken>()))
             .Returns<AnalyzerContext, CancellationToken>(async (_, ct) =>
             {
-                await renewalEntered.Task.WaitAsync(TestTimeout);
+                await renewalEntered.Task.WaitAsync(TestTimeout, CancellationToken.None);
                 externalCts.Cancel();
                 ct.ThrowIfCancellationRequested();
                 return [];
@@ -295,12 +295,12 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
             externalCts.Token,
             TimeSpan.FromMilliseconds(30));
 
-        await renewalCancelled.Task.WaitAsync(TestTimeout);
+        await renewalCancelled.Task.WaitAsync(TestTimeout, CancellationToken.None);
         Assert.False(executeTask.IsCompleted);
         Assert.Equal(0, guard.DisposeCount);
 
         allowRenewalFinish.TrySetResult();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => executeTask.WaitAsync(TestTimeout));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => executeTask.WaitAsync(TestTimeout, CancellationToken.None));
 
         Assert.Equal(1, guard.DisposeCount);
         var ordered = events.ToArray();
@@ -343,10 +343,10 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
         analyzer.Setup(x => x.AnalyzeAsync(It.IsAny<AnalyzerContext>(), It.IsAny<CancellationToken>()))
             .Returns<AnalyzerContext, CancellationToken>(async (_, ct) =>
             {
-                await renewalFailed.Task.WaitAsync(TestTimeout);
+                await renewalFailed.Task.WaitAsync(TestTimeout, CancellationToken.None);
                 var canceledTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 using var registration = ct.Register(() => canceledTcs.TrySetResult());
-                await canceledTcs.Task.WaitAsync(TestTimeout);
+                await canceledTcs.Task.WaitAsync(TestTimeout, CancellationToken.None);
                 ct.ThrowIfCancellationRequested();
                 return [];
             });
@@ -367,7 +367,7 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
                 analysis.Id,
                 executionToken,
                 CancellationToken.None,
-                TimeSpan.FromMilliseconds(30)).WaitAsync(TestTimeout);
+                TimeSpan.FromMilliseconds(30)).WaitAsync(TestTimeout, CancellationToken.None);
 
             Assert.False(result);
             Assert.Equal(1, guard.DisposeCount);
@@ -410,7 +410,7 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
             {
                 events.Enqueue("renewal_started");
                 renewalEntered.TrySetResult();
-                await allowRenewalFinish.Task.WaitAsync(TestTimeout);
+                await allowRenewalFinish.Task.WaitAsync(TestTimeout, CancellationToken.None);
                 events.Enqueue("renewal_finished");
                 return true;
             });
@@ -436,7 +436,7 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
                     throw new InvalidOperationException("Cancellation callback failure");
                 });
 
-                await renewalEntered.Task.WaitAsync(TestTimeout);
+                await renewalEntered.Task.WaitAsync(TestTimeout, CancellationToken.None);
                 return [];
             });
 
@@ -448,12 +448,12 @@ public sealed class AnalysisLeaseRenewalLifecycleTests
             CancellationToken.None,
             TimeSpan.FromMilliseconds(30));
 
-        await callbackInvoked.Task.WaitAsync(TestTimeout);
+        await callbackInvoked.Task.WaitAsync(TestTimeout, CancellationToken.None);
         Assert.False(executeTask.IsCompleted);
         Assert.Equal(0, guard.DisposeCount);
 
         allowRenewalFinish.TrySetResult();
-        var result = await executeTask.WaitAsync(TestTimeout);
+        var result = await executeTask.WaitAsync(TestTimeout, CancellationToken.None);
 
         Assert.True(result);
         Assert.Equal(1, guard.DisposeCount);

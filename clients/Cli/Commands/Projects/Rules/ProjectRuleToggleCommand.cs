@@ -59,7 +59,7 @@ public abstract class ProjectRuleToggleCommandBase : AsyncCommand<ProjectRuleTog
 
             using var scope = clientResult.Scope!;
 
-            var body = new StringContent(
+            using var body = new StringContent(
                 CliJson.Serialize(new UpdateProjectRuleDto { IsEnabled = IsEnabled }),
                 Encoding.UTF8,
                 "application/json");
