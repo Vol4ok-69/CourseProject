@@ -5,6 +5,10 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Infrastructure.Data.Configurations;
 
+/// <summary>
+/// Конфигурация EF Core для FK-справочника целостности схемы PostgreSQL <c>Severities</c>.
+/// Таблица контролирует допустимые значения <see cref="Severity"/> на уровне БД и ERD и намеренно не джойнится в горячих read-запросах.
+/// </summary>
 public class SeverityLookupConfiguration : IEntityTypeConfiguration<SeverityLookup>
 {
     public void Configure(EntityTypeBuilder<SeverityLookup> builder)

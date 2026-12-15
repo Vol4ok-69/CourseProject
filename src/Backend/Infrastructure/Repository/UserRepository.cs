@@ -74,12 +74,15 @@ public class UserRepository(AppDbContext context) : IUserRepository
 
     public async Task<bool> HasProjectsAsync(int userId, CancellationToken cancellationToken = default)
     {
-        return await context.Projects.AnyAsync(project => project.OwnerId == userId, cancellationToken);
+        return await context.Projects
+            .AsNoTracking()
+            .AnyAsync(project => project.OwnerId == userId, cancellationToken);
     }
 
     public async Task<int> CountAdminsAsync(CancellationToken cancellationToken = default)
     {
         return await context.Users
+            .AsNoTracking()
             .CountAsync(user => user.Role.Name == "Admin", cancellationToken);
     }
 

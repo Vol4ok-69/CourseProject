@@ -5,6 +5,10 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Infrastructure.Data.Configurations;
 
+/// <summary>
+/// Конфигурация EF Core для FK-справочника целостности схемы PostgreSQL <c>AnalysisStatuses</c>.
+/// Таблица контролирует допустимые значения <see cref="AnalysisStatus"/> на уровне БД и ERD и намеренно не джойнится в горячих read-запросах.
+/// </summary>
 public class AnalysisStatusLookupConfiguration : IEntityTypeConfiguration<AnalysisStatusLookup>
 {
     public void Configure(EntityTypeBuilder<AnalysisStatusLookup> builder)

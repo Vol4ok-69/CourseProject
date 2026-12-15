@@ -5,6 +5,10 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Infrastructure.Data.Configurations;
 
+/// <summary>
+/// Конфигурация EF Core для FK-справочника целостности схемы PostgreSQL <c>AnalyzerTypes</c>.
+/// Таблица контролирует допустимые значения <see cref="AnalyzerType"/> на уровне БД и ERD и намеренно не джойнится в горячих read-запросах.
+/// </summary>
 public class AnalyzerTypeLookupConfiguration : IEntityTypeConfiguration<AnalyzerTypeLookup>
 {
     public void Configure(EntityTypeBuilder<AnalyzerTypeLookup> builder)

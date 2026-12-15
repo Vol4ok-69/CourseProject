@@ -56,6 +56,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                 var pid = (conn as NpgsqlConnection)?.ProcessID;
                 var analysis = await context.Analyses
                     .AsNoTracking()
+                    .AsSplitQuery()
                     .Include(a => a.Results)
                         .ThenInclude(r => r.AnalysisRule)
                     .Include(a => a.Commit)
@@ -80,6 +81,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
     {
         return await context.Analyses
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(analysis => analysis.Results)
                 .ThenInclude(r => r.AnalysisRule)
             .Include(analysis => analysis.Commit)
@@ -109,6 +111,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
         }
 
         var items = await query
+            .AsSplitQuery()
             .Include(analysis => analysis.Results)
                 .ThenInclude(r => r.AnalysisRule)
             .OrderByDescending(analysis => analysis.CreatedAt)
@@ -265,6 +268,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
     {
         return await context.Analyses
             .AsNoTracking()
+            .AsSplitQuery()
             .Where(analysis => analysis.Commit.ProjectId == projectId)
             .Include(analysis => analysis.Results)
                 .ThenInclude(r => r.AnalysisRule)
@@ -279,6 +283,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
     {
         return await context.Analyses
             .AsNoTracking()
+            .AsSplitQuery()
             .Where(analysis => analysis.Id == analysisId && analysis.Commit.ProjectId == projectId)
             .Include(analysis => analysis.Results)
                 .ThenInclude(r => r.AnalysisRule)
@@ -368,6 +373,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
     public async Task<bool> HasActiveAnalysisAsync(int commitId, CancellationToken cancellationToken = default)
     {
         return await context.Analyses
+            .AsNoTracking()
             .AnyAsync(a => a.CommitId == commitId &&
                            (a.Status == AnalysisStatus.Pending || a.Status == AnalysisStatus.Running),
                       cancellationToken);
