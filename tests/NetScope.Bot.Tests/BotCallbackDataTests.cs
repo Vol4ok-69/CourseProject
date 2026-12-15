@@ -12,12 +12,20 @@ public sealed class BotCallbackDataTests
         {
             (BotCallbackData.Menu(), new BotCallbackData(BotCallbackAction.Menu)),
             (BotCallbackData.Help(), new BotCallbackData(BotCallbackAction.Help)),
+            (BotCallbackData.Dashboard(), new BotCallbackData(BotCallbackAction.Dashboard)),
+            (BotCallbackData.NotificationsOn(), new BotCallbackData(BotCallbackAction.NotificationsOn)),
+            (BotCallbackData.NotificationsOff(), new BotCallbackData(BotCallbackAction.NotificationsOff)),
             (BotCallbackData.Projects(3), new BotCallbackData(BotCallbackAction.Projects, Page: 3)),
             (BotCallbackData.Project(42), new BotCallbackData(BotCallbackAction.Project, ProjectId: 42)),
+            (BotCallbackData.SyncProject(42), new BotCallbackData(BotCallbackAction.SyncProject, ProjectId: 42)),
             (BotCallbackData.Analyses(42, 2), new BotCallbackData(BotCallbackAction.Analyses, ProjectId: 42, Page: 2)),
             (BotCallbackData.Analysis(42, 108), new BotCallbackData(BotCallbackAction.Analysis, ProjectId: 42, AnalysisId: 108)),
             (BotCallbackData.Latest(42), new BotCallbackData(BotCallbackAction.Latest, ProjectId: 42)),
             (BotCallbackData.RunAnalysis(42), new BotCallbackData(BotCallbackAction.RunAnalysis, ProjectId: 42)),
+            (BotCallbackData.Findings(42, 108, "c", 2), new BotCallbackData(BotCallbackAction.Findings, ProjectId: 42, AnalysisId: 108, Page: 2, SeverityFilter: "c")),
+            (BotCallbackData.FindingDetail(42, 108, 555), new BotCallbackData(BotCallbackAction.FindingDetail, ProjectId: 42, AnalysisId: 108, FindingId: 555)),
+            (BotCallbackData.ExportMarkdown(42, 108), new BotCallbackData(BotCallbackAction.ExportMarkdown, ProjectId: 42, AnalysisId: 108)),
+            (BotCallbackData.ExportJson(42, 108), new BotCallbackData(BotCallbackAction.ExportJson, ProjectId: 42, AnalysisId: 108)),
             (BotCallbackData.UnlinkAsk(), new BotCallbackData(BotCallbackAction.UnlinkAsk)),
             (BotCallbackData.UnlinkConfirm(), new BotCallbackData(BotCallbackAction.UnlinkConfirm)),
             (BotCallbackData.UnlinkCancel(), new BotCallbackData(BotCallbackAction.UnlinkCancel))
@@ -52,6 +60,11 @@ public sealed class BotCallbackDataTests
     [InlineData("anls:1")]
     [InlineData("anls:1:0")]
     [InlineData("anl:1:abc")]
+    [InlineData("fnd:1:2:x:1")]
+    [InlineData("fnd:1:2:a:0")]
+    [InlineData("fndd:1:2:0")]
+    [InlineData("exp:1:2:txt")]
+    [InlineData("notif:toggle")]
     [InlineData("unlink:maybe")]
     public void TryParse_InvalidData_ReturnsNull(string? rawData)
     {

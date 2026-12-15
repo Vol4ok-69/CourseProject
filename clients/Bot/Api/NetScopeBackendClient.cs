@@ -56,6 +56,24 @@ public interface INetScopeBackendClient
         CreateProjectAnalysisDto request,
         CancellationToken cancellationToken = default);
 
+    Task<BackendApiResult<DashboardOverviewDto>> GetDashboardOverviewAsync(
+        long botUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<BackendApiResult<BotAccountStatusDto>> GetAccountStatusAsync(
+        long botUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<BackendApiResult<BotAccountStatusDto>> UpdateNotificationsAsync(
+        long botUserId,
+        bool isEnabled,
+        CancellationToken cancellationToken = default);
+
+    Task<BackendApiResult<GitHubSyncResultDto>> SyncProjectAsync(
+        long botUserId,
+        string projectSelector,
+        CancellationToken cancellationToken = default);
+
     Task<BackendApiResult<ClaimBotNotificationsResponseDto>> ClaimNotificationsAsync(
         int batchSize,
         CancellationToken cancellationToken = default);
@@ -202,6 +220,58 @@ public sealed class NetScopeBackendClient : INetScopeBackendClient
             HttpMethod.Post,
             $"api/integrations/bot/projects/{encoded}/analyses",
             request,
+            botUserId,
+            cancellationToken);
+    }
+
+    public Task<BackendApiResult<DashboardOverviewDto>> GetDashboardOverviewAsync(
+        long botUserId,
+        CancellationToken cancellationToken = default)
+    {
+        return SendForJsonAsync<DashboardOverviewDto>(
+            HttpMethod.Get,
+            "api/integrations/bot/dashboard/overview",
+            body: null,
+            botUserId,
+            cancellationToken);
+    }
+
+    public Task<BackendApiResult<BotAccountStatusDto>> GetAccountStatusAsync(
+        long botUserId,
+        CancellationToken cancellationToken = default)
+    {
+        return SendForJsonAsync<BotAccountStatusDto>(
+            HttpMethod.Get,
+            "api/integrations/bot/account",
+            body: null,
+            botUserId,
+            cancellationToken);
+    }
+
+    public Task<BackendApiResult<BotAccountStatusDto>> UpdateNotificationsAsync(
+        long botUserId,
+        bool isEnabled,
+        CancellationToken cancellationToken = default)
+    {
+        var payload = new UpdateBotNotificationsDto { IsEnabled = isEnabled };
+        return SendForJsonAsync<BotAccountStatusDto>(
+            HttpMethod.Put,
+            "api/integrations/bot/account/notifications",
+            payload,
+            botUserId,
+            cancellationToken);
+    }
+
+    public Task<BackendApiResult<GitHubSyncResultDto>> SyncProjectAsync(
+        long botUserId,
+        string projectSelector,
+        CancellationToken cancellationToken = default)
+    {
+        var encoded = SelectorPath.Encode(projectSelector);
+        return SendForJsonAsync<GitHubSyncResultDto>(
+            HttpMethod.Post,
+            $"api/integrations/bot/projects/{encoded}/sync",
+            body: null,
             botUserId,
             cancellationToken);
     }

@@ -92,6 +92,79 @@ public sealed class NetScopeBackendClientTests
         Assert.False(captured.Headers.Contains(BotClientOptions.BotUserIdHeaderName));
     }
 
+    [Fact]
+    public async Task Client_Stage62Endpoints_DeserializeDashboardLatestAnalysisStatusAccountAndSync()
+    {
+        var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            if (path.EndsWith("/api/integrations/bot/dashboard/overview", StringComparison.Ordinal))
+            {
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(
+                        """
+                        {
+                          "summary": { "projectsCount": 1, "analysesCount": 2, "activeAnalysesCount": 0, "totalFindingsCount": 3, "criticalCount": 1, "errorCount": 1, "warningCount": 1, "infoCount": 0 },
+                          "recentProjects": [ { "id": 7, "name": "NetScope", "latestAnalysisStatus": "Completed" } ],
+                          "recentAnalyses": []
+                        }
+                        """,
+                        Encoding.UTF8,
+                        "application/json")
+                });
+            }
+
+            if (path.EndsWith("/api/integrations/bot/account", StringComparison.Ordinal) ||
+                path.EndsWith("/api/integrations/bot/account/notifications", StringComparison.Ordinal))
+            {
+                var enabled = request.Method == HttpMethod.Get ? "true" : "false";
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(
+                        $$"""{"isLinked":true,"isNotificationsEnabled":{{enabled}}}""",
+                        Encoding.UTF8,
+                        "application/json")
+                });
+            }
+
+            if (path.EndsWith("/api/integrations/bot/projects/7/sync", StringComparison.Ordinal))
+            {
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(
+                        """{"added":3,"skipped":2,"alreadyCurrent":false}""",
+                        Encoding.UTF8,
+                        "application/json")
+                });
+            }
+
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+        });
+
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("http://backend:8080/") };
+        httpClient.DefaultRequestHeaders.Add(BotClientOptions.BotKeyHeaderName, "test-service-key");
+        var client = new NetScopeBackendClient(httpClient, NullLogger<NetScopeBackendClient>.Instance);
+
+        var dash = await client.GetDashboardOverviewAsync(101);
+        Assert.True(dash.IsSuccess);
+        Assert.Equal(AnalysisStatus.Completed, dash.Value!.RecentProjects!.Single().LatestAnalysisStatus!.Value);
+
+        var account = await client.GetAccountStatusAsync(101);
+        Assert.True(account.IsSuccess);
+        Assert.True(account.Value!.IsNotificationsEnabled);
+
+        var updated = await client.UpdateNotificationsAsync(101, false);
+        Assert.True(updated.IsSuccess);
+        Assert.False(updated.Value!.IsNotificationsEnabled);
+
+        var sync = await client.SyncProjectAsync(101, "7");
+        Assert.True(sync.IsSuccess);
+        Assert.Equal(3, sync.Value!.Added);
+        Assert.Equal(2, sync.Value.Skipped);
+        Assert.False(sync.Value.AlreadyCurrent);
+    }
+
     private sealed class StubHttpMessageHandler(
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> responder) : HttpMessageHandler
     {

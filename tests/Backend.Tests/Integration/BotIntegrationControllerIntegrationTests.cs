@@ -349,6 +349,79 @@ public sealed class BotIntegrationControllerIntegrationTests : IClassFixture<Api
         Assert.Equal(HttpStatusCode.NotFound, crossProjectAnalysisResp.StatusCode);
     }
 
+    [Fact]
+    public async Task Dashboard_AccountNotifications_AndSyncEndpoints_WorkAndReturn404WhenUnlinkedOrMissing()
+    {
+        await _factory.ResetDatabaseAsync();
+
+        using var configuredFactory = _factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting(BotApiKeyAuthenticationDefaults.ConfigurationKeyPath, ConfiguredBotApiKey);
+        });
+
+        using var userClient = configuredFactory.CreateClient();
+        var (userId, _) = await RegisterAndAuthenticateAsync(userClient, "bot_stage62_user");
+
+        const long unlinkedBotUserId = 888001;
+        using var unlinkedBotClient = CreateBotClient(configuredFactory, unlinkedBotUserId);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await unlinkedBotClient.GetAsync("/api/integrations/bot/dashboard/overview")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await unlinkedBotClient.GetAsync("/api/integrations/bot/account")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await unlinkedBotClient.PutAsJsonAsync("/api/integrations/bot/account/notifications", new UpdateBotNotificationsDto { IsEnabled = false })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await unlinkedBotClient.PostAsync("/api/integrations/bot/projects/1/sync", null)).StatusCode);
+
+        const long linkedBotUserId = 888002;
+        await LinkBotAccountAsync(configuredFactory, userId, linkedBotUserId, 999002, "stage62_tester");
+
+        int projectId;
+        using (var scope = configuredFactory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var project = new Project
+            {
+                Name = "BotStage62Repo",
+                RepoUrl = "https://github.com/org/bot-stage62",
+                OwnerId = userId
+            };
+            db.Projects.Add(project);
+            await db.SaveChangesAsync();
+            projectId = project.Id;
+        }
+
+        using var botClient = CreateBotClient(configuredFactory, linkedBotUserId);
+
+        var dashResp = await botClient.GetAsync("/api/integrations/bot/dashboard/overview");
+        Assert.Equal(HttpStatusCode.OK, dashResp.StatusCode);
+        var overview = await dashResp.Content.ReadFromJsonAsync<DashboardOverviewDto>(JsonOptions);
+        Assert.NotNull(overview);
+        Assert.Equal(1, overview.Summary.ProjectsCount);
+
+        var accountResp = await botClient.GetAsync("/api/integrations/bot/account");
+        Assert.Equal(HttpStatusCode.OK, accountResp.StatusCode);
+        var account = await accountResp.Content.ReadFromJsonAsync<BotAccountStatusDto>(JsonOptions);
+        Assert.NotNull(account);
+        Assert.True(account.IsLinked);
+        Assert.True(account.IsNotificationsEnabled);
+
+        var disableResp = await botClient.PutAsJsonAsync(
+            "/api/integrations/bot/account/notifications",
+            new UpdateBotNotificationsDto { IsEnabled = false });
+        Assert.Equal(HttpStatusCode.OK, disableResp.StatusCode);
+        var disabled = await disableResp.Content.ReadFromJsonAsync<BotAccountStatusDto>(JsonOptions);
+        Assert.NotNull(disabled);
+        Assert.False(disabled.IsNotificationsEnabled);
+
+        var missingProjectSyncResp = await botClient.PostAsync("/api/integrations/bot/projects/999999/sync", null);
+        Assert.Equal(HttpStatusCode.NotFound, missingProjectSyncResp.StatusCode);
+
+        // Проект существует, но GitHub PAT не привязан -> 400 GITHUB_TOKEN_REQUIRED
+        var syncNoPatResp = await botClient.PostAsync($"/api/integrations/bot/projects/{projectId}/sync", null);
+        Assert.Equal(HttpStatusCode.BadRequest, syncNoPatResp.StatusCode);
+        var syncProblem = await syncNoPatResp.Content.ReadFromJsonAsync<ProblemDetails>(JsonOptions);
+        Assert.NotNull(syncProblem);
+        Assert.Equal("GITHUB_TOKEN_REQUIRED", syncProblem.Extensions["code"]?.ToString());
+    }
+
     private static HttpClient CreateBotClient(WebApplicationFactory<Program> factory, long? botUserId = null)
     {
         var client = factory.CreateClient();

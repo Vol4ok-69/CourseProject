@@ -1417,7 +1417,7 @@
           "BotAccount"
         ],
         "summary": "Создаёт новый одноразовый токен привязки Bot-аккаунта, отзывая предыдущие неиспользованные токены пользователя.",
-        "description": "Открытый токен возвращается только один раз при создании. Если в конфигурации сервера задано имя Bot (`Bot:Username`),\nдополнительно формируется ссылка формата `https://t.me/<BotUsername>?start=<token>`; иначе поле `deepLink` равно `null`.",
+        "description": "Открытый токен возвращается только один раз при создании. Если в конфигурации сервера задано имя Bot (`Bot:Username`),\r\nдополнительно формируется ссылка формата `https://t.me/<BotUsername>?start=<token>`; иначе поле `deepLink` равно `null`.",
         "operationId": "BotAccount_CreateLinkToken",
         "responses": {
           "201": {
@@ -1814,6 +1814,440 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      }
+    },
+    "/api/integrations/bot/dashboard/overview": {
+      "get": {
+        "tags": [
+          "BotIntegration"
+        ],
+        "summary": "Возвращает сводку (dashboard) по проектам, анализам и замечаниям для пользователя NetScope, связанного с Bot-аккаунтом.",
+        "operationId": "BotIntegration_GetDashboardOverview",
+        "parameters": [
+          {
+            "name": "X-NetScope-Bot-User-Id",
+            "in": "header",
+            "description": "Идентификатор внешнего Bot-пользователя, от имени которого выполняется запрос.",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Сводные данные для главной страницы Desktop-клиента.",
+                  "$ref": "#/components/schemas/DashboardOverviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      }
+    },
+    "/api/integrations/bot/account": {
+      "get": {
+        "tags": [
+          "BotIntegration"
+        ],
+        "summary": "Возвращает текущее состояние привязки и настроек уведомлений Bot-аккаунта.",
+        "operationId": "BotIntegration_GetAccountStatus",
+        "parameters": [
+          {
+            "name": "X-NetScope-Bot-User-Id",
+            "in": "header",
+            "description": "Идентификатор внешнего Bot-пользователя, от имени которого выполняется запрос.",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Состояние привязки учётной записи NetScope к Bot-аккаунту.",
+                  "$ref": "#/components/schemas/BotAccountStatusDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      }
+    },
+    "/api/integrations/bot/account/notifications": {
+      "put": {
+        "tags": [
+          "BotIntegration"
+        ],
+        "summary": "Включает или отключает уведомления для привязанного Bot-аккаунта.",
+        "operationId": "BotIntegration_UpdateNotifications",
+        "parameters": [
+          {
+            "name": "X-NetScope-Bot-User-Id",
+            "in": "header",
+            "description": "Идентификатор внешнего Bot-пользователя, от имени которого выполняется запрос.",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Новое состояние уведомлений.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateBotNotificationsDto"
+                  }
+                ],
+                "description": "Запрос на включение или отключение уведомлений для привязанного Bot-аккаунта."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateBotNotificationsDto"
+                  }
+                ],
+                "description": "Запрос на включение или отключение уведомлений для привязанного Bot-аккаунта."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateBotNotificationsDto"
+                  }
+                ],
+                "description": "Запрос на включение или отключение уведомлений для привязанного Bot-аккаунта."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Состояние привязки учётной записи NetScope к Bot-аккаунту.",
+                  "$ref": "#/components/schemas/BotAccountStatusDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      }
+    },
+    "/api/integrations/bot/projects/{projectSelector}/sync": {
+      "post": {
+        "tags": [
+          "BotIntegration"
+        ],
+        "summary": "Синхронизирует историю коммитов проекта с GitHub от имени пользователя NetScope, связанного с Bot-аккаунтом.",
+        "operationId": "BotIntegration_SyncProject",
+        "parameters": [
+          {
+            "name": "projectSelector",
+            "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-NetScope-Bot-User-Id",
+            "in": "header",
+            "description": "Идентификатор внешнего Bot-пользователя, от имени которого выполняется запрос.",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Результат синхронизации коммитов проекта с GitHub.",
+                  "$ref": "#/components/schemas/GitHubSyncResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2522,7 +2956,7 @@
         "tags": [
           "BotLink"
         ],
-        "summary": "Выполняет отвязку Bot-аккаунта по заголовку `X-NetScope-Bot-User-Id`,\nотзывает активные токены и отменяет ожидающие уведомления.",
+        "summary": "Выполняет отвязку Bot-аккаунта по заголовку `X-NetScope-Bot-User-Id`,\r\nотзывает активные токены и отменяет ожидающие уведомления.",
         "operationId": "BotLink_Unlink",
         "parameters": [
           {
@@ -2605,7 +3039,7 @@
           "BotNotifications"
         ],
         "summary": "Атомарно захватывает пачку готовых к отправке уведомлений из очереди Outbox с выдачей аренды (lease) и уникальных `ClaimToken`.",
-        "description": "Захватываются уведомления в статусе `Pending` (с наступившим `NextAttemptAt`) или `Processing`\nс истекшей арендой (`LockedUntil`), относящиеся только к активным привязкам `BotAccount` со включёнными уведомлениями.\nПараллельные экземпляры обработчика не получают одно и то же уведомление одновременно за счёт `FOR UPDATE SKIP LOCKED`.",
+        "description": "Захватываются уведомления в статусе `Pending` (с наступившим `NextAttemptAt`) или `Processing`\r\nс истекшей арендой (`LockedUntil`), относящиеся только к активным привязкам `BotAccount` со включёнными уведомлениями.\r\nПараллельные экземпляры обработчика не получают одно и то же уведомление одновременно за счёт `FOR UPDATE SKIP LOCKED`.",
         "operationId": "BotNotifications_Claim",
         "requestBody": {
           "description": "Параметры запроса размера пакета (опционально).",
@@ -2839,7 +3273,7 @@
         "tags": [
           "BotNotifications"
         ],
-        "summary": "Фиксирует неудачную попытку доставки захваченного уведомления, назначает время следующей попытки на сервере\nили переводит запись в терминальный статус `Failed` при исчерпании лимита попыток.",
+        "summary": "Фиксирует неудачную попытку доставки захваченного уведомления, назначает время следующей попытки на сервере\r\nили переводит запись в терминальный статус `Failed` при исчерпании лимита попыток.",
         "operationId": "BotNotifications_Retry",
         "parameters": [
           {
@@ -5746,7 +6180,7 @@
               "null",
               "string"
             ],
-            "description": "Готовая deep-link ссылка для запуска Bot (`https://t.me/<BotUsername>?start=<token>`),\nлибо `null`, если имя Bot (`Bot:Username`) не настроено в конфигурации сервера."
+            "description": "Готовая deep-link ссылка для запуска Bot (`https://t.me/<BotUsername>?start=<token>`),\r\nлибо `null`, если имя Bot (`Bot:Username`) не настроено в конфигурации сервера."
           }
         },
         "additionalProperties": false,
@@ -6017,7 +6451,7 @@
           "summary": {
             "allOf": [
               {
-                "description": "Агрегированные показатели сводной панели (dashboard).\nСчётчики замечаний рассчитываются строго по последнему анализу каждого доступного проекта.",
+                "description": "Агрегированные показатели сводной панели (dashboard).\r\nСчётчики замечаний рассчитываются строго по последнему анализу каждого доступного проекта.",
                 "$ref": "#/components/schemas/DashboardSummaryDto"
               }
             ],
@@ -6175,7 +6609,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Агрегированные показатели сводной панели (dashboard).\nСчётчики замечаний рассчитываются строго по последнему анализу каждого доступного проекта."
+        "description": "Агрегированные показатели сводной панели (dashboard).\r\nСчётчики замечаний рассчитываются строго по последнему анализу каждого доступного проекта."
       },
       "DeleteAnalysesResultDto": {
         "type": "object",

@@ -26,4 +26,11 @@ public interface ITelegramMessageSender
         string callbackQueryId,
         string? text = null,
         CancellationToken cancellationToken = default);
+
+    Task SendDocumentAsync(
+        long chatId,
+        Stream content,
+        string fileName,
+        string? caption = null,
+        CancellationToken cancellationToken = default);
 }

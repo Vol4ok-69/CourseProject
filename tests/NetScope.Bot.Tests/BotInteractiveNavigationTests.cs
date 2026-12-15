@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using NetScope.Bot.Api;
@@ -144,5 +146,128 @@ public sealed class BotInteractiveNavigationTests
 
         var unknown = await handler.HandleCallbackAsync(101, 202, "tester", "bad:callback");
         Assert.Equal("Действие устарело", unknown.CallbackToast);
+    }
+
+    [Fact]
+    public async Task HandleCallbackAsync_DashboardNotificationsSyncFindingsAndExport_WorkEndToEnd()
+    {
+        var backendMock = new Mock<INetScopeBackendClient>();
+
+        backendMock.Setup(c => c.GetAccountStatusAsync(101, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(BackendApiResult<BotAccountStatusDto>.Success(new BotAccountStatusDto
+            {
+                IsLinked = true,
+                IsNotificationsEnabled = true
+            }));
+
+        backendMock.Setup(c => c.UpdateNotificationsAsync(101, false, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(BackendApiResult<BotAccountStatusDto>.Success(new BotAccountStatusDto
+            {
+                IsLinked = true,
+                IsNotificationsEnabled = false
+            }));
+
+        backendMock.Setup(c => c.GetDashboardOverviewAsync(101, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(BackendApiResult<DashboardOverviewDto>.Success(new DashboardOverviewDto
+            {
+                Summary = new DashboardSummaryDto
+                {
+                    ProjectsCount = 2,
+                    AnalysesCount = 5,
+                    ActiveAnalysesCount = 1,
+                    TotalFindingsCount = 7,
+                    CriticalCount = 1,
+                    ErrorCount = 2,
+                    WarningCount = 3,
+                    InfoCount = 1
+                },
+                RecentProjects =
+                [
+                    new DashboardProjectItemDto { Id = 7, Name = "NetScope" }
+                ]
+            }));
+
+        backendMock.Setup(c => c.SyncProjectAsync(101, "7", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(BackendApiResult<GitHubSyncResultDto>.Success(new GitHubSyncResultDto
+            {
+                Added = 4,
+                Skipped = 1,
+                AlreadyCurrent = false
+            }));
+
+        var results = Enumerable.Range(1, 7)
+            .Select(i => new AnalysisResultDto
+            {
+                Id = 100 + i,
+                Rule = i == 1 ? "SEC001" : $"CSHARP00{i}",
+                DiagnosticCode = i == 1 ? null : "CS0168",
+                AnalyzerType = i == 1 ? AnalyzerType.Security : AnalyzerType.CSharp,
+                Severity = i == 1 ? Severity.Critical : Severity.Warning,
+                FilePath = $"src/File{i}.cs",
+                LineNumber = i * 10,
+                ColumnNumber = 3,
+                Message = $"Сообщение #{i}",
+                Recommendation = $"Рекомендация #{i}"
+            })
+            .ToList();
+
+        backendMock.Setup(c => c.GetProjectAnalysisByIdAsync(101, "7", 42, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(BackendApiResult<AnalysisDto>.Success(new AnalysisDto
+            {
+                Id = 42,
+                CommitId = 9,
+                Status = AnalysisStatus.Completed,
+                CreatedAt = DateTimeOffset.UtcNow.AddMinutes(-2),
+                CompletedAt = DateTimeOffset.UtcNow,
+                Results = results
+            }));
+
+        var handler = new BotCommandHandler(backendMock.Object, NullLogger<BotCommandHandler>.Instance);
+
+        var menu = await handler.HandleCallbackAsync(101, 202, "tester", BotCallbackData.Menu());
+        var menuCallbacks = menu.ReplyMarkup!.InlineKeyboard.SelectMany(r => r).Select(b => b.CallbackData).ToList();
+        Assert.Contains("dash", menuCallbacks);
+        Assert.Contains("notif:off", menuCallbacks);
+
+        var toggled = await handler.HandleCallbackAsync(101, 202, "tester", BotCallbackData.NotificationsOff());
+        Assert.Equal("Уведомления отключены", toggled.CallbackToast);
+        Assert.Contains("notif:on", toggled.ReplyMarkup!.InlineKeyboard.SelectMany(r => r).Select(b => b.CallbackData));
+
+        var dash = await handler.HandleCallbackAsync(101, 202, "tester", BotCallbackData.Dashboard());
+        Assert.Contains("Проектов: 2", dash.Text);
+        Assert.Contains("proj:7", dash.ReplyMarkup!.InlineKeyboard.SelectMany(r => r).Select(b => b.CallbackData));
+
+        var sync = await handler.HandleCallbackAsync(101, 202, "tester", BotCallbackData.SyncProject(7));
+        Assert.Equal("Синхронизация завершена", sync.CallbackToast);
+        Assert.Contains("Добавлено коммитов: 4", sync.Text);
+
+        var findingsPage1 = await handler.HandleCallbackAsync(101, 202, "tester", BotCallbackData.Findings(7, 42, "a", 1));
+        var fndCallbacks = findingsPage1.ReplyMarkup!.InlineKeyboard.SelectMany(r => r).Select(b => b.CallbackData).ToList();
+        Assert.Contains("fnd:7:42:a:2", fndCallbacks);
+        Assert.Contains("fndd:7:42:101", fndCallbacks);
+
+        var criticalOnly = await handler.HandleCallbackAsync(101, 202, "tester", BotCallbackData.Findings(7, 42, "c", 1));
+        Assert.Contains("Найдено: 1", criticalOnly.Text);
+        Assert.Contains("SEC001", criticalOnly.Text);
+
+        var detail = await handler.HandleCallbackAsync(101, 202, "tester", BotCallbackData.FindingDetail(7, 42, 101));
+        Assert.Contains("Сообщение #1", detail.Text);
+        Assert.Contains("Рекомендация #1", detail.Text);
+
+        var exportMd = await handler.HandleCallbackAsync(101, 202, "tester", BotCallbackData.ExportMarkdown(7, 42));
+        Assert.False(exportMd.EditExistingMessage);
+        Assert.NotNull(exportMd.Document);
+        Assert.EndsWith(".md", exportMd.Document!.FileName);
+        var mdText = Encoding.UTF8.GetString(exportMd.Document.Content);
+        Assert.Contains("# Отчёт анализа NetScope #42", mdText);
+        Assert.Contains("SEC001", mdText);
+
+        var exportJson = await handler.HandleCallbackAsync(101, 202, "tester", BotCallbackData.ExportJson(7, 42));
+        Assert.False(exportJson.EditExistingMessage);
+        Assert.NotNull(exportJson.Document);
+        Assert.EndsWith(".json", exportJson.Document!.FileName);
+        using var jsonDoc = JsonDocument.Parse(exportJson.Document.Content);
+        Assert.Equal(42, jsonDoc.RootElement.GetProperty("meta").GetProperty("analysisId").GetInt32());
+        Assert.Equal(7, jsonDoc.RootElement.GetProperty("findings").GetArrayLength());
     }
 }

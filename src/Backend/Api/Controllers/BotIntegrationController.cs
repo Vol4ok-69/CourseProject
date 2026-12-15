@@ -29,7 +29,10 @@ public class BotIntegrationController(
     BotAccessService botAccessService,
     ProjectService projectService,
     CommitService commitService,
-    AnalysisService analysisService) : ControllerBase
+    AnalysisService analysisService,
+    DashboardService dashboardService,
+    BotIntegrationService botIntegrationService,
+    GitHubSyncService gitHubSyncService) : ControllerBase
 {
     private const int MaxPageSize = 100;
 
@@ -108,6 +111,243 @@ public class BotIntegrationController(
         }
 
         return Ok(MapToProjectDto(resolution.Value!));
+    }
+
+    /// <summary>
+    /// Возвращает сводку (dashboard) по проектам, анализам и замечаниям для пользователя NetScope, связанного с Bot-аккаунтом.
+    /// </summary>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Сводная статистика и последние проекты/анализы пользователя.</returns>
+    [HttpGet("dashboard/overview")]
+    [ProducesResponseType(typeof(DashboardOverviewDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult<DashboardOverviewDto>> GetDashboardOverview(
+        CancellationToken cancellationToken = default)
+    {
+        var (context, authError) = await ResolveBotUserAsync(cancellationToken);
+        if (authError is not null)
+        {
+            return authError;
+        }
+
+        var overview = await dashboardService.GetOverviewAsync(
+            context!.UserId,
+            isAdmin: false,
+            all: false,
+            cancellationToken);
+
+        return Ok(overview);
+    }
+
+    /// <summary>
+    /// Возвращает текущее состояние привязки и настроек уведомлений Bot-аккаунта.
+    /// </summary>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Состояние привязки Bot-аккаунта.</returns>
+    [HttpGet("account")]
+    [ProducesResponseType(typeof(BotAccountStatusDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult<BotAccountStatusDto>> GetAccountStatus(
+        CancellationToken cancellationToken = default)
+    {
+        var (context, authError) = await ResolveBotUserAsync(cancellationToken);
+        if (authError is not null)
+        {
+            return authError;
+        }
+
+        try
+        {
+            var status = await botIntegrationService.GetStatusAsync(context!.UserId, cancellationToken);
+            return Ok(status);
+        }
+        catch (BotIntegrationException exception)
+        {
+            return MapBotAccountException(exception);
+        }
+    }
+
+    /// <summary>
+    /// Включает или отключает уведомления для привязанного Bot-аккаунта.
+    /// </summary>
+    /// <param name="dto">Новое состояние уведомлений.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Обновлённое состояние привязки Bot-аккаунта.</returns>
+    [HttpPut("account/notifications")]
+    [ProducesResponseType(typeof(BotAccountStatusDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult<BotAccountStatusDto>> UpdateNotifications(
+        [FromBody] UpdateBotNotificationsDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        var (context, authError) = await ResolveBotUserAsync(cancellationToken);
+        if (authError is not null)
+        {
+            return authError;
+        }
+
+        try
+        {
+            var status = await botIntegrationService.UpdateNotificationsAsync(
+                context!.UserId,
+                dto.IsEnabled,
+                cancellationToken);
+
+            return Ok(status);
+        }
+        catch (BotIntegrationException exception)
+        {
+            return MapBotAccountException(exception);
+        }
+    }
+
+    /// <summary>
+    /// Синхронизирует историю коммитов проекта с GitHub от имени пользователя NetScope, связанного с Bot-аккаунтом.
+    /// </summary>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Результат синхронизации коммитов.</returns>
+    [HttpPost("projects/{projectSelector}/sync")]
+    [ProducesResponseType(typeof(GitHubSyncResultDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult<GitHubSyncResultDto>> SyncProject(
+        string projectSelector,
+        CancellationToken cancellationToken = default)
+    {
+        var (context, authError) = await ResolveBotUserAsync(cancellationToken);
+        if (authError is not null)
+        {
+            return authError;
+        }
+
+        var resolution = await projectService.ResolveProjectAsync(
+            projectSelector,
+            context!.UserId,
+            isAdmin: false,
+            cancellationToken);
+
+        if (!resolution.IsSuccess)
+        {
+            return ApiProblemDetails.FromResolution(this, resolution);
+        }
+
+        var project = resolution.Value!;
+
+        try
+        {
+            var result = await gitHubSyncService.SyncAsync(project.Id, cancellationToken);
+            if (result is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(result);
+        }
+        catch (SyncAlreadyInProgressException exception)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status409Conflict,
+                "Конфликт выполнения операции",
+                exception.Message,
+                ApiErrorCodes.SyncAlreadyInProgress);
+        }
+        catch (SyncCheckpointChangedException)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status409Conflict,
+                "Конфликт выполнения операции",
+                SyncCheckpointChangedException.DefaultMessage,
+                ApiErrorCodes.SyncCheckpointChanged);
+        }
+        catch (IncompleteHistoryException)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status502BadGateway,
+                "Ошибка внешнего сервиса",
+                "Не удалось получить полную историю коммитов из GitHub. Повторите синхронизацию позже.",
+                ApiErrorCodes.GitHubIncompleteHistory);
+        }
+        catch (GitHubIntegrationException exception)
+        {
+            return exception.Kind switch
+            {
+                GitHubErrorKind.TokenRequired => ApiProblemDetails.Create(
+                    this,
+                    StatusCodes.Status400BadRequest,
+                    "Некорректный запрос",
+                    exception.Message,
+                    ApiErrorCodes.GitHubTokenRequired),
+
+                GitHubErrorKind.TokenExpired => ApiProblemDetails.Create(
+                    this,
+                    StatusCodes.Status400BadRequest,
+                    "Некорректный запрос",
+                    exception.Message,
+                    ApiErrorCodes.GitHubTokenExpired),
+
+                GitHubErrorKind.InvalidRepoUrl => ApiProblemDetails.Create(
+                    this,
+                    StatusCodes.Status400BadRequest,
+                    "Некорректный запрос",
+                    exception.Message,
+                    ApiErrorCodes.InvalidRepoUrl),
+
+                GitHubErrorKind.RepoNotFound => ApiProblemDetails.Create(
+                    this,
+                    StatusCodes.Status404NotFound,
+                    "Ресурс не найден",
+                    exception.Message,
+                    ApiErrorCodes.GitHubRepoNotFound),
+
+                GitHubErrorKind.RateLimited => ApiProblemDetails.Create(
+                    this,
+                    StatusCodes.Status502BadGateway,
+                    "Ошибка внешнего сервиса",
+                    exception.Message,
+                    ApiErrorCodes.GitHubRateLimited),
+
+                GitHubErrorKind.AccessDenied => ApiProblemDetails.Create(
+                    this,
+                    StatusCodes.Status502BadGateway,
+                    "Ошибка внешнего сервиса",
+                    exception.Message,
+                    ApiErrorCodes.GitHubAccessDenied),
+
+                _ => ApiProblemDetails.Create(
+                    this,
+                    StatusCodes.Status502BadGateway,
+                    "Ошибка внешнего сервиса",
+                    exception.Message,
+                    ApiErrorCodes.GitHubServiceUnavailable)
+            };
+        }
+        catch (ArgumentException exception)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Некорректный запрос",
+                exception.Message,
+                ApiErrorCodes.InvalidRepoUrl);
+        }
     }
 
     /// <summary>
@@ -418,6 +658,33 @@ public class BotIntegrationController(
                 "Произошла ошибка при разрешении контекста Bot-пользователя.",
                 ApiErrorCodes.InternalServerError));
         }
+    }
+
+    private ObjectResult MapBotAccountException(BotIntegrationException exception)
+    {
+        return exception.Kind switch
+        {
+            BotIntegrationErrorKind.UserNotFound => ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status404NotFound,
+                "Ресурс не найден",
+                exception.Message,
+                ApiErrorCodes.UserNotFound),
+
+            BotIntegrationErrorKind.BotAccountNotFound => ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status404NotFound,
+                "Ресурс не найден",
+                exception.Message,
+                ApiErrorCodes.BotAccountNotFound),
+
+            _ => ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status500InternalServerError,
+                "Внутренняя ошибка сервера",
+                "Произошла внутренняя ошибка при обработке настроек Bot-аккаунта.",
+                ApiErrorCodes.InternalServerError)
+        };
     }
 
     private bool TryNormalizePagination(

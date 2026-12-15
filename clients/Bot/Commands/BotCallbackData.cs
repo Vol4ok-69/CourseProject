@@ -10,12 +10,20 @@ public enum BotCallbackAction
 {
     Menu,
     Help,
+    Dashboard,
+    NotificationsOn,
+    NotificationsOff,
     Projects,
     Project,
+    SyncProject,
     Analyses,
     Analysis,
     Latest,
     RunAnalysis,
+    Findings,
+    FindingDetail,
+    ExportMarkdown,
+    ExportJson,
     UnlinkAsk,
     UnlinkConfirm,
     UnlinkCancel
@@ -28,7 +36,9 @@ public sealed record BotCallbackData(
     BotCallbackAction Action,
     int ProjectId = 0,
     int AnalysisId = 0,
-    int Page = 1)
+    int Page = 1,
+    string SeverityFilter = "a",
+    int FindingId = 0)
 {
     /// <summary>Максимально допустимая длина callback_data в Telegram Bot API (в байтах UTF-8).</summary>
     public const int MaxTelegramCallbackBytes = 64;
@@ -36,6 +46,12 @@ public sealed record BotCallbackData(
     public static string Menu() => EnsureFits("menu");
 
     public static string Help() => EnsureFits("help");
+
+    public static string Dashboard() => EnsureFits("dash");
+
+    public static string NotificationsOn() => EnsureFits("notif:on");
+
+    public static string NotificationsOff() => EnsureFits("notif:off");
 
     public static string Projects(int page)
     {
@@ -47,6 +63,12 @@ public sealed record BotCallbackData(
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(projectId);
         return EnsureFits(string.Create(CultureInfo.InvariantCulture, $"proj:{projectId}"));
+    }
+
+    public static string SyncProject(int projectId)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(projectId);
+        return EnsureFits(string.Create(CultureInfo.InvariantCulture, $"sync:{projectId}"));
     }
 
     public static string Analyses(int projectId, int page)
@@ -75,6 +97,41 @@ public sealed record BotCallbackData(
         return EnsureFits(string.Create(CultureInfo.InvariantCulture, $"run:{projectId}"));
     }
 
+    public static string Findings(int projectId, int analysisId, string severityFilter = "a", int page = 1)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(projectId);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(analysisId);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+        if (!IsValidSeverityFilter(severityFilter))
+        {
+            throw new ArgumentException($"Недопустимый фильтр критичности '{severityFilter}'.", nameof(severityFilter));
+        }
+
+        return EnsureFits(string.Create(CultureInfo.InvariantCulture, $"fnd:{projectId}:{analysisId}:{severityFilter}:{page}"));
+    }
+
+    public static string FindingDetail(int projectId, int analysisId, int findingId)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(projectId);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(analysisId);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(findingId);
+        return EnsureFits(string.Create(CultureInfo.InvariantCulture, $"fndd:{projectId}:{analysisId}:{findingId}"));
+    }
+
+    public static string ExportMarkdown(int projectId, int analysisId)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(projectId);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(analysisId);
+        return EnsureFits(string.Create(CultureInfo.InvariantCulture, $"exp:{projectId}:{analysisId}:md"));
+    }
+
+    public static string ExportJson(int projectId, int analysisId)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(projectId);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(analysisId);
+        return EnsureFits(string.Create(CultureInfo.InvariantCulture, $"exp:{projectId}:{analysisId}:json"));
+    }
+
     public static string UnlinkAsk() => EnsureFits("unlink:ask");
 
     public static string UnlinkConfirm() => EnsureFits("unlink:yes");
@@ -99,10 +156,15 @@ public sealed record BotCallbackData(
         {
             "menu" when parts.Length == 1 => new BotCallbackData(BotCallbackAction.Menu),
             "help" when parts.Length == 1 => new BotCallbackData(BotCallbackAction.Help),
+            "dash" when parts.Length == 1 => new BotCallbackData(BotCallbackAction.Dashboard),
+            "notif" when parts.Length == 2 && parts[1] == "on" => new BotCallbackData(BotCallbackAction.NotificationsOn),
+            "notif" when parts.Length == 2 && parts[1] == "off" => new BotCallbackData(BotCallbackAction.NotificationsOff),
             "projs" when parts.Length == 2 && TryPositiveInt(parts[1], out var page)
                 => new BotCallbackData(BotCallbackAction.Projects, Page: page),
             "proj" when parts.Length == 2 && TryPositiveInt(parts[1], out var projectId)
                 => new BotCallbackData(BotCallbackAction.Project, ProjectId: projectId),
+            "sync" when parts.Length == 2 && TryPositiveInt(parts[1], out var projectId)
+                => new BotCallbackData(BotCallbackAction.SyncProject, ProjectId: projectId),
             "anls" when parts.Length == 3 && TryPositiveInt(parts[1], out var projectId) && TryPositiveInt(parts[2], out var page)
                 => new BotCallbackData(BotCallbackAction.Analyses, ProjectId: projectId, Page: page),
             "anl" when parts.Length == 3 && TryPositiveInt(parts[1], out var projectId) && TryPositiveInt(parts[2], out var analysisId)
@@ -111,6 +173,27 @@ public sealed record BotCallbackData(
                 => new BotCallbackData(BotCallbackAction.Latest, ProjectId: projectId),
             "run" when parts.Length == 2 && TryPositiveInt(parts[1], out var projectId)
                 => new BotCallbackData(BotCallbackAction.RunAnalysis, ProjectId: projectId),
+            "fnd" when parts.Length == 5
+                    && TryPositiveInt(parts[1], out var projectId)
+                    && TryPositiveInt(parts[2], out var analysisId)
+                    && IsValidSeverityFilter(parts[3])
+                    && TryPositiveInt(parts[4], out var page)
+                => new BotCallbackData(BotCallbackAction.Findings, ProjectId: projectId, AnalysisId: analysisId, Page: page, SeverityFilter: parts[3]),
+            "fndd" when parts.Length == 4
+                    && TryPositiveInt(parts[1], out var projectId)
+                    && TryPositiveInt(parts[2], out var analysisId)
+                    && TryPositiveInt(parts[3], out var findingId)
+                => new BotCallbackData(BotCallbackAction.FindingDetail, ProjectId: projectId, AnalysisId: analysisId, FindingId: findingId),
+            "exp" when parts.Length == 4
+                    && TryPositiveInt(parts[1], out var projectId)
+                    && TryPositiveInt(parts[2], out var analysisId)
+                    && parts[3] == "md"
+                => new BotCallbackData(BotCallbackAction.ExportMarkdown, ProjectId: projectId, AnalysisId: analysisId),
+            "exp" when parts.Length == 4
+                    && TryPositiveInt(parts[1], out var projectId)
+                    && TryPositiveInt(parts[2], out var analysisId)
+                    && parts[3] == "json"
+                => new BotCallbackData(BotCallbackAction.ExportJson, ProjectId: projectId, AnalysisId: analysisId),
             "unlink" when parts.Length == 2 && parts[1] == "ask"
                 => new BotCallbackData(BotCallbackAction.UnlinkAsk),
             "unlink" when parts.Length == 2 && parts[1] == "yes"
@@ -120,6 +203,9 @@ public sealed record BotCallbackData(
             _ => null
         };
     }
+
+    private static bool IsValidSeverityFilter(string? filter) =>
+        filter is "a" or "c" or "e" or "w" or "i";
 
     private static bool TryPositiveInt(string value, out int result) =>
         int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out result) && result > 0;

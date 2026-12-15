@@ -69,6 +69,7 @@ public sealed class TelegramPollingService : BackgroundService
             BotCommand[] commands =
             [
                 new BotCommand { Command = "start", Description = "Начать работу / привязать аккаунт" },
+                new BotCommand { Command = "dashboard", Description = "Сводная статистика" },
                 new BotCommand { Command = "projects", Description = "Мои проекты" },
                 new BotCommand { Command = "help", Description = "Справка по командам" },
                 new BotCommand { Command = "unlink", Description = "Отвязать Telegram-аккаунт" }
@@ -133,22 +134,36 @@ public sealed class TelegramPollingService : BackgroundService
 
             toast = response.CallbackToast;
 
-            if (response.EditExistingMessage && callbackQuery.Message is { } originalMessage)
+            if (response.Document is { } document)
             {
-                await _messageSender.EditMessageAsync(
-                    originalMessage.Chat.Id,
-                    originalMessage.MessageId,
-                    response.Text,
-                    response.ReplyMarkup,
+                await using var stream = new MemoryStream(document.Content);
+                await _messageSender.SendDocumentAsync(
+                    chatId,
+                    stream,
+                    document.FileName,
+                    document.Caption,
                     cancellationToken);
             }
-            else
+
+            if (!string.IsNullOrWhiteSpace(response.Text))
             {
-                await _messageSender.SendMessageAsync(
-                    chatId,
-                    response.Text,
-                    response.ReplyMarkup,
-                    cancellationToken);
+                if (response.EditExistingMessage && callbackQuery.Message is { } originalMessage)
+                {
+                    await _messageSender.EditMessageAsync(
+                        originalMessage.Chat.Id,
+                        originalMessage.MessageId,
+                        response.Text,
+                        response.ReplyMarkup,
+                        cancellationToken);
+                }
+                else
+                {
+                    await _messageSender.SendMessageAsync(
+                        chatId,
+                        response.Text,
+                        response.ReplyMarkup,
+                        cancellationToken);
+                }
             }
         }
         finally

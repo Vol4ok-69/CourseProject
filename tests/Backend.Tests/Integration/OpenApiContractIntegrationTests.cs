@@ -31,6 +31,10 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         ("BotAccount_Unlink", "delete", "/api/auth/me/bot"),
         ("BotIntegration_GetProjects", "get", "/api/integrations/bot/projects"),
         ("BotIntegration_GetProject", "get", "/api/integrations/bot/projects/{projectSelector}"),
+        ("BotIntegration_GetDashboardOverview", "get", "/api/integrations/bot/dashboard/overview"),
+        ("BotIntegration_GetAccountStatus", "get", "/api/integrations/bot/account"),
+        ("BotIntegration_UpdateNotifications", "put", "/api/integrations/bot/account/notifications"),
+        ("BotIntegration_SyncProject", "post", "/api/integrations/bot/projects/{projectSelector}/sync"),
         ("BotIntegration_GetProjectAnalyses", "get", "/api/integrations/bot/projects/{projectSelector}/analyses"),
         ("BotIntegration_GetLatestProjectAnalysis", "get", "/api/integrations/bot/projects/{projectSelector}/analyses/latest"),
         ("BotIntegration_GetProjectAnalysisById", "get", "/api/integrations/bot/projects/{projectSelector}/analyses/{analysisId}"),
@@ -138,11 +142,11 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         }
 
         // Проверка общего количества операций
-        Assert.Equal(57, actualOperations.Count);
+        Assert.Equal(61, actualOperations.Count);
 
         // Проверка 100% уникальности operationId
         var operationIds = actualOperations.Select(o => o.OperationId).ToList();
-        Assert.Equal(57, operationIds.Distinct().Count());
+        Assert.Equal(61, operationIds.Distinct().Count());
 
         // Проверка соответствия каждого ожидаемого operationId своему методу и маршруту
         foreach (var expected in ExpectedOperations)
@@ -224,13 +228,13 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
             // При отсутствии локального security операция корректно наследует глобальный Bearer
         }
 
-        // Все 7 Bot-операций с X-NetScope-Bot-User-Id (BotIntegration_* + BotLink_Unlink)
+        // Все 11 Bot-операций с X-NetScope-Bot-User-Id (BotIntegration_* + BotLink_Unlink)
         var botIntegrationOperations = ExpectedOperations
             .Where(o => o.OperationId.StartsWith("BotIntegration_", StringComparison.Ordinal)
                 || o.OperationId == "BotLink_Unlink")
             .ToList();
 
-        Assert.Equal(7, botIntegrationOperations.Count);
+        Assert.Equal(11, botIntegrationOperations.Count);
 
         foreach (var (_, method, path) in botIntegrationOperations)
         {

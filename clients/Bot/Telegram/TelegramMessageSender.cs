@@ -1,5 +1,6 @@
 using Telegram.Bot;
 using Telegram.Bot.Exceptions;
+using Telegram.Bot.Types;
 using Telegram.Bot.Types.ReplyMarkups;
 
 namespace NetScope.Bot.Telegram;
@@ -81,6 +82,23 @@ public sealed class TelegramMessageSender(ITelegramBotClient botClient) : ITeleg
         await botClient.AnswerCallbackQuery(
             callbackQueryId: callbackQueryId,
             text: text,
+            cancellationToken: cancellationToken);
+    }
+
+    public async Task SendDocumentAsync(
+        long chatId,
+        Stream content,
+        string fileName,
+        string? caption = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+
+        await botClient.SendDocument(
+            chatId: chatId,
+            document: InputFile.FromStream(content, fileName),
+            caption: caption,
             cancellationToken: cancellationToken);
     }
 
