@@ -148,11 +148,17 @@ public sealed class BotOutboxWorker : BackgroundService
             return;
         }
 
-        var formattedMessage = NotificationMessageFormatter.Format(parseResult.Notification!);
+        var parsedNotification = parseResult.Notification!;
+        var formattedMessage = NotificationMessageFormatter.Format(parsedNotification);
+        var replyMarkup = NotificationMessageFormatter.BuildReplyMarkup(parsedNotification);
 
         try
         {
-            await _messageSender.SendTextAsync(item.BotChatId.Value, formattedMessage, cancellationToken);
+            await _messageSender.SendMessageAsync(
+                item.BotChatId.Value,
+                formattedMessage,
+                replyMarkup,
+                cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

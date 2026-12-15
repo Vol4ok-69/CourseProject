@@ -6,6 +6,7 @@ using NetScope.Bot.Api.Contracts;
 using NetScope.Bot.Configuration;
 using NetScope.Bot.Outbox;
 using NetScope.Bot.Telegram;
+using Telegram.Bot.Types.ReplyMarkups;
 
 namespace NetScope.Bot.Tests;
 
@@ -40,6 +41,15 @@ public sealed class BotOutboxWorkerTests
         var formattedCompleted = NotificationMessageFormatter.Format(completed.Notification!);
         Assert.Contains("завершён", formattedCompleted, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("Critical: 1", formattedCompleted, StringComparison.Ordinal);
+
+        var replyMarkup = NotificationMessageFormatter.BuildReplyMarkup(completed.Notification!);
+        var callbackValues = replyMarkup.InlineKeyboard
+            .SelectMany(row => row)
+            .Select(btn => btn.CallbackData)
+            .ToList();
+        Assert.Contains("anl:7:42", callbackValues);
+        Assert.Contains("run:7", callbackValues);
+        Assert.Contains("proj:7", callbackValues);
 
         var failedItem = new ClaimedBotNotificationDto
         {
@@ -140,9 +150,9 @@ public sealed class BotOutboxWorkerTests
         backendMock.Setup(c => c.RetryNotificationAsync(12, tokenBadPayload, It.IsAny<string?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(BackendApiResult.Success());
 
-        senderMock.Setup(s => s.SendTextAsync(1001, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        senderMock.Setup(s => s.SendMessageAsync(1001, It.IsAny<string>(), It.IsNotNull<InlineKeyboardMarkup>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
-        senderMock.Setup(s => s.SendTextAsync(1002, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        senderMock.Setup(s => s.SendMessageAsync(1002, It.IsAny<string>(), It.IsNotNull<InlineKeyboardMarkup>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new HttpRequestException("Telegram 503"));
 
         var options = BotClientOptions.CreateAndValidate("123:test-token", "http://localhost:5000", "svc-key");
