@@ -1,4 +1,5 @@
 using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Application.Configuration;
 using NetScope.Backend.Application.Exceptions;
 using NetScope.Backend.Application.DTOs;
 using NetScope.Backend.Application.Interfaces;
@@ -23,13 +24,15 @@ public class AnalysisService(
     IAnalysisLeaseGuardProvider leaseGuardProvider,
     IAnalysisRetryPolicy? retryPolicy = null,
     IAnalysisCommitRecoveryObserver? recoveryObserver = null,
-    ILogger<AnalysisService>? logger = null)
+    ILogger<AnalysisService>? logger = null,
+    AnalysisQueueOptions? queueOptions = null)
 {
     private readonly IGitHubCredentialService _gitHubCredentialService = gitHubCredentialService ?? throw new ArgumentNullException(nameof(gitHubCredentialService));
     private readonly IAnalysisLeaseGuardProvider _leaseGuardProvider = leaseGuardProvider ?? throw new ArgumentNullException(nameof(leaseGuardProvider));
     private readonly IAnalysisRetryPolicy? _retryPolicy = retryPolicy;
     private readonly IAnalysisCommitRecoveryObserver? _recoveryObserver = recoveryObserver;
     private readonly ILogger<AnalysisService>? _logger = logger;
+    private readonly AnalysisQueueOptions _queueOptions = queueOptions ?? new AnalysisQueueOptions();
     /// <summary>
     /// Создаёт задачу анализа коммита со статусом Pending и сохраняет её в очередь задач.
     /// Не выполняет запуск анализаторов и не скачивает исходный код.
@@ -63,6 +66,7 @@ public class AnalysisService(
                 CompletedAt = null,
                 LeaseExpiration = null,
                 ExecutionToken = null,
+                MaxAttempts = _queueOptions.DefaultMaxAttempts,
                 ErrorMessage = null
             };
 
@@ -84,7 +88,7 @@ public class AnalysisService(
         }
     }
 
-    private static readonly TimeSpan CriticalOperationTimeout = TimeSpan.FromSeconds(30);
+    private TimeSpan CriticalOperationTimeout => TimeSpan.FromSeconds(_queueOptions.CriticalOperationTimeoutSeconds);
 
     private static readonly TimeSpan[] GuardAcquireRetryDelays =
     [
@@ -177,7 +181,7 @@ public class AnalysisService(
 
         try
         {
-            var effectiveLeaseDuration = leaseDuration ?? TimeSpan.FromMinutes(2);
+            var effectiveLeaseDuration = leaseDuration ?? TimeSpan.FromSeconds(_queueOptions.LeaseDurationSeconds);
             var outcome = await ExecuteGuardedCoreAsync(
                 analysis,
                 executionToken,
@@ -1641,7 +1645,7 @@ public class AnalysisService(
         }
 
         var now = DateTime.UtcNow;
-        var effectiveLeaseDuration = TimeSpan.FromMinutes(2);
+        var effectiveLeaseDuration = TimeSpan.FromSeconds(_queueOptions.LeaseDurationSeconds);
         var token = Guid.NewGuid();
         var analysis = new Analysis
         {

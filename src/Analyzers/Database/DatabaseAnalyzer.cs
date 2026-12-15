@@ -1,4 +1,5 @@
 using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Application.Configuration;
 using NetScope.Analyzers.DatabaseAnalyzer.Roslyn;
 using NetScope.Analyzers.DatabaseAnalyzer.Runner;
 using NetScope.Backend.Domain.Enums;
@@ -41,6 +42,11 @@ public sealed class DatabaseAnalyzer : IDatabaseAnalyzer
     /// Опциональный исполнитель изолированного контейнера базы данных.
     /// </summary>
     public IDatabaseContainerRunner? ContainerRunner { get; init; }
+
+    /// <summary>
+    /// Опциональные параметры конфигурации изолированного контейнера анализатора базы данных.
+    /// </summary>
+    public DatabaseAnalyzerOptions? Options { get; init; }
 
     /// <summary>
     /// Основной конструктор для production pipeline (ADR-001).
@@ -274,8 +280,9 @@ public sealed class DatabaseAnalyzer : IDatabaseAnalyzer
                     : DatabaseAnalysisExecutionStatus.ContainerError;
 
                 var rule = isTimeout ? ContainerTimeoutRule : ContainerErrorRule;
+                var timeoutSeconds = (Options ?? new DatabaseAnalyzerOptions()).ContainerTimeoutSeconds;
                 var message = isTimeout
-                    ? "Превышено максимальное время выполнения изолированного анализатора базы данных (таймаут 60 с)."
+                    ? $"Превышено максимальное время выполнения изолированного анализатора базы данных (таймаут {timeoutSeconds} с)."
                     : $"Ошибка выполнения изолированного анализатора базы данных: {containerResult.ErrorMessage ?? containerResult.Status}";
                 var recommendation = isTimeout
                     ? "Увеличьте лимиты времени или проверьте размер и сложность анализируемой модели базы данных."

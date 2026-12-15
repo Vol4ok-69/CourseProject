@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using NetScope.Analyzers.DatabaseAnalyzer.Runner.Contracts;
 using NetScope.Analyzers.DatabaseAnalyzer.Runner.Rules;
@@ -8,6 +9,10 @@ public static class Program
 {
     public static async Task<int> Main(string[] args)
     {
+        var utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        try { Console.OutputEncoding = utf8NoBom; } catch (IOException) { }
+        try { Console.InputEncoding = utf8NoBom; } catch (IOException) { }
+
         string? inputPath = null;
         string? outputPath = null;
         var testDelayMs = 0;

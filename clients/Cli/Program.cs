@@ -1,4 +1,5 @@
-﻿using NetScope.Cli.Commands.Analyses;
+﻿using System.Text;
+using NetScope.Cli.Commands.Analyses;
 using NetScope.Cli.Commands.Analyses.Results;
 using NetScope.Cli.Commands.Auth;
 using NetScope.Cli.Commands.Bot;
@@ -9,6 +10,10 @@ using NetScope.Cli.Commands.Projects.Rules;
 using NetScope.Cli.Commands.System;
 using NetScope.Cli.Commands.System.Config;
 using Spectre.Console.Cli;
+
+var utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+try { Console.OutputEncoding = utf8NoBom; } catch (IOException) { }
+try { Console.InputEncoding = utf8NoBom; } catch (IOException) { }
 
 var app = new CommandApp();
 

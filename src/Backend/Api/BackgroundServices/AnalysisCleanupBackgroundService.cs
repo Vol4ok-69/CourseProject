@@ -1,3 +1,4 @@
+using NetScope.Backend.Application.Configuration;
 using NetScope.Backend.Application.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -10,10 +11,12 @@ namespace NetScope.Backend.Api.BackgroundServices;
 /// </summary>
 public sealed class AnalysisCleanupBackgroundService(
     IServiceScopeFactory scopeFactory,
-    ILogger<AnalysisCleanupBackgroundService> logger) : BackgroundService
+    ILogger<AnalysisCleanupBackgroundService> logger,
+    AnalysisQueueOptions? queueOptions = null) : BackgroundService
 {
-    private static readonly TimeSpan Interval = TimeSpan.FromMinutes(1);
-    private static readonly TimeSpan InitialDelay = TimeSpan.FromSeconds(15);
+    private readonly AnalysisQueueOptions _queueOptions = queueOptions ?? new AnalysisQueueOptions();
+    private TimeSpan Interval => TimeSpan.FromSeconds(_queueOptions.CleanupIntervalSeconds);
+    private TimeSpan InitialDelay => TimeSpan.FromSeconds(_queueOptions.CleanupInitialDelaySeconds);
 
     /// <inheritdoc />
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

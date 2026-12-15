@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -7,6 +8,10 @@ using NetScope.Bot.Configuration;
 using NetScope.Bot.Outbox;
 using NetScope.Bot.Telegram;
 using Telegram.Bot;
+
+var utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+try { Console.OutputEncoding = utf8NoBom; } catch (IOException) { }
+try { Console.InputEncoding = utf8NoBom; } catch (IOException) { }
 
 var builder = Host.CreateApplicationBuilder(args);
 

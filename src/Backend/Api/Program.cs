@@ -35,6 +35,10 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 
+var utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+try { Console.OutputEncoding = utf8NoBom; } catch (IOException) { }
+try { Console.InputEncoding = utf8NoBom; } catch (IOException) { }
+
 var builder = WebApplication.CreateBuilder(args);
 
 const string serilogOutputTemplate = "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} {Level:u3}] [{SourceContext}] {Message:lj}{NewLine}{Exception}";
@@ -133,7 +137,46 @@ builder.Services.AddScoped<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<IAnalyzer, NetScope.Analyzers.CSharpAnalyzer.CSharpAnalyzer>();
 builder.Services.AddScoped<RoslynModelInspector>();
 builder.Services.AddScoped<IRoslynMetadataExtractor, RoslynMetadataExtractor>();
-var analysisStoragePath = builder.Configuration["Storage:AnalysisPath"];
+var analysisQueueOptions = AnalysisQueueOptions.CreateAndValidate(
+    leaseDurationSeconds: builder.Configuration.GetValue<int?>("AnalysisQueue:LeaseDurationSeconds"),
+    pollingDelaySeconds: builder.Configuration.GetValue<int?>("AnalysisQueue:PollingDelaySeconds"),
+    errorRetryDelaySeconds: builder.Configuration.GetValue<int?>("AnalysisQueue:ErrorRetryDelaySeconds"),
+    cleanupIntervalSeconds: builder.Configuration.GetValue<int?>("AnalysisQueue:CleanupIntervalSeconds"),
+    cleanupInitialDelaySeconds: builder.Configuration.GetValue<int?>("AnalysisQueue:CleanupInitialDelaySeconds"),
+    criticalOperationTimeoutSeconds: builder.Configuration.GetValue<int?>("AnalysisQueue:CriticalOperationTimeoutSeconds"),
+    defaultMaxAttempts: builder.Configuration.GetValue<int?>("AnalysisQueue:DefaultMaxAttempts"),
+    retryBaseDelaySeconds: builder.Configuration.GetValue<int?>("AnalysisQueue:RetryBaseDelaySeconds"),
+    retryMaxDelaySeconds: builder.Configuration.GetValue<int?>("AnalysisQueue:RetryMaxDelaySeconds"),
+    retryMaxRateLimitWaitMinutes: builder.Configuration.GetValue<int?>("AnalysisQueue:RetryMaxRateLimitWaitMinutes"));
+builder.Services.AddSingleton(analysisQueueOptions);
+
+var repositorySourceOptions = RepositorySourceOptions.CreateAndValidate(
+    maxArchiveSizeBytes: builder.Configuration.GetValue<long?>("RepositorySource:MaxArchiveSizeBytes"),
+    maxSingleFileSizeBytes: builder.Configuration.GetValue<long?>("RepositorySource:MaxSingleFileSizeBytes"),
+    maxTotalExtractedSizeBytes: builder.Configuration.GetValue<long?>("RepositorySource:MaxTotalExtractedSizeBytes"),
+    maxFileCount: builder.Configuration.GetValue<int?>("RepositorySource:MaxFileCount"),
+    storagePath: builder.Configuration["RepositorySource:StoragePath"] ?? builder.Configuration["Storage:AnalysisPath"]);
+builder.Services.AddSingleton(repositorySourceOptions);
+
+var databaseAnalyzerOptions = DatabaseAnalyzerOptions.CreateAndValidate(
+    image: builder.Configuration["DatabaseAnalyzer:Image"],
+    containerTimeoutSeconds: builder.Configuration.GetValue<int?>("DatabaseAnalyzer:ContainerTimeoutSeconds"),
+    memoryLimit: builder.Configuration["DatabaseAnalyzer:MemoryLimit"],
+    cpuLimit: builder.Configuration["DatabaseAnalyzer:CpuLimit"],
+    pidsLimit: builder.Configuration.GetValue<int?>("DatabaseAnalyzer:PidsLimit"),
+    maxOutputFileSizeBytes: builder.Configuration.GetValue<long?>("DatabaseAnalyzer:MaxOutputFileSizeBytes"));
+builder.Services.AddSingleton(databaseAnalyzerOptions);
+
+var rateLimitingOptions = RateLimitingOptions.CreateAndValidate(
+    authTokenLimit: builder.Configuration.GetValue<int?>("RateLimiting:AuthTokenLimit"),
+    authTokensPerPeriod: builder.Configuration.GetValue<int?>("RateLimiting:AuthTokensPerPeriod"),
+    authReplenishmentPeriodSeconds: builder.Configuration.GetValue<int?>("RateLimiting:AuthReplenishmentPeriodSeconds"),
+    botTokenLimit: builder.Configuration.GetValue<int?>("RateLimiting:BotTokenLimit"),
+    botTokensPerPeriod: builder.Configuration.GetValue<int?>("RateLimiting:BotTokensPerPeriod"),
+    botReplenishmentPeriodSeconds: builder.Configuration.GetValue<int?>("RateLimiting:BotReplenishmentPeriodSeconds"));
+builder.Services.AddSingleton(rateLimitingOptions);
+
+var analysisStoragePath = repositorySourceOptions.StoragePath;
 
 builder.Services.AddSingleton<NetScope.Backend.Application.Interfaces.IWorkspaceFileLockProvider>(
     _ => new NetScope.Backend.Infrastructure.Storage.WorkspaceFileLockProvider(analysisStoragePath));
@@ -153,13 +196,16 @@ if (string.IsNullOrWhiteSpace(exchangeVolume))
 builder.Services.AddScoped<IContainerProcessAdapter, DockerCliProcessAdapter>();
 builder.Services.AddScoped<IDatabaseContainerRunner>(sp => new DatabaseContainerRunner(
     processAdapter: sp.GetRequiredService<IContainerProcessAdapter>(),
+    image: databaseAnalyzerOptions.Image,
     leaseGuardProvider: sp.GetService<NetScope.Analyzers.DatabaseAnalyzer.Runner.IAnalysisLeaseGuardProvider>(),
     exchangeVolume: exchangeVolume,
-    logger: sp.GetService<ILogger<DatabaseContainerRunner>>()));
+    logger: sp.GetService<ILogger<DatabaseContainerRunner>>(),
+    options: databaseAnalyzerOptions));
 builder.Services.AddScoped<IAnalyzer>(sp => new NetScope.Analyzers.DatabaseAnalyzer.DatabaseAnalyzer(
     sp.GetRequiredService<IRoslynMetadataExtractor>())
 {
-    ContainerRunner = sp.GetService<IDatabaseContainerRunner>()
+    ContainerRunner = sp.GetService<IDatabaseContainerRunner>(),
+    Options = databaseAnalyzerOptions
 });
 builder.Services.AddScoped<IAnalyzer, NetScope.Analyzers.SqlAnalyzer.SqlAnalyzer>();
 builder.Services.AddScoped<IAnalyzer, NetScope.Analyzers.SecurityAnalyzer.SecurityAnalyzer>();
@@ -210,7 +256,7 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ProjectService>();
 builder.Services.AddSingleton<IGitHubSyncCoordinator, NetScope.Backend.Infrastructure.Services.GitHubSyncCoordinator>();
 builder.Services.AddScoped<GitHubSyncService>();
-builder.Services.AddSingleton<IAnalysisRetryPolicy, AnalysisRetryPolicy>();
+builder.Services.AddSingleton<IAnalysisRetryPolicy>(_ => new AnalysisRetryPolicy(analysisQueueOptions));
 builder.Services.AddScoped<AnalysisService>();
 builder.Services.AddScoped<ProjectRuleService>();
 builder.Services.AddScoped<IAnalysisCleanupService, NetScope.Backend.Infrastructure.Storage.AnalysisCleanupService>();
@@ -295,9 +341,9 @@ builder.Services.AddRateLimiter(options =>
             remoteIp,
             _ => new TokenBucketRateLimiterOptions
             {
-                TokenLimit = 10,
-                TokensPerPeriod = 1,
-                ReplenishmentPeriod = TimeSpan.FromSeconds(1),
+                TokenLimit = rateLimitingOptions.AuthTokenLimit,
+                TokensPerPeriod = rateLimitingOptions.AuthTokensPerPeriod,
+                ReplenishmentPeriod = TimeSpan.FromSeconds(rateLimitingOptions.AuthReplenishmentPeriodSeconds),
                 AutoReplenishment = true,
                 QueueLimit = 0,
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst
@@ -312,9 +358,9 @@ builder.Services.AddRateLimiter(options =>
             remoteIp,
             _ => new TokenBucketRateLimiterOptions
             {
-                TokenLimit = 60,
-                TokensPerPeriod = 10,
-                ReplenishmentPeriod = TimeSpan.FromSeconds(1),
+                TokenLimit = rateLimitingOptions.BotTokenLimit,
+                TokensPerPeriod = rateLimitingOptions.BotTokensPerPeriod,
+                ReplenishmentPeriod = TimeSpan.FromSeconds(rateLimitingOptions.BotReplenishmentPeriodSeconds),
                 AutoReplenishment = true,
                 QueueLimit = 0,
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst

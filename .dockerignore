@@ -29,10 +29,15 @@ TestResults/
 # Клиентские приложения (в Docker-образ собирается только clients/Bot)
 clients/Cli/
 clients/Desktop/
+clients/Desktop/node_modules/
+clients/Desktop/src-tauri/target/
+clients/Desktop/dist/
 
-# Документация, дампы, выгрузки и аналитические отчёты
+# Документация, дампы, выгрузки, логи и аналитические отчёты
 docs/
 dumps/
+logs/
+**/logs/
 src/Backend/backend_dump.md
 
 # Инфраструктурные и вспомогательные файлы хоста

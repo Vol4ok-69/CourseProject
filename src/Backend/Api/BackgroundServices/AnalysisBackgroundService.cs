@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using NetScope.Backend.Application.Configuration;
 using NetScope.Backend.Application.Interfaces.Repositories;
 using NetScope.Backend.Application.Services;
 using Microsoft.Extensions.Hosting;
@@ -13,11 +14,13 @@ namespace NetScope.Backend.Api.BackgroundServices;
 /// </summary>
 public sealed class AnalysisBackgroundService(
     IServiceScopeFactory scopeFactory,
-    ILogger<AnalysisBackgroundService> logger) : BackgroundService
+    ILogger<AnalysisBackgroundService> logger,
+    AnalysisQueueOptions? queueOptions = null) : BackgroundService
 {
-    private static readonly TimeSpan DefaultLeaseDuration = TimeSpan.FromMinutes(2);
-    private static readonly TimeSpan PollingDelay = TimeSpan.FromSeconds(2);
-    private static readonly TimeSpan ErrorRetryDelay = TimeSpan.FromSeconds(5);
+    private readonly AnalysisQueueOptions _queueOptions = queueOptions ?? new AnalysisQueueOptions();
+    private TimeSpan DefaultLeaseDuration => TimeSpan.FromSeconds(_queueOptions.LeaseDurationSeconds);
+    private TimeSpan PollingDelay => TimeSpan.FromSeconds(_queueOptions.PollingDelaySeconds);
+    private TimeSpan ErrorRetryDelay => TimeSpan.FromSeconds(_queueOptions.ErrorRetryDelaySeconds);
 
     /// <inheritdoc />
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

@@ -1,5 +1,6 @@
 using System.Data.Common;
 using System.Net;
+using NetScope.Backend.Application.Configuration;
 using NetScope.Backend.Application.Exceptions;
 using NetScope.Backend.Application.Interfaces;
 
@@ -47,10 +48,26 @@ public sealed class AnalysisRetryPolicy : IAnalysisRetryPolicy
         TimeSpan? maxRateLimitWait = null,
         Func<TimeSpan, TimeSpan>? jitterProvider = null)
     {
-        _baseDelay = baseDelay ?? TimeSpan.FromSeconds(10);
-        _maxDelay = maxDelay ?? TimeSpan.FromSeconds(300);
-        _maxRateLimitWait = maxRateLimitWait ?? TimeSpan.FromMinutes(15);
+        _baseDelay = baseDelay ?? TimeSpan.FromSeconds(AnalysisQueueOptions.DefaultRetryBaseDelaySeconds);
+        _maxDelay = maxDelay ?? TimeSpan.FromSeconds(AnalysisQueueOptions.DefaultRetryMaxDelaySeconds);
+        _maxRateLimitWait = maxRateLimitWait ?? TimeSpan.FromMinutes(AnalysisQueueOptions.DefaultRetryMaxRateLimitWaitMinutes);
         _jitterProvider = jitterProvider;
+    }
+
+    /// <summary>
+    /// Инициализирует политику повторных попыток на основе конфигурации очереди анализа.
+    /// </summary>
+    /// <param name="queueOptions">Параметры очереди анализа.</param>
+    /// <param name="jitterProvider">Опциональная функция добавления случайного разброса к задержке.</param>
+    public AnalysisRetryPolicy(
+        AnalysisQueueOptions queueOptions,
+        Func<TimeSpan, TimeSpan>? jitterProvider = null)
+        : this(
+            TimeSpan.FromSeconds((queueOptions ?? throw new ArgumentNullException(nameof(queueOptions))).RetryBaseDelaySeconds),
+            TimeSpan.FromSeconds(queueOptions.RetryMaxDelaySeconds),
+            TimeSpan.FromMinutes(queueOptions.RetryMaxRateLimitWaitMinutes),
+            jitterProvider)
+    {
     }
 
     /// <summary>

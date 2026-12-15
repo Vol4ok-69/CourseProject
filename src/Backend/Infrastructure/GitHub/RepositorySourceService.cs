@@ -1,3 +1,4 @@
+using NetScope.Backend.Application.Configuration;
 using NetScope.Backend.Application.Exceptions;
 using NetScope.Backend.Application.Interfaces;
 using NetScope.Backend.Infrastructure.GitHub.Models;
@@ -23,26 +24,31 @@ public class RepositorySourceService : IRepositorySourceService
     private readonly string _baseStoragePath;
     private readonly IAnalysisLeaseGuardProvider? _leaseGuardProvider;
     private readonly ILogger<RepositorySourceService>? _logger;
+    private readonly RepositorySourceOptions _options;
 
     [ActivatorUtilitiesConstructor]
     public RepositorySourceService(
         HttpClient httpClient,
         IConfiguration? configuration = null,
         IAnalysisLeaseGuardProvider? leaseGuardProvider = null,
-        ILogger<RepositorySourceService>? logger = null)
+        ILogger<RepositorySourceService>? logger = null,
+        RepositorySourceOptions? options = null)
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
         _leaseGuardProvider = leaseGuardProvider;
         _logger = logger;
+        _options = options ?? new RepositorySourceOptions();
 
-        var configuredPath = configuration?["Storage:AnalysisPath"];
+        var configuredPath = !string.IsNullOrWhiteSpace(_options.StoragePath)
+            ? _options.StoragePath
+            : configuration?["Storage:AnalysisPath"];
         _baseStoragePath = !string.IsNullOrWhiteSpace(configuredPath)
             ? Path.GetFullPath(configuredPath)
             : Path.Combine(Path.GetTempPath(), "CourseProject", "analyses");
     }
 
     public RepositorySourceService(HttpClient httpClient)
-        : this(httpClient, null, null, null)
+        : this(httpClient, null, null, null, null)
     {
     }
 
@@ -84,6 +90,20 @@ public class RepositorySourceService : IRepositorySourceService
         bool IsDirectory,
         string OriginalRelativePath,
         string CanonicalRelativePath);
+
+    private static readonly System.Globalization.NumberFormatInfo SpaceGroupedNumberFormat = new()
+    {
+        NumberGroupSeparator = " ",
+        NumberDecimalDigits = 0
+    };
+
+    private static string FormatByteLimit(long bytes) =>
+        bytes % (1024L * 1024L) == 0
+            ? $"{bytes / (1024L * 1024L)} МиБ"
+            : $"{bytes} байт";
+
+    private static string FormatCount(int count) =>
+        count.ToString("N0", SpaceGroupedNumberFormat);
 
     private string GetExecutionDirectory(int analysisId, Guid executionToken)
     {
@@ -282,9 +302,10 @@ public class RepositorySourceService : IRepositorySourceService
                 }
 
                 if (response.Content.Headers.ContentLength.HasValue &&
-                    response.Content.Headers.ContentLength.Value > MaxArchiveSizeBytes)
+                    response.Content.Headers.ContentLength.Value > _options.MaxArchiveSizeBytes)
                 {
-                    throw new ArchiveLimitExceededException("Размер архива превышает допустимый лимит 50 МиБ.");
+                    throw new ArchiveLimitExceededException(
+                        $"Размер архива превышает допустимый лимит {FormatByteLimit(_options.MaxArchiveSizeBytes)}.");
                 }
 
                 // Потоковое скачивание с ограничением размера входного архива.
@@ -309,10 +330,10 @@ public class RepositorySourceService : IRepositorySourceService
                         cancellationToken)) > 0)
                     {
                         totalDownloaded += read;
-                        if (totalDownloaded > MaxArchiveSizeBytes)
+                        if (totalDownloaded > _options.MaxArchiveSizeBytes)
                         {
                             throw new ArchiveLimitExceededException(
-                                "Размер архива превышает допустимый лимит 50 МиБ.");
+                                $"Размер архива превышает допустимый лимит {FormatByteLimit(_options.MaxArchiveSizeBytes)}.");
                         }
 
                         await EnsureWorkspaceOwnershipAsync(
@@ -359,6 +380,7 @@ public class RepositorySourceService : IRepositorySourceService
                     repositoryPath,
                     () => EnsureWorkspaceOwnershipAsync(
                         guard, analysisId, executionToken, cancellationToken, _logger, "во время распаковки"),
+                    _options,
                     cancellationToken);
             }
 
@@ -487,6 +509,7 @@ public class RepositorySourceService : IRepositorySourceService
             archiveStream,
             repositoryPath,
             ensureOwnership: null,
+            options: null,
             cancellationToken);
     }
 
@@ -494,8 +517,10 @@ public class RepositorySourceService : IRepositorySourceService
         Stream archiveStream,
         string repositoryPath,
         Func<Task>? ensureOwnership,
+        RepositorySourceOptions? options,
         CancellationToken cancellationToken)
     {
+        var resolvedOptions = options ?? new RepositorySourceOptions();
         using var archive = new ZipArchive(archiveStream, ZipArchiveMode.Read, leaveOpen: true);
 
         var validatedEntries = new List<ValidatedArchiveEntry>();
@@ -567,10 +592,10 @@ public class RepositorySourceService : IRepositorySourceService
             }
 
             fileCount++;
-            if (fileCount > MaxFileCount)
+            if (fileCount > resolvedOptions.MaxFileCount)
             {
                 throw new ArchiveLimitExceededException(
-                    "Количество файлов в архиве превышает лимит 10 000.");
+                    $"Количество файлов в архиве превышает лимит {FormatCount(resolvedOptions.MaxFileCount)}.");
             }
 
             var destinationDirectory = Path.GetDirectoryName(destinationPath);
@@ -605,16 +630,16 @@ public class RepositorySourceService : IRepositorySourceService
                 entryBytes += read;
                 totalExtractedBytes += read;
 
-                if (entryBytes > MaxSingleFileSizeBytes)
+                if (entryBytes > resolvedOptions.MaxSingleFileSizeBytes)
                 {
                     throw new ArchiveLimitExceededException(
-                        "Размер одного извлечённого файла превышает лимит 50 МиБ.");
+                        $"Размер одного извлечённого файла превышает лимит {FormatByteLimit(resolvedOptions.MaxSingleFileSizeBytes)}.");
                 }
 
-                if (totalExtractedBytes > MaxTotalExtractedSizeBytes)
+                if (totalExtractedBytes > resolvedOptions.MaxTotalExtractedSizeBytes)
                 {
                     throw new ArchiveLimitExceededException(
-                        "Суммарный объём извлечённых файлов превышает лимит 250 МиБ.");
+                        $"Суммарный объём извлечённых файлов превышает лимит {FormatByteLimit(resolvedOptions.MaxTotalExtractedSizeBytes)}.");
                 }
 
                 if (ensureOwnership is not null)

@@ -21,6 +21,12 @@ services:
       timeout: 5s
       retries: 10
 
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
     networks:
       - courseproject-network
 
@@ -73,6 +79,32 @@ services:
       Logging__File__Path: ${LOG_FILE_PATH:-/app/logs/netscope-.log}
       Logging__File__RollingInterval: ${LOG_ROLLING_INTERVAL:-Hour}
       Logging__File__RetainedFileCountLimit: ${LOG_RETAINED_FILE_COUNT:-168}
+      AnalysisQueue__LeaseDurationSeconds: ${ANALYSIS_LEASE_DURATION_SECONDS:-120}
+      AnalysisQueue__PollingDelaySeconds: ${ANALYSIS_POLLING_DELAY_SECONDS:-2}
+      AnalysisQueue__ErrorRetryDelaySeconds: ${ANALYSIS_ERROR_RETRY_DELAY_SECONDS:-5}
+      AnalysisQueue__CleanupIntervalSeconds: ${ANALYSIS_CLEANUP_INTERVAL_SECONDS:-60}
+      AnalysisQueue__CleanupInitialDelaySeconds: ${ANALYSIS_CLEANUP_INITIAL_DELAY_SECONDS:-15}
+      AnalysisQueue__CriticalOperationTimeoutSeconds: ${ANALYSIS_CRITICAL_TIMEOUT_SECONDS:-30}
+      AnalysisQueue__DefaultMaxAttempts: ${ANALYSIS_DEFAULT_MAX_ATTEMPTS:-3}
+      AnalysisQueue__RetryBaseDelaySeconds: ${ANALYSIS_RETRY_BASE_DELAY_SECONDS:-10}
+      AnalysisQueue__RetryMaxDelaySeconds: ${ANALYSIS_RETRY_MAX_DELAY_SECONDS:-300}
+      AnalysisQueue__RetryMaxRateLimitWaitMinutes: ${ANALYSIS_RETRY_MAX_RATE_LIMIT_WAIT_MINUTES:-15}
+      RepositorySource__MaxArchiveSizeBytes: ${REPO_MAX_ARCHIVE_SIZE_BYTES:-52428800}
+      RepositorySource__MaxSingleFileSizeBytes: ${REPO_MAX_SINGLE_FILE_SIZE_BYTES:-52428800}
+      RepositorySource__MaxTotalExtractedSizeBytes: ${REPO_MAX_TOTAL_EXTRACTED_SIZE_BYTES:-262144000}
+      RepositorySource__MaxFileCount: ${REPO_MAX_FILE_COUNT:-10000}
+      DatabaseAnalyzer__Image: ${DB_ANALYZER_IMAGE:-netscope-database-analyzer:latest}
+      DatabaseAnalyzer__ContainerTimeoutSeconds: ${DB_ANALYZER_TIMEOUT_SECONDS:-60}
+      DatabaseAnalyzer__MemoryLimit: ${DB_ANALYZER_MEMORY_LIMIT:-512m}
+      DatabaseAnalyzer__CpuLimit: ${DB_ANALYZER_CPU_LIMIT:-1.0}
+      DatabaseAnalyzer__PidsLimit: ${DB_ANALYZER_PIDS_LIMIT:-64}
+      DatabaseAnalyzer__MaxOutputFileSizeBytes: ${DB_ANALYZER_MAX_OUTPUT_BYTES:-10485760}
+      RateLimiting__AuthTokenLimit: ${RATE_LIMIT_AUTH_TOKEN_LIMIT:-10}
+      RateLimiting__AuthTokensPerPeriod: ${RATE_LIMIT_AUTH_TOKENS_PER_PERIOD:-1}
+      RateLimiting__AuthReplenishmentPeriodSeconds: ${RATE_LIMIT_AUTH_PERIOD_SECONDS:-1}
+      RateLimiting__BotTokenLimit: ${RATE_LIMIT_BOT_TOKEN_LIMIT:-60}
+      RateLimiting__BotTokensPerPeriod: ${RATE_LIMIT_BOT_TOKENS_PER_PERIOD:-10}
+      RateLimiting__BotReplenishmentPeriodSeconds: ${RATE_LIMIT_BOT_PERIOD_SECONDS:-1}
 
     ports:
       - "5000:8080"
@@ -91,6 +123,12 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
     networks:
       - courseproject-network
@@ -114,6 +152,12 @@ services:
       Backend__RequestTimeoutSeconds: ${BOT_REQUEST_TIMEOUT_SECONDS:-30}
       Outbox__PollIntervalSeconds: ${BOT_OUTBOX_POLL_INTERVAL_SECONDS:-5}
       Outbox__BatchSize: ${BOT_OUTBOX_BATCH_SIZE:-20}
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
     networks:
       - courseproject-network

@@ -6,6 +6,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+
 $script:Passed = 0
 $script:Failed = 0
 $script:Skipped = 0

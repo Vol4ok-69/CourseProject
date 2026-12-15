@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using NetScope.Backend.Application.Analyzers;
+using NetScope.Backend.Application.Configuration;
 using NetScope.Analyzers.DatabaseAnalyzer.Contracts;
 using NetScope.Analyzers.DatabaseAnalyzer.Metadata;
 using NetScope.Analyzers.DatabaseAnalyzer.Process;
@@ -16,22 +17,24 @@ namespace NetScope.Analyzers.DatabaseAnalyzer.Runner;
 /// </summary>
 public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
 {
-    private const long MaxOutputFileSizeBytes = 10 * 1024 * 1024; // 10 MB limit
     private readonly IContainerProcessAdapter _processAdapter;
     private readonly string _image;
     private readonly IAnalysisLeaseGuardProvider? _leaseGuardProvider;
     private readonly string? _exchangeVolume;
     private readonly ILogger<DatabaseContainerRunner>? _logger;
+    private readonly DatabaseAnalyzerOptions _options;
 
     public DatabaseContainerRunner(
         IContainerProcessAdapter processAdapter,
-        string image = "netscope-database-analyzer:latest",
+        string image = DatabaseAnalyzerOptions.DefaultImage,
         IAnalysisLeaseGuardProvider? leaseGuardProvider = null,
         string? exchangeVolume = null,
-        ILogger<DatabaseContainerRunner>? logger = null)
+        ILogger<DatabaseContainerRunner>? logger = null,
+        DatabaseAnalyzerOptions? options = null)
     {
         _processAdapter = processAdapter ?? throw new ArgumentNullException(nameof(processAdapter));
-        _image = image;
+        _options = options ?? new DatabaseAnalyzerOptions();
+        _image = string.IsNullOrWhiteSpace(image) ? _options.Image : image;
         _leaseGuardProvider = leaseGuardProvider;
         _exchangeVolume = exchangeVolume;
         _logger = logger;
@@ -200,7 +203,10 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
                 OutputFilePath = outputFilePath,
                 ExchangeDirectory = exchangeDirectory,
                 ExchangeVolume = _exchangeVolume,
-                Timeout = TimeSpan.FromSeconds(60)
+                Timeout = TimeSpan.FromSeconds(_options.ContainerTimeoutSeconds),
+                MemoryLimit = _options.MemoryLimit,
+                CpuLimit = _options.CpuLimit,
+                PidsLimit = _options.PidsLimit
             };
 
             var dbContextCount = inputDoc.Metadata.DbContexts.Count;
@@ -308,9 +314,9 @@ public sealed class DatabaseContainerRunner : IDatabaseContainerRunner
             }
 
             // Защита от избыточного размера выходных данных
-            if (fileInfo.Length > MaxOutputFileSizeBytes)
+            if (fileInfo.Length > _options.MaxOutputFileSizeBytes)
             {
-                throw new InvalidOperationException($"Output file size ({fileInfo.Length} bytes) exceeds maximum allowed limit of {MaxOutputFileSizeBytes} bytes.");
+                throw new InvalidOperationException($"Output file size ({fileInfo.Length} bytes) exceeds maximum allowed limit of {_options.MaxOutputFileSizeBytes} bytes.");
             }
 
             var outputJson = await File.ReadAllTextAsync(outputFilePath, cancellationToken);
