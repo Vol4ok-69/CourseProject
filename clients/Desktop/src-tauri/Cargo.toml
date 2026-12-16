@@ -1,6 +1,6 @@
 [package]
 name = "netscope-desktop"
-version = "0.1.0"
+version = "2.0.0"
 description = "NetScope Desktop Client"
 authors = ["NetScope"]
 edition = "2021"
