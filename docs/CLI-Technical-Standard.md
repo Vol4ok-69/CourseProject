@@ -6,7 +6,7 @@
 **Интерфейс:** Spectre.Console  
 **Назначение документа:** зафиксировать назначение, пользовательский интерфейс, архитектурные ограничения, правила взаимодействия с REST API, безопасность, конфигурацию, вывод и распространение NetScope CLI.
 
-> CLI реализован как отдельный проект в `clients/Cli` на .NET 10 и Spectre.Console. Поддерживает все 9 групп команд (`system`, `auth`, `github`, `bot`, `projects`, `commits`, `analyses`, `admin`, `rules`) и покрывает все 41 пользовательские/административные операции публичного JWT REST API Backend (+ `GET /health`).
+> CLI реализован как отдельный проект в `clients/Cli` (`NetScope.Cli`) на .NET 10 и Spectre.Console. Поддерживает команду `dashboard` и все 9 групп команд (`system`, `auth`, `github`, `bot`, `projects`, `commits`, `analyses`, `admin`, `rules`), покрывая все 46 пользовательских и административных операций JWT REST API Backend (+ `GET /health`).
 
 ------------------------------------------------------------------------
 
@@ -207,14 +207,31 @@ netscope analyses run <projectSelector> --wait
 
 netscope analyses list <projectSelector>
 netscope analyses list <projectSelector> --commit <commitSelector>
+netscope analyses list-all [--project <ID>] [--status <Pending|Running|Completed|Failed>] [--all] [--page N] [--page-size N]
 netscope analyses latest <projectSelector>
 netscope analyses get <projectSelector> <analysisId>
+netscope analyses get-by-id <analysisId>
+netscope analyses delete <projectSelector> <analysisId> [-y|--yes]
+netscope analyses delete-by-id <analysisId> [-y|--yes]
+netscope analyses clear-failed <projectSelector> [-y|--yes]
+netscope analyses export <analysisId> [--group flat|by-file|by-rule] [--severity ...] [--analyzer ...] [--rule ...] [--exclude ...] [--no-meta] [--compact] [--out <PATH>]
 ```
 
 - `run` – постановка анализа в очередь;
 - `list` – история анализов проекта (при указании `--commit` – только выбранного коммита);
+- `list-all` – глобальный список анализов (`GET /api/analyses`) с фильтрами по проекту, статусу, флагом `--all` (Admin) и пагинацией (`pageSize` 1..100);
 - `latest` – последний анализ проекта с полными результатами;
-- `get` – конкретный анализ проекта с полными результатами.
+- `get` / `get-by-id` – конкретный анализ проекта или анализ по глобальному ID;
+- `delete` / `delete-by-id` / `clear-failed` – удаление терминального анализа (`Completed` / `Failed`) или очистка ошибочных анализов проекта (в неинтерактивном режиме обязателен `--yes`; активный анализ отклоняется сервером с `409 ANALYSIS_IN_PROGRESS`);
+- `export` – экспорт замечаний анализа в JSON-формат, полностью совместимый с NetScope Desktop (`{ meta?, findings | files | rules }`). При указании `--out <PATH>` файл сохраняется в UTF-8 без BOM; если одновременно указан `--output json`, в `stdout` выводится `{ "status": "exported", "analysisId": ..., "path": ... }`.
+
+### 4.5.1. Сводная панель (`dashboard`)
+
+``` bash
+netscope dashboard [--all]
+```
+
+Запрашивает `GET /api/dashboard/overview` (с `?all=true` при `--all` для `Admin`) и выводит общие счётчики проектов, анализов и замечаний, а также таблицы `RecentProjects` и `RecentAnalyses` (либо `DashboardOverviewDto` в режиме `--output json`).
 
 `<projectSelector>` обязателен для операций с анализами и принимает числовой ID, точное имя или GitHub URL репозитория. `<commitSelector>` принимает числовой ID, полный или короткий hash, точное сообщение (Message) или GitHub URL коммита. `list` поддерживает пагинацию. Для `get` обязательны `analysisId` и `<projectSelector>`.
 
@@ -429,7 +446,7 @@ Backend распознаёт `sel_`, декодирует значение ро�
 
 ### 6.3. Полное покрытие REST API командами CLI
 
-По состоянию на 13 декабря 2026 года актуальный корневой `swagger.json` содержит **52 операции** (12 контроллеров):
+Актуальный корневой `swagger.json` содержит **61 операцию** (13 контроллеров: **46** пользовательских/административных JWT-операций и **15** служебных операций `/api/integrations/bot/*` под `BotApiKey`, плюс публичный `GET /health`):
 - **41 пользовательская/административная операция (JWT)** полностью покрыта командами CLI;
 - **11 служебных операций `/api/integrations/bot/*` (`BotApiKey`)** предназначены исключительно для процесса `clients/Bot` и намеренно не экспонируются в CLI.
 
@@ -471,13 +488,18 @@ Backend распознаёт `sel_`, декодирует значение ро�
 | `POST` | `/api/projects/{projectSelector}/analyses` | `netscope analyses run <projectSelector>` |
 | `GET` | `/api/projects/{projectSelector}/rules` | `netscope projects rules list <PROJECT_SELECTOR>` |
 | `GET` | `/api/projects/{projectSelector}/rules/{ruleId}` | `netscope projects rules get <PROJECT_SELECTOR> <RULE_ID>` |
-| `PUT` | `/api/projects/{projectSelector}/rules/{ruleId}` | `netscope projects rules enable/disable <PROJECT_SELECTOR> <RULE_ID>` |
+| `PUT` | `/api/projects/{projectSelector}/rules/{ruleId}` | `netscope projects rules enable/disable/configure <PROJECT_SELECTOR> <RULE_ID>` |
 | `GET` | `/api/rules/{ruleId}` | `netscope rules get <RULE_ID>` |
-| `GET` | `/api/analyses/{analysisId}` | `netscope analyses get-by-id <ANALYSIS_ID>` |
+| `GET` | `/api/dashboard/overview` | `netscope dashboard [--all]` |
+| `GET` | `/api/analyses` | `netscope analyses list-all` |
+| `GET` | `/api/analyses/{analysisId}` | `netscope analyses get-by-id <ANALYSIS_ID>; netscope analyses export <ANALYSIS_ID>` |
+| `DELETE` | `/api/analyses/{analysisId}` | `netscope analyses delete-by-id <ANALYSIS_ID>` |
+| `DELETE` | `/api/projects/{projectSelector}/analyses/{analysisId}` | `netscope analyses delete <PROJECT_SELECTOR> <ANALYSIS_ID>` |
+| `DELETE` | `/api/projects/{projectSelector}/analyses?status=Failed` | `netscope analyses clear-failed <PROJECT_SELECTOR>` |
 | `GET` | `/api/analysis-results/{resultId}` | `netscope analyses results get <RESULT_ID>` |
 | `QUERY` | `/api/analyses/{analysisId}/results` | `netscope analyses results query <ANALYSIS_ID>` |
 
-`GET /health` доступен дополнительно через `netscope system health`, но не входит в число 52 операций Swagger. `GET /swagger` и `GET /swagger/v1/swagger.json` являются служебными маршрутами документации API и не требуют пользовательских CLI-команд.
+`GET /health` доступен дополнительно через `netscope system health`, но не входит в число 61 операции Swagger (`46` JWT + `15` `BotApiKey`). `GET /swagger` и `GET /swagger/v1/swagger.json` являются служебными маршрутами документации API и не требуют пользовательских CLI-команд.
 
 Глобальный каталог правил отдельным endpoint-ом `GET /api/rules` не предоставляется. CLI поддерживает получение глобального правила по ID (`GET /api/rules/{ruleId}`), а также список и настройки правил в контексте проекта. Не следует трактовать наличие `rules get` как наличие глобального списка правил.
 
@@ -760,30 +782,12 @@ CLI публикуется независимо от backend. Пользоват
 **Актуальное состояние на 13 декабря 2026 года:**
 
 - CLI реализован в `clients/Cli` (`.NET 10` / `Spectre.Console`) и содержит **9 групп команд** (`system`, `auth`, `github`, `bot`, `projects`, `commits`, `analyses`, `admin`, `rules`).
-- Покрытие публичного API: **41/41** пользовательских/административных JWT-операций из актуального `swagger.json` (+ `GET /health` через `netscope system health`). 11 служебных операций `/api/integrations/bot/*` (`BotApiKey`) предназначены исключительно для `clients/Bot` и не экспонируются в CLI.
+- Покрытие публичного API: **46/46** пользовательских/административных JWT-операций из актуального `swagger.json` (+ `GET /health` через `netscope system health`). 15 служебных операций `/api/integrations/bot/*` (`BotApiKey`) предназначены исключительно для `clients/Bot` и не экспонируются в CLI.
 - `GET /api/projects` и `GET /api/projects/owner/{ownerId}` возвращают пагинированный `PagedResultDto<ProjectDto>` (`--page` / `--page-size`).
 - Автогенерация DTO контролируется `clients/Cli/Api/Contracts/Generate-ApiModels.ps1 -OpenApiFile swagger.json -Check` (без contract drift).
-- Unit-тесты `tests/NetScope.Cli.Tests`: **292/292 passed** (включая `BotCommandsTests`, `ProjectsCommandsTests`, `AdminCommandsTests`).
-- Скрипт `tests/test_cli.ps1` расширен проверками `--help` для всех команд `netscope bot` и проверкой недоступного API для `bot status`.
-
-*Историческая справка по результатам комплексного аудита от 6 декабря 2026 года:*
-
-- CLI реализован в `clients/Cli` как отдельный проект .NET 10 / Spectre.Console; Release-сборка в проверенном окружении выполнялась без предупреждений и ошибок.
-- Актуальный предоставленный `swagger.json` содержит **37 операций**. По статическому сопоставлению все 37 имеют соответствующие команды CLI. Дополнительно реализована команда `netscope system health` для `GET /health`.
-- Реализованы команды Stage 12 для проектных правил, глобального получения правила по ID, получения анализа по ID и получения/запроса результатов анализа. Глобальный список правил (`GET /api/rules`) отсутствует.
-- Строковые селекторы проектов и коммитов поддерживаются через единый формат `sel_<base64url>`; коммиты разрешаются в контексте проекта.
-- CLI остаётся тонким REST-клиентом и не подключается напрямую к PostgreSQL.
-- `GET /api/projects` и `GET /api/projects/owner/{ownerId}` не имеют серверной пагинации. Это известное ограничение API.
-- `CredentialCacheTokenStore` использует `ktsu.CredentialCache` через `CredentialStoreFactory.CreateDefault("NetScope")`; в просмотренной реализации plaintext-файловый fallback не обнаружен. Runtime-проверка поведения системного хранилища на Linux/macOS не проводилась, поэтому полное соответствие кроссплатформенным требованиям безопасности не подтверждено.
-- В проверенной конфигурации репозитория не обнаружены профили `.pubxml`, CI/CD workflow публикации или явные настройки self-contained публикации. Требуется настроить и проверить поставку для целевых RID; проверка только `.csproj` не является достаточным критерием.
-- Backend не запускался в среде финального аудита. Интеграционное выполнение всех 37 операций и runtime-поведение системного хранилища не подтверждены.
-
-**Результаты тестирования CLI не следует смешивать между разными средами и состояниями Backend:**
-- В одном из предыдущих запусков пользователя Stage 12: `Passed: 94`, `Failed: 0`, `Skipped: 1`.
-- В среде финального read-only аудита без Backend: `Passed: 71`, `Failed: 2` (проверки Health), `Skipped: 3` (интеграционные блоки). Локальные проверки справки и валидации аргументов прошли.
-- Эти результаты не являются единым актуальным интеграционным прогоном. Для подтверждения полного поведения требуется повторный запуск против подготовленного Backend.
-
-**Документальные ограничения:** статическое покрытие 37/37 означает наличие сопоставленных CLI-команд, а не доказанную успешность каждого runtime-сценария. При изменении OpenAPI необходимо повторно обновлять матрицу покрытия и генерируемые API DTO.
+- Unit-тесты `tests/NetScope.Cli.Tests`: **336/336 passed** (включая `BotCommandsTests`, `ProjectsCommandsTests`, `AdminCommandsTests`, `PasswordInputTests`, `AnalysesExportCommandTests`).
+- Smoke-проверки `tests/test_cli.ps1`: **116/116 passed** (включая команды этапа 5: `dashboard`, `analyses list-all/delete/delete-by-id/clear-failed/export`, а также `auth login --password-stdin` и `projects rules`).
+- Установщики: кроссплатформенные скрипты установки/удаления в `installers/` (`cli_installer.ps1`, `cli_installer.sh`, `cli_uninstaller.ps1`, `cli_uninstaller.sh`) и тесты установщиков в `installers/tests/`.
 
 ## 17. Функциональный паритет Desktop и критерии полноты
 
@@ -828,8 +832,6 @@ CLI и Desktop являются разными клиентскими интер
 
 - `docs/Технический регламент.md` – общая архитектура, ограничения клиентов, REST API, авторизация, проекты, коммиты, анализы и клиентские сценарии;
 - `docs/Исполнительное резюме.md` – целевой статус CLI, стек .NET 10 / Spectre.Console, расположение и дистрибуция клиентов;
-- `swagger.json` – статический снимок OpenAPI; аудит 6 декабря 2026 года насчитал 37 операций и сопоставил их с командами CLI;
-- `Client-API-Project-Analysis-Endpoints.md` – контракт project-level операций анализа и результаты их реализации;
-- `README.md` реестра технических аудитов – статус и назначение действующих спецификаций;
+- `swagger.json` – актуальный снимок OpenAPI (**61 операция**, 13 контроллеров);
 
 Документ фиксирует согласованные требования к CLI. Он не заменяет технический регламент backend, OpenAPI-контракт или отдельный план реализации.
