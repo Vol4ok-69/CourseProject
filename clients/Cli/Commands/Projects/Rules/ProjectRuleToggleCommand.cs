@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using NetScope.Cli.Api.Contracts;
 using NetScope.Cli.Api.Errors;
 using NetScope.Cli.Api.Http;
@@ -59,8 +60,15 @@ public abstract class ProjectRuleToggleCommandBase : AsyncCommand<ProjectRuleTog
 
             using var scope = clientResult.Scope!;
 
+            var payloadJson = JsonSerializer.Serialize(
+                new UpdateProjectRuleDto { IsEnabled = IsEnabled },
+                new JsonSerializerOptions
+                {
+                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+                });
+
             using var body = new StringContent(
-                CliJson.Serialize(new UpdateProjectRuleDto { IsEnabled = IsEnabled }),
+                payloadJson,
                 Encoding.UTF8,
                 "application/json");
 

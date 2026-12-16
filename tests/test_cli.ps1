@@ -1,7 +1,8 @@
 ﻿[CmdletBinding()]
 param(
     [string]$ApiUrl = "http://localhost:5000",
-    [switch]$NoBuild
+    [switch]$NoBuild,
+    [switch]$SkipLive
 )
 
 $ErrorActionPreference = "Stop"
@@ -121,7 +122,7 @@ function Assert-Command {
     try {
         $result = Invoke-Netscope -Arguments $Arguments
         $success = $result.ExitCode -eq $ExpectedExitCode
-        $details = "Expected exit code $ExpectedExitCode, received $($result.ExitCode)."
+        $details = "Expected exit code $ExpectedExitCode, received $($result.ExitCode).`nOutput:`n$($result.Output)"
 
         if ($success -and -not [string]::IsNullOrWhiteSpace($ExpectedText)) {
             $success = $result.Output -match [regex]::Escape($ExpectedText)
@@ -200,13 +201,7 @@ function Import-DotEnv {
             }
         }
 
-        $existingEnv = [Environment]::GetEnvironmentVariable($key)
-        if (-not [string]::IsNullOrEmpty($existingEnv)) {
-            $values[$key] = $existingEnv
-        }
-        else {
-            $values[$key] = $value
-        }
+        $values[$key] = $value
     }
 
     return $values
@@ -273,17 +268,23 @@ Assert-Command `
     -ExpectedExitCode 2
 
 # API availability and output formats.
-Assert-Command `
-    -Name "Health check succeeds" `
-    -Arguments @("system", "health", "--api-url", $ApiUrl, "--output", "table") `
-    -ExpectedExitCode 0 `
-    -ExpectedText "API работает штатно"
+if ($SkipLive) {
+    Write-TestSkipped -Name "Health check succeeds" -Reason "Skipped due to -SkipLive."
+    Write-TestSkipped -Name "Health check returns JSON" -Reason "Skipped due to -SkipLive."
+}
+else {
+    Assert-Command `
+        -Name "Health check succeeds" `
+        -Arguments @("system", "health", "--api-url", $ApiUrl, "--output", "table") `
+        -ExpectedExitCode 0 `
+        -ExpectedText "API работает штатно"
 
-Assert-Command `
-    -Name "Health check returns JSON" `
-    -Arguments @("system", "health", "--api-url", $ApiUrl, "--output", "json") `
-    -ExpectedExitCode 0 `
-    -ExpectedJson
+    Assert-Command `
+        -Name "Health check returns JSON" `
+        -Arguments @("system", "health", "--api-url", $ApiUrl, "--output", "json") `
+        -ExpectedExitCode 0 `
+        -ExpectedJson
+}
 
 Assert-Command `
     -Name "Unavailable API returns exit code 7" `
@@ -414,11 +415,23 @@ $adminUser = $dotEnvConfig["API_ADMIN_USERNAME"]
 $adminPass = $dotEnvConfig["API_ADMIN_PASSWORD"]
 $gitHubPat = $dotEnvConfig["GITHUB_TEST_PAT"]
 
-$healthCheck = Invoke-Netscope -Arguments @("system", "health", "--api-url", $ApiUrl, "--output", "json")
-$apiAvailable = $healthCheck.ExitCode -eq 0
-$authSucceeded = $false
+# Stage 5 commands --help and argument validation (offline)
+Assert-Command -Name "Dashboard help" -Arguments @("dashboard", "--help") -ExpectedExitCode 0
+Assert-Command -Name "Analyses list-all help" -Arguments @("analyses", "list-all", "--help") -ExpectedExitCode 0
+Assert-Command -Name "Analyses delete help" -Arguments @("analyses", "delete", "--help") -ExpectedExitCode 0
+Assert-Command -Name "Analyses delete-by-id help" -Arguments @("analyses", "delete-by-id", "--help") -ExpectedExitCode 0
+Assert-Command -Name "Analyses clear-failed help" -Arguments @("analyses", "clear-failed", "--help") -ExpectedExitCode 0
+Assert-Command -Name "Analyses export help" -Arguments @("analyses", "export", "--help") -ExpectedExitCode 0
 
-if (-not $apiAvailable) {
+if ($SkipLive) {
+    Write-TestSkipped -Name "Live API integration checks" -Reason "Skipped due to -SkipLive."
+}
+else {
+    $healthCheck = Invoke-Netscope -Arguments @("system", "health", "--api-url", $ApiUrl, "--output", "json")
+    $apiAvailable = $healthCheck.ExitCode -eq 0
+    $authSucceeded = $false
+
+    if (-not $apiAvailable) {
     Write-TestSkipped -Name "Authentication integration checks" -Reason "API is not available at $ApiUrl."
     Write-TestSkipped -Name "GitHub read-only integration checks" -Reason "API is not available at $ApiUrl."
 }
@@ -437,8 +450,9 @@ else {
         $ErrorActionPreference = $prevPref
     }
     $loginText = ($loginOut | Out-String)
+    $sanitizedLoginText = if ([string]::IsNullOrWhiteSpace($adminPass)) { $loginText } else { $loginText.Replace($adminPass, "***") }
     $authSucceeded = ($loginExit -eq 0) -and (-not $loginText.Contains($adminPass))
-    Write-TestResult -Name "Auth login with --password-stdin" -Success $authSucceeded -Details "ExitCode: $loginExit"
+    Write-TestResult -Name "Auth login with --password-stdin" -Success $authSucceeded -Details "ExitCode: $loginExit`n$($sanitizedLoginText.Trim())"
 
     $prevPref = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
@@ -493,7 +507,7 @@ else {
                 Assert-Command -Name "Projects update created" -Arguments @("projects", "update", "$createdProjectId", "--name", $updatedName, "--repo-url", $repoUrl, "--api-url", $ApiUrl, "--output", "json") -ExpectedExitCode 0 -ExpectedText $updatedName
                 Assert-Command -Name "Projects get updated" -Arguments @("projects", "get", "$createdProjectId", "--api-url", $ApiUrl, "--output", "json") -ExpectedExitCode 0 -ExpectedText $updatedName
                 $rulesListInitialRes = Invoke-Netscope -Arguments @("projects", "rules", "list", "$createdProjectId", "--api-url", $ApiUrl)
-                $rulesListInitialOk = ($rulesListInitialRes.ExitCode -eq 0) -and ($rulesListInitialRes.Output -match "Включено") -and ($rulesListInitialRes.Output -notmatch "\b(True|False)\b")
+                $rulesListInitialOk = ($rulesListInitialRes.ExitCode -eq 0) -and ($rulesListInitialRes.Output -match "Включ") -and ($rulesListInitialRes.Output -match "\bДа\b") -and ($rulesListInitialRes.Output -notmatch "\b(True|False)\b")
                 Write-TestResult -Name "Projects rules list (localized table without True/False)" -Success $rulesListInitialOk -Details "ExitCode: $($rulesListInitialRes.ExitCode)"
 
                 Assert-Command -Name "Projects rules get (localized card)" -Arguments @("projects", "rules", "get", "$createdProjectId", "1", "--api-url", $ApiUrl) -ExpectedExitCode 0 -ExpectedText "Включено в проекте:"
@@ -529,6 +543,7 @@ else {
         Write-TestSkipped -Name "Auth status succeeds" -Reason "Authentication failed."
         Write-TestSkipped -Name "Auth me returns JSON" -Reason "Authentication failed."
         Write-TestSkipped -Name "GitHub read-only integration checks" -Reason "Authentication failed."
+    }
     }
 }
 

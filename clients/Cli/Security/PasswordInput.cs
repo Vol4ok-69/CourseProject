@@ -1,3 +1,4 @@
+using System.Text;
 using Spectre.Console;
 
 namespace NetScope.Cli.Security;
@@ -14,8 +15,11 @@ public static class PasswordInput
     {
         if (fromStdin)
         {
-            var reader = stdinReader ?? Console.In;
-            var password = reader.ReadLine();
+            using var ownedReader = stdinReader is null
+                ? new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true, leaveOpen: true)
+                : null;
+            var reader = stdinReader ?? ownedReader!;
+            var password = reader.ReadLine()?.TrimEnd('\r', '\n');
 
             if (string.IsNullOrEmpty(password))
             {
