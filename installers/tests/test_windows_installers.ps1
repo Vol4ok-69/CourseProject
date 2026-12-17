@@ -169,3 +169,4 @@ finally { Remove-Item $tempBase -Recurse -Force -ErrorAction SilentlyContinue }
 Write-Host ""
 Write-Host "Windows tests: $script:pass passed, $script:failed failed"
 if ($script:failed -gt 0) { exit 1 }
+exit 0
