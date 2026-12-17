@@ -284,9 +284,6 @@
         <mxCell id="e_adm_p" edge="1" parent="1" source="uc_admin" style="endArrow=classic;html=1;entryX=0;entryY=0.5;" target="uc_adm_projects" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e_usr_c10" edge="1" parent="1" source="uc_user" style="endArrow=none;html=1;rounded=0;" target="uc_com_bot" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="e_usr_c1" edge="1" parent="1" source="uc_user" style="endArrow=classic;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=1;" target="uc_com_projects" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
@@ -441,7 +438,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="system-algorithm-netscope" name="Алгоритм работы системы">
-    <mxGraphModel dx="5418" dy="1264" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3750" pageHeight="3500" math="0" shadow="0">
+    <mxGraphModel dx="5197" dy="1096" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3750" pageHeight="4650" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -737,7 +734,7 @@
           <mxGeometry height="38" width="38" x="2205" y="588" as="geometry" />
         </mxCell>
         <mxCell id="alg_13_c8" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;fontStyle=1;" value="8" vertex="1">
-          <mxGeometry height="38" width="38" x="2031" y="675" as="geometry" />
+          <mxGeometry height="38" width="38" x="2031" y="811" as="geometry" />
         </mxCell>
         <mxCell id="alg_e13_1" edge="1" parent="1" source="alg_13_c2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="alg_13_jwt" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -783,7 +780,7 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="alg_e13_11" edge="1" parent="1" source="alg_13_r3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="alg_13_c8" value="Нет">
+        <mxCell id="alg_e13_11" edge="1" parent="1" source="alg_13_r3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="alg_13_r4" value="Нет">
           <mxGeometry relative="1" x="0.0723" y="-20" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
@@ -838,7 +835,7 @@
         <mxCell id="alg_2_rest_er" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="ProblemDetails (400/401/409/429)" vertex="1">
           <mxGeometry height="56" width="190" x="3155" y="756" as="geometry" />
         </mxCell>
-        <mxCell id="alg_2_rest_o" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Вывод профиля или статуса" vertex="1">
+        <mxCell id="alg_2_rest_o" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Вывод профиля&amp;nbsp;&lt;div&gt;или статуса&lt;/div&gt;" vertex="1">
           <mxGeometry height="56" width="190" x="2895" y="849" as="geometry" />
         </mxCell>
         <mxCell id="alg_2_je1" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;" value="" vertex="1">
@@ -940,7 +937,7 @@
           <mxGeometry height="48" width="18" x="25" y="1328" as="geometry" />
         </mxCell>
         <mxCell id="alg_31_cmt0_txt" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontColor=#000000;" value="projects list, projects create,&lt;div&gt;rules get {id}&lt;/div&gt;" vertex="1">
-          <mxGeometry height="48" width="156" x="-123" y="1328" as="geometry" />
+          <mxGeometry height="48" width="156" x="-131" y="1328" as="geometry" />
         </mxCell>
         <mxCell id="alg_31_cmt0_lnk" edge="1" parent="1" source="alg_31_nosel" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=none;strokeColor=#000000;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_31_cmt0_brk" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -1266,7 +1263,7 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="alg_4_t" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#000000;" value="Часть 4. Работа с анализами, очередь и ожидание (--wait)" vertex="1">
-          <mxGeometry height="28" width="730" x="2880" y="1210" as="geometry" />
+          <mxGeometry height="28" width="960" x="2880" y="1210" as="geometry" />
         </mxCell>
         <mxCell id="alg_4_c7" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;fontStyle=1;" value="7" vertex="1">
           <mxGeometry height="38" width="38" x="2996" y="1252" as="geometry" />
@@ -1274,20 +1271,20 @@
         <mxCell id="alg_4_run" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Команда запуска&amp;nbsp;&lt;div&gt;(analyses run)?&lt;/div&gt;" vertex="1">
           <mxGeometry height="84" width="220" x="2905" y="1310" as="geometry" />
         </mxCell>
-        <mxCell id="alg_4_get" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="GET /api/analyses (история, фильтры)" vertex="1">
-          <mxGeometry height="64" width="200" x="3165" y="1320" as="geometry" />
+        <mxCell id="alg_4_get" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="GET /api/analyses (история, list-all, фильтры)" vertex="1">
+          <mxGeometry height="64" width="200" x="3425" y="1320" as="geometry" />
         </mxCell>
         <mxCell id="alg_4_get_ok" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Запрос успешен (200 OK)?" vertex="1">
-          <mxGeometry height="84" width="220" x="3155" y="1406" as="geometry" />
+          <mxGeometry height="84" width="220" x="3415" y="1406" as="geometry" />
         </mxCell>
         <mxCell id="LSGcpJO6Pn2BiZSlTRTf-39" edge="1" parent="1" source="alg_4_get_er" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="alg_4_je1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="alg_4_get_er" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="ProblemDetails&lt;div&gt;(400/401/403/&lt;/div&gt;&lt;div&gt;404/409)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="56" width="190" x="3398" y="1420" as="geometry" />
+          <mxGeometry height="56" width="190" x="3660" y="1420" as="geometry" />
         </mxCell>
         <mxCell id="alg_4_get_o" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Вывод истории или замечаний" vertex="1">
-          <mxGeometry height="56" width="190" x="3170" y="1512" as="geometry" />
+          <mxGeometry height="56" width="190" x="3430" y="1512" as="geometry" />
         </mxCell>
         <mxCell id="alg_4_post" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="POST .../analyses: права, коммит, advisory lock" vertex="1">
           <mxGeometry height="64" width="200" x="2915" y="1416" as="geometry" />
@@ -1332,24 +1329,24 @@
           <mxGeometry height="56" width="190" x="2920" y="2100" as="geometry" />
         </mxCell>
         <mxCell id="alg_4_je1" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;" value="" vertex="1">
-          <mxGeometry height="1" width="1" x="3612" y="1540" as="geometry" />
+          <mxGeometry height="1" width="1" x="3880" y="1540" as="geometry" />
         </mxCell>
         <mxCell id="alg_4_je2" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;" value="" vertex="1">
-          <mxGeometry height="1" width="1" x="3612" y="1632" as="geometry" />
+          <mxGeometry height="1" width="1" x="3880" y="1632" as="geometry" />
         </mxCell>
         <mxCell id="alg_4_je3" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;" value="" vertex="1">
-          <mxGeometry height="1" width="1" x="3612" y="1824" as="geometry" />
+          <mxGeometry height="1" width="1" x="3880" y="1824" as="geometry" />
         </mxCell>
         <mxCell id="alg_4_je4" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;" value="" vertex="1">
-          <mxGeometry height="1" width="1" x="3612" y="2128" as="geometry" />
+          <mxGeometry height="1" width="1" x="3880" y="2128" as="geometry" />
         </mxCell>
         <mxCell id="alg_4_c12" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;fontStyle=1;" value="12" vertex="1">
-          <mxGeometry height="38" width="38" x="3593" y="2158" as="geometry" />
+          <mxGeometry height="38" width="38" x="3861" y="2158" as="geometry" />
         </mxCell>
         <mxCell id="alg_e4_1" edge="1" parent="1" source="alg_4_c7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="alg_4_run" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="alg_e4_2" edge="1" parent="1" source="alg_4_run" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_4_get" value="Нет">
+        <mxCell id="alg_e4_2" edge="1" parent="1" source="alg_4_run" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_4_mut" value="Нет">
           <mxGeometry relative="1" x="-0.2215" y="20" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
@@ -1791,7 +1788,7 @@
         <mxCell id="alg_61_zip_er" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Фиксация критической ошибки загрузки/распаковки" vertex="1">
           <mxGeometry height="64" width="200" x="2455" y="2658" as="geometry" />
         </mxCell>
-        <mxCell id="alg_61_ros" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="ProjectRuleSettings, Roslyn (C#, SQL, Security), EF Extractor" vertex="1">
+        <mxCell id="alg_61_ros" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="ProjectRuleSettings (46 правил), Roslyn (C#, SQL, Security), EF Extractor" vertex="1">
           <mxGeometry height="64" width="200" x="1950" y="2754" as="geometry" />
         </mxCell>
         <mxCell id="alg_61_has_db" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="В коде обнаружены&amp;nbsp;&lt;div&gt;DbContext?&lt;/div&gt;" vertex="1">
@@ -1800,7 +1797,7 @@
         <mxCell id="alg_61_no_db" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Фиксация MissingDbContext, находки Roslyn" vertex="1">
           <mxGeometry height="64" width="200" x="2210" y="2848" as="geometry" />
         </mxCell>
-        <mxCell id="alg_61_run_db" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Запись input.json (v1), запуск Docker Runner (DB01–DB05)" vertex="1">
+        <mxCell id="alg_61_run_db" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Запись input.json (v1), запуск Docker Runner (DB01–DB08)" vertex="1">
           <mxGeometry height="64" width="200" x="1950" y="2944" as="geometry" />
         </mxCell>
         <mxCell id="alg_61_cmt2_brk" parent="1" style="shape=mxgraph.flowchart.annotation_2;align=left;verticalAlign=middle;html=1;fillColor=none;strokeColor=#000000;" value="" vertex="1">
@@ -1933,10 +1930,10 @@
         <mxCell id="alg_62_pend" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Возврат в Pending с NextAttemptAt (backoff)" vertex="1">
           <mxGeometry height="64" width="200" x="3160" y="2696" as="geometry" />
         </mxCell>
-        <mxCell id="alg_62_fail" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Статус Failed и безопасное ErrorMessage" vertex="1">
+        <mxCell id="alg_62_fail" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Статус Failed, ErrorMessage и запись в BotNotificationOutbox" vertex="1">
           <mxGeometry height="64" width="200" x="3400" y="2600" as="geometry" />
         </mxCell>
-        <mxCell id="alg_62_comp" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Сохранение AnalysisResults в БД (Completed)" vertex="1">
+        <mxCell id="alg_62_comp" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Сохранение AnalysisResults (Completed) и запись в BotNotificationOutbox" vertex="1">
           <mxGeometry height="64" width="200" x="2910" y="2800" as="geometry" />
         </mxCell>
         <mxCell id="alg_62_cmt_ack_brk" parent="1" style="shape=mxgraph.flowchart.annotation_2;align=left;verticalAlign=middle;html=1;fillColor=none;strokeColor=#000000;" value="" vertex="1">
@@ -1964,7 +1961,7 @@
           <mxGeometry height="66" width="18" x="2843" y="3201" as="geometry" />
         </mxCell>
         <mxCell id="alg_62_cmt12_txt" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontColor=#000000;" value="Завершение клиентских сценариев CLI" vertex="1">
-          <mxGeometry height="66" width="82" x="2773" y="3201.5" as="geometry" />
+          <mxGeometry height="66" width="82" x="2761" y="3201.5" as="geometry" />
         </mxCell>
         <mxCell id="alg_62_cmt12_lnk" edge="1" parent="1" source="alg_62_c12_in" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=none;strokeColor=#000000;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_62_cmt12_brk" value="">
           <mxGeometry relative="1" x="0.0051" as="geometry" />
@@ -2052,6 +2049,344 @@
         </mxCell>
         <mxCell id="LSGcpJO6Pn2BiZSlTRTf-46" edge="1" parent="1" source="alg_62_clean" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="alg_62_end">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_13_r4" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Команда dashboard&amp;nbsp;&lt;div&gt;или группа bot?&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="220" x="1940" y="675" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_13_c13" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;fontStyle=1;" value="13" vertex="1">
+          <mxGeometry height="38" width="38" x="2205" y="698" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e13_12" edge="1" parent="1" source="alg_13_r4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_13_c13" value="Да">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e13_13" edge="1" parent="1" source="alg_13_r4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="alg_13_c8" value="Нет">
+          <mxGeometry relative="1" x="-0.2558" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_4_mut" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Удаление (delete&lt;div&gt;/&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(237, 237, 237));&quot;&gt;clear-failed) или экспорт (export)?&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="220" x="3155" y="1310" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_4_c14" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;fontStyle=1;" value="14" vertex="1">
+          <mxGeometry height="38" width="38" x="3246" y="1429" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e4_mut_y" edge="1" parent="1" source="alg_4_mut" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="alg_4_c14" value="Да">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e4_mut_n" edge="1" parent="1" source="alg_4_mut" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_4_get" value="Нет">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_t" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#000000;" value="Часть 7. Сводка (dashboard) и интеграция с Telegram-ботом (bot)" vertex="1">
+          <mxGeometry height="28" width="820" x="16" y="3500" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_c13" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;fontStyle=1;" value="13" vertex="1">
+          <mxGeometry height="38" width="38" x="107" y="3545" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_r_dash" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Команда dashboard?" vertex="1">
+          <mxGeometry height="84" width="220" x="16" y="3605" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e7_1" edge="1" parent="1" source="alg_7_c13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="alg_7_r_dash" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_d_req" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="GET /api/dashboard/overview" vertex="1">
+          <mxGeometry height="64" width="200" x="276" y="3615" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_d_ok" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Запрос успешен (200 OK)?" vertex="1">
+          <mxGeometry height="84" width="200" x="506" y="3605" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_d_o" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Вывод сводки (table / JSON)" vertex="1">
+          <mxGeometry height="56" width="190" x="731" y="3619" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_d_er" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="ProblemDetails (401/403/500)" vertex="1">
+          <mxGeometry height="56" width="180" x="516" y="3728" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e7_d1" edge="1" parent="1" source="alg_7_r_dash" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_7_d_req" value="Да">
+          <mxGeometry relative="1" x="-0.141" y="23" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e7_d2" edge="1" parent="1" source="alg_7_d_req" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_7_d_ok" value="">
+          <mxGeometry relative="1" x="-0.7414" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e7_d3" edge="1" parent="1" source="alg_7_d_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="alg_7_d_o" value="Да">
+          <mxGeometry relative="1" x="-0.1916" y="15" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e7_d4" edge="1" parent="1" source="alg_7_d_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="alg_7_d_er" value="Нет">
+          <mxGeometry relative="1" x="-0.0364" y="26" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_7_r_unl" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Команда bot unlink?" vertex="1">
+          <mxGeometry height="84" width="220" x="16" y="3810" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e7_2" edge="1" parent="1" source="alg_7_r_dash" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="alg_7_r_unl" value="Нет">
+          <mxGeometry relative="1" x="-0.0251" y="-25" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_7_u_yes" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Передан --yes или подтверждено?" vertex="1">
+          <mxGeometry height="84" width="210" x="271" y="3810" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_u_canc" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Отвязка отменена" vertex="1">
+          <mxGeometry height="56" width="190" x="281" y="3925" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_u_req" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="DELETE /api/auth/me/bot" vertex="1">
+          <mxGeometry height="64" width="190" x="511" y="3820" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_u_ok" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Успешно (204 No Content)?" vertex="1">
+          <mxGeometry height="84" width="210" x="501" y="3915" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_u_o" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Аккаунт бота отвязан" vertex="1">
+          <mxGeometry height="56" width="190" x="511" y="4030" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_u_er" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="ProblemDetails (401/404)" vertex="1">
+          <mxGeometry height="56" width="180" x="736" y="3929" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e7_u1" edge="1" parent="1" source="alg_7_r_unl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_7_u_yes" value="Да">
+          <mxGeometry relative="1" x="0.0286" y="21" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e7_u2" edge="1" parent="1" source="alg_7_u_yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="alg_7_u_canc" value="Нет">
+          <mxGeometry relative="1" x="-0.2265" y="18" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e7_u3" edge="1" parent="1" source="alg_7_u_yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_7_u_req" value="Да">
+          <mxGeometry relative="1" x="-0.488" y="24" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e7_u4" edge="1" parent="1" source="alg_7_u_req" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="alg_7_u_ok" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e7_u5" edge="1" parent="1" source="alg_7_u_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="alg_7_u_o" value="Да">
+          <mxGeometry relative="1" x="-0.1871" y="-23" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e7_u6" edge="1" parent="1" source="alg_7_u_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_7_u_er" value="Нет">
+          <mxGeometry relative="1" x="-0.1976" y="20" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_7_b_req" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="POST /link-token, GET /me/bot или PUT /notifications" vertex="1">
+          <mxGeometry height="64" width="210" x="21" y="3921" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_b_ok" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Успешно (200 или 201)?" vertex="1">
+          <mxGeometry height="84" width="210" x="21" y="4125" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_b_o" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Вывод токена / deepLink / статуса" vertex="1">
+          <mxGeometry height="56" width="200" x="281" y="4139" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_7_b_er" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="ProblemDetails (400/401/404)" vertex="1">
+          <mxGeometry height="56" width="190" x="31" y="4261" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e7_b1" edge="1" parent="1" source="alg_7_r_unl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="alg_7_b_req" value="Нет">
+          <mxGeometry relative="1" x="-0.317" y="20" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e7_b2" edge="1" parent="1" source="alg_7_b_req" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="alg_7_b_ok" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e7_b3" edge="1" parent="1" source="alg_7_b_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_7_b_o" value="Да">
+          <mxGeometry relative="1" x="-0.3056" y="16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e7_b4" edge="1" parent="1" source="alg_7_b_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="alg_7_b_er" value="Нет">
+          <mxGeometry relative="1" x="-0.0488" y="-26" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_7_c12" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;fontStyle=1;" value="12" vertex="1">
+          <mxGeometry height="38" width="38" x="807" y="4310" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e7_f1" edge="1" parent="1" source="alg_7_d_er" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
+          <mxGeometry relative="1" x="-0.1098" as="geometry">
+            <Array as="points">
+              <mxPoint x="606" y="3796.3" />
+              <mxPoint x="931.1" y="3796.3" />
+              <mxPoint x="931.1" y="4050" />
+            </Array>
+            <mxPoint x="619" y="3783.999999999999" as="sourcePoint" />
+            <mxPoint x="825.76" y="4050" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e7_f2" edge="1" parent="1" source="alg_7_d_o" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
+          <mxGeometry relative="1" x="-0.0988" as="geometry">
+            <Array as="points">
+              <mxPoint x="940.2" y="3647" />
+              <mxPoint x="940.2" y="4220" />
+            </Array>
+            <mxPoint x="771.34" y="3739.51" as="sourcePoint" />
+            <mxPoint x="826" y="4220.03" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e7_f3" edge="1" parent="1" source="alg_7_u_er" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="alg_7_c12" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="826" y="3985" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e7_f4" edge="1" parent="1" source="alg_7_u_o" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
+          <mxGeometry relative="1" x="0.4582" as="geometry">
+            <Array as="points">
+              <mxPoint x="606" y="4100.3" />
+            </Array>
+            <mxPoint x="585" y="4086" as="sourcePoint" />
+            <mxPoint x="826.23" y="4100.3" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e7_f5" edge="1" parent="1" source="alg_7_u_canc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;" value="">
+          <mxGeometry relative="1" x="0.2207" as="geometry">
+            <Array as="points">
+              <mxPoint x="376" y="4119.2" />
+            </Array>
+            <mxPoint x="826" y="4119.2" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e7_f6" edge="1" parent="1" source="alg_7_b_o" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
+          <mxGeometry relative="1" x="-0.7969" as="geometry">
+            <Array as="points">
+              <mxPoint x="762.9" y="4167" />
+            </Array>
+            <mxPoint x="366" y="4167" as="sourcePoint" />
+            <mxPoint x="825.57" y="4167.85" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e7_f7" edge="1" parent="1" source="alg_7_b_er" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
+          <mxGeometry relative="1" x="-0.0968" as="geometry">
+            <mxPoint x="827.74" y="4289" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_8_t" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#000000;" value="Часть 8. Удаление и экспорт анализов (delete, clear-failed, export)" vertex="1">
+          <mxGeometry height="28" width="860" x="1040" y="3500" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_8_c14" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;fontStyle=1;" value="14" vertex="1">
+          <mxGeometry height="38" width="38" x="1131" y="3545" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_8_r_exp" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Команда analyses export?" vertex="1">
+          <mxGeometry height="84" width="220" x="1040" y="3605" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e8_1" edge="1" parent="1" source="alg_8_c14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="alg_8_r_exp" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_8_e_req" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="GET /api/analyses/{id}" vertex="1">
+          <mxGeometry height="64" width="190" x="1300" y="3615" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_8_e_ok" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Запрос успешен (200 OK)?" vertex="1">
+          <mxGeometry height="84" width="210" x="1525" y="3605" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_8_e_er" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="ProblemDetails (401/403/404)" vertex="1">
+          <mxGeometry height="56" width="180" x="1765" y="3619" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_8_e_flt" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Фильтрация и группировка (flat/by-file/by-rule)" vertex="1">
+          <mxGeometry height="64" width="210" x="1525" y="3720" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_8_e_o" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Вывод JSON (stdout / --out)" vertex="1">
+          <mxGeometry height="56" width="190" x="1535" y="3810" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e8_e1" edge="1" parent="1" source="alg_8_r_exp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_8_e_req" value="Да">
+          <mxGeometry relative="1" x="-0.3145" y="17" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e8_e2" edge="1" parent="1" source="alg_8_e_req" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_8_e_ok" value="">
+          <mxGeometry relative="1" x="-0.7155" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e8_e3" edge="1" parent="1" source="alg_8_e_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_8_e_er" value="Нет">
+          <mxGeometry relative="1" y="26" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e8_e4" edge="1" parent="1" source="alg_8_e_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="alg_8_e_flt" value="Да">
+          <mxGeometry relative="1" x="-0.2923" y="16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e8_e5" edge="1" parent="1" source="alg_8_e_flt" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="alg_8_e_o" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_8_d_yes" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Передан --yes или подтверждено?" vertex="1">
+          <mxGeometry height="84" width="210" x="1045" y="3810" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_8_d_canc" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Удаление отменено" vertex="1">
+          <mxGeometry height="56" width="190" x="1295" y="3824" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_8_d_req" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="DELETE /api/analyses/{id} или .../analyses?status=Failed" vertex="1">
+          <mxGeometry height="64" width="220" x="1040" y="3930" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_8_d_ok" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Успешно (200 или 204)?" vertex="1">
+          <mxGeometry height="84" width="210" x="1045" y="4025" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_8_d_o" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Подтверждение удаления" vertex="1">
+          <mxGeometry height="56" width="190" x="1295" y="4039" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_8_d_er" parent="1" style="shape=mxgraph.flowchart.display;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="ProblemDetails&amp;nbsp;&lt;div&gt;(403/404/409)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="56" width="190" x="1055" y="4145" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e8_d1" edge="1" parent="1" source="alg_8_r_exp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="alg_8_d_yes" value="Нет">
+          <mxGeometry relative="1" x="-0.158" y="-55" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e8_d2" edge="1" parent="1" source="alg_8_d_yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_8_d_canc" value="Нет">
+          <mxGeometry relative="1" x="-0.066" y="23" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e8_d3" edge="1" parent="1" source="alg_8_d_yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="alg_8_d_req" value="Да">
+          <mxGeometry relative="1" x="-0.3411" y="-29" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e8_d4" edge="1" parent="1" source="alg_8_d_req" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="alg_8_d_ok" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e8_d5" edge="1" parent="1" source="alg_8_d_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_8_d_o" value="Да">
+          <mxGeometry relative="1" x="-0.4385" y="32" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e8_d6" edge="1" parent="1" source="alg_8_d_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="alg_8_d_er" value="Нет">
+          <mxGeometry relative="1" x="-0.2194" y="19" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_8_c12" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;fontStyle=1;" value="12" vertex="1">
+          <mxGeometry height="38" width="38" x="1836" y="4154" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e8_f1" edge="1" parent="1" source="alg_8_e_er" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="alg_8_c12" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="alg_e8_f2" edge="1" parent="1" source="alg_8_e_o" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
+          <mxGeometry relative="1" x="-0.3204" as="geometry">
+            <mxPoint x="1854.48" y="3838" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e8_f3" edge="1" parent="1" source="alg_8_d_canc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
+          <mxGeometry relative="1" x="0.3815" as="geometry">
+            <Array as="points">
+              <mxPoint x="1390" y="3905" />
+            </Array>
+            <mxPoint x="1358" y="3880" as="sourcePoint" />
+            <mxPoint x="1854.32" y="3905" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e8_f4" edge="1" parent="1" source="alg_8_d_o" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
+          <mxGeometry relative="1" x="-0.3232" as="geometry">
+            <Array as="points" />
+            <mxPoint x="1443" y="4067" as="sourcePoint" />
+            <mxPoint x="1854.4" y="4067" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alg_e8_f5" edge="1" parent="1" source="alg_8_d_er" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitPerimeter=0;" target="alg_8_c12" value="">
+          <mxGeometry relative="1" x="-0.0321" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
