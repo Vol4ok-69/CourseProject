@@ -414,7 +414,7 @@ public sealed class AnalysisCleanupService : IAnalysisCleanupService
     {
         await using var stateCommand = connection.CreateCommand();
         stateCommand.CommandText = """
-            SELECT "Status", "ExecutionToken"
+            SELECT "AnalysisStatusId", "ExecutionToken"
             FROM "Analyses"
             WHERE "Id" = @analysisId;
             """;

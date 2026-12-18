@@ -18,7 +18,13 @@ public class AnalysisResult
 
     public string? DiagnosticCode { get; set; }
 
-    public string Rule { get; set; } = null!;
+    private string _rule = string.Empty;
+
+    public string Rule
+    {
+        get => AnalysisRule?.Code ?? _rule;
+        set => _rule = value ?? string.Empty;
+    }
 
     public string Message { get; set; } = null!;
 

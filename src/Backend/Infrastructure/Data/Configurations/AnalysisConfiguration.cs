@@ -15,6 +15,7 @@ public class AnalysisConfiguration : IEntityTypeConfiguration<Analysis>
             .UseIdentityByDefaultColumn();
 
         builder.Property(analysis => analysis.Status)
+            .HasColumnName("AnalysisStatusId")
             .IsRequired();
 
         builder.Property(analysis => analysis.CreatedAt)
@@ -72,9 +73,9 @@ public class AnalysisConfiguration : IEntityTypeConfiguration<Analysis>
             .HasDatabaseName("IX_Analyses_CommitId_CreatedAt");
 
         builder.HasIndex(analysis => new { analysis.Status, analysis.CreatedAt })
-            .HasDatabaseName("IX_Analyses_Status_CreatedAt");
+            .HasDatabaseName("IX_Analyses_AnalysisStatusId_CreatedAt");
 
         builder.HasIndex(analysis => new { analysis.Status, analysis.NextAttemptAt, analysis.CreatedAt })
-            .HasDatabaseName("IX_Analyses_Status_NextAttemptAt_CreatedAt");
+            .HasDatabaseName("IX_Analyses_AnalysisStatusId_NextAttemptAt_CreatedAt");
     }
 }

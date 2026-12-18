@@ -2086,13 +2086,14 @@ public sealed class PostgreSqlWorkspaceCleanupIntegrationTests(PostgreSqlFixture
         await using var verifyContext = new AppDbContext(options);
         var updated = await verifyContext.Analyses
             .Include(a => a.Results)
+                .ThenInclude(r => r.AnalysisRule)
             .FirstAsync(a => a.Id == analysis.Id);
 
         Assert.Equal(AnalysisStatus.Completed, updated.Status);
         Assert.NotNull(updated.CompletedAt);
         Assert.Null(updated.LeaseExpiration);
         Assert.Single(updated.Results);
-        Assert.Equal("DB01", updated.Results.First().Rule);
+        Assert.Equal("CSHARP001", updated.Results.First().Rule);
     }
 
     /// <summary>

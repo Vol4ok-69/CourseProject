@@ -8,9 +8,9 @@ public class BotNotificationConfiguration : IEntityTypeConfiguration<BotNotifica
 {
     public void Configure(EntityTypeBuilder<BotNotification> builder)
     {
-        builder.ToTable("BotNotificationOutbox", table =>
+        builder.ToTable("BotNotifications", table =>
         {
-            table.HasCheckConstraint("CK_BotNotificationOutbox_Attempts", "\"Attempts\" >= 0");
+            table.HasCheckConstraint("CK_BotNotifications_Attempts", "\"Attempts\" >= 0");
         });
 
         builder.HasKey(notification => notification.Id);
@@ -25,18 +25,16 @@ public class BotNotificationConfiguration : IEntityTypeConfiguration<BotNotifica
             .IsRequired(false);
 
         builder.Property(notification => notification.NotificationType)
-            .IsRequired()
-            .HasConversion<string>()
-            .HasMaxLength(50);
+            .HasColumnName("BotNotificationTypeId")
+            .IsRequired();
 
         builder.Property(notification => notification.Payload)
             .IsRequired()
             .HasColumnType("jsonb");
 
         builder.Property(notification => notification.Status)
-            .IsRequired()
-            .HasConversion<string>()
-            .HasMaxLength(20);
+            .HasColumnName("BotNotificationStatusId")
+            .IsRequired();
 
         builder.Property(notification => notification.Attempts)
             .IsRequired()
@@ -70,13 +68,26 @@ public class BotNotificationConfiguration : IEntityTypeConfiguration<BotNotifica
             .HasForeignKey(notification => notification.BotAccountId)
             .OnDelete(DeleteBehavior.SetNull);
 
+        builder.HasOne<BotNotificationStatusLookup>()
+            .WithMany()
+            .HasForeignKey(notification => notification.Status)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<BotNotificationTypeLookup>()
+            .WithMany()
+            .HasForeignKey(notification => notification.NotificationType)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasIndex(notification => new { notification.Status, notification.NextAttemptAt })
-            .HasDatabaseName("IX_BotNotificationOutbox_Status_NextAttemptAt");
+            .HasDatabaseName("IX_BotNotifications_BotNotificationStatusId_NextAttemptAt");
+
+        builder.HasIndex(notification => notification.NotificationType)
+            .HasDatabaseName("IX_BotNotifications_BotNotificationTypeId");
 
         builder.HasIndex(notification => notification.UserId)
-            .HasDatabaseName("IX_BotNotificationOutbox_UserId");
+            .HasDatabaseName("IX_BotNotifications_UserId");
 
         builder.HasIndex(notification => notification.BotAccountId)
-            .HasDatabaseName("IX_BotNotificationOutbox_BotAccountId");
+            .HasDatabaseName("IX_BotNotifications_BotAccountId");
     }
 }

@@ -47,7 +47,7 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
         {
             DbAdapter = DbAdapter.Postgres,
             SchemasToInclude = ["public"],
-            TablesToIgnore = ["__EFMigrationsHistory", "Roles", "AnalysisStatuses", "Severities", "AnalyzerTypes", "AnalysisRules"]
+            TablesToIgnore = ["__EFMigrationsHistory", "Roles", "AnalysisStatuses", "Severities", "AnalyzerTypes", "AnalysisRules", "BotNotificationStatuses", "BotNotificationTypes"]
         });
 
         await EnsureDefaultRolesAsync(context);

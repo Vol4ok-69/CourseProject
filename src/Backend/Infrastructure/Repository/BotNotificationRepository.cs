@@ -20,7 +20,7 @@ public class BotNotificationRepository(AppDbContext context) : IBotNotificationR
         public int BotAccountId { get; set; }
         public long BotUserId { get; set; }
         public long BotChatId { get; set; }
-        public string NotificationType { get; set; } = null!;
+        public int NotificationType { get; set; }
         public string Payload { get; set; } = null!;
         public int Attempts { get; set; }
         public DateTime CreatedAt { get; set; }
@@ -168,20 +168,20 @@ public class BotNotificationRepository(AppDbContext context) : IBotNotificationR
                     n."BotAccountId" AS "BotAccountId",
                     a."BotUserId" AS "BotUserId",
                     a."BotChatId" AS "BotChatId",
-                    n."NotificationType" AS "NotificationType",
+                    n."BotNotificationTypeId" AS "NotificationType",
                     n."Payload"::text AS "Payload",
                     n."Attempts" AS "Attempts",
                     n."CreatedAt" AS "CreatedAt"
-                FROM "BotNotificationOutbox" AS n
+                FROM "BotNotifications" AS n
                 INNER JOIN "BotAccounts" AS a
                     ON a."Id" = n."BotAccountId"
                    AND a."UserId" = n."UserId"
                 WHERE a."IsNotificationsEnabled" = TRUE
                   AND n."Attempts" < @maxAttempts
                   AND (
-                      (n."Status" = 'Pending' AND n."NextAttemptAt" <= @utcNow)
+                      (n."BotNotificationStatusId" = 0 AND n."NextAttemptAt" <= @utcNow)
                       OR
-                      (n."Status" = 'Processing' AND (n."LockedUntil" IS NULL OR n."LockedUntil" <= @utcNow))
+                      (n."BotNotificationStatusId" = 1 AND (n."LockedUntil" IS NULL OR n."LockedUntil" <= @utcNow))
                   )
                 ORDER BY n."NextAttemptAt" ASC, n."Id" ASC
                 LIMIT @batchSize
@@ -213,8 +213,8 @@ public class BotNotificationRepository(AppDbContext context) : IBotNotificationR
             var pLeaseUntil = new NpgsqlParameter("leaseUntil", NpgsqlDbType.TimestampTz) { Value = leaseUntilUtc };
 
             const string updateSql = """
-                UPDATE "BotNotificationOutbox" AS n
-                SET "Status" = 'Processing',
+                UPDATE "BotNotifications" AS n
+                SET "BotNotificationStatusId" = 1,
                     "LockedUntil" = @leaseUntil,
                     "ClaimToken" = batch."ClaimToken"
                 FROM unnest(@ids, @tokens) AS batch("Id", "ClaimToken")
@@ -239,7 +239,7 @@ public class BotNotificationRepository(AppDbContext context) : IBotNotificationR
                     candidate.BotAccountId,
                     candidate.BotUserId,
                     candidate.BotChatId,
-                    Enum.Parse<BotNotificationType>(candidate.NotificationType),
+                    (BotNotificationType)candidate.NotificationType,
                     candidate.Payload,
                     claimToken,
                     candidate.Attempts,
@@ -339,13 +339,13 @@ public class BotNotificationRepository(AppDbContext context) : IBotNotificationR
             var pUtcNow = new NpgsqlParameter("utcNow", NpgsqlDbType.TimestampTz) { Value = utcNowUtc };
 
             const string sql = """
-                UPDATE "BotNotificationOutbox"
-                SET "Status" = 'Sent',
+                UPDATE "BotNotifications"
+                SET "BotNotificationStatusId" = 2,
                     "SentAt" = @utcNow,
                     "ClaimToken" = NULL,
                     "LockedUntil" = NULL
                 WHERE "Id" = @id
-                  AND "Status" = 'Processing'
+                  AND "BotNotificationStatusId" = 1
                   AND "ClaimToken" = @claimToken
                 """;
 
@@ -440,7 +440,7 @@ public class BotNotificationRepository(AppDbContext context) : IBotNotificationR
 
             var pId = new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = notificationId };
             var notification = await context.BotNotifications
-                .FromSqlRaw("SELECT * FROM \"BotNotificationOutbox\" WHERE \"Id\" = @id FOR UPDATE", pId)
+                .FromSqlRaw("SELECT * FROM \"BotNotifications\" WHERE \"Id\" = @id FOR UPDATE", pId)
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (notification is null)

@@ -178,7 +178,7 @@ public sealed class PostgreSqlAnalysisLeaseGuard : IAnalysisLeaseGuard
                         SELECT 1 FROM "Analyses"
                         WHERE "Id" = @analysisId
                           AND "ExecutionToken" = @executionToken
-                          AND "Status" = ANY(@allowedStatuses)
+                          AND "AnalysisStatusId" = ANY(@allowedStatuses)
                     ) THEN 1
                     ELSE 0
                 END;

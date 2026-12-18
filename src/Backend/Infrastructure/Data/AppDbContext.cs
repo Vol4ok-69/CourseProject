@@ -44,4 +44,8 @@ public class AppDbContext : DbContext
     public DbSet<BotLinkToken> BotLinkTokens => Set<BotLinkToken>();
 
     public DbSet<BotNotification> BotNotifications => Set<BotNotification>();
+
+    public DbSet<BotNotificationStatusLookup> BotNotificationStatuses => Set<BotNotificationStatusLookup>();
+
+    public DbSet<BotNotificationTypeLookup> BotNotificationTypes => Set<BotNotificationTypeLookup>();
 }

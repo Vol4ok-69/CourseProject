@@ -17,6 +17,7 @@ public class ProjectRuleSettingConfiguration : IEntityTypeConfiguration<ProjectR
             .HasDefaultValue(true);
 
         builder.Property(x => x.SeverityOverride)
+            .HasColumnName("SeverityOverrideId")
             .IsRequired(false);
 
         builder.Property(x => x.Configuration)
@@ -37,5 +38,8 @@ public class ProjectRuleSettingConfiguration : IEntityTypeConfiguration<ProjectR
             .WithMany()
             .HasForeignKey("SeverityOverride")
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(x => x.SeverityOverride)
+            .HasDatabaseName("IX_ProjectRuleSettings_SeverityOverrideId");
     }
 }

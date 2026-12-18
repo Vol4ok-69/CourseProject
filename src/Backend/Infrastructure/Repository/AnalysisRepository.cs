@@ -451,10 +451,10 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                 var candidates = await context.Database
                     .SqlQueryRaw<AnalysisCandidateRow>(
                         """
-                        SELECT "Id", "Status", "AttemptCount", "MaxAttempts", "LeaseExpiration"
+                        SELECT "Id", "AnalysisStatusId" AS "Status", "AttemptCount", "MaxAttempts", "LeaseExpiration"
                         FROM "Analyses"
-                        WHERE ("Status" = 0
-                           OR ("Status" = 1 AND ("LeaseExpiration" IS NULL OR "LeaseExpiration" < clock_timestamp())))
+                        WHERE ("AnalysisStatusId" = 0
+                           OR ("AnalysisStatusId" = 1 AND ("LeaseExpiration" IS NULL OR "LeaseExpiration" < clock_timestamp())))
                           AND ("NextAttemptAt" IS NULL OR "NextAttemptAt" <= clock_timestamp())
                           AND (@skippedCount = 0 OR "Id" != ALL(@skippedCandidateIds))
                           AND NOT EXISTS (
@@ -490,12 +490,12 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                     var failedAffected = await context.Database.ExecuteSqlRawAsync(
                         """
                         UPDATE "Analyses"
-                        SET "Status" = 3,
+                        SET "AnalysisStatusId" = 3,
                             "CompletedAt" = clock_timestamp(),
                             "LeaseExpiration" = NULL,
                             "ErrorMessage" = 'Превышен лимит попыток выполнения анализа (' || "AttemptCount"::text || '/' || "MaxAttempts"::text || '). Задача переведена в статус сбоя (Poison Pill).'
                         WHERE "Id" = @id
-                          AND "Status" = 1
+                          AND "AnalysisStatusId" = 1
                           AND "LeaseExpiration" < clock_timestamp()
                           AND "AttemptCount" >= "MaxAttempts"
                         """,
@@ -549,7 +549,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                 var updated = await context.Database.ExecuteSqlRawAsync(
                     """
                     UPDATE "Analyses"
-                    SET "Status" = 1,
+                    SET "AnalysisStatusId" = 1,
                         "StartedAt" = COALESCE("StartedAt", clock_timestamp()),
                         "LeaseExpiration" = clock_timestamp() + make_interval(secs => @leaseSeconds),
                         "ExecutionToken" = @token,
@@ -687,7 +687,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                 SET "LeaseExpiration" = clock_timestamp() + make_interval(secs => @leaseSeconds)
                 WHERE "Id" = @id
                   AND "ExecutionToken" = @token
-                  AND "Status" = 1
+                  AND "AnalysisStatusId" = 1
                   AND "LeaseExpiration" >= clock_timestamp()
                 """,
                 [pId, pToken, pLeaseSec],
@@ -774,14 +774,14 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
 
             const string sql = """
                 UPDATE "Analyses"
-                SET "Status" = 2,
+                SET "AnalysisStatusId" = 2,
                     "CompletedAt" = clock_timestamp(),
                     "LeaseExpiration" = NULL,
                     "ErrorMessage" = NULL,
                     "NextAttemptAt" = NULL
                 WHERE "Id" = @id
                   AND "ExecutionToken" = @token
-                  AND "Status" = 1
+                  AND "AnalysisStatusId" = 1
                   AND "LeaseExpiration" >= clock_timestamp()
                   AND EXISTS (
                       SELECT 1 FROM pg_locks
@@ -936,13 +936,13 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
 
             const string sql = """
                 UPDATE "Analyses"
-                SET "Status" = 3,
+                SET "AnalysisStatusId" = 3,
                     "CompletedAt" = clock_timestamp(),
                     "LeaseExpiration" = NULL,
                     "ErrorMessage" = @errorMessage
                 WHERE "Id" = @id
                   AND "ExecutionToken" = @token
-                  AND "Status" = 1
+                  AND "AnalysisStatusId" = 1
                   AND "LeaseExpiration" >= clock_timestamp()
                   AND EXISTS (
                       SELECT 1 FROM pg_locks
@@ -1117,7 +1117,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                     readCommand.Transaction = transaction;
                     readCommand.CommandTimeout = 10;
                     readCommand.CommandText = """
-                        SELECT "Status", "ExecutionToken"
+                        SELECT "AnalysisStatusId", "ExecutionToken"
                         FROM "Analyses"
                         WHERE "Id" = @id;
                         """;
@@ -1144,13 +1144,13 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                     updateCommand.CommandTimeout = 10;
                     updateCommand.CommandText = """
                         UPDATE "Analyses"
-                        SET "Status" = 3,
+                        SET "AnalysisStatusId" = 3,
                             "CompletedAt" = clock_timestamp(),
                             "LeaseExpiration" = NULL,
                             "ErrorMessage" = @errorMessage
                         WHERE "Id" = @id
                           AND "ExecutionToken" = @token
-                          AND "Status" = 1;
+                          AND "AnalysisStatusId" = 1;
                         """;
                     updateCommand.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = analysisId });
                     updateCommand.Parameters.Add(new NpgsqlParameter("token", NpgsqlDbType.Uuid) { Value = executionToken });
@@ -1358,14 +1358,14 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
 
             const string sql = """
                 UPDATE "Analyses"
-                SET "Status" = 0,
+                SET "AnalysisStatusId" = 0,
                     "ExecutionToken" = NULL,
                     "LeaseExpiration" = NULL,
                     "NextAttemptAt" = @nextAttemptAt,
                     "ErrorMessage" = @errorMessage
                 WHERE "Id" = @id
                   AND "ExecutionToken" = @token
-                  AND "Status" = 1
+                  AND "AnalysisStatusId" = 1
                   AND "LeaseExpiration" >= clock_timestamp()
                   AND EXISTS (
                       SELECT 1 FROM pg_locks
@@ -1686,7 +1686,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                 const string sqlWithProject = """
                     DELETE FROM "Analyses"
                     WHERE "Id" = @id
-                      AND "Status" IN (2, 3)
+                      AND "AnalysisStatusId" IN (2, 3)
                       AND EXISTS (
                           SELECT 1 FROM "Commits"
                           WHERE "Commits"."Id" = "Analyses"."CommitId"
@@ -1708,7 +1708,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
                 const string sql = """
                     DELETE FROM "Analyses"
                     WHERE "Id" = @id
-                      AND "Status" IN (2, 3)
+                      AND "AnalysisStatusId" IN (2, 3)
                       AND NOT EXISTS (
                           SELECT 1 FROM pg_locks
                           WHERE locktype = 'advisory'
@@ -1752,7 +1752,7 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
             var pProjectId = new NpgsqlParameter("projectId", NpgsqlDbType.Integer) { Value = projectId };
             const string sql = """
                 DELETE FROM "Analyses"
-                WHERE "Status" = 3
+                WHERE "AnalysisStatusId" = 3
                   AND EXISTS (
                       SELECT 1 FROM "Commits"
                       WHERE "Commits"."Id" = "Analyses"."CommitId"

@@ -525,6 +525,7 @@ public sealed class PostgreSqlQueueOperationsTests : IClassFixture<PostgreSqlFix
             await using var verifyContext = CreateDbContext();
             var refreshed = await verifyContext.Analyses
                 .Include(a => a.Results)
+                    .ThenInclude(r => r.AnalysisRule)
                 .FirstOrDefaultAsync(a => a.Id == analysis.Id);
 
             Assert.NotNull(refreshed);
@@ -532,7 +533,7 @@ public sealed class PostgreSqlQueueOperationsTests : IClassFixture<PostgreSqlFix
             Assert.Null(refreshed.LeaseExpiration);
             Assert.NotNull(refreshed.CompletedAt);
             Assert.Single(refreshed.Results);
-            Assert.Equal("SEC001", refreshed.Results.First().Rule);
+            Assert.Equal("CSHARP001", refreshed.Results.First().Rule);
         }
     }
 

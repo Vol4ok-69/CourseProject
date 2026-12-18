@@ -372,7 +372,7 @@ public sealed class PostgreSqlBotIntegrationTests : IClassFixture<PostgreSqlFixt
             SELECT data_type
             FROM information_schema.columns
             WHERE table_schema = 'public'
-              AND table_name = 'BotNotificationOutbox'
+              AND table_name = 'BotNotifications'
               AND column_name = 'Payload';
             """;
         var columnType = await colTypeCmd.ExecuteScalarAsync();
@@ -505,7 +505,7 @@ public sealed class PostgreSqlBotIntegrationTests : IClassFixture<PostgreSqlFixt
             await conn.OpenAsync();
             Assert.True(await TableExistsAsync(conn, "BotAccounts"));
             Assert.True(await TableExistsAsync(conn, "BotLinkTokens"));
-            Assert.True(await TableExistsAsync(conn, "BotNotificationOutbox"));
+            Assert.True(await TableExistsAsync(conn, "BotNotifications"));
         }
 
         await using (var context = new AppDbContext(options))
@@ -518,7 +518,7 @@ public sealed class PostgreSqlBotIntegrationTests : IClassFixture<PostgreSqlFixt
             await conn.OpenAsync();
             Assert.False(await TableExistsAsync(conn, "BotAccounts"));
             Assert.False(await TableExistsAsync(conn, "BotLinkTokens"));
-            Assert.False(await TableExistsAsync(conn, "BotNotificationOutbox"));
+            Assert.False(await TableExistsAsync(conn, "BotNotifications"));
         }
 
         await using (var context = new AppDbContext(options))

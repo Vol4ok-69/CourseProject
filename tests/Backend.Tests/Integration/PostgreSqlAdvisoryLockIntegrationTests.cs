@@ -778,13 +778,14 @@ public sealed class PostgreSqlAdvisoryLockIntegrationTests : IClassFixture<Postg
         {
             var dbAnalysis = await verifyCtx.Analyses
                 .Include(a => a.Results)
+                    .ThenInclude(r => r.AnalysisRule)
                 .FirstOrDefaultAsync(a => a.Id == analysis.Id);
 
             Assert.NotNull(dbAnalysis);
             Assert.Equal(AnalysisStatus.Completed, dbAnalysis.Status);
             Assert.Null(dbAnalysis.LeaseExpiration);
             Assert.Single(dbAnalysis.Results);
-            Assert.Equal("DB01", dbAnalysis.Results.First().Rule);
+            Assert.Equal("CSHARP001", dbAnalysis.Results.First().Rule);
         }
     }
 

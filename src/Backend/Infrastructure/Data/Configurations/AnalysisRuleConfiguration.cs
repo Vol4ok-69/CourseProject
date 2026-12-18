@@ -16,8 +16,12 @@ public class AnalysisRuleConfiguration : IEntityTypeConfiguration<AnalysisRule>
         builder.Property(x => x.Code).IsRequired().HasMaxLength(128);
         builder.Property(x => x.Name).IsRequired().HasMaxLength(256);
         builder.Property(x => x.Description).IsRequired(false);
-        builder.Property(x => x.AnalyzerType).IsRequired();
-        builder.Property(x => x.DefaultSeverity).IsRequired();
+        builder.Property(x => x.AnalyzerType)
+            .HasColumnName("AnalyzerTypeId")
+            .IsRequired();
+        builder.Property(x => x.DefaultSeverity)
+            .HasColumnName("DefaultSeverityId")
+            .IsRequired();
         builder.Property(x => x.IsActive).IsRequired().HasDefaultValue(true);
 
         builder.HasIndex(x => x.Code).IsUnique();

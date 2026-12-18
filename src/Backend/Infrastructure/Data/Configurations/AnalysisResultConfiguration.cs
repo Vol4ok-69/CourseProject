@@ -27,13 +27,13 @@ public class AnalysisResultConfiguration : IEntityTypeConfiguration<AnalysisResu
             .IsRequired(false)
             .HasMaxLength(64);
 
-        builder.Property(result => result.Rule)
-            .IsRequired();
+        builder.Ignore(result => result.Rule);
 
         builder.Property(result => result.Message)
             .IsRequired();
 
         builder.Property(result => result.Severity)
+            .HasColumnName("SeverityId")
             .IsRequired();
 
         builder.Property(result => result.Recommendation)
@@ -53,5 +53,8 @@ public class AnalysisResultConfiguration : IEntityTypeConfiguration<AnalysisResu
             .WithMany()
             .HasForeignKey("Severity")
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(result => result.Severity)
+            .HasDatabaseName("IX_AnalysisResults_SeverityId");
     }
 }

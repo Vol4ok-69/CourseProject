@@ -381,6 +381,7 @@ public sealed class PostgreSqlCommitAckLossIntegrationTests : IClassFixture<Post
         await using var verifyContext = CreateDbContext();
         var refreshedAnalysis = await verifyContext.Analyses
             .Include(a => a.Results)
+                .ThenInclude(r => r.AnalysisRule)
             .FirstOrDefaultAsync(a => a.Id == analysis.Id);
 
         Assert.NotNull(refreshedAnalysis);
@@ -630,6 +631,7 @@ public sealed class PostgreSqlCommitAckLossIntegrationTests : IClassFixture<Post
         await using var verifyContext = CreateDbContext();
         var refreshedAnalysis = await verifyContext.Analyses
             .Include(a => a.Results)
+                .ThenInclude(r => r.AnalysisRule)
             .FirstOrDefaultAsync(a => a.Id == analysis.Id);
 
         Assert.NotNull(refreshedAnalysis);
@@ -876,7 +878,7 @@ public sealed class PostgreSqlCommitAckLossIntegrationTests : IClassFixture<Post
                 UPDATE "Analyses"
                 SET "LeaseExpiration" = clock_timestamp() - interval '5 seconds'
                 WHERE "Id" = {0}
-                  AND "Status" = {1}
+                  AND "AnalysisStatusId" = {1}
                 """,
                 analysis.Id,
                 (int)AnalysisStatus.Running);

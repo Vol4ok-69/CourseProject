@@ -52,7 +52,7 @@ public sealed class AppDbContextQueueModelTests
         var statusCreatedAtIndex = indexes.SingleOrDefault(i =>
             i.Properties.Select(p => p.Name).SequenceEqual([nameof(Analysis.Status), nameof(Analysis.CreatedAt)]));
         Assert.NotNull(statusCreatedAtIndex);
-        Assert.Equal("IX_Analyses_Status_CreatedAt", statusCreatedAtIndex.GetDatabaseName());
+        Assert.Equal("IX_Analyses_AnalysisStatusId_CreatedAt", statusCreatedAtIndex.GetDatabaseName());
 
         // 2. IX_Analyses_CommitId_CreatedAt
         var commitIdCreatedAtIndex = indexes.SingleOrDefault(i =>

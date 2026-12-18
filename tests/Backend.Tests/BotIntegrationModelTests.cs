@@ -118,7 +118,7 @@ public sealed class BotIntegrationModelTests
         var entity = context.Model.FindEntityType(typeof(BotNotification));
 
         Assert.NotNull(entity);
-        Assert.Equal("BotNotificationOutbox", entity.GetTableName());
+        Assert.Equal("BotNotifications", entity.GetTableName());
 
         var userIdProp = entity.FindProperty(nameof(BotNotification.UserId));
         var botAccountIdProp = entity.FindProperty(nameof(BotNotification.BotAccountId));
@@ -139,14 +139,14 @@ public sealed class BotIntegrationModelTests
         Assert.True(botAccountIdProp.IsNullable);
         Assert.NotNull(typeProp);
         Assert.False(typeProp.IsNullable);
-        Assert.Equal(50, typeProp.GetMaxLength());
+        Assert.Null(typeProp.GetMaxLength());
         Assert.Equal(typeof(BotNotificationType), typeProp.ClrType);
         Assert.NotNull(payloadProp);
         Assert.False(payloadProp.IsNullable);
         Assert.Equal("jsonb", payloadProp.GetColumnType());
         Assert.NotNull(statusProp);
         Assert.False(statusProp.IsNullable);
-        Assert.Equal(20, statusProp.GetMaxLength());
+        Assert.Null(statusProp.GetMaxLength());
         Assert.Equal(typeof(BotNotificationStatus), statusProp.ClrType);
         Assert.NotNull(attemptsProp);
         Assert.False(attemptsProp.IsNullable);
@@ -171,15 +171,15 @@ public sealed class BotIntegrationModelTests
 
         Assert.NotNull(statusNextAttemptIndex);
         Assert.False(statusNextAttemptIndex.IsUnique);
-        Assert.Equal("IX_BotNotificationOutbox_Status_NextAttemptAt", statusNextAttemptIndex.GetDatabaseName());
+        Assert.Equal("IX_BotNotifications_BotNotificationStatusId_NextAttemptAt", statusNextAttemptIndex.GetDatabaseName());
 
         Assert.NotNull(userIdIndex);
         Assert.False(userIdIndex.IsUnique);
-        Assert.Equal("IX_BotNotificationOutbox_UserId", userIdIndex.GetDatabaseName());
+        Assert.Equal("IX_BotNotifications_UserId", userIdIndex.GetDatabaseName());
 
         Assert.NotNull(botAccountIdIndex);
         Assert.False(botAccountIdIndex.IsUnique);
-        Assert.Equal("IX_BotNotificationOutbox_BotAccountId", botAccountIdIndex.GetDatabaseName());
+        Assert.Equal("IX_BotNotifications_BotAccountId", botAccountIdIndex.GetDatabaseName());
 
         var foreignKeys = entity.GetForeignKeys().ToList();
         var userFk = foreignKeys.Single(fk => fk.PrincipalEntityType.ClrType == typeof(User));
