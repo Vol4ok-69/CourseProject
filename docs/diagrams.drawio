@@ -1930,10 +1930,10 @@
         <mxCell id="alg_62_pend" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Возврат в Pending с NextAttemptAt (backoff)" vertex="1">
           <mxGeometry height="64" width="200" x="3160" y="2696" as="geometry" />
         </mxCell>
-        <mxCell id="alg_62_fail" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Статус Failed, ErrorMessage и запись в BotNotificationOutbox" vertex="1">
+        <mxCell id="alg_62_fail" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Статус Failed, ErrorMessage и запись в BotNotifications" vertex="1">
           <mxGeometry height="64" width="200" x="3400" y="2600" as="geometry" />
         </mxCell>
-        <mxCell id="alg_62_comp" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Сохранение AnalysisResults (Completed) и запись в BotNotificationOutbox" vertex="1">
+        <mxCell id="alg_62_comp" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Сохранение AnalysisResults (Completed) и запись в BotNotifications" vertex="1">
           <mxGeometry height="64" width="200" x="2910" y="2800" as="geometry" />
         </mxCell>
         <mxCell id="alg_62_cmt_ack_brk" parent="1" style="shape=mxgraph.flowchart.annotation_2;align=left;verticalAlign=middle;html=1;fillColor=none;strokeColor=#000000;" value="" vertex="1">
@@ -2076,7 +2076,7 @@
         <mxCell id="alg_e4_mut_n" edge="1" parent="1" source="alg_4_mut" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=13;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="alg_4_get" value="Нет">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="alg_7_t" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#000000;" value="Часть 7. Сводка (dashboard) и интеграция с Telegram-ботом (bot)" vertex="1">
+        <mxCell id="alg_7_t" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#000000;" value="Часть 7. Сводка (dashboard) и интеграция с ботом (bot)" vertex="1">
           <mxGeometry height="28" width="820" x="16" y="3500" as="geometry" />
         </mxCell>
         <mxCell id="alg_7_c13" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;fontStyle=1;" value="13" vertex="1">
@@ -2392,7 +2392,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="dfd-netscope" name="Диаграмма потоков данных (DFD)">
-    <mxGraphModel dx="1560" dy="1582" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2850" pageHeight="1360" math="0" shadow="0">
+    <mxGraphModel dx="1430" dy="1483" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2850" pageHeight="1360" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
