@@ -69,6 +69,7 @@ dumps/
 1.ps1
 1.txt
 !TD-007-Technical-Investigation-Review.md
+~WRL*.tmp
 
 # Generated diagrams
 *.drawio.bkp
