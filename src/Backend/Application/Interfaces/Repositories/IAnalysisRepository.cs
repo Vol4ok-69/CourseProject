@@ -56,6 +56,24 @@ public interface IAnalysisRepository
     Task<Analysis?> GetByIdForProjectAsync(int analysisId, int projectId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Возвращает предыдущий завершённый (Completed) анализ проекта относительно указанного момента создания и идентификатора.
+    /// </summary>
+    Task<Analysis?> GetPreviousCompletedForProjectAsync(
+        int projectId,
+        DateTime beforeCreatedAt,
+        int beforeId,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult<Analysis?>(null);
+
+    /// <summary>
+    /// Возвращает последний завершённый (Completed) анализ указанного коммита.
+    /// </summary>
+    Task<Analysis?> GetLatestCompletedByCommitIdAsync(
+        int commitId,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult<Analysis?>(null);
+
+    /// <summary>
     /// Возвращает отдельный результат анализа по идентификатору с загрузкой AnalysisRule, Analysis, Commit и Project.
     /// </summary>
     Task<AnalysisResult?> GetResultByIdAsync(int resultId, CancellationToken cancellationToken = default);

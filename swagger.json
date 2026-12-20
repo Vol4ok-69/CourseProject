@@ -2699,6 +2699,159 @@
         ]
       }
     },
+    "/api/integrations/bot/projects/{projectSelector}/analyses/compare": {
+      "get": {
+        "tags": [
+          "BotIntegration"
+        ],
+        "summary": "Сравнивает два завершённых анализа проекта:\nпо паре идентификаторов анализов, с предыдущим завершённым анализом проекта либо по паре коммитов.",
+        "operationId": "BotIntegration_CompareProjectAnalyses",
+        "parameters": [
+          {
+            "name": "projectSelector",
+            "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "baseAnalysisId",
+            "in": "query",
+            "description": "Идентификатор базового анализа.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "targetAnalysisId",
+            "in": "query",
+            "description": "Идентификатор целевого анализа.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "baseCommit",
+            "in": "query",
+            "description": "Селектор базового коммита.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "targetCommit",
+            "in": "query",
+            "description": "Селектор целевого коммита.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-NetScope-Bot-User-Id",
+            "in": "header",
+            "description": "Идентификатор внешнего Bot-пользователя, от имени которого выполняется запрос.",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Результат сравнения двух завершённых анализов проекта.",
+                  "$ref": "#/components/schemas/AnalysisComparisonDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Время ожидания в секундах до возможности повторного запроса.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotApiKey": [ ]
+          }
+        ]
+      }
+    },
     "/api/integrations/bot/projects/{projectSelector}/analyses/{analysisId}": {
       "get": {
         "tags": [
@@ -4749,6 +4902,123 @@
         }
       }
     },
+    "/api/projects/{projectSelector}/analyses/compare": {
+      "get": {
+        "tags": [
+          "ProjectAnalyses"
+        ],
+        "summary": "Сравнивает два завершённых анализа проекта:\nпо паре идентификаторов анализов, с предыдущим завершённым анализом проекта либо по паре коммитов.",
+        "operationId": "ProjectAnalyses_Compare",
+        "parameters": [
+          {
+            "name": "projectSelector",
+            "in": "path",
+            "description": "Селектор проекта (числовой ID или имя проекта).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "baseAnalysisId",
+            "in": "query",
+            "description": "Идентификатор базового анализа.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "targetAnalysisId",
+            "in": "query",
+            "description": "Идентификатор целевого анализа.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "baseCommit",
+            "in": "query",
+            "description": "Селектор базового коммита.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "targetCommit",
+            "in": "query",
+            "description": "Селектор целевого коммита.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Результат сравнения двух завершённых анализов проекта.",
+                  "$ref": "#/components/schemas/AnalysisComparisonDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{projectSelector}/rules": {
       "get": {
         "tags": [
@@ -5735,6 +6005,164 @@
         },
         "additionalProperties": false,
         "description": "Запрос на подтверждение успешной доставки захваченного уведомления Bot."
+      },
+      "AnalysisComparisonDto": {
+        "type": "object",
+        "properties": {
+          "baseAnalysis": {
+            "allOf": [
+              {
+                "description": "Краткие сведения об одном из сравниваемых анализов.",
+                "$ref": "#/components/schemas/AnalysisComparisonEndpointDto"
+              }
+            ],
+            "description": "Сведения о базовом (исходном) анализе."
+          },
+          "targetAnalysis": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisComparisonEndpointDto"
+              }
+            ],
+            "description": "Сведения о целевом (сравниваемом) анализе."
+          },
+          "summary": {
+            "allOf": [
+              {
+                "description": "Сводная статистика различий между базовым и целевым анализами.",
+                "$ref": "#/components/schemas/AnalysisComparisonSummaryDto"
+              }
+            ],
+            "description": "Сводные количественные показатели сравнения."
+          },
+          "added": {
+            "type": "array",
+            "items": {
+              "description": "Результат отдельной проверки анализатора.",
+              "$ref": "#/components/schemas/AnalysisResultDto"
+            },
+            "description": "Новые замечания, появившиеся в целевом анализе."
+          },
+          "resolved": {
+            "type": "array",
+            "items": {
+              "description": "Результат отдельной проверки анализатора.",
+              "$ref": "#/components/schemas/AnalysisResultDto"
+            },
+            "description": "Замечания, присутствовавшие в базовом анализе и устранённые в целевом."
+          },
+          "unchanged": {
+            "type": "array",
+            "items": {
+              "description": "Результат отдельной проверки анализатора.",
+              "$ref": "#/components/schemas/AnalysisResultDto"
+            },
+            "description": "Замечания, сохранившиеся без изменений (представлены экземплярами из целевого анализа)."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Результат сравнения двух завершённых анализов проекта."
+      },
+      "AnalysisComparisonEndpointDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Идентификатор анализа.",
+            "format": "int32"
+          },
+          "commitId": {
+            "type": "integer",
+            "description": "Идентификатор коммита, для которого выполнен анализ.",
+            "format": "int32"
+          },
+          "commitHash": {
+            "type": "string",
+            "description": "Хэш коммита."
+          },
+          "commitDate": {
+            "type": "string",
+            "description": "Дата и время создания коммита.",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Дата и время завершения анализа.",
+            "format": "date-time"
+          },
+          "findingsCount": {
+            "type": "integer",
+            "description": "Общее количество замечаний в анализе.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Краткие сведения об одном из сравниваемых анализов."
+      },
+      "AnalysisComparisonSummaryDto": {
+        "type": "object",
+        "properties": {
+          "baseTotalCount": {
+            "type": "integer",
+            "description": "Общее количество замечаний в базовом анализе.",
+            "format": "int32"
+          },
+          "targetTotalCount": {
+            "type": "integer",
+            "description": "Общее количество замечаний в целевом анализе.",
+            "format": "int32"
+          },
+          "addedCount": {
+            "type": "integer",
+            "description": "Количество новых замечаний.",
+            "format": "int32"
+          },
+          "resolvedCount": {
+            "type": "integer",
+            "description": "Количество устранённых замечаний.",
+            "format": "int32"
+          },
+          "unchangedCount": {
+            "type": "integer",
+            "description": "Количество неизменившихся замечаний.",
+            "format": "int32"
+          },
+          "netDelta": {
+            "type": "integer",
+            "description": "Чистое изменение числа замечаний (AddedCount - ResolvedCount).",
+            "format": "int32"
+          },
+          "addedBySeverity": {
+            "allOf": [
+              {
+                "description": "Количество замечаний по каждому уровню важности.",
+                "$ref": "#/components/schemas/SeverityCountsDto"
+              }
+            ],
+            "description": "Распределение новых замечаний по уровням важности."
+          },
+          "resolvedBySeverity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SeverityCountsDto"
+              }
+            ],
+            "description": "Распределение устранённых замечаний по уровням важности."
+          },
+          "unchangedBySeverity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SeverityCountsDto"
+              }
+            ],
+            "description": "Распределение неизменившихся замечаний по уровням важности."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Сводная статистика различий между базовым и целевым анализами."
       },
       "AnalysisDto": {
         "type": "object",
@@ -7147,6 +7575,33 @@
           "Critical"
         ],
         "type": "string"
+      },
+      "SeverityCountsDto": {
+        "type": "object",
+        "properties": {
+          "critical": {
+            "type": "integer",
+            "description": "Количество замечаний уровня Critical.",
+            "format": "int32"
+          },
+          "error": {
+            "type": "integer",
+            "description": "Количество замечаний уровня Error.",
+            "format": "int32"
+          },
+          "warning": {
+            "type": "integer",
+            "description": "Количество замечаний уровня Warning.",
+            "format": "int32"
+          },
+          "info": {
+            "type": "integer",
+            "description": "Количество замечаний уровня Info.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Количество замечаний по каждому уровню важности."
       },
       "UpdateBotNotificationsDto": {
         "required": [

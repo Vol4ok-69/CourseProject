@@ -292,6 +292,48 @@ public class AnalysisRepository(AppDbContext context) : IAnalysisRepository
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<Analysis?> GetPreviousCompletedForProjectAsync(
+        int projectId,
+        DateTime beforeCreatedAt,
+        int beforeId,
+        CancellationToken cancellationToken = default)
+    {
+        return await context.Analyses
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Where(analysis =>
+                analysis.Commit.ProjectId == projectId &&
+                analysis.Status == AnalysisStatus.Completed &&
+                (analysis.CreatedAt < beforeCreatedAt ||
+                 (analysis.CreatedAt == beforeCreatedAt && analysis.Id < beforeId)))
+            .Include(analysis => analysis.Results)
+                .ThenInclude(r => r.AnalysisRule)
+            .Include(analysis => analysis.Commit)
+                .ThenInclude(commit => commit.Project)
+            .OrderByDescending(analysis => analysis.CreatedAt)
+            .ThenByDescending(analysis => analysis.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<Analysis?> GetLatestCompletedByCommitIdAsync(
+        int commitId,
+        CancellationToken cancellationToken = default)
+    {
+        return await context.Analyses
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Where(analysis =>
+                analysis.CommitId == commitId &&
+                analysis.Status == AnalysisStatus.Completed)
+            .Include(analysis => analysis.Results)
+                .ThenInclude(r => r.AnalysisRule)
+            .Include(analysis => analysis.Commit)
+                .ThenInclude(commit => commit.Project)
+            .OrderByDescending(analysis => analysis.CreatedAt)
+            .ThenByDescending(analysis => analysis.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<AnalysisResult?> GetResultByIdAsync(int resultId, CancellationToken cancellationToken = default)
     {
         return await context.AnalysisResults

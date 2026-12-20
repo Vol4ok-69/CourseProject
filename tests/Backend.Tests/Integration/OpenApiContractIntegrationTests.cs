@@ -37,6 +37,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         ("BotIntegration_SyncProject", "post", "/api/integrations/bot/projects/{projectSelector}/sync"),
         ("BotIntegration_GetProjectAnalyses", "get", "/api/integrations/bot/projects/{projectSelector}/analyses"),
         ("BotIntegration_GetLatestProjectAnalysis", "get", "/api/integrations/bot/projects/{projectSelector}/analyses/latest"),
+        ("BotIntegration_CompareProjectAnalyses", "get", "/api/integrations/bot/projects/{projectSelector}/analyses/compare"),
         ("BotIntegration_GetProjectAnalysisById", "get", "/api/integrations/bot/projects/{projectSelector}/analyses/{analysisId}"),
         ("BotIntegration_CreateProjectAnalysis", "post", "/api/integrations/bot/projects/{projectSelector}/analyses"),
         ("BotLink_Redeem", "post", "/api/integrations/bot/link"),
@@ -49,6 +50,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         ("Analyses_GetById", "get", "/api/projects/{projectSelector}/commits/{commitSelector}/analyses/{analysisId}"),
         ("ProjectAnalyses_GetByProjectId", "get", "/api/projects/{projectSelector}/analyses"),
         ("ProjectAnalyses_GetLatest", "get", "/api/projects/{projectSelector}/analyses/latest"),
+        ("ProjectAnalyses_Compare", "get", "/api/projects/{projectSelector}/analyses/compare"),
         ("ProjectAnalyses_GetById", "get", "/api/projects/{projectSelector}/analyses/{analysisId}"),
         ("ProjectAnalyses_Create", "post", "/api/projects/{projectSelector}/analyses"),
         ("ProjectAnalyses_Delete", "delete", "/api/projects/{projectSelector}/analyses/{analysisId}"),
@@ -142,11 +144,11 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
         }
 
         // Проверка общего количества операций
-        Assert.Equal(61, actualOperations.Count);
+        Assert.Equal(63, actualOperations.Count);
 
         // Проверка 100% уникальности operationId
         var operationIds = actualOperations.Select(o => o.OperationId).ToList();
-        Assert.Equal(61, operationIds.Distinct().Count());
+        Assert.Equal(63, operationIds.Distinct().Count());
 
         // Проверка соответствия каждого ожидаемого operationId своему методу и маршруту
         foreach (var expected in ExpectedOperations)
@@ -212,7 +214,7 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
                 && !o.OperationId.StartsWith("BotNotifications_", StringComparison.Ordinal))
             .ToList();
 
-        Assert.Equal(44, protectedOperations.Count);
+        Assert.Equal(45, protectedOperations.Count);
 
         foreach (var (_, method, path) in protectedOperations)
         {
@@ -228,13 +230,13 @@ public class OpenApiContractIntegrationTests : IClassFixture<ApiWebApplicationFa
             // При отсутствии локального security операция корректно наследует глобальный Bearer
         }
 
-        // Все 11 Bot-операций с X-NetScope-Bot-User-Id (BotIntegration_* + BotLink_Unlink)
+        // Все 12 Bot-операций с X-NetScope-Bot-User-Id (BotIntegration_* + BotLink_Unlink)
         var botIntegrationOperations = ExpectedOperations
             .Where(o => o.OperationId.StartsWith("BotIntegration_", StringComparison.Ordinal)
                 || o.OperationId == "BotLink_Unlink")
             .ToList();
 
-        Assert.Equal(11, botIntegrationOperations.Count);
+        Assert.Equal(12, botIntegrationOperations.Count);
 
         foreach (var (_, method, path) in botIntegrationOperations)
         {

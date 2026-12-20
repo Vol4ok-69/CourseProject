@@ -456,6 +456,140 @@ public class BotIntegrationController(
     }
 
     /// <summary>
+    /// Сравнивает два завершённых анализа проекта:
+    /// по паре идентификаторов анализов, с предыдущим завершённым анализом проекта либо по паре коммитов.
+    /// </summary>
+    /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>
+    /// <param name="baseAnalysisId">Идентификатор базового анализа.</param>
+    /// <param name="targetAnalysisId">Идентификатор целевого анализа.</param>
+    /// <param name="baseCommit">Селектор базового коммита.</param>
+    /// <param name="targetCommit">Селектор целевого коммита.</param>
+    /// <param name="cancellationToken">Токен отмены операции.</param>
+    /// <returns>Результат сравнения двух отчётов анализа.</returns>
+    [HttpGet("projects/{projectSelector}/analyses/compare", Name = "BotIntegration_CompareProjectAnalyses")]
+    [ProducesResponseType(typeof(AnalysisComparisonDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult<AnalysisComparisonDto>> CompareProjectAnalyses(
+        string projectSelector,
+        [FromQuery] int? baseAnalysisId = null,
+        [FromQuery] int? targetAnalysisId = null,
+        [FromQuery] string? baseCommit = null,
+        [FromQuery] string? targetCommit = null,
+        CancellationToken cancellationToken = default)
+    {
+        var (context, authError) = await ResolveBotUserAsync(cancellationToken);
+        if (authError is not null)
+        {
+            return authError;
+        }
+
+        var projectResolution = await projectService.ResolveProjectAsync(
+            projectSelector,
+            context!.UserId,
+            context.IsAdmin,
+            cancellationToken);
+
+        if (!projectResolution.IsSuccess)
+        {
+            return ApiProblemDetails.FromResolution(this, projectResolution);
+        }
+
+        var projectId = projectResolution.Value!.Id;
+        var hasAnalysisParams = baseAnalysisId.HasValue || targetAnalysisId.HasValue;
+        var hasBaseCommit = !string.IsNullOrWhiteSpace(baseCommit);
+        var hasTargetCommit = !string.IsNullOrWhiteSpace(targetCommit);
+        var hasAnyCommitParam = baseCommit is not null || targetCommit is not null;
+
+        if (hasAnalysisParams && hasAnyCommitParam)
+        {
+            return ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Ошибка валидации",
+                "Нельзя смешивать параметры анализов и коммитов.",
+                ApiErrorCodes.ValidationFailed);
+        }
+
+        int? baseCommitId = null;
+        int? targetCommitId = null;
+
+        if (hasAnyCommitParam)
+        {
+            if (!hasBaseCommit || !hasTargetCommit)
+            {
+                return ApiProblemDetails.Create(
+                    this,
+                    StatusCodes.Status400BadRequest,
+                    "Ошибка валидации",
+                    "Для сравнения коммитов необходимо указать оба параметра: baseCommit и targetCommit.",
+                    ApiErrorCodes.ValidationFailed);
+            }
+
+            var baseCommitResolution = await commitService.ResolveCommitAsync(projectId, baseCommit!.Trim(), cancellationToken);
+            if (!baseCommitResolution.IsSuccess)
+            {
+                return ApiProblemDetails.FromResolution(this, baseCommitResolution);
+            }
+
+            var targetCommitResolution = await commitService.ResolveCommitAsync(projectId, targetCommit!.Trim(), cancellationToken);
+            if (!targetCommitResolution.IsSuccess)
+            {
+                return ApiProblemDetails.FromResolution(this, targetCommitResolution);
+            }
+
+            baseCommitId = baseCommitResolution.Value!.Id;
+            targetCommitId = targetCommitResolution.Value!.Id;
+
+            if (baseCommitId == targetCommitId)
+            {
+                return ApiProblemDetails.Create(
+                    this,
+                    StatusCodes.Status400BadRequest,
+                    "Ошибка валидации",
+                    "Нельзя сравнивать коммит сам с собой.",
+                    ApiErrorCodes.ValidationFailed);
+            }
+        }
+
+        var result = await analysisService.CompareAsync(
+            projectId,
+            baseAnalysisId,
+            targetAnalysisId,
+            baseCommitId,
+            targetCommitId,
+            cancellationToken);
+
+        return result.Outcome switch
+        {
+            AnalysisComparisonOutcome.Success => Ok(result.Comparison!),
+            AnalysisComparisonOutcome.InvalidParameters => ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status400BadRequest,
+                "Ошибка валидации",
+                result.ErrorDetail!,
+                ApiErrorCodes.ValidationFailed),
+            AnalysisComparisonOutcome.NotFound => ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status404NotFound,
+                "Ресурс не найден",
+                result.ErrorDetail!,
+                ApiErrorCodes.AnalysisNotFound),
+            AnalysisComparisonOutcome.NotCompleted => ApiProblemDetails.Create(
+                this,
+                StatusCodes.Status409Conflict,
+                "Конфликт данных",
+                result.ErrorDetail!,
+                ApiErrorCodes.AnalysisNotCompleted),
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
+    }
+
+    /// <summary>
     /// Возвращает конкретный анализ указанного проекта, включая результаты проверок.
     /// </summary>
     /// <param name="projectSelector">Селектор проекта (числовой ID или имя проекта).</param>

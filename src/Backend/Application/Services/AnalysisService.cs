@@ -1930,6 +1930,151 @@ public class AnalysisService(
     }
 
     /// <summary>
+    /// Сравнивает два завершённых анализа проекта:
+    /// по паре идентификаторов (<paramref name="baseAnalysisId"/> и <paramref name="targetAnalysisId"/>),
+    /// относительно предыдущего завершённого анализа проекта (только <paramref name="targetAnalysisId"/>)
+    /// либо по паре коммитов (<paramref name="baseCommitId"/> и <paramref name="targetCommitId"/>).
+    /// </summary>
+    public async Task<AnalysisComparisonResult> CompareAsync(
+        int projectId,
+        int? baseAnalysisId = null,
+        int? targetAnalysisId = null,
+        int? baseCommitId = null,
+        int? targetCommitId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var hasAnalysisParams = baseAnalysisId.HasValue || targetAnalysisId.HasValue;
+        var hasCommitParams = baseCommitId.HasValue || targetCommitId.HasValue;
+
+        if (hasAnalysisParams && hasCommitParams)
+            return AnalysisComparisonResult.InvalidParameters("Нельзя смешивать параметры анализов и коммитов.");
+
+        if (!hasAnalysisParams && !hasCommitParams)
+            return AnalysisComparisonResult.InvalidParameters("Укажите пару анализов (baseAnalysisId и targetAnalysisId), targetAnalysisId для сравнения с предыдущим либо пару коммитов (baseCommit и targetCommit).");
+
+        Analysis? baseAnalysis;
+        Analysis? targetAnalysis;
+
+        if (hasCommitParams)
+        {
+            if (!baseCommitId.HasValue || !targetCommitId.HasValue)
+                return AnalysisComparisonResult.InvalidParameters("Для сравнения коммитов необходимо указать оба параметра: baseCommit и targetCommit.");
+
+            if (baseCommitId.Value <= 0 || targetCommitId.Value <= 0)
+                return AnalysisComparisonResult.InvalidParameters("Идентификаторы коммитов должны быть положительными числами.");
+
+            if (baseCommitId.Value == targetCommitId.Value)
+                return AnalysisComparisonResult.InvalidParameters("Нельзя сравнивать коммит сам с собой.");
+
+            baseAnalysis = await analysisRepository.GetLatestCompletedByCommitIdAsync(baseCommitId.Value, cancellationToken);
+            if (baseAnalysis is null || baseAnalysis.Commit.ProjectId != projectId)
+                return AnalysisComparisonResult.NotFound($"Завершённый анализ для базового коммита (ID {baseCommitId.Value}) не найден в проекте.");
+
+            targetAnalysis = await analysisRepository.GetLatestCompletedByCommitIdAsync(targetCommitId.Value, cancellationToken);
+            if (targetAnalysis is null || targetAnalysis.Commit.ProjectId != projectId)
+                return AnalysisComparisonResult.NotFound($"Завершённый анализ для целевого коммита (ID {targetCommitId.Value}) не найден в проекте.");
+        }
+        else if (baseAnalysisId.HasValue && targetAnalysisId.HasValue)
+        {
+            if (baseAnalysisId.Value <= 0 || targetAnalysisId.Value <= 0)
+                return AnalysisComparisonResult.InvalidParameters("Идентификаторы анализов (baseAnalysisId и targetAnalysisId) должны быть больше 0.");
+
+            if (baseAnalysisId.Value == targetAnalysisId.Value)
+                return AnalysisComparisonResult.InvalidParameters("Нельзя сравнивать анализ сам с собой.");
+
+            baseAnalysis = await analysisRepository.GetByIdForProjectAsync(baseAnalysisId.Value, projectId, cancellationToken);
+            if (baseAnalysis is null)
+                return AnalysisComparisonResult.NotFound($"Базовый анализ с ID {baseAnalysisId.Value} не найден в проекте.");
+
+            targetAnalysis = await analysisRepository.GetByIdForProjectAsync(targetAnalysisId.Value, projectId, cancellationToken);
+            if (targetAnalysis is null)
+                return AnalysisComparisonResult.NotFound($"Целевой анализ с ID {targetAnalysisId.Value} не найден в проекте.");
+        }
+        else if (targetAnalysisId.HasValue)
+        {
+            if (targetAnalysisId.Value <= 0)
+                return AnalysisComparisonResult.InvalidParameters("Идентификатор целевого анализа (targetAnalysisId) должен быть больше 0.");
+
+            targetAnalysis = await analysisRepository.GetByIdForProjectAsync(targetAnalysisId.Value, projectId, cancellationToken);
+            if (targetAnalysis is null)
+                return AnalysisComparisonResult.NotFound($"Целевой анализ с ID {targetAnalysisId.Value} не найден в проекте.");
+
+            if (targetAnalysis.Status != AnalysisStatus.Completed)
+                return AnalysisComparisonResult.NotCompleted($"Анализ {targetAnalysis.Id} не завершён (текущий статус: {targetAnalysis.Status}).");
+
+            baseAnalysis = await analysisRepository.GetPreviousCompletedForProjectAsync(
+                projectId,
+                targetAnalysis.CreatedAt,
+                targetAnalysis.Id,
+                cancellationToken);
+
+            if (baseAnalysis is null)
+                return AnalysisComparisonResult.NotFound($"Предыдущий завершённый анализ для анализа {targetAnalysis.Id} не найден в проекте.");
+        }
+        else
+        {
+            return AnalysisComparisonResult.InvalidParameters("Параметр baseAnalysisId нельзя передавать без targetAnalysisId.");
+        }
+
+        if (baseAnalysis.Status != AnalysisStatus.Completed)
+            return AnalysisComparisonResult.NotCompleted($"Базовый анализ {baseAnalysis.Id} не завершён (текущий статус: {baseAnalysis.Status}).");
+
+        if (targetAnalysis.Status != AnalysisStatus.Completed)
+            return AnalysisComparisonResult.NotCompleted($"Целевой анализ {targetAnalysis.Id} не завершён (текущий статус: {targetAnalysis.Status}).");
+
+        var baseDtos = MapResultsToDtos(baseAnalysis);
+        var targetDtos = MapResultsToDtos(targetAnalysis);
+
+        var (added, resolved, unchanged, summary) = AnalysisComparisonCalculator.Compare(baseDtos, targetDtos);
+
+        var comparison = new AnalysisComparisonDto
+        {
+            BaseAnalysis = MapEndpoint(baseAnalysis, baseDtos.Count),
+            TargetAnalysis = MapEndpoint(targetAnalysis, targetDtos.Count),
+            Summary = summary,
+            Added = added,
+            Resolved = resolved,
+            Unchanged = unchanged
+        };
+
+        return AnalysisComparisonResult.Success(comparison);
+    }
+
+    private static AnalysisComparisonEndpointDto MapEndpoint(Analysis analysis, int findingsCount) => new()
+    {
+        Id = analysis.Id,
+        CommitId = analysis.CommitId,
+        CommitHash = analysis.Commit!.CommitHash,
+        CommitDate = analysis.Commit.CommitDate,
+        CompletedAt = analysis.CompletedAt,
+        FindingsCount = findingsCount
+    };
+
+    private static List<AnalysisResultDto> MapResultsToDtos(Analysis analysis)
+    {
+        var list = new List<AnalysisResultDto>(analysis.Results.Count);
+        foreach (var result in analysis.Results)
+        {
+            list.Add(new AnalysisResultDto
+            {
+                Id = result.Id,
+                FilePath = result.FilePath,
+                LineNumber = result.LineNumber,
+                ColumnNumber = result.ColumnNumber,
+                DiagnosticCode = result.DiagnosticCode,
+                Rule = result.Rule,
+                Message = result.Message,
+                Severity = result.Severity,
+                Recommendation = result.Recommendation,
+                AnalyzerType = result.AnalysisRule?.AnalyzerType
+                    ?? throw new InvalidOperationException($"AnalysisResult {result.Id} has no associated AnalysisRule.")
+            });
+        }
+
+        return list;
+    }
+
+    /// <summary>
     /// Удаляет анализ в терминальном статусе (Completed или Failed).
     /// </summary>
     /// <param name="analysisId">Идентификатор анализа.</param>

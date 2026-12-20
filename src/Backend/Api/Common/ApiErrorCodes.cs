@@ -68,6 +68,9 @@ public static class ApiErrorCodes
     /// <summary>Нельзя удалить анализ, пока он находится в очереди или выполняется.</summary>
     public const string AnalysisInProgress = "ANALYSIS_IN_PROGRESS";
 
+    /// <summary>Один или оба сравниваемых анализа не завершены (статус отличается от Completed).</summary>
+    public const string AnalysisNotCompleted = "ANALYSIS_NOT_COMPLETED";
+
     /// <summary>Синхронизация проекта с GitHub уже выполняется.</summary>
     public const string SyncAlreadyInProgress = "SYNC_ALREADY_IN_PROGRESS";
 
