@@ -77,4 +77,20 @@ public sealed class BotCallbackDataTests
         var oversized = "menu:" + new string('a', 70);
         Assert.Null(BotCallbackData.TryParse(oversized));
     }
+
+    [Fact]
+    public void CompareCallbacks_RoundTrip_AndFitWithin64Bytes()
+    {
+        var cmp = BotCallbackData.Compare(123456, 789012);
+        var cmpMd = BotCallbackData.CompareExportMarkdown(123456, 789012);
+        var cmpJson = BotCallbackData.CompareExportJson(123456, 789012);
+
+        Assert.True(System.Text.Encoding.UTF8.GetByteCount(cmp) <= BotCallbackData.MaxTelegramCallbackBytes);
+        Assert.True(System.Text.Encoding.UTF8.GetByteCount(cmpMd) <= BotCallbackData.MaxTelegramCallbackBytes);
+        Assert.True(System.Text.Encoding.UTF8.GetByteCount(cmpJson) <= BotCallbackData.MaxTelegramCallbackBytes);
+
+        Assert.Equal(new BotCallbackData(BotCallbackAction.Compare, ProjectId: 123456, AnalysisId: 789012), BotCallbackData.TryParse(cmp));
+        Assert.Equal(new BotCallbackData(BotCallbackAction.CompareExportMarkdown, ProjectId: 123456, AnalysisId: 789012), BotCallbackData.TryParse(cmpMd));
+        Assert.Equal(new BotCallbackData(BotCallbackAction.CompareExportJson, ProjectId: 123456, AnalysisId: 789012), BotCallbackData.TryParse(cmpJson));
+    }
 }

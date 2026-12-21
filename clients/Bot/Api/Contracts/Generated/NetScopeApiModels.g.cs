@@ -45,6 +45,159 @@ namespace NetScope.Bot.Api.Contracts
     }
 
     /// <summary>
+    /// Результат сравнения двух завершённых анализов проекта.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AnalysisComparisonDto
+    {
+
+        /// <summary>
+        /// Сведения о базовом (исходном) анализе.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("baseAnalysis")]
+        public AnalysisComparisonEndpointDto? BaseAnalysis { get; set; } = default!;
+
+        /// <summary>
+        /// Сведения о целевом (сравниваемом) анализе.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("targetAnalysis")]
+        public AnalysisComparisonEndpointDto? TargetAnalysis { get; set; } = default!;
+
+        /// <summary>
+        /// Сводные количественные показатели сравнения.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("summary")]
+        public AnalysisComparisonSummaryDto? Summary { get; set; } = default!;
+
+        /// <summary>
+        /// Новые замечания, появившиеся в целевом анализе.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("added")]
+        public System.Collections.Generic.ICollection<AnalysisResultDto>? Added { get; set; } = default!;
+
+        /// <summary>
+        /// Замечания, присутствовавшие в базовом анализе и устранённые в целевом.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resolved")]
+        public System.Collections.Generic.ICollection<AnalysisResultDto>? Resolved { get; set; } = default!;
+
+        /// <summary>
+        /// Замечания, сохранившиеся без изменений (представлены экземплярами из целевого анализа).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("unchanged")]
+        public System.Collections.Generic.ICollection<AnalysisResultDto>? Unchanged { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Краткие сведения об одном из сравниваемых анализов.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AnalysisComparisonEndpointDto
+    {
+
+        /// <summary>
+        /// Идентификатор анализа.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int? Id { get; set; } = default!;
+
+        /// <summary>
+        /// Идентификатор коммита, для которого выполнен анализ.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commitId")]
+        public int? CommitId { get; set; } = default!;
+
+        /// <summary>
+        /// Хэш коммита.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commitHash")]
+        public string? CommitHash { get; set; } = default!;
+
+        /// <summary>
+        /// Дата и время создания коммита.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commitDate")]
+        public System.DateTimeOffset? CommitDate { get; set; } = default!;
+
+        /// <summary>
+        /// Дата и время завершения анализа.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("completedAt")]
+        public System.DateTimeOffset? CompletedAt { get; set; } = default!;
+
+        /// <summary>
+        /// Общее количество замечаний в анализе.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("findingsCount")]
+        public int? FindingsCount { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Сводная статистика различий между базовым и целевым анализами.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AnalysisComparisonSummaryDto
+    {
+
+        /// <summary>
+        /// Общее количество замечаний в базовом анализе.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("baseTotalCount")]
+        public int? BaseTotalCount { get; set; } = default!;
+
+        /// <summary>
+        /// Общее количество замечаний в целевом анализе.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("targetTotalCount")]
+        public int? TargetTotalCount { get; set; } = default!;
+
+        /// <summary>
+        /// Количество новых замечаний.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("addedCount")]
+        public int? AddedCount { get; set; } = default!;
+
+        /// <summary>
+        /// Количество устранённых замечаний.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resolvedCount")]
+        public int? ResolvedCount { get; set; } = default!;
+
+        /// <summary>
+        /// Количество неизменившихся замечаний.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("unchangedCount")]
+        public int? UnchangedCount { get; set; } = default!;
+
+        /// <summary>
+        /// Чистое изменение числа замечаний (AddedCount - ResolvedCount).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("netDelta")]
+        public int? NetDelta { get; set; } = default!;
+
+        /// <summary>
+        /// Распределение новых замечаний по уровням важности.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("addedBySeverity")]
+        public SeverityCountsDto? AddedBySeverity { get; set; } = default!;
+
+        /// <summary>
+        /// Распределение устранённых замечаний по уровням важности.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resolvedBySeverity")]
+        public SeverityCountsDto? ResolvedBySeverity { get; set; } = default!;
+
+        /// <summary>
+        /// Распределение неизменившихся замечаний по уровням важности.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("unchangedBySeverity")]
+        public SeverityCountsDto? UnchangedBySeverity { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Данные о задаче анализа коммита.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -1590,6 +1743,39 @@ namespace NetScope.Bot.Api.Contracts
 
         [System.Runtime.Serialization.EnumMember(Value = @"Critical")]
         Critical = 3,
+
+    }
+
+    /// <summary>
+    /// Количество замечаний по каждому уровню важности.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class SeverityCountsDto
+    {
+
+        /// <summary>
+        /// Количество замечаний уровня Critical.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("critical")]
+        public int? Critical { get; set; } = default!;
+
+        /// <summary>
+        /// Количество замечаний уровня Error.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("error")]
+        public int? Error { get; set; } = default!;
+
+        /// <summary>
+        /// Количество замечаний уровня Warning.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("warning")]
+        public int? Warning { get; set; } = default!;
+
+        /// <summary>
+        /// Количество замечаний уровня Info.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("info")]
+        public int? Info { get; set; } = default!;
 
     }
 

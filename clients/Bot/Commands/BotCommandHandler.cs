@@ -78,6 +78,7 @@ public sealed partial class BotCommandHandler
             "/sync" => await HandleSyncCommandAsync(botUserId, command.Args, cancellationToken),
             "/analyses" => await HandleAnalysesCommandAsync(botUserId, command.Args, cancellationToken),
             "/analysis" => await HandleAnalysisByIdCommandAsync(botUserId, command.Args, cancellationToken),
+            "/compare" => await HandleCompareCommandAsync(botUserId, command.Args, cancellationToken),
             "/latest" => await HandleLatestCommandAsync(botUserId, command.Args, cancellationToken),
             "/analyze" => await HandleAnalyzeCommandAsync(botUserId, command.Args, cancellationToken),
             "/status" => await HandleStatusCommandAsync(botUserId, command.Args, cancellationToken),
@@ -126,6 +127,9 @@ public sealed partial class BotCommandHandler
             BotCallbackAction.FindingDetail => await HandleFindingDetailAsync(botUserId, parsed.ProjectId, parsed.AnalysisId, parsed.FindingId, cancellationToken),
             BotCallbackAction.ExportMarkdown => await HandleExportAsync(botUserId, parsed.ProjectId, parsed.AnalysisId, asJson: false, cancellationToken),
             BotCallbackAction.ExportJson => await HandleExportAsync(botUserId, parsed.ProjectId, parsed.AnalysisId, asJson: true, cancellationToken),
+            BotCallbackAction.Compare => await HandleCompareCallbackAsync(botUserId, parsed.ProjectId, parsed.AnalysisId, cancellationToken),
+            BotCallbackAction.CompareExportMarkdown => await HandleCompareExportAsync(botUserId, parsed.ProjectId, parsed.AnalysisId, asJson: false, cancellationToken),
+            BotCallbackAction.CompareExportJson => await HandleCompareExportAsync(botUserId, parsed.ProjectId, parsed.AnalysisId, asJson: true, cancellationToken),
             BotCallbackAction.UnlinkAsk => new BotResponse(
                 "Вы уверены, что хотите отвязать Telegram-аккаунт от NetScope? Все ожидающие уведомления будут отменены.",
                 BuildUnlinkConfirmKeyboard()),
@@ -937,6 +941,183 @@ public sealed partial class BotCommandHandler
                 $"📎 Отчёт по анализу #{analysisId} ({ext.ToUpperInvariant()})"));
     }
 
+    private async Task<BotResponse> HandleCompareCommandAsync(
+        long botUserId,
+        string[] args,
+        CancellationToken cancellationToken)
+    {
+        if (args.Length is < 2 or > 3)
+        {
+            return new BotResponse(
+                "Использование: /compare <ID или имя> <targetAnalysisId> или /compare <ID или имя> <baseAnalysisId> <targetAnalysisId>",
+                BuildBackToProjectsKeyboard());
+        }
+
+        var selector = args[0];
+        int? baseAnalysisId = null;
+        int targetAnalysisId;
+
+        if (args.Length == 2)
+        {
+            if (!int.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out targetAnalysisId) || targetAnalysisId <= 0)
+            {
+                return new BotResponse("ID целевого анализа должен быть положительным целым числом.", BuildBackToProjectsKeyboard());
+            }
+        }
+        else
+        {
+            if (!int.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out var parsedBase) || parsedBase <= 0 ||
+                !int.TryParse(args[2], NumberStyles.None, CultureInfo.InvariantCulture, out targetAnalysisId) || targetAnalysisId <= 0)
+            {
+                return new BotResponse("ID базового и целевого анализов должны быть положительными целыми числами.", BuildBackToProjectsKeyboard());
+            }
+
+            if (parsedBase == targetAnalysisId)
+            {
+                return new BotResponse("Нельзя сравнивать анализ сам с собой.", BuildBackToProjectsKeyboard());
+            }
+
+            baseAnalysisId = parsedBase;
+        }
+
+        var result = await _backendClient.CompareProjectAnalysesAsync(
+            botUserId,
+            selector,
+            baseAnalysisId: baseAnalysisId,
+            targetAnalysisId: targetAnalysisId,
+            cancellationToken: cancellationToken);
+
+        int.TryParse(selector, NumberStyles.None, CultureInfo.InvariantCulture, out var projectId);
+        if (!result.IsSuccess)
+        {
+            return new BotResponse(
+                FormatApiError(result.Error!),
+                projectId > 0 ? BuildBackToProjectKeyboard(projectId) : BuildBackToProjectsKeyboard());
+        }
+
+        return BuildComparisonResponse(projectId, result.Value!);
+    }
+
+    private async Task<BotResponse> HandleCompareCallbackAsync(
+        long botUserId,
+        int projectId,
+        int targetAnalysisId,
+        CancellationToken cancellationToken)
+    {
+        var selector = projectId.ToString(CultureInfo.InvariantCulture);
+        var result = await _backendClient.CompareProjectAnalysesAsync(
+            botUserId,
+            selector,
+            targetAnalysisId: targetAnalysisId,
+            cancellationToken: cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return new BotResponse(
+                FormatApiError(result.Error!),
+                BuildBackToProjectKeyboard(projectId),
+                CallbackToast: "Сравнение недоступно");
+        }
+
+        return BuildComparisonResponse(projectId, result.Value!);
+    }
+
+    private async Task<BotResponse> HandleCompareExportAsync(
+        long botUserId,
+        int projectId,
+        int targetAnalysisId,
+        bool asJson,
+        CancellationToken cancellationToken)
+    {
+        var selector = projectId.ToString(CultureInfo.InvariantCulture);
+        var result = await _backendClient.CompareProjectAnalysesAsync(
+            botUserId,
+            selector,
+            targetAnalysisId: targetAnalysisId,
+            cancellationToken: cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return new BotResponse(
+                FormatApiError(result.Error!),
+                BuildBackToProjectKeyboard(projectId),
+                CallbackToast: "Не удалось выгрузить сравнение");
+        }
+
+        var comparison = result.Value!;
+        var content = asJson
+            ? BotReportExporter.BuildComparisonJson(comparison)
+            : BotReportExporter.BuildComparisonMarkdown(projectId, comparison);
+        var ext = asJson ? "json" : "md";
+
+        return new BotResponse(
+            Text: string.Empty,
+            CallbackToast: "Отчёт сравнения отправлен",
+            EditExistingMessage: false,
+            Document: new BotFileAttachment(
+                $"netscope-compare-{comparison.BaseAnalysis?.Id ?? 0}-{targetAnalysisId}.{ext}",
+                content,
+                $"⚖️ Сравнение анализов #{comparison.BaseAnalysis?.Id} → #{targetAnalysisId} ({ext.ToUpperInvariant()})"));
+    }
+
+    private static BotResponse BuildComparisonResponse(int projectId, AnalysisComparisonDto comparison)
+    {
+        var baseEp = comparison.BaseAnalysis;
+        var targetEp = comparison.TargetAnalysis;
+        var summary = comparison.Summary;
+        var delta = summary?.NetDelta ?? 0;
+        var deltaText = delta > 0 ? $"+{delta}" : delta.ToString(CultureInfo.InvariantCulture);
+
+        var sb = new StringBuilder();
+        sb.AppendLine($"⚖️ Сравнение анализов: #{baseEp?.Id} → #{targetEp?.Id}");
+        sb.AppendLine($"Базовый: #{baseEp?.Id} ({ShortenCommitHash(baseEp?.CommitHash)}) — {baseEp?.FindingsCount ?? 0} зам.");
+        sb.AppendLine($"Целевой: #{targetEp?.Id} ({ShortenCommitHash(targetEp?.CommitHash)}) — {targetEp?.FindingsCount ?? 0} зам.");
+        sb.AppendLine();
+        sb.AppendLine($"+Новых: {summary?.AddedCount ?? 0} | -Исправленных: {summary?.ResolvedCount ?? 0} | =Оставшихся: {summary?.UnchangedCount ?? 0}");
+        sb.AppendLine($"Дельта: {deltaText}");
+        sb.AppendLine($"Новые по критичности: C:{summary?.AddedBySeverity?.Critical ?? 0} E:{summary?.AddedBySeverity?.Error ?? 0} W:{summary?.AddedBySeverity?.Warning ?? 0} I:{summary?.AddedBySeverity?.Info ?? 0}");
+
+        var topNew = (comparison.Added ?? [])
+            .Where(f => f.Severity is Severity.Critical or Severity.Error)
+            .Take(5)
+            .ToList();
+
+        if (topNew.Count > 0)
+        {
+            sb.AppendLine();
+            sb.AppendLine("Топ новых Critical/Error:");
+            foreach (var item in topNew)
+            {
+                var line = $"• [{item.Severity}] {item.Rule} — {item.FilePath}:{item.LineNumber ?? 0}";
+                if (sb.Length + line.Length + 2 > 3800)
+                {
+                    break;
+                }
+
+                sb.AppendLine(line);
+            }
+        }
+
+        var targetId = targetEp?.Id ?? 0;
+        InlineKeyboardMarkup? keyboard = null;
+        if (projectId > 0 && targetId > 0)
+        {
+            keyboard = new InlineKeyboardMarkup(
+            [
+                [
+                    InlineKeyboardButton.WithCallbackData("📄 Отчёт MD", BotCallbackData.CompareExportMarkdown(projectId, targetId)),
+                    InlineKeyboardButton.WithCallbackData("📦 Отчёт JSON", BotCallbackData.CompareExportJson(projectId, targetId))
+                ],
+                [
+                    InlineKeyboardButton.WithCallbackData("⬅️ К анализу", BotCallbackData.Analysis(projectId, targetId)),
+                    InlineKeyboardButton.WithCallbackData("📁 К проекту", BotCallbackData.Project(projectId))
+                ]
+            ]);
+        }
+
+        return new BotResponse(sb.ToString().TrimEnd(), keyboard);
+    }
+
     private async Task<BotResponse> BuildMainMenuResponseAsync(
         long botUserId,
         CancellationToken cancellationToken,
@@ -1067,14 +1248,19 @@ public sealed partial class BotCommandHandler
         var rows = new List<InlineKeyboardButton[]>();
         var resultsCount = analysis?.Results?.Count ?? 0;
 
-        if (analysis?.Status == AnalysisStatus.Completed && resultsCount > 0 && analysisId > 0)
+        if (analysis?.Status == AnalysisStatus.Completed && analysisId > 0)
         {
-            rows.Add([InlineKeyboardButton.WithCallbackData($"🔎 Все замечания ({resultsCount})", BotCallbackData.Findings(projectId, analysisId, "a", 1))]);
-            rows.Add(
-            [
-                InlineKeyboardButton.WithCallbackData("📎 Отчёт MD", BotCallbackData.ExportMarkdown(projectId, analysisId)),
-                InlineKeyboardButton.WithCallbackData("📎 Отчёт JSON", BotCallbackData.ExportJson(projectId, analysisId))
-            ]);
+            if (resultsCount > 0)
+            {
+                rows.Add([InlineKeyboardButton.WithCallbackData($"🔎 Все замечания ({resultsCount})", BotCallbackData.Findings(projectId, analysisId, "a", 1))]);
+                rows.Add(
+                [
+                    InlineKeyboardButton.WithCallbackData("📎 Отчёт MD", BotCallbackData.ExportMarkdown(projectId, analysisId)),
+                    InlineKeyboardButton.WithCallbackData("📎 Отчёт JSON", BotCallbackData.ExportJson(projectId, analysisId))
+                ]);
+            }
+
+            rows.Add([InlineKeyboardButton.WithCallbackData("⚖️ Сравнить с предыдущим", BotCallbackData.Compare(projectId, analysisId))]);
         }
 
         rows.Add(
@@ -1231,6 +1417,7 @@ public sealed partial class BotCommandHandler
         /sync <ID или имя> — синхронизировать коммиты проекта с GitHub
         /analyses <ID или имя> [страница] — история анализов проекта
         /analysis <ID или имя> <ID анализа> — подробности анализа по ID
+        /compare <ID или имя> [baseId] <targetId> — сравнить завершённые анализы проекта
         /latest <ID или имя> — подробности последнего анализа
         /analyze <ID или имя> [commitHash] — запустить новый анализ
         /status <ID или имя> — текущий статус последнего анализа
@@ -1260,6 +1447,7 @@ public sealed partial class BotCommandHandler
         "VALIDATION_FAILED" => "Некорректные параметры запроса.",
         "NO_COMMITS_IN_PROJECT" => "В проекте отсутствуют коммиты для запуска анализа.",
         "ANALYSIS_NOT_FOUND" => "Анализы для этого проекта пока не найдены.",
+        "ANALYSIS_NOT_COMPLETED" => "Один или оба сравниваемых анализа ещё не завершены.",
         "ANALYSIS_ALREADY_QUEUED" => "Анализ для этого коммита уже находится в очереди или выполняется.",
         "GITHUB_TOKEN_REQUIRED" or "GITHUB_TOKEN_EXPIRED" => "Для синхронизации подключите или обновите GitHub PAT в NetScope.",
         "GITHUB_REPO_NOT_FOUND" => "Репозиторий GitHub не найден или недоступен.",

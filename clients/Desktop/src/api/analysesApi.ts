@@ -1,4 +1,5 @@
 import type {
+  AnalysisComparisonDto,
   AnalysisDto,
   AnalysisResultDto,
   AnalysisResultsQueryDto,
@@ -125,4 +126,34 @@ export function deleteFailedProjectAnalyses(
 
 export function deleteGlobalAnalysis(analysisId: number): Promise<void> {
   return apiClient.del<void>(`/api/analyses/${analysisId}`);
+}
+
+export interface CompareProjectAnalysesParams {
+  baseAnalysisId?: number;
+  targetAnalysisId?: number;
+  baseCommit?: string;
+  targetCommit?: string;
+}
+
+export function compareProjectAnalyses(
+  projectSelector: string,
+  params: CompareProjectAnalysesParams
+): Promise<AnalysisComparisonDto> {
+  const search = new URLSearchParams();
+  if (params.baseAnalysisId !== undefined) {
+    search.set("baseAnalysisId", String(params.baseAnalysisId));
+  }
+  if (params.targetAnalysisId !== undefined) {
+    search.set("targetAnalysisId", String(params.targetAnalysisId));
+  }
+  if (params.baseCommit !== undefined) {
+    search.set("baseCommit", params.baseCommit);
+  }
+  if (params.targetCommit !== undefined) {
+    search.set("targetCommit", params.targetCommit);
+  }
+  const query = search.toString();
+  return apiClient.get<AnalysisComparisonDto>(
+    `/api/projects/${encodeSelector(projectSelector)}/analyses/compare${query ? `?${query}` : ""}`
+  );
 }

@@ -9,6 +9,9 @@ describe("formatApiError", () => {
     expect(formatApiError(new ApiError({ status: 409, code: "USERNAME_ALREADY_EXISTS" }))).toBe(
       "Пользователь с таким именем уже существует."
     );
+    expect(formatApiError(new ApiError({ status: 409, code: "ANALYSIS_NOT_COMPLETED" }))).toBe(
+      "Один или оба сравниваемых анализа ещё не завершены. Выберите анализы со статусом Completed."
+    );
   });
 
   it("formats rate limit errors with and without retryAfterSeconds", () => {

@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -269,5 +270,67 @@ public sealed class BotInteractiveNavigationTests
         using var jsonDoc = JsonDocument.Parse(exportJson.Document.Content);
         Assert.Equal(42, jsonDoc.RootElement.GetProperty("meta").GetProperty("analysisId").GetInt32());
         Assert.Equal(7, jsonDoc.RootElement.GetProperty("findings").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task CompareCallback_Command_Exports_AndErrors_WorkProperly()
+    {
+        var dto = new AnalysisComparisonDto
+        {
+            BaseAnalysis = new AnalysisComparisonEndpointDto { Id = 10, CommitHash = "aaaa1111bbbb2222", FindingsCount = 1 },
+            TargetAnalysis = new AnalysisComparisonEndpointDto { Id = 42, CommitHash = "cccc3333dddd4444", FindingsCount = 2 },
+            Summary = new AnalysisComparisonSummaryDto
+            {
+                BaseTotalCount = 1,
+                TargetTotalCount = 2,
+                AddedCount = 1,
+                ResolvedCount = 0,
+                UnchangedCount = 1,
+                NetDelta = 1,
+                AddedBySeverity = new SeverityCountsDto { Critical = 1 },
+                ResolvedBySeverity = new SeverityCountsDto(),
+                UnchangedBySeverity = new SeverityCountsDto { Warning = 1 }
+            },
+            Added =
+            [
+                new AnalysisResultDto { Id = 100, Rule = "SQL001", FilePath = "src/Db.cs", LineNumber = 12, Severity = Severity.Critical, Message = "Unsafe SQL" }
+            ],
+            Resolved = [],
+            Unchanged = []
+        };
+
+        var backendMock = new Mock<INetScopeBackendClient>();
+        backendMock.Setup(x => x.CompareProjectAnalysesAsync(101, "7", null, 42, null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(BackendApiResult<AnalysisComparisonDto>.Success(dto));
+        backendMock.Setup(x => x.CompareProjectAnalysesAsync(101, "7", 10, 42, null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(BackendApiResult<AnalysisComparisonDto>.Success(dto));
+
+        var handler = new BotCommandHandler(backendMock.Object, NullLogger<BotCommandHandler>.Instance);
+
+        var cmpResp = await handler.HandleCallbackAsync(101, 202, "tester", BotCallbackData.Compare(7, 42));
+        Assert.Contains("Сравнение анализов", cmpResp.Text);
+        Assert.Contains("SQL001", cmpResp.Text);
+
+        var cmdResp = await handler.HandleCommandAsync(101, 202, "tester", "/compare 7 10 42");
+        Assert.Contains("+Новых: 1", cmdResp.Text);
+
+        var mdResp = await handler.HandleCallbackAsync(101, 202, "tester", BotCallbackData.CompareExportMarkdown(7, 42));
+        Assert.NotNull(mdResp.Document);
+        Assert.EndsWith(".md", mdResp.Document!.FileName);
+        Assert.Contains("SQL001", Encoding.UTF8.GetString(mdResp.Document.Content));
+
+        var jsonResp = await handler.HandleCallbackAsync(101, 202, "tester", BotCallbackData.CompareExportJson(7, 42));
+        Assert.NotNull(jsonResp.Document);
+        Assert.EndsWith(".json", jsonResp.Document!.FileName);
+
+        backendMock.Setup(x => x.CompareProjectAnalysesAsync(101, "7", null, 99, null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(BackendApiResult<AnalysisComparisonDto>.Failure(new BackendApiError(HttpStatusCode.Conflict, "ANALYSIS_NOT_COMPLETED", "Not completed")));
+        var conflictResp = await handler.HandleCallbackAsync(101, 202, "tester", BotCallbackData.Compare(7, 99));
+        Assert.Contains("ещё не завершены", conflictResp.Text);
+
+        backendMock.Setup(x => x.CompareProjectAnalysesAsync(101, "7", null, 100, null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(BackendApiResult<AnalysisComparisonDto>.Failure(new BackendApiError(HttpStatusCode.NotFound, "ANALYSIS_NOT_FOUND", "Not found")));
+        var notFoundResp = await handler.HandleCallbackAsync(101, 202, "tester", BotCallbackData.Compare(7, 100));
+        Assert.Contains("не найдены", notFoundResp.Text);
     }
 }

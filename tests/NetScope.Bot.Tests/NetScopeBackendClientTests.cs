@@ -165,6 +165,40 @@ public sealed class NetScopeBackendClientTests
         Assert.False(sync.Value.AlreadyCurrent);
     }
 
+    [Fact]
+    public async Task CompareProjectAnalysesAsync_BuildsExpectedRouteAndParsesDto()
+    {
+        string? capturedPath = null;
+        var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            capturedPath = request.RequestUri?.PathAndQuery;
+            const string json = """
+                {
+                  "baseAnalysis": { "id": 10, "commitId": 1, "commitHash": "aaaa1111", "findingsCount": 1 },
+                  "targetAnalysis": { "id": 12, "commitId": 2, "commitHash": "bbbb2222", "findingsCount": 2 },
+                  "summary": { "baseTotalCount": 1, "targetTotalCount": 2, "addedCount": 1, "resolvedCount": 0, "unchangedCount": 1, "netDelta": 1 },
+                  "added": [], "resolved": [], "unchanged": []
+                }
+                """;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
+            });
+        });
+
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("http://backend:8080/") };
+        httpClient.DefaultRequestHeaders.Add(BotClientOptions.BotKeyHeaderName, "test-service-key");
+        var client = new NetScopeBackendClient(httpClient, NullLogger<NetScopeBackendClient>.Instance);
+
+        var result = await client.CompareProjectAnalysesAsync(101, "7", baseAnalysisId: 10, targetAnalysisId: 12);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("/api/integrations/bot/projects/7/analyses/compare?baseAnalysisId=10&targetAnalysisId=12", capturedPath);
+        Assert.Equal(10, result.Value!.BaseAnalysis!.Id);
+        Assert.Equal(12, result.Value.TargetAnalysis!.Id);
+        Assert.Equal(1, result.Value.Summary!.NetDelta);
+    }
+
     private sealed class StubHttpMessageHandler(
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> responder) : HttpMessageHandler
     {

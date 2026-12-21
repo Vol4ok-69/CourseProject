@@ -50,6 +50,7 @@ interface PromptBuilderModalProps {
   analysisId: number;
   projectName?: string;
   commitHash?: string;
+  initialFindings?: AnalysisResultDto[];
   onClose: () => void;
   onToast?: (message: string) => void;
 }
@@ -58,6 +59,7 @@ export function PromptBuilderModal({
   analysisId,
   projectName,
   commitHash,
+  initialFindings,
   onClose,
   onToast
 }: PromptBuilderModalProps) {
@@ -100,8 +102,7 @@ export function PromptBuilderModal({
     setLoading(true);
     setError(null);
     try {
-      const analysis = await getAnalysisById(analysisId);
-      const list = analysis.results ?? [];
+      const list = initialFindings ?? (await getAnalysisById(analysisId)).results ?? [];
       setFindings(list);
       setSelectedAnalyzers(new Set(ALL_ANALYZERS));
       setSelectedSeverities(new Set(ALL_SEVERITIES));
@@ -114,7 +115,7 @@ export function PromptBuilderModal({
     } finally {
       setLoading(false);
     }
-  }, [analysisId]);
+  }, [analysisId, initialFindings]);
 
   useEffect(() => {
     void loadFullAnalysis();

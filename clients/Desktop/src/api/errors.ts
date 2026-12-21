@@ -48,6 +48,10 @@ export function formatApiError(err: unknown): string {
       return "Пользователь с таким именем уже существует.";
     }
 
+    if (err.code === "ANALYSIS_NOT_COMPLETED") {
+      return "Один или оба сравниваемых анализа ещё не завершены. Выберите анализы со статусом Completed.";
+    }
+
     if (err.code === "RATE_LIMIT_EXCEEDED" || err.status === 429) {
       if (err.retryAfterSeconds && err.retryAfterSeconds > 0) {
         return `Слишком много запросов. Повторите попытку через ${err.retryAfterSeconds} сек.`;

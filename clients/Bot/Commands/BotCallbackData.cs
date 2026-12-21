@@ -24,6 +24,9 @@ public enum BotCallbackAction
     FindingDetail,
     ExportMarkdown,
     ExportJson,
+    Compare,
+    CompareExportMarkdown,
+    CompareExportJson,
     UnlinkAsk,
     UnlinkConfirm,
     UnlinkCancel
@@ -132,6 +135,27 @@ public sealed record BotCallbackData(
         return EnsureFits(string.Create(CultureInfo.InvariantCulture, $"exp:{projectId}:{analysisId}:json"));
     }
 
+    public static string Compare(int projectId, int analysisId)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(projectId);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(analysisId);
+        return EnsureFits(string.Create(CultureInfo.InvariantCulture, $"cmp:{projectId}:{analysisId}"));
+    }
+
+    public static string CompareExportMarkdown(int projectId, int analysisId)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(projectId);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(analysisId);
+        return EnsureFits(string.Create(CultureInfo.InvariantCulture, $"cmpmd:{projectId}:{analysisId}"));
+    }
+
+    public static string CompareExportJson(int projectId, int analysisId)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(projectId);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(analysisId);
+        return EnsureFits(string.Create(CultureInfo.InvariantCulture, $"cmpjs:{projectId}:{analysisId}"));
+    }
+
     public static string UnlinkAsk() => EnsureFits("unlink:ask");
 
     public static string UnlinkConfirm() => EnsureFits("unlink:yes");
@@ -194,6 +218,18 @@ public sealed record BotCallbackData(
                     && TryPositiveInt(parts[2], out var analysisId)
                     && parts[3] == "json"
                 => new BotCallbackData(BotCallbackAction.ExportJson, ProjectId: projectId, AnalysisId: analysisId),
+            "cmp" when parts.Length == 3
+                    && TryPositiveInt(parts[1], out var projectId)
+                    && TryPositiveInt(parts[2], out var analysisId)
+                => new BotCallbackData(BotCallbackAction.Compare, ProjectId: projectId, AnalysisId: analysisId),
+            "cmpmd" when parts.Length == 3
+                    && TryPositiveInt(parts[1], out var projectId)
+                    && TryPositiveInt(parts[2], out var analysisId)
+                => new BotCallbackData(BotCallbackAction.CompareExportMarkdown, ProjectId: projectId, AnalysisId: analysisId),
+            "cmpjs" when parts.Length == 3
+                    && TryPositiveInt(parts[1], out var projectId)
+                    && TryPositiveInt(parts[2], out var analysisId)
+                => new BotCallbackData(BotCallbackAction.CompareExportJson, ProjectId: projectId, AnalysisId: analysisId),
             "unlink" when parts.Length == 2 && parts[1] == "ask"
                 => new BotCallbackData(BotCallbackAction.UnlinkAsk),
             "unlink" when parts.Length == 2 && parts[1] == "yes"

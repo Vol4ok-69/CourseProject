@@ -216,6 +216,12 @@ app.Configure(config =>
         branch.AddCommand<AnalysesLatestCommand>("latest")
             .WithDescription("Показывает последний анализ проекта.");
 
+        branch.AddCommand<AnalysesCompareCommand>("compare")
+            .WithDescription("Сравнивает два завершённых анализа проекта (или анализ с предыдущим / два коммита).")
+            .WithExample("analyses", "compare", "1", "--base", "10", "--target", "12")
+            .WithExample("analyses", "compare", "1", "--target", "12", "--show-unchanged")
+            .WithExample("analyses", "compare", "1", "--base-commit", "abc1234", "--target-commit", "def5678");
+
         branch.AddCommand<AnalysesGetCommand>("get")
             .WithDescription("Показывает сведения об анализе по селектору проекта и ID анализа.");
 

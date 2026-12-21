@@ -50,6 +50,15 @@ public interface INetScopeBackendClient
         int analysisId,
         CancellationToken cancellationToken = default);
 
+    Task<BackendApiResult<AnalysisComparisonDto>> CompareProjectAnalysesAsync(
+        long botUserId,
+        string projectSelector,
+        int? baseAnalysisId = null,
+        int? targetAnalysisId = null,
+        string? baseCommit = null,
+        string? targetCommit = null,
+        CancellationToken cancellationToken = default);
+
     Task<BackendApiResult<AnalysisDto>> StartProjectAnalysisAsync(
         long botUserId,
         string projectSelector,
@@ -203,6 +212,47 @@ public sealed class NetScopeBackendClient : INetScopeBackendClient
         return SendForJsonAsync<AnalysisDto>(
             HttpMethod.Get,
             $"api/integrations/bot/projects/{encoded}/analyses/{analysisId}",
+            body: null,
+            botUserId,
+            cancellationToken);
+    }
+
+    public Task<BackendApiResult<AnalysisComparisonDto>> CompareProjectAnalysesAsync(
+        long botUserId,
+        string projectSelector,
+        int? baseAnalysisId = null,
+        int? targetAnalysisId = null,
+        string? baseCommit = null,
+        string? targetCommit = null,
+        CancellationToken cancellationToken = default)
+    {
+        var encoded = SelectorPath.Encode(projectSelector);
+        var queryParts = new List<string>(2);
+
+        if (baseAnalysisId.HasValue)
+        {
+            queryParts.Add($"baseAnalysisId={baseAnalysisId.Value}");
+        }
+
+        if (targetAnalysisId.HasValue)
+        {
+            queryParts.Add($"targetAnalysisId={targetAnalysisId.Value}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(baseCommit))
+        {
+            queryParts.Add($"baseCommit={Uri.EscapeDataString(baseCommit.Trim())}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(targetCommit))
+        {
+            queryParts.Add($"targetCommit={Uri.EscapeDataString(targetCommit.Trim())}");
+        }
+
+        var query = queryParts.Count > 0 ? "?" + string.Join("&", queryParts) : string.Empty;
+        return SendForJsonAsync<AnalysisComparisonDto>(
+            HttpMethod.Get,
+            $"api/integrations/bot/projects/{encoded}/analyses/compare{query}",
             body: null,
             botUserId,
             cancellationToken);

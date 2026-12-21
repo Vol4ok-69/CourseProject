@@ -505,6 +505,26 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/api/integrations/bot/projects/{projectSelector}/analyses/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Сравнивает два завершённых анализа проекта:
+         *     по паре идентификаторов анализов, с предыдущим завершённым анализом проекта либо по паре коммитов.
+         */
+        get: operations["BotIntegration_CompareProjectAnalyses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/integrations/bot/projects/{projectSelector}/analyses/latest": {
         parameters: {
             query?: never;
@@ -608,6 +628,26 @@ export type paths = {
         post?: never;
         /** Удаляет завершённый или ошибочный анализ проекта по его идентификатору. */
         delete: operations["ProjectAnalyses_Delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectSelector}/analyses/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Сравнивает два завершённых анализа проекта:
+         *     по паре идентификаторов анализов, с предыдущим завершённым анализом проекта либо по паре коммитов.
+         */
+        get: operations["ProjectAnalyses_Compare"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -797,6 +837,90 @@ export type components = {
              * @description Уникальный токен владения арендой, полученный при захвате уведомления.
              */
             claimToken: string;
+        };
+        /** @description Результат сравнения двух завершённых анализов проекта. */
+        AnalysisComparisonDto: {
+            /** @description Новые замечания, появившиеся в целевом анализе. */
+            added?: components["schemas"]["AnalysisResultDto"][];
+            /** @description Сведения о базовом (исходном) анализе. */
+            baseAnalysis?: components["schemas"]["AnalysisComparisonEndpointDto"];
+            /** @description Замечания, присутствовавшие в базовом анализе и устранённые в целевом. */
+            resolved?: components["schemas"]["AnalysisResultDto"][];
+            /** @description Сводные количественные показатели сравнения. */
+            summary?: components["schemas"]["AnalysisComparisonSummaryDto"];
+            /** @description Сведения о целевом (сравниваемом) анализе. */
+            targetAnalysis?: components["schemas"]["AnalysisComparisonEndpointDto"];
+            /** @description Замечания, сохранившиеся без изменений (представлены экземплярами из целевого анализа). */
+            unchanged?: components["schemas"]["AnalysisResultDto"][];
+        };
+        /** @description Краткие сведения об одном из сравниваемых анализов. */
+        AnalysisComparisonEndpointDto: {
+            /**
+             * Format: date-time
+             * @description Дата и время создания коммита.
+             */
+            commitDate?: string;
+            /** @description Хэш коммита. */
+            commitHash?: string;
+            /**
+             * Format: int32
+             * @description Идентификатор коммита, для которого выполнен анализ.
+             */
+            commitId?: number;
+            /**
+             * Format: date-time
+             * @description Дата и время завершения анализа.
+             */
+            completedAt?: null | string;
+            /**
+             * Format: int32
+             * @description Общее количество замечаний в анализе.
+             */
+            findingsCount?: number;
+            /**
+             * Format: int32
+             * @description Идентификатор анализа.
+             */
+            id?: number;
+        };
+        /** @description Сводная статистика различий между базовым и целевым анализами. */
+        AnalysisComparisonSummaryDto: {
+            /** @description Распределение новых замечаний по уровням важности. */
+            addedBySeverity?: components["schemas"]["SeverityCountsDto"];
+            /**
+             * Format: int32
+             * @description Количество новых замечаний.
+             */
+            addedCount?: number;
+            /**
+             * Format: int32
+             * @description Общее количество замечаний в базовом анализе.
+             */
+            baseTotalCount?: number;
+            /**
+             * Format: int32
+             * @description Чистое изменение числа замечаний (AddedCount - ResolvedCount).
+             */
+            netDelta?: number;
+            /** @description Распределение устранённых замечаний по уровням важности. */
+            resolvedBySeverity?: components["schemas"]["SeverityCountsDto"];
+            /**
+             * Format: int32
+             * @description Количество устранённых замечаний.
+             */
+            resolvedCount?: number;
+            /**
+             * Format: int32
+             * @description Общее количество замечаний в целевом анализе.
+             */
+            targetTotalCount?: number;
+            /** @description Распределение неизменившихся замечаний по уровням важности. */
+            unchangedBySeverity?: components["schemas"]["SeverityCountsDto"];
+            /**
+             * Format: int32
+             * @description Количество неизменившихся замечаний.
+             */
+            unchangedCount?: number;
         };
         /** @description Данные о задаче анализа коммита. */
         AnalysisDto: {
@@ -1552,6 +1676,29 @@ export type components = {
         };
         /** @enum {string} */
         Severity: "Info" | "Warning" | "Error" | "Critical";
+        /** @description Количество замечаний по каждому уровню важности. */
+        SeverityCountsDto: {
+            /**
+             * Format: int32
+             * @description Количество замечаний уровня Critical.
+             */
+            critical?: number;
+            /**
+             * Format: int32
+             * @description Количество замечаний уровня Error.
+             */
+            error?: number;
+            /**
+             * Format: int32
+             * @description Количество замечаний уровня Info.
+             */
+            info?: number;
+            /**
+             * Format: int32
+             * @description Количество замечаний уровня Warning.
+             */
+            warning?: number;
+        };
         /** @description Запрос на включение или отключение уведомлений для привязанного Bot-аккаунта. */
         UpdateBotNotificationsDto: {
             /** @description Требуемое состояние доставки уведомлений. */
@@ -3754,6 +3901,97 @@ export interface operations {
             };
         };
     };
+    BotIntegration_CompareProjectAnalyses: {
+        parameters: {
+            query?: {
+                /** @description Идентификатор базового анализа. */
+                baseAnalysisId?: number;
+                /** @description Селектор базового коммита. */
+                baseCommit?: string;
+                /** @description Идентификатор целевого анализа. */
+                targetAnalysisId?: number;
+                /** @description Селектор целевого коммита. */
+                targetCommit?: string;
+            };
+            header: {
+                /** @description Идентификатор внешнего Bot-пользователя, от имени которого выполняется запрос. */
+                "X-NetScope-Bot-User-Id": number;
+            };
+            path: {
+                /** @description Селектор проекта (числовой ID или имя проекта). */
+                projectSelector: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisComparisonDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    /** @description Время ожидания в секундах до возможности повторного запроса. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     BotIntegration_GetLatestProjectAnalysis: {
         parameters: {
             query?: never;
@@ -4544,6 +4782,83 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ProjectAnalyses_Compare: {
+        parameters: {
+            query?: {
+                /** @description Идентификатор базового анализа. */
+                baseAnalysisId?: number;
+                /** @description Селектор базового коммита. */
+                baseCommit?: string;
+                /** @description Идентификатор целевого анализа. */
+                targetAnalysisId?: number;
+                /** @description Селектор целевого коммита. */
+                targetCommit?: string;
+            };
+            header?: never;
+            path: {
+                /** @description Селектор проекта (числовой ID или имя проекта). */
+                projectSelector: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisComparisonDto"];
+                };
             };
             /** @description Bad Request */
             400: {

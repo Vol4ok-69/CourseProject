@@ -2,11 +2,13 @@ import {
   Activity,
   AlertCircle,
   ArrowLeft,
+  ArrowLeftRight,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
   FolderGit2,
   GitCommitHorizontal,
+  GitCompareArrows,
   Loader2,
   Pencil,
   Plus,
@@ -19,6 +21,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
+  compareProjectAnalyses,
   deleteFailedProjectAnalyses,
   deleteProjectAnalysis,
   enqueueProjectAnalysis,
@@ -30,12 +33,15 @@ import { formatApiError } from "../api/errors";
 import { deleteProject, getProject, syncProjectGitHub, updateProject } from "../api/projectsApi";
 import { listProjectRules, updateProjectRule } from "../api/rulesApi";
 import { openExternalUrl } from "../api/runtime";
+import { AnalysisComparisonPanel } from "../components/AnalysisComparisonPanel";
 import { AnalysisResultsPanel } from "../components/AnalysisResultsPanel";
 import { FindingDrawer } from "../components/FindingDrawer";
+import { PromptBuilderModal } from "../components/PromptBuilderModal";
 import { RuleConfigModal } from "../components/RuleConfigModal";
 import { SeverityBadge } from "../components/SeverityBadge";
 import { StatusBadge } from "../components/StatusBadge";
 import type {
+  AnalysisComparisonDto,
   AnalysisDto,
   AnalysisResultDto,
   AnalysisSummaryDto,
@@ -782,6 +788,20 @@ function ProjectAnalysesTab({
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  const [compareBuilderOpen, setCompareBuilderOpen] = useState(false);
+  const [comparison, setComparison] = useState<AnalysisComparisonDto | null>(null);
+  const [comparing, setComparing] = useState(false);
+  const [compareError, setCompareError] = useState<string | null>(null);
+  const [compareMode, setCompareMode] = useState<"analyses" | "commits">("analyses");
+  const [compareBaseId, setCompareBaseId] = useState("");
+  const [compareTargetId, setCompareTargetId] = useState("");
+  const [compareBaseCommit, setCompareBaseCommit] = useState("");
+  const [compareTargetCommit, setCompareTargetCommit] = useState("");
+  const [compareCommits, setCompareCommits] = useState<CommitDto[] | null>(null);
+  const [loadingCompareCommits, setLoadingCompareCommits] = useState(false);
+  const [compareCommitsError, setCompareCommitsError] = useState<string | null>(null);
+  const [promptFindings, setPromptFindings] = useState<AnalysisResultDto[] | null>(null);
+
   const pollingRef = useRef(false);
   const previousStatusRef = useRef<Map<number, string>>(new Map());
 
@@ -835,6 +855,61 @@ function ProjectAnalysesTab({
   const totalCount = result?.totalCount ?? 0;
   const pageSize = result?.pageSize ?? ANALYSES_PAGE_SIZE;
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const completedAnalyses = items.filter((a) => a.status === "Completed");
+  const completedCommitIds = new Set(completedAnalyses.map((a) => a.commitId));
+
+  useEffect(() => {
+    if (completedAnalyses.length >= 2 && !compareBaseId && !compareTargetId) {
+      setCompareTargetId(String(completedAnalyses[0].id));
+      setCompareBaseId(String(completedAnalyses[1].id));
+    }
+  }, [completedAnalyses, compareBaseId, compareTargetId]);
+
+  useEffect(() => {
+    if (!compareBuilderOpen || compareCommits !== null || loadingCompareCommits) {
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingCompareCommits(true);
+    setCompareCommitsError(null);
+
+    void listCommits(String(project.id), { page: 1, pageSize: 100 })
+      .then((res) => {
+        if (cancelled) return;
+        const list = res.items ?? [];
+        setCompareCommits(list);
+
+        if (!compareBaseCommit && !compareTargetCommit && list.length >= 2) {
+          const withAnalysis = list.filter((c) => completedCommitIds.has(c.id));
+          const source = withAnalysis.length >= 2 ? withAnalysis : list;
+          setCompareTargetCommit(source[0].commitHash);
+          setCompareBaseCommit(source[1].commitHash);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setCompareCommitsError(formatApiError(err));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadingCompareCommits(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    compareBuilderOpen,
+    compareCommits,
+    loadingCompareCommits,
+    project.id,
+    compareBaseCommit,
+    compareTargetCommit,
+    completedCommitIds
+  ]);
 
   useEffect(() => {
     if (preferredAnalysisId !== null) {
@@ -979,6 +1054,14 @@ function ProjectAnalysesTab({
             )}
             <button
               type="button"
+              className="gh-button compact"
+              onClick={() => setCompareBuilderOpen((open) => !open)}
+              aria-expanded={compareBuilderOpen}
+            >
+              <GitCompareArrows size={13} /> Сравнить
+            </button>
+            <button
+              type="button"
               className="gh-button"
               onClick={() => void loadAnalyses(false)}
               disabled={loading}
@@ -1039,6 +1122,33 @@ function ProjectAnalysesTab({
                     </div>
                     <div className="analysis-status-cell">
                       <StatusBadge value={a.status} />
+                      {a.status === "Completed" && (
+                        <button
+                          type="button"
+                          className="gh-button compact"
+                          title="Сравнить с предыдущим завершённым анализом"
+                          aria-label={`Сравнить анализ #${a.id} с предыдущим`}
+                          disabled={comparing}
+                          onClick={async (e) => {
+                            e.stopPropagation();
+                            setComparing(true);
+                            setCompareError(null);
+                            try {
+                              const dto = await compareProjectAnalyses(String(project.id), {
+                                targetAnalysisId: a.id
+                              });
+                              setComparison(dto);
+                              setSelectedAnalysisId(a.id);
+                            } catch (err) {
+                              setCompareError(formatApiError(err));
+                            } finally {
+                              setComparing(false);
+                            }
+                          }}
+                        >
+                          <GitCompareArrows size={12} /> Сравнить с пред.
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="header-icon danger-icon"
@@ -1090,6 +1200,259 @@ function ProjectAnalysesTab({
           </>
         )}
       </section>
+
+      {compareError && !compareBuilderOpen && (
+        <div className="alert-error" role="alert" style={{ marginTop: 12 }}>
+          <AlertCircle size={16} />
+          <span>{compareError}</span>
+        </div>
+      )}
+
+      {compareBuilderOpen && (
+        <section className="standard-panel compare-builder-panel" aria-label="Выбор пары для сравнения">
+          <div className="compare-builder-head">
+            <span className="compare-builder-title">Сравнение отчётов анализа</span>
+            <div className="compare-segmented" role="group" aria-label="Режим выбора">
+              <button
+                type="button"
+                className={`compare-seg-btn ${compareMode === "analyses" ? "active" : ""}`}
+                onClick={() => {
+                  setCompareMode("analyses");
+                  setCompareError(null);
+                }}
+              >
+                По анализам
+              </button>
+              <button
+                type="button"
+                className={`compare-seg-btn ${compareMode === "commits" ? "active" : ""}`}
+                onClick={() => {
+                  setCompareMode("commits");
+                  setCompareError(null);
+                }}
+              >
+                По коммитам
+              </button>
+            </div>
+          </div>
+
+          {compareMode === "analyses" ? (
+            completedAnalyses.length < 2 ? (
+              <div className="compare-builder-hint">
+                Для сравнения нужно минимум 2 завершённых (Completed) анализа в проекте.
+              </div>
+            ) : (
+              <div className="compare-builder-grid">
+                <div className="compare-field">
+                  <label htmlFor="compare-base-analysis">Базовый (было)</label>
+                  <select
+                    id="compare-base-analysis"
+                    className="select-field"
+                    value={compareBaseId}
+                    onChange={(e) => setCompareBaseId(e.target.value)}
+                  >
+                    <option value="">Выберите анализ…</option>
+                    {completedAnalyses.map((a) => (
+                      <option key={`base-${a.id}`} value={String(a.id)}>
+                        #{a.id} · {shortCommitHash(a.commitHash)} · {formatDateTime(a.completedAt ?? a.createdAt)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  className="header-icon compare-swap-btn"
+                  title="Поменять местами"
+                  aria-label="Поменять базовый и целевой анализы местами"
+                  onClick={() => {
+                    setCompareBaseId(compareTargetId);
+                    setCompareTargetId(compareBaseId);
+                  }}
+                >
+                  <ArrowLeftRight size={14} />
+                </button>
+
+                <div className="compare-field">
+                  <label htmlFor="compare-target-analysis">Целевой (стало)</label>
+                  <select
+                    id="compare-target-analysis"
+                    className="select-field"
+                    value={compareTargetId}
+                    onChange={(e) => setCompareTargetId(e.target.value)}
+                  >
+                    <option value="">Выберите анализ…</option>
+                    {completedAnalyses.map((a) => (
+                      <option key={`target-${a.id}`} value={String(a.id)}>
+                        #{a.id} · {shortCommitHash(a.commitHash)} · {formatDateTime(a.completedAt ?? a.createdAt)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  className="gh-button primary"
+                  disabled={
+                    comparing ||
+                    !compareBaseId ||
+                    !compareTargetId ||
+                    compareBaseId === compareTargetId
+                  }
+                  onClick={async () => {
+                    setComparing(true);
+                    setCompareError(null);
+                    try {
+                      const dto = await compareProjectAnalyses(String(project.id), {
+                        baseAnalysisId: Number(compareBaseId),
+                        targetAnalysisId: Number(compareTargetId)
+                      });
+                      setComparison(dto);
+                    } catch (err) {
+                      setCompareError(formatApiError(err));
+                    } finally {
+                      setComparing(false);
+                    }
+                  }}
+                >
+                  {comparing ? <Loader2 size={13} className="spin" /> : <GitCompareArrows size={13} />}
+                  Сравнить
+                </button>
+              </div>
+            )
+          ) : loadingCompareCommits ? (
+            <div className="compare-builder-hint">
+              <Loader2 size={14} className="spin" /> Загрузка коммитов проекта…
+            </div>
+          ) : compareCommitsError ? (
+            <div className="alert-error" role="alert">
+              <AlertCircle size={16} />
+              <span>{compareCommitsError}</span>
+            </div>
+          ) : !compareCommits || compareCommits.length < 2 ? (
+            <div className="compare-builder-hint">
+              Для сравнения по коммитам в проекте должно быть минимум 2 коммита.
+            </div>
+          ) : (
+            <div className="compare-builder-grid">
+              <div className="compare-field">
+                <label htmlFor="compare-base-commit">Базовый коммит (было)</label>
+                <select
+                  id="compare-base-commit"
+                  className="select-field"
+                  value={compareBaseCommit}
+                  onChange={(e) => setCompareBaseCommit(e.target.value)}
+                >
+                  <option value="">Выберите коммит…</option>
+                  {compareCommits.map((c) => {
+                    const msg = (c.message ?? "").trim();
+                    const shortMsg = msg.length > 48 ? `${msg.slice(0, 48)}…` : msg || "без сообщения";
+                    const hasAnalysis = completedCommitIds.has(c.id) ? " · ✓ есть анализ" : "";
+                    return (
+                      <option key={`base-c-${c.id}`} value={c.commitHash}>
+                        {shortCommitHash(c.commitHash)} · {shortMsg} · {formatDateTime(c.commitDate)}
+                        {hasAnalysis}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                className="header-icon compare-swap-btn"
+                title="Поменять местами"
+                aria-label="Поменять базовый и целевой коммиты местами"
+                onClick={() => {
+                  setCompareBaseCommit(compareTargetCommit);
+                  setCompareTargetCommit(compareBaseCommit);
+                }}
+              >
+                <ArrowLeftRight size={14} />
+              </button>
+
+              <div className="compare-field">
+                <label htmlFor="compare-target-commit">Целевой коммит (стало)</label>
+                <select
+                  id="compare-target-commit"
+                  className="select-field"
+                  value={compareTargetCommit}
+                  onChange={(e) => setCompareTargetCommit(e.target.value)}
+                >
+                  <option value="">Выберите коммит…</option>
+                  {compareCommits.map((c) => {
+                    const msg = (c.message ?? "").trim();
+                    const shortMsg = msg.length > 48 ? `${msg.slice(0, 48)}…` : msg || "без сообщения";
+                    const hasAnalysis = completedCommitIds.has(c.id) ? " · ✓ есть анализ" : "";
+                    return (
+                      <option key={`target-c-${c.id}`} value={c.commitHash}>
+                        {shortCommitHash(c.commitHash)} · {shortMsg} · {formatDateTime(c.commitDate)}
+                        {hasAnalysis}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                className="gh-button primary"
+                disabled={
+                  comparing ||
+                  !compareBaseCommit ||
+                  !compareTargetCommit ||
+                  compareBaseCommit === compareTargetCommit
+                }
+                onClick={async () => {
+                  setComparing(true);
+                  setCompareError(null);
+                  try {
+                    const dto = await compareProjectAnalyses(String(project.id), {
+                      baseCommit: compareBaseCommit,
+                      targetCommit: compareTargetCommit
+                    });
+                    setComparison(dto);
+                  } catch (err) {
+                    setCompareError(formatApiError(err));
+                  } finally {
+                    setComparing(false);
+                  }
+                }}
+              >
+                {comparing ? <Loader2 size={13} className="spin" /> : <GitCompareArrows size={13} />}
+                Сравнить
+              </button>
+            </div>
+          )}
+
+          {compareError && (
+            <div className="alert-error" role="alert" style={{ marginTop: 10 }}>
+              <AlertCircle size={16} />
+              <span>{compareError}</span>
+            </div>
+          )}
+        </section>
+      )}
+
+      {comparison && (
+        <AnalysisComparisonPanel
+          comparison={comparison}
+          onSelectFinding={(finding) => setDrawerFinding(finding)}
+          onOpenPromptBuilder={(findings) => setPromptFindings(findings)}
+          onClose={() => setComparison(null)}
+        />
+      )}
+
+      {promptFindings && comparison && (
+        <PromptBuilderModal
+          analysisId={comparison.targetAnalysis.id}
+          projectName={project.name}
+          commitHash={comparison.targetAnalysis.commitHash}
+          initialFindings={promptFindings}
+          onClose={() => setPromptFindings(null)}
+          onToast={onToast}
+        />
+      )}
 
       {selectedSummary && (
         <section className="repo-panel selected-analysis">

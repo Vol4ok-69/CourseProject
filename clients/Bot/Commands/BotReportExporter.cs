@@ -137,6 +137,63 @@ public static class BotReportExporter
         return new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(json);
     }
 
+    public static byte[] BuildComparisonMarkdown(int projectId, AnalysisComparisonDto comparison)
+    {
+        ArgumentNullException.ThrowIfNull(comparison);
+
+        var baseEp = comparison.BaseAnalysis;
+        var targetEp = comparison.TargetAnalysis;
+        var summary = comparison.Summary;
+        var delta = summary?.NetDelta ?? 0;
+        var deltaText = delta > 0 ? $"+{delta}" : delta.ToString(CultureInfo.InvariantCulture);
+
+        var sb = new StringBuilder();
+        sb.AppendLine($"# Сравнение анализов NetScope: #{baseEp?.Id} → #{targetEp?.Id}");
+        sb.AppendLine();
+        sb.AppendLine($"- **Проект:** #{projectId}");
+        sb.AppendLine($"- **Базовый анализ:** #{baseEp?.Id} (commit `{baseEp?.CommitHash}`, замечаний: {baseEp?.FindingsCount ?? 0})");
+        sb.AppendLine($"- **Целевой анализ:** #{targetEp?.Id} (commit `{targetEp?.CommitHash}`, замечаний: {targetEp?.FindingsCount ?? 0})");
+        sb.AppendLine();
+        sb.AppendLine("## Сводка изменений");
+        sb.AppendLine();
+        sb.AppendLine($"- Новых: **+{summary?.AddedCount ?? 0}** (Critical: {summary?.AddedBySeverity?.Critical ?? 0}, Error: {summary?.AddedBySeverity?.Error ?? 0}, Warning: {summary?.AddedBySeverity?.Warning ?? 0}, Info: {summary?.AddedBySeverity?.Info ?? 0})");
+        sb.AppendLine($"- Исправленных: **-{summary?.ResolvedCount ?? 0}** (Critical: {summary?.ResolvedBySeverity?.Critical ?? 0}, Error: {summary?.ResolvedBySeverity?.Error ?? 0}, Warning: {summary?.ResolvedBySeverity?.Warning ?? 0}, Info: {summary?.ResolvedBySeverity?.Info ?? 0})");
+        sb.AppendLine($"- Оставшихся: **={summary?.UnchangedCount ?? 0}**");
+        sb.AppendLine($"- Чистая дельта: **{deltaText}**");
+
+        AppendComparisonSection(sb, "Новые замечания", comparison.Added);
+        AppendComparisonSection(sb, "Исправленные замечания", comparison.Resolved);
+        AppendComparisonSection(sb, "Оставшиеся замечания", comparison.Unchanged);
+
+        return new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(sb.ToString());
+    }
+
+    public static byte[] BuildComparisonJson(AnalysisComparisonDto comparison)
+    {
+        ArgumentNullException.ThrowIfNull(comparison);
+        var json = JsonSerializer.Serialize(comparison, JsonOptions);
+        return new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(json);
+    }
+
+    private static void AppendComparisonSection(StringBuilder sb, string title, ICollection<AnalysisResultDto>? items)
+    {
+        if (items is null || items.Count == 0)
+        {
+            return;
+        }
+
+        sb.AppendLine();
+        sb.AppendLine($"## {title} ({items.Count})");
+        sb.AppendLine();
+
+        foreach (var item in items)
+        {
+            var diag = string.IsNullOrWhiteSpace(item.DiagnosticCode) ? string.Empty : $" ({item.DiagnosticCode})";
+            sb.AppendLine($"- **[{item.Severity}] `{item.Rule}`{diag}** — `{item.FilePath}:{item.LineNumber ?? 0}`");
+            sb.AppendLine($"  - {item.Message}");
+        }
+    }
+
     private sealed record ExportedFinding(
         [property: JsonPropertyName("id")] int Id,
         [property: JsonPropertyName("rule")] string Rule,

@@ -56,6 +56,27 @@ export type AnalysisSummaryDto = RequiredFields<Schemas["AnalysisSummaryDto"]>;
 export type GlobalAnalysisListItemDto = RequiredFields<Schemas["GlobalAnalysisListItemDto"]>;
 export type AnalysisResultsQueryDto = Schemas["AnalysisResultsQueryDto"];
 export type DeleteAnalysesResultDto = RequiredFields<Schemas["DeleteAnalysesResultDto"]>;
+export type SeverityCountsDto = RequiredFields<Schemas["SeverityCountsDto"]>;
+export type AnalysisComparisonEndpointDto = RequiredFields<Schemas["AnalysisComparisonEndpointDto"]>;
+export type AnalysisComparisonSummaryDto = Omit<
+  RequiredFields<Schemas["AnalysisComparisonSummaryDto"]>,
+  "addedBySeverity" | "resolvedBySeverity" | "unchangedBySeverity"
+> & {
+  addedBySeverity: SeverityCountsDto;
+  resolvedBySeverity: SeverityCountsDto;
+  unchangedBySeverity: SeverityCountsDto;
+};
+export type AnalysisComparisonDto = Omit<
+  RequiredFields<Schemas["AnalysisComparisonDto"]>,
+  "baseAnalysis" | "targetAnalysis" | "summary" | "added" | "resolved" | "unchanged"
+> & {
+  baseAnalysis: AnalysisComparisonEndpointDto;
+  targetAnalysis: AnalysisComparisonEndpointDto;
+  summary: AnalysisComparisonSummaryDto;
+  added: AnalysisResultDto[];
+  resolved: AnalysisResultDto[];
+  unchanged: AnalysisResultDto[];
+};
 
 export type AnalysisRuleDto = RequiredFields<Schemas["AnalysisRuleDto"]>;
 export type ProjectRuleDto = Omit<

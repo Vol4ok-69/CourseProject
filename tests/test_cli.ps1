@@ -261,6 +261,17 @@ Assert-Command `
     -ExpectedExitCode 0 `
     -ExpectedText "--api-url"
 
+Assert-Command `
+    -Name "Analyses compare command help" `
+    -Arguments @("analyses", "compare", "--help") `
+    -ExpectedExitCode 0 `
+    -ExpectedText "--base-commit"
+
+Assert-Command `
+    -Name "Analyses compare without parameters returns exit code 2" `
+    -Arguments @("analyses", "compare", "1") `
+    -ExpectedExitCode 2
+
 # Configuration validation.
 Assert-Command `
     -Name "Unsupported output format is rejected" `

@@ -256,4 +256,80 @@ internal static class AnalysisOutput
     {
         return date?.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture) ?? string.Empty;
     }
+
+    public static void WriteComparison(string outputFormat, AnalysisComparisonDto comparison, bool showUnchanged = false)
+    {
+        if (outputFormat == "json")
+        {
+            Console.WriteLine(CliJson.Serialize(comparison));
+            return;
+        }
+
+        var baseEp = comparison.BaseAnalysis;
+        var targetEp = comparison.TargetAnalysis;
+        var summary = comparison.Summary;
+        var delta = summary?.NetDelta ?? 0;
+        var deltaText = delta > 0 ? $"+{delta}" : delta.ToString(CultureInfo.InvariantCulture);
+
+        Console.WriteLine($"Базовый анализ: #{baseEp?.Id} (commit {ShortHash(baseEp?.CommitHash)}, {FormatDate(baseEp?.CompletedAt ?? baseEp?.CommitDate)}, замечаний: {baseEp?.FindingsCount ?? 0})");
+        Console.WriteLine($"Целевой анализ: #{targetEp?.Id} (commit {ShortHash(targetEp?.CommitHash)}, {FormatDate(targetEp?.CompletedAt ?? targetEp?.CommitDate)}, замечаний: {targetEp?.FindingsCount ?? 0})");
+        Console.WriteLine($"Новых: {summary?.AddedCount ?? 0} ({FormatSeverityCounts(summary?.AddedBySeverity)})");
+        Console.WriteLine($"Исправленных: {summary?.ResolvedCount ?? 0} ({FormatSeverityCounts(summary?.ResolvedBySeverity)})");
+        Console.WriteLine($"Оставшихся: {summary?.UnchangedCount ?? 0} ({FormatSeverityCounts(summary?.UnchangedBySeverity)})");
+        Console.WriteLine($"Дельта: {deltaText}");
+
+        WriteFindingsTable($"Новые замечания ({comparison.Added?.Count ?? 0})", comparison.Added);
+        WriteFindingsTable($"Исправленные замечания ({comparison.Resolved?.Count ?? 0})", comparison.Resolved);
+
+        if (showUnchanged)
+        {
+            WriteFindingsTable($"Оставшиеся замечания ({comparison.Unchanged?.Count ?? 0})", comparison.Unchanged);
+        }
+    }
+
+    private static void WriteFindingsTable(string title, ICollection<AnalysisResultDto>? items)
+    {
+        if (items is null || items.Count == 0)
+        {
+            return;
+        }
+
+        var table = new Table()
+            .Border(TableBorder.Rounded)
+            .Title(Markup.Escape(title))
+            .AddColumn("Id")
+            .AddColumn("Severity")
+            .AddColumn("Rule")
+            .AddColumn("FilePath")
+            .AddColumn("Line")
+            .AddColumn("Message");
+
+        foreach (var item in items)
+        {
+            table.AddRow(
+                Markup.Escape(item.Id?.ToString() ?? string.Empty),
+                Markup.Escape(item.Severity?.ToString() ?? string.Empty),
+                Markup.Escape(item.Rule ?? string.Empty),
+                Markup.Escape(item.FilePath ?? string.Empty),
+                Markup.Escape(item.LineNumber?.ToString() ?? string.Empty),
+                Markup.Escape(item.Message ?? string.Empty));
+        }
+
+        AnsiConsole.Write(table);
+    }
+
+    private static string FormatSeverityCounts(SeverityCountsDto? counts)
+    {
+        return $"Critical: {counts?.Critical ?? 0}, Error: {counts?.Error ?? 0}, Warning: {counts?.Warning ?? 0}, Info: {counts?.Info ?? 0}";
+    }
+
+    private static string ShortHash(string? hash)
+    {
+        if (string.IsNullOrWhiteSpace(hash))
+        {
+            return string.Empty;
+        }
+
+        return hash.Length > 8 ? hash[..8] : hash;
+    }
 }
