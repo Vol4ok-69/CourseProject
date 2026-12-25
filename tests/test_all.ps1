@@ -89,7 +89,7 @@ Invoke-Stage -Name "2. Test CourseProject.slnx ($Configuration)" -Action {
 
 # 3. Test NetScope.Cli.Tests
 Invoke-Stage -Name "3. Test NetScope.Cli.Tests ($Configuration)" -Action {
-    dotnet test tests/NetScope.Cli.Tests/NetScope.Cli.Tests.csproj -c $Configuration --nologo -v minimal
+    dotnet test tests/NetScope.Cli.Tests/NetScope.Cli.Tests.csproj -c $Configuration --no-build --nologo -v minimal
     Assert-LastExitCode "dotnet test NetScope.Cli.Tests"
 }
 

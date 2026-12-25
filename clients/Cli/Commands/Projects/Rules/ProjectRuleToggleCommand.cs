@@ -12,6 +12,11 @@ namespace NetScope.Cli.Commands.Projects.Rules;
 
 public abstract class ProjectRuleToggleCommandBase : AsyncCommand<ProjectRuleToggleCommandSettings>
 {
+    private static readonly JsonSerializerOptions SerializerOptions = new()
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+    };
+
     private readonly CliApiClientFactory _clientFactory;
 
     protected ProjectRuleToggleCommandBase(CliApiClientFactory clientFactory)
@@ -62,10 +67,7 @@ public abstract class ProjectRuleToggleCommandBase : AsyncCommand<ProjectRuleTog
 
             var payloadJson = JsonSerializer.Serialize(
                 new UpdateProjectRuleDto { IsEnabled = IsEnabled },
-                new JsonSerializerOptions
-                {
-                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-                });
+                SerializerOptions);
 
             using var body = new StringContent(
                 payloadJson,

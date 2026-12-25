@@ -16,14 +16,18 @@ public sealed class DockerFactAttribute : FactAttribute
 
 public sealed class DockerCliProcessAdapterTests
 {
-    internal static bool IsDockerAvailable()
+    private static readonly Lazy<bool> DockerAvailable = new(CheckDockerAvailable);
+
+    internal static bool IsDockerAvailable() => DockerAvailable.Value;
+
+    private static bool CheckDockerAvailable()
     {
         try
         {
             var psi = new ProcessStartInfo
             {
                 FileName = "docker",
-                Arguments = "info",
+                Arguments = "info --format \"{{.ServerVersion}}\"",
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
@@ -31,11 +35,14 @@ public sealed class DockerCliProcessAdapterTests
             };
             using var proc = System.Diagnostics.Process.Start(psi);
             if (proc == null) return false;
-            if (!proc.WaitForExit(3000))
+            var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+            var stderrTask = proc.StandardError.ReadToEndAsync();
+            if (!proc.WaitForExit(15000))
             {
                 try { proc.Kill(entireProcessTree: true); } catch { }
                 return false;
             }
+            Task.WaitAll([stdoutTask, stderrTask], TimeSpan.FromSeconds(5));
             return proc.ExitCode == 0;
         }
         catch

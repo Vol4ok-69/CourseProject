@@ -15,7 +15,7 @@ using Xunit;
 namespace NetScope.Cli.Tests;
 
 [Collection("ConsoleTests")]
-public sealed class AdminCommandsTests : IAsyncLifetime
+public sealed class AdminCommandsTests : IAsyncLifetime, IDisposable
 {
     private readonly HttpListener _listener = new();
     private readonly ConcurrentQueue<(int StatusCode, string Body)> _responses = new();
@@ -23,6 +23,7 @@ public sealed class AdminCommandsTests : IAsyncLifetime
     private readonly CancellationTokenSource _cts = new();
     private string _baseUrl = string.Empty;
     private Task? _serverTask;
+    private int _disposed;
 
     public Task InitializeAsync()
     {
@@ -36,6 +37,11 @@ public sealed class AdminCommandsTests : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            return;
+        }
+
         _cts.Cancel();
         _listener.Stop();
         _listener.Close();
@@ -43,6 +49,20 @@ public sealed class AdminCommandsTests : IAsyncLifetime
         {
             await _serverTask;
         }
+        _cts.Dispose();
+    }
+
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            return;
+        }
+
+        _cts.Cancel();
+        _listener.Stop();
+        _listener.Close();
+        _serverTask?.Wait(TimeSpan.FromSeconds(5));
         _cts.Dispose();
     }
 

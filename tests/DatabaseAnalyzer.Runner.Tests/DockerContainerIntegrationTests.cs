@@ -8,30 +8,6 @@ namespace NetScope.Analyzers.DatabaseAnalyzer.Runner.Tests;
 
 public sealed class DockerContainerIntegrationTests
 {
-    private static bool IsDockerAvailable()
-    {
-        try
-        {
-            var psi = new ProcessStartInfo
-            {
-                FileName = "docker",
-                Arguments = "info",
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-            using var proc = System.Diagnostics.Process.Start(psi);
-            if (proc == null) return false;
-            proc.WaitForExit(3000);
-            return proc.ExitCode == 0;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
     [DockerFact]
     public async Task DockerContainer_ExecutesSafely_WithIsolationFlags()
     {

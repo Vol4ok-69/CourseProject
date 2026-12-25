@@ -15,6 +15,8 @@ namespace NetScope.Cli.Tests;
 [Collection("ConsoleTests")]
 public sealed class ProjectsCommandsTests : IDisposable
 {
+    private static readonly JsonSerializerOptions WebJsonOptions = new(JsonSerializerDefaults.Web);
+
     private readonly HttpListener _listener;
     private readonly string _baseUrl;
     private readonly CancellationTokenSource _serverCts = new();
@@ -276,7 +278,7 @@ public sealed class ProjectsCommandsTests : IDisposable
     public void HistoryClassification2_DeserializesValidEnumStrings(string jsonValue, HistoryClassification expected)
     {
         var json = $"{{\"historyClassification\":\"{jsonValue}\"}}";
-        var dto = System.Text.Json.JsonSerializer.Deserialize<GitHubSyncResultDto>(json, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        var dto = System.Text.Json.JsonSerializer.Deserialize<GitHubSyncResultDto>(json, WebJsonOptions);
 
         Assert.NotNull(dto);
         Assert.NotNull(dto!.HistoryClassification);
@@ -288,7 +290,7 @@ public sealed class ProjectsCommandsTests : IDisposable
     public void HistoryClassification2_DeserializesNull()
     {
         const string json = "{\"historyClassification\":null}";
-        var dto = System.Text.Json.JsonSerializer.Deserialize<GitHubSyncResultDto>(json, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        var dto = System.Text.Json.JsonSerializer.Deserialize<GitHubSyncResultDto>(json, WebJsonOptions);
 
         Assert.NotNull(dto);
         Assert.Null(dto!.HistoryClassification);
@@ -356,7 +358,7 @@ public sealed class ProjectsCommandsTests : IDisposable
     {
         var json = $"{{\"historyClassification\":\"{invalidValue}\"}}";
         Assert.Throws<System.Text.Json.JsonException>(() =>
-            System.Text.Json.JsonSerializer.Deserialize<GitHubSyncResultDto>(json, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)));
+            System.Text.Json.JsonSerializer.Deserialize<GitHubSyncResultDto>(json, WebJsonOptions));
     }
 
     [Theory]
